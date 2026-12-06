@@ -30,6 +30,8 @@ def settings(tmp_path) -> Settings:
         cors_origin="http://front.test",
         # Dossier vide : les tests ne dépendent pas d'un modèle entraîné sur le poste.
         models_dir=str(tmp_path / "models"),
+        # Mode équipe (comptes, projets, rôles) : le mode local a ses propres tests (test_local.py).
+        local_mode=False,
     )
 
 

@@ -63,6 +63,14 @@ class UserOut(Output):
     created_at: datetime
 
 
+class LocalSessionOut(Output):
+    """Session du mode local : jeton, utilisateur et projet uniques."""
+
+    access_token: str
+    project_id: int
+    user: UserOut
+
+
 class ProjectIn(Input):
     name: Name
     description: str = Field(default="", max_length=2000)

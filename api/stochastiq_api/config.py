@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     run_timeout_seconds: float = 600
     # Dossier du modèle de prédiction (scripts/train_predictor.py) ; /data/models sous Docker.
     models_dir: str = "./models"
+    # Mode local : prototype mono-utilisateur, sans compte ni équipe (ENV=dev seulement).
+    # LOCAL_MODE=false rétablit les comptes, les projets, les rôles et les invitations.
+    local_mode: bool = True
 
     def check(self) -> None:
         """Lève ``RuntimeError`` si la configuration n'est pas sûre hors développement."""
@@ -28,3 +31,5 @@ class Settings(BaseSettings):
             )
         if self.env != "dev" and len(self.secret_key) < 32:
             raise RuntimeError("SECRET_KEY doit compter au moins 32 caractères hors développement.")
+        if self.env != "dev" and self.local_mode:
+            raise RuntimeError("LOCAL_MODE n'est permis qu'avec ENV=dev (accès sans mot de passe) ; mettez LOCAL_MODE=false.")

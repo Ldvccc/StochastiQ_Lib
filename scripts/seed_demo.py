@@ -1,6 +1,10 @@
 """Données de démonstration du prototype StochastiQ (compatible Windows).
 
-Crée 4 utilisateurs fictifs, un projet « Démo universitaire » avec les
+Mode local (LOCAL_MODE vrai, par défaut) : ajoute au projet unique deux runs
+de diagnostic, deux problèmes, un ansatz personnalisé, un entraînement et une
+recommandation. Option ``--team`` : démonstration du mode équipe ci-dessous.
+
+Mode équipe : crée 4 utilisateurs fictifs, un projet « Démo universitaire » avec les
 4 rôles, quelques runs réels de petite taille, des commentaires et des
 circuits épinglés. Depuis la v0.3 : un problème de référence, un problème
 importé en CSV, un ansatz personnalisé, un entraînement et une
@@ -16,6 +20,7 @@ Utilisation, depuis la racine du dépôt (PowerShell) :
 
     .venv\\Scripts\\python scripts\\seed_demo.py
     .venv\\Scripts\\python scripts\\seed_demo.py --database-url sqlite:///./demo.db
+    .venv\\Scripts\\python scripts\\seed_demo.py --team
 """
 
 import argparse
@@ -141,17 +146,42 @@ def seed_v03(client: TestClient, editor: dict, project_id: int) -> None:
     run_and_wait(client, editor, project_id, "recommendation", recommendation)
 
 
+def seed_local(settings: Settings) -> None:
+    """Mode local : problèmes, entraînement et recommandation de démonstration dans le projet unique."""
+    with TestClient(create_app(settings)) as client:
+        session = check(client.post("/local/session"))
+        headers = {"Authorization": f"Bearer {session['access_token']}"}
+        project_id = session["project_id"]
+        if check(client.get(f"/projects/{project_id}/problems", headers=headers)):
+            sys.exit("Le projet local contient déjà des problèmes : rien n'a été modifié.")
+        for kind, params in RUNS[:2]:
+            created = check(client.post(f"/projects/{project_id}/runs", json={"kind": kind, "params": params}, headers=headers), 202)
+            run = wait(client, headers, project_id, created["id"])
+            print(f"Run {run['id']} ({kind}) : {run['status']}")
+        seed_v03(client, headers, project_id)
+    print()
+    print(f"Démonstration ajoutée au projet local (n° {project_id}). Mode local : aucun compte à créer.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--database-url", help="base SQLAlchemy (par défaut : DATABASE_URL ou .env)")
+    parser.add_argument("--team", action="store_true", help="démonstration du mode équipe (4 comptes, invitations), même si LOCAL_MODE est vrai")
     args = parser.parse_args()
-    settings = Settings(**({"database_url": args.database_url} if args.database_url else {}))
+    overrides = {"database_url": args.database_url} if args.database_url else {}
+    if args.team:
+        overrides["local_mode"] = False
+    settings = Settings(**overrides)
     print(f"Base : {settings.database_url}")
     print(f"Modèle de prédiction ({settings.models_dir}) : vérification, entraînement s'il est absent...")
     status = ensure_model(settings.models_dir, GRID_CSV)
     print({"present": "  présent.", "trained": "  entraîné.", "no_data": f"  absent et {GRID_CSV} introuvable."}[status])
     if status == "no_data":
         sys.exit("Impossible de créer la recommandation de démonstration sans modèle de prédiction.")
+
+    if settings.local_mode:
+        seed_local(settings)
+        return
 
     with TestClient(create_app(settings)) as client:
         first = MEMBERS[0][1]

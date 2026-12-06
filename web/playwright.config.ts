@@ -36,6 +36,8 @@ export default defineConfig({
         MODELS_DIR: modelsDir,
         CORS_ORIGIN: `http://localhost:${WEB_PORT}`,
         ENV: "dev",
+        // Parcours du mode équipe (comptes, invitations) : le mode local est couvert par les tests de l'API.
+        LOCAL_MODE: "false",
         PYTHONIOENCODING: "utf-8",
       },
       reuseExistingServer: false,
