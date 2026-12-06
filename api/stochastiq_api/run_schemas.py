@@ -20,7 +20,7 @@ Samples = Annotated[int, Field(ge=50, le=5000)]
 Seed = Annotated[int, Field(ge=0, le=1_000_000)]
 Observable = Literal["Z0", "Zmean", "Zall"]
 
-RunKind = Literal["diagnostic", "compare", "scaling", "hardware", "training", "noise", "recommendation"]
+RunKind = Literal["diagnostic", "compare", "scaling", "hardware", "training", "noise", "recommendation", "hardware_compare"]
 RunStatus = Literal["pending", "running", "done", "failed"]
 
 
@@ -166,6 +166,46 @@ class RecommendationParams(Input):
     _ansatz = field_validator("ansatz")(_unique)
 
 
+class HardwareCompareParams(Input):
+    """Entraînement idéal puis évaluation sur 1 à 4 fiches matériel, avec répétitions (voir hardware_compare.py)."""
+
+    problem_id: Annotated[int, Field(ge=1)]
+    ansatz: AnsatzRef
+    layers: Layers
+    loss: Literal["kl", "mmd", "tvd"] = "kl"
+    optimizer: Literal["adam", "spsa", "cobyla"] = "adam"
+    max_iter: Annotated[int, Field(ge=10, le=1000)] = 200
+    learning_rate: Annotated[float, Field(gt=0, le=5)] = 0.1
+    shots: Annotated[int, Field(ge=100, le=100_000)] | None = None
+    seed: Seed = 0
+    profiles: Annotated[list[str], Field(min_length=1, max_length=4)]
+    # Tirages de chaque évaluation, mêmes pour toutes les machines (None : distribution exacte).
+    eval_shots: Annotated[int, Field(ge=100, le=100_000)] | None = 1000
+    repetitions: Annotated[int, Field(ge=1, le=10)] = 1
+    # Dérive simulée : écart relatif des taux d'erreur et des temps de cohérence entre répétitions.
+    drift: Annotated[float, Field(ge=0, le=0.5)] = 0.0
+    # Écart-type de la TVD au-delà duquel une machine est marquée instable.
+    instability_threshold: Annotated[float, Field(gt=0, le=1)] = 0.02
+
+    @field_validator("profiles")
+    @classmethod
+    def _known_profiles(cls, profiles: list[str]) -> list[str]:
+        from stochastiq.backends import list_profiles
+
+        unknown = [p for p in profiles if p not in list_profiles()]
+        if unknown:
+            raise ValueError(f"Fiche matériel inconnue : {', '.join(unknown)}. Fiches : {', '.join(list_profiles())}.")
+        if len(set(profiles)) != len(profiles):
+            raise ValueError("Chaque fiche ne peut figurer qu'une fois.")
+        return profiles
+
+    @model_validator(mode="after")
+    def _tvd_not_with_adam(self) -> "HardwareCompareParams":
+        if self.loss == "tvd" and self.optimizer == "adam":
+            raise ValueError("La TVD n'est pas dérivable : avec la perte « tvd », choisissez SPSA ou COBYLA.")
+        return self
+
+
 class DiagnosticRunIn(Input):
     kind: Literal["diagnostic"]
     params: DiagnosticParams
@@ -201,8 +241,15 @@ class RecommendationRunIn(Input):
     params: RecommendationParams
 
 
+class HardwareCompareRunIn(Input):
+    kind: Literal["hardware_compare"]
+    params: HardwareCompareParams
+
+
 RunIn = Annotated[
-    Union[DiagnosticRunIn, CompareRunIn, ScalingRunIn, HardwareRunIn, TrainingRunIn, NoiseRunIn, RecommendationRunIn],
+    Union[
+        DiagnosticRunIn, CompareRunIn, ScalingRunIn, HardwareRunIn, TrainingRunIn, NoiseRunIn, RecommendationRunIn, HardwareCompareRunIn
+    ],
     Field(discriminator="kind"),
 ]
 

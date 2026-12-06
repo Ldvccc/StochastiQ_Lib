@@ -56,7 +56,7 @@ def resolve_problem(db: Session, project_id: int, params: dict) -> dict:
 def resolve_params(db: Session, project_id: int, kind: str, params: dict) -> dict:
     """Remplace les identifiants (problème, ansatz personnalisés) et vérifie que les ansatz sont constructibles."""
     params = dict(params)
-    if kind in ("training", "recommendation"):
+    if kind in ("training", "recommendation", "hardware_compare"):
         params = resolve_problem(db, project_id, params)
     single = not isinstance(params.get("ansatz"), list)
     refs = [params["ansatz"]] if single else params["ansatz"]

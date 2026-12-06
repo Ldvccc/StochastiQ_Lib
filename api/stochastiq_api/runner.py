@@ -198,4 +198,8 @@ def execute(kind: str, params: dict, models_dir: str | None = None) -> dict:
         from .ml.recommendation import run_recommendation
 
         return to_json(run_recommendation(params, models_dir))
+    if kind == "hardware_compare":
+        from .hardware_compare import run_hardware_compare
+
+        return to_json(run_hardware_compare(params))
     return to_json(KINDS[kind](params))
