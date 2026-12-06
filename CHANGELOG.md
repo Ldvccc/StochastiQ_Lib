@@ -21,6 +21,12 @@
 - `scripts/repeat_benchmark.py` : répétitions espacées dans le temps d'une configuration, horodatées, avec verdict de stabilité.
 - Web : écran « Comparaison de matériels » (outils avancés), avec l'avertissement sur les limites de comparabilité entre fabricants, export CSV et impression.
 
+### Moteur de recommandation (v0.4, en cours)
+- Interface commune `Recommender.recommend(distribution, contraintes)` : configuration (ansatz, couches, perte, optimiseur, matériel), TVD prédite, incertitude, justification, alternatives ; « Données insuffisantes, lancez un benchmark sur vos données. » au-delà du seuil d'incertitude. Voir `docs/RECOMMANDATION.md`.
+- V0 : plus proches voisins sur les descripteurs des distributions de la base de benchmarks. V1 : modèle de prédiction v0.3 avec l'intervalle CQR comme incertitude, fiches matériel approchées par un profil de bruit.
+- Apprentissage actif : prochaines configurations à exécuter par incertitude / coût décroissant. Pas d'apprentissage par renforcement.
+- Route `POST /projects/{id}/recommend` ; la base de benchmarks est amorcée au démarrage avec la grille de référence (`BENCHMARKS_SEED_CSV`).
+
 
 ### Corrigé
 - Recommandation : un ansatz déjà entraîné dans le projet, dont seule la dégradation sous bruit est prédite, pouvait encore être proposé à l'entraînement ; il ne l'est plus.
