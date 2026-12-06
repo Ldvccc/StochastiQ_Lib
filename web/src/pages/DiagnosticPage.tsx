@@ -96,7 +96,7 @@ export function DiagnosticFormFields({
 }
 
 export function DiagnosticPage() {
-  const { project, can, reason } = useProject();
+  const { project, can, reason, local } = useProject();
   const catalog = useAnsatzOptions(project.id);
   const [params, setParams] = useSearchParams();
   const runId = params.get("run") ? Number(params.get("run")) : null;
@@ -205,14 +205,16 @@ export function DiagnosticPage() {
             <p className="muted">Plus bas = plus expressif : l'expressibilité mesure l'écart entre l'histogramme du circuit (barres) et la référence de Haar (courbe).</p>
             <div className="row">
               <CsvButton filename={`diagnostic-${run!.id}.csv`} rows={histogramRows(result.histogram)} params={{ ...runParams }} />
-              <GuardedButton
-                className="secondary"
-                allowed={can("pin") && typeof runParams.ansatz === "string"}
-                reason={typeof runParams.ansatz === "string" ? reason("pin") : "Seuls les ansatz du catalogue peuvent être épinglés."}
-                onClick={pin}
-              >
-                Épingler ce circuit
-              </GuardedButton>
+              {!local && (
+                <GuardedButton
+                  className="secondary"
+                  allowed={can("pin") && typeof runParams.ansatz === "string"}
+                  reason={typeof runParams.ansatz === "string" ? reason("pin") : "Seuls les ansatz du catalogue peuvent être épinglés."}
+                  onClick={pin}
+                >
+                  Épingler ce circuit
+                </GuardedButton>
+              )}
             </div>
             {pinMessage && <div className="info" style={{ marginTop: 12 }}>{pinMessage}</div>}
           </section>

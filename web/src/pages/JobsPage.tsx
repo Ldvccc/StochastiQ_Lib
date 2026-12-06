@@ -289,12 +289,12 @@ function MachinesSection({ projectId }: { projectId: number }) {
 }
 
 export function JobsPage() {
-  const { project } = useProject();
+  const { project, local } = useProject();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "materiel" ? "materiel" : "runs";
   return (
     <>
-      <h1>Jobs et matériel</h1>
+      <h1>{local ? "Historique des calculs" : "Jobs et matériel"}</h1>
       <div className="card">
         <div className="tabs" role="tablist" aria-label="Sections">
           <button type="button" role="tab" aria-selected={tab === "runs"} onClick={() => setParams({})}>
@@ -306,7 +306,7 @@ export function JobsPage() {
         </div>
         <div role="tabpanel">{tab === "runs" ? <RunsList projectId={project.id} /> : <HardwareTab projectId={project.id} />}</div>
       </div>
-      {tab === "materiel" && <MachinesSection projectId={project.id} />}
+      {tab === "materiel" && !local && <MachinesSection projectId={project.id} />}
     </>
   );
 }

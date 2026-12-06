@@ -4,6 +4,8 @@ StochastiQ est un prototype de diagnostic d'ansatz Qiskit pour les machines de B
 
 Depuis la version 0.3, un client apporte sa distribution de probabilités (le « problème ») et ses propres ansatz, les entraîne en simulation, avec ou sans bruit, et les compare à des méthodes classiques simples. Une IA, entraînée sur une base de résultats qui s'enrichit à chaque run, prédit la qualité atteignable et recommande un ansatz, ou dit quand le quantique ne se justifie pas.
 
+**Mode local par défaut (v0.4)** : l'application s'ouvre directement sur un espace de travail unique, sans compte ni équipe, avec un parcours en 4 étapes (Problème, Ansatz, Entraînement, Recommandation) et des outils avancés repliés. `LOCAL_MODE=false` rétablit les comptes, les projets, les rôles et les invitations (mode équipe) ; le mode local n'est permis qu'avec `ENV=dev`.
+
 **Prototype universitaire, pas une application de production** : il n'y a pas d'audit de sécurité, pas de réinitialisation de mot de passe, pas d'envoi d'e-mails, une base SQLite et pas de file de jobs externe. Voir « Limites du prototype ».
 
 ## Contenu du dépôt
@@ -70,7 +72,11 @@ L'application web est servie sur http://localhost:5173 et l'API sur http://local
 docker compose exec api python /app/scripts/seed_demo.py
 ```
 
-## Comptes de démonstration
+## Démonstration en mode local
+
+En mode local, `scripts/seed_demo.py` ajoute au projet unique deux runs de diagnostic, deux problèmes, un ansatz personnalisé, un entraînement et une recommandation, sans créer de compte. L'option `--team` crée la démonstration du mode équipe décrite ci-dessous (à consulter avec `LOCAL_MODE=false`).
+
+## Comptes de démonstration (mode équipe)
 
 `scripts/seed_demo.py` crée le projet « Démo universitaire », 4 runs de diagnostic réels de petite taille, des commentaires, deux circuits épinglés, une machine sans clé, un problème de référence (gaussienne, 4 qubits), un problème importé en CSV, un ansatz personnalisé, un entraînement évalué sous bruit et une recommandation. Il crée aussi 4 comptes fictifs, tous avec le mot de passe `demo-stochastiq-2026` (affiché dans la sortie du script) :
 

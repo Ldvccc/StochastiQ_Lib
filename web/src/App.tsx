@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import { AuthProvider } from "./auth/AuthContext";
+import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { Loading } from "./components/common";
 import { AppLayout, ProjectLayout } from "./components/Layout";
 import { LoginPage, RegisterPage, RequireAuth } from "./pages/AuthPages";
@@ -27,13 +27,21 @@ function Screen({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Loading label="Chargement de l'écran" />}>{children}</Suspense>;
 }
 
+/** Mode local : les écrans d'équipe (connexion, projets, équipe, invitations) renvoient au projet unique. */
+function TeamOnly({ children }: { children: JSX.Element }) {
+  const { localProjectId, loading } = useAuth();
+  if (loading) return <Loading label="Vérification de la session" />;
+  if (localProjectId !== null) return <Navigate to={`/projects/${localProjectId}`} replace />;
+  return children;
+}
+
 export function AppRoutes() {
   return (
-    <AuthProvider>
+    <AuthProvider tryLocal>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/invitations/:token" element={<InvitationPage />} />
+        <Route path="/login" element={<TeamOnly><LoginPage /></TeamOnly>} />
+        <Route path="/register" element={<TeamOnly><RegisterPage /></TeamOnly>} />
+        <Route path="/invitations/:token" element={<TeamOnly><InvitationPage /></TeamOnly>} />
         <Route
           element={
             <RequireAuth>
@@ -41,7 +49,7 @@ export function AppRoutes() {
             </RequireAuth>
           }
         >
-          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects" element={<TeamOnly><ProjectsPage /></TeamOnly>} />
         </Route>
         <Route
           path="/projects/:projectId"
@@ -52,7 +60,7 @@ export function AppRoutes() {
           }
         >
           <Route index element={<ProjectPage />} />
-          <Route path="equipe" element={<TeamPage />} />
+          <Route path="equipe" element={<TeamOnly><TeamPage /></TeamOnly>} />
           <Route path="problemes" element={<Screen><ProblemsPage /></Screen>} />
           <Route path="diagnostic" element={<Screen><DiagnosticPage /></Screen>} />
           <Route path="comparateur" element={<Screen><ComparePage /></Screen>} />

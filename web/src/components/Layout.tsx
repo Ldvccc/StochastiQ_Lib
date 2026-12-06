@@ -18,9 +18,58 @@ const PROJECT_NAV = [
   { to: "equipe", label: "Équipe" },
 ];
 
+// Mode local : parcours guidé en 4 étapes, puis outils avancés repliés.
+export const LOCAL_STEPS = [
+  { to: "problemes", label: "1. Problème" },
+  { to: "mes-ansatz", label: "2. Ansatz" },
+  { to: "entrainement", label: "3. Entraînement" },
+  { to: "recommandation", label: "4. Recommandation" },
+];
+
+export const LOCAL_ADVANCED = [
+  { to: "diagnostic", label: "Diagnostic" },
+  { to: "comparateur", label: "Comparateur" },
+  { to: "ansatz", label: "Catalogue des ansatz" },
+  { to: "plateau-sterile", label: "Plateau stérile" },
+  { to: "jobs", label: "Historique des calculs" },
+];
+
+function LocalLinks({ projectId }: { projectId: number }) {
+  const base = `/projects/${projectId}`;
+  return (
+    <>
+      <NavLink to={base} end className="nav">
+        Accueil
+      </NavLink>
+      {LOCAL_STEPS.map((item) => (
+        <NavLink key={item.to} to={`${base}/${item.to}`} className="nav">
+          {item.label}
+        </NavLink>
+      ))}
+      <details className="nav-advanced">
+        <summary>Outils avancés</summary>
+        {LOCAL_ADVANCED.map((item) => (
+          <NavLink key={item.to} to={`${base}/${item.to}`} className="nav">
+            {item.label}
+          </NavLink>
+        ))}
+      </details>
+    </>
+  );
+}
+
 function Sidebar({ projectNav }: { projectNav: boolean }) {
-  const { user, logout } = useAuth();
+  const { user, logout, localProjectId } = useAuth();
   const { projectId } = useParams();
+  if (localProjectId !== null) {
+    return (
+      <nav className="sidebar" aria-label="Navigation principale">
+        <Logo to={`/projects/${localProjectId}`} />
+        <LocalLinks projectId={localProjectId} />
+        <div className="spacer" />
+      </nav>
+    );
+  }
   return (
     <nav className="sidebar" aria-label="Navigation principale">
       <Logo />

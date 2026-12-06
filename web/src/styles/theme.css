@@ -144,6 +144,34 @@ a {
   font-weight: 600;
 }
 
+/* Mode local : outils avancés repliés sous le parcours guidé. */
+.sidebar .nav-advanced {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar .nav-advanced summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  cursor: pointer;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.steps {
+  padding-left: 1.2rem;
+}
+
+.steps li {
+  margin-bottom: 8px;
+}
+
 .sidebar .project-name {
   padding: 8px 12px;
   font-size: 0.85rem;
