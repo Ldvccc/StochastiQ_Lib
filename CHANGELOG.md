@@ -8,6 +8,13 @@
 - **Mode équipe conservé** : `LOCAL_MODE=false` rétablit l'interface v0.3 à l'identique ; les tests de l'API et les tests de bout en bout s'exécutent dans ce mode.
 - `scripts/seed_demo.py` : démonstration dans le projet local, option `--team` pour le mode équipe.
 
+### Base de benchmarks (v0.4, en cours)
+- Table `benchmark_runs` (migration 0006) en colonnes typées : configuration (ansatz, perte, optimiseur, couches, qubits, tirages, graine, hyperparamètres), descripteurs de la distribution (famille, entropie, information mutuelle moyenne et maximale), mode (idéal, bruité, QPU), backend, snapshot de calibration, fidélité, TVD, KL, durée, temps QPU, portes à 2 qubits et profondeur après transpilation. Voir `docs/BENCHMARKS.md`.
+- Chaque run d'entraînement réussi y ajoute ses lignes ; le résultat d'un entraînement porte désormais sa durée (`timing`).
+- `scripts/import_benchmarks.py` : import idempotent de la base de résultats, d'un export CSV ou d'un run en JSON ; export CSV ou Parquet.
+- Routes `GET /projects/{id}/benchmarks` et `/benchmarks/summary`.
+- Bibliothèque : `distribution_descriptors` (ajoute l'information mutuelle maximale), `classical_fidelity` et `fidelity_from_hellinger`.
+
 
 ### Corrigé
 - Recommandation : un ansatz déjà entraîné dans le projet, dont seule la dégradation sous bruit est prédite, pouvait encore être proposé à l'entraînement ; il ne l'est plus.

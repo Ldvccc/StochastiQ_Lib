@@ -5,6 +5,7 @@ from .custom_ansatz import build_from_spec, circuit_structure, load_qasm, spec_q
 from .distributions import (
     bars_and_stripes,
     bimodal,
+    distribution_descriptors,
     from_probabilities,
     from_samples,
     gaussian,
@@ -22,7 +23,7 @@ from .scaling import fit_decay, gradient_scaling
 from .noise import PROFILES as NOISE_PROFILES
 from .noise import gate_count_fidelity, noisy_probabilities, noisy_tvd, resolve_profile, transpiled_gate_counts
 from .stats import circuit_features, circuit_stats
-from .training import distribution_metrics, train_qcbm
+from .training import classical_fidelity, distribution_metrics, fidelity_from_hellinger, train_qcbm
 
 __all__ = [
     "expressibility",
@@ -51,6 +52,7 @@ __all__ = [
     "from_samples",
     "from_probabilities",
     "problem_features",
+    "distribution_descriptors",
     "build_from_spec",
     "validate_spec",
     "spec_qubits",
@@ -59,6 +61,8 @@ __all__ = [
     "circuit_structure",
     "train_qcbm",
     "distribution_metrics",
+    "classical_fidelity",
+    "fidelity_from_hellinger",
     "independent_baseline",
     "chow_liu_baseline",
     "classical_baselines",

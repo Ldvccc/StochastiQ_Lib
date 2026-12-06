@@ -281,7 +281,31 @@ def problem_features(probs: Sequence[float] | np.ndarray) -> dict:
     n_qubits = int(np.log2(vector.size))
     nonzero = vector[vector > 0]
     entropy = float(-(nonzero * np.log2(nonzero)).sum() / n_qubits)
+    informations = _pair_informations(vector, n_qubits)
+    return {
+        "n_qubits": n_qubits,
+        "entropy": entropy,
+        "support_fraction": float(nonzero.size / vector.size),
+        "max_probability": float(vector.max()),
+        "mean_mutual_information": float(np.mean(informations)) if informations else 0.0,
+    }
 
+
+def distribution_descriptors(probs: Sequence[float] | np.ndarray) -> dict:
+    """Descripteurs d'une distribution pour la base de benchmarks et la recommandation.
+
+    Ceux de ``problem_features``, plus ``max_mutual_information`` : information
+    mutuelle maximale entre deux bits (en bits), mesure de la corrélation la
+    plus forte, quand la moyenne peut masquer une seule paire très corrélée.
+    """
+    vector = check_probabilities(probs)
+    n_qubits = int(np.log2(vector.size))
+    informations = _pair_informations(vector, n_qubits)
+    return {**problem_features(vector), "max_mutual_information": float(max(informations)) if informations else 0.0}
+
+
+def _pair_informations(vector: np.ndarray, n_qubits: int) -> list[float]:
+    """Information mutuelle (en bits) de chaque paire de bits (a, b), a < b."""
     tensor = _bit_marginals(vector, n_qubits)
     informations = []
     for a in range(n_qubits):
@@ -293,13 +317,7 @@ def problem_features(probs: Sequence[float] | np.ndarray) -> dict:
             outer = np.outer(pb, pa)
             mask = joint > 0
             informations.append(float((joint[mask] * np.log2(joint[mask] / outer[mask])).sum()))
-    return {
-        "n_qubits": n_qubits,
-        "entropy": entropy,
-        "support_fraction": float(nonzero.size / vector.size),
-        "max_probability": float(vector.max()),
-        "mean_mutual_information": float(np.mean(informations)) if informations else 0.0,
-    }
+    return informations
 
 
 def bitstring(index: int, n_qubits: int) -> str:

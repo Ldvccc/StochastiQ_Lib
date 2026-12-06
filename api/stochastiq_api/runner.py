@@ -6,6 +6,7 @@ résultat sérialisable en JSON standard (les ``NaN`` deviennent ``None``).
 
 import json
 import math
+import time
 
 import numpy as np
 
@@ -149,6 +150,7 @@ def evaluate_under_noise(ansatz, learned, target, evaluation: dict, seed: int) -
 
 def _training(p: dict) -> dict:
     ansatz = make_circuit(p["ansatz"], p["n_qubits"], p["layers"])
+    start = time.perf_counter()
     result = train_qcbm(
         ansatz,
         p["target"],
@@ -159,14 +161,19 @@ def _training(p: dict) -> dict:
         shots=p["shots"],
         seed=p["seed"],
     )
+    # Durées réelles (secondes), pour la base de benchmarks.
+    timing = {"training_s": time.perf_counter() - start, "noise_s": None}
     noise = None
     if p.get("evaluate_noise") is not None:
+        start = time.perf_counter()
         noise = evaluate_under_noise(ansatz, result["params"], p["target"], p["evaluate_noise"], p["seed"])
+        timing["noise_s"] = time.perf_counter() - start
     return {
         **result,
         "baselines": classical_baselines(p["target"]),
         "problem_features": problem_features(p["target"]),
         "noise": noise,
+        "timing": timing,
     }
 
 
