@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .db import utcnow
 from .events import record
+from .ml.benchmarks import record_benchmarks
 from .ml.results import record_run
 from .models import Run
 from .runner import execute
@@ -105,6 +106,12 @@ class RunManager:
         except Exception as error:
             db.rollback()
             logger.warning("Run %s : lignes de résultats non enregistrées (%s : %s)", run.id, type(error).__name__, error)
+        try:
+            record_benchmarks(db, run)
+            db.commit()
+        except Exception as error:
+            db.rollback()
+            logger.warning("Run %s : lignes de benchmarks non enregistrées (%s : %s)", run.id, type(error).__name__, error)
 
     def _run(self, run_id: int) -> None:
         with self._sessions() as db:
