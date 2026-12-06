@@ -15,6 +15,13 @@ export interface Token {
   expires_in: number;
 }
 
+/** Session du mode local (POST /local/session) : utilisateur et projet uniques. */
+export interface LocalSession {
+  access_token: string;
+  project_id: number;
+  user: User;
+}
+
 export interface Project {
   id: number;
   name: string;

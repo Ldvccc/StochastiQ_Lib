@@ -169,8 +169,9 @@ export function RegisterPage() {
 }
 
 export function RequireAuth({ children }: { children: JSX.Element }) {
-  const { user, loading } = useAuth();
+  const { user, loading, startupError } = useAuth();
   if (loading) return <Loading label="Vérification de la session" />;
+  if (startupError) return <ErrorState message={startupError} onRetry={() => window.location.reload()} />;
   if (!user) {
     const next = encodeURIComponent(window.location.pathname + window.location.search);
     return <Navigate to={`/login?next=${next}`} replace />;

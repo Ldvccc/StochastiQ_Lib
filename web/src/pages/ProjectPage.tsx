@@ -9,6 +9,7 @@ import { useProject } from "../components/ProjectContext";
 import { formatDateTime } from "../lib/format";
 import { ROLE_LABELS } from "../lib/roles";
 import { useAsync } from "../lib/useAsync";
+import { HomePage } from "./HomePage";
 
 const TABS = ["Activité", "Circuits épinglés", "Runs", "Membres"] as const;
 type Tab = (typeof TABS)[number];
@@ -98,7 +99,7 @@ function PinsTab({ projectId }: { projectId: number }) {
   );
 }
 
-function RunsTab({ projectId }: { projectId: number }) {
+export function RunsTab({ projectId }: { projectId: number }) {
   const runs = useAsync(() => api.get<Page<RunSummary>>(`/projects/${projectId}/runs?limit=${PAGE_SIZE}`), [projectId]);
   if (runs.loading) return <Loading />;
   if (runs.error) return <ErrorState message={runs.error} onRetry={runs.reload} />;
@@ -206,8 +207,9 @@ export function ShareResultsCard() {
 }
 
 export function ProjectPage() {
-  const { project } = useProject();
+  const { project, local } = useProject();
   const [tab, setTab] = useState<Tab>("Activité");
+  if (local) return <HomePage />;
   return (
     <>
       <h1>{project.name}</h1>

@@ -96,6 +96,13 @@ export function RunStatusBanner({ run, error }: { run: Run<unknown> | null; erro
 }
 
 export function CommentsPanel({ runId }: { runId: number }) {
+  const { local } = useProject();
+  // Mode local (un seul utilisateur) : pas de commentaires.
+  if (local) return null;
+  return <TeamComments runId={runId} />;
+}
+
+function TeamComments({ runId }: { runId: number }) {
   const { project, can, reason } = useProject();
   const comments = useAsync(() => api.get<Comment[]>(`/projects/${project.id}/runs/${runId}/comments`), [project.id, runId]);
   const [text, setText] = useState("");
