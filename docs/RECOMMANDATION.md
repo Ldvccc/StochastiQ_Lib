@@ -71,5 +71,31 @@ Les configurations proposées sont celles qui apprennent le plus par unité de c
 | `ansatz`, `max_layers` | tous, sans limite (V0) ou 4 (V1) | contraintes |
 | `k`, `max_distance`, `uncertainty_threshold` | 5, 2, 0,05 | réglages |
 | `n_proposals` | 3 | configurations proposées pour l'apprentissage actif |
+| `compare_backends` | aucun | autres matériels à mettre dans le compromis |
+| `preference` | 0 | curseur, de 0 (performance) à 1 (économie) |
+| `tolerance` | 0,1 | gain relatif minimal exigé du quantique (voir plus bas) |
+| `shots` | 1000 | tirages par circuit, pour le coût |
 
 Au démarrage, l'API importe `data/results_grid.csv` dans la base de benchmarks si celle-ci n'a aucune ligne de grille (`BENCHMARKS_SEED_CSV`, vide pour ne rien importer). V0 fonctionne donc dès une installation neuve.
+
+## Compromis qualité / coût et tolérance
+
+Réponse à « le quantique vaut-il le coup ? » (`ml/tradeoff.py`, `ml/pareto.py`), dans le champ `tradeoff` de la route.
+
+1. **Points.** Pour chaque matériel visé (`backend` et `compare_backends`), les 5 meilleures configurations du moteur reçoivent un coût d'entraînement complet (200 itérations) :
+   - simulateur idéal : ni temps machine ni coût ni tirages ;
+   - fiche matériel : circuit compilé vers les portes natives, temps machine et coût en euros selon la fiche ;
+   - profil de bruit `aer:...` : tirages seulement, coût inconnu (signalé dans `notes`).
+
+   Chaque point porte aussi `evaluations`, le nombre de circuits évalués, qui sert de coût entre deux configurations simulées.
+2. **Front de Pareto.** On écarte une configuration si une autre est au moins aussi bonne en TVD, fidélité, temps machine, coût, tirages et évaluations, et strictement meilleure sur l'un d'eux. Quand une machine est visée, le simulateur idéal reste hors du front : comme il ne coûte rien, il serait toujours retenu. Il sert alors de référence pour la tolérance.
+3. **Curseur.** Le point retenu minimise (1 − p) × TVD normalisée + p × coût normalisé. Les deux grandeurs sont ramenées entre 0 et 1 sur le front (min-max). Le coût est pris en euros, à défaut le temps machine, puis les tirages, puis les évaluations. *Supposition : la somme pondérée est un choix de modélisation, à valider.*
+4. **Tolérance.** Le gain relatif vaut (TVD de la référence − TVD du candidat) / max(TVD de la référence ; 0,001). La décision suit trois cas :
+   - si le QCBM simulé (même configuration, sans bruit) ne gagne pas au moins la tolérance sur la meilleure méthode classique (marginales indépendantes ou arbre de Chow-Liu), la recommandation est **la méthode classique** ;
+   - sinon, si le point retenu est une machine et qu'elle ne gagne pas au moins la tolérance sur le simulateur, la recommandation est **le simulateur** ;
+   - sinon, la recommandation est **le point retenu**.
+
+   Dans tous les cas, l'explication le dit en clair. À 3-8 qubits, une machine bruitée ne fait presque jamais mieux qu'une simulation exacte.
+5. **Comparabilité.** Dès qu'une fiche matériel est utilisée, `warning` reprend l'avertissement de `docs/ROBUSTESSE.md`.
+
+Dans l'interface, le panneau « Le quantique vaut-il le coup ? » de l'écran Recommandation regroupe ces réglages : problème, moteur, machines, curseur, tolérance et seuil d'incertitude. Il affiche le verdict, le front et les prochaines configurations à exécuter. Le lien « Rapport imprimable » ouvre `rapport?conseil=…` : le rapport rejoue la requête, puis présente le cadre, le verdict, le front, les coûts, l'avertissement et la méthode. On l'imprime en PDF depuis le navigateur.

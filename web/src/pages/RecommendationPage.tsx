@@ -31,6 +31,7 @@ import {
 } from "../lib/reading";
 import { boundErrors, launchRun, useRunPolling } from "../lib/runs";
 import { useAsync } from "../lib/useAsync";
+import { AdvisorPanel } from "./AdvisorPanel";
 
 export interface RecommendationForm {
   problem: number | null;
@@ -195,6 +196,8 @@ export function RecommendationPage() {
   return (
     <>
       <h1>Recommandation</h1>
+      <AdvisorPanel />
+      <h2 style={{ marginTop: 32 }}>Classer des ansatz sur mon problème</h2>
       <p className="muted">
         Classe de 2 à 7 ansatz sur un problème : diagnostic, TVD prédite par l'IA (ou mesurée si un entraînement existe déjà dans le projet), et comparaison avec les
         références classiques.

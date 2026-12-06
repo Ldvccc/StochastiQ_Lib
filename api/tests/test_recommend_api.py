@@ -104,3 +104,46 @@ def test_amorcage_de_la_base(tmp_path):
     assert seed_benchmarks(sessions, csv) == 0
     assert seed_benchmarks(sessions, tmp_path / "absent.csv") == 0
     engine.dispose()
+
+
+def test_compromis_performance_cout(client):
+    _fill(client)
+    owner, project_id, problem = _setup(client)
+    body = {
+        "problem_id": problem["id"], "uncertainty_threshold": 1.0,
+        "compare_backends": ["fiche:ibm_heron_like", "fiche:ionq_aria_like"], "preference": 0.0, "tolerance": 0.1,
+    }
+    performance = client.post(f"/projects/{project_id}/recommend", json=body, headers=owner).json()["tradeoff"]
+    backends = {p["config"]["backend"] for p in performance["points"]}
+    # Machines visées : le simulateur sert de référence, hors du front.
+    assert backends == {"fiche:ibm_heron_like", "fiche:ionq_aria_like"} and performance["simulator_reference"]
+    assert performance["warning"].startswith("Comparaison entre fabricants")
+    machine = next(p for p in performance["points"] if p["config"]["backend"] == "fiche:ionq_aria_like")
+    assert machine["cost"]["money"] > 0 and machine["cost"]["qpu_s"] > 0 and machine["cost"]["shots"] > 0
+    assert performance["front"] and all(p["on_front"] for p in performance["front"])
+    economy = client.post(f"/projects/{project_id}/recommend", json={**body, "preference": 1.0}, headers=owner).json()["tradeoff"]
+    cost = lambda point: point["cost"]["money"]
+    assert cost(economy["chosen"]) == min(cost(p) for p in economy["front"])
+    assert performance["chosen"]["tvd"] == min(p["tvd"] for p in performance["front"])
+    decision = performance["decision"]
+    # À 4 qubits, une machine bruitée n'améliore pas le simulateur : classique ou simulateur.
+    assert decision["choice"] in ("classical", "simulator")
+    assert decision["explanation"].startswith("Recommandation :")
+    assert any("Aucun benchmark" in note for note in performance["notes"])
+
+    simulated = client.post(f"/projects/{project_id}/recommend", json={**body, "compare_backends": []}, headers=owner).json()["tradeoff"]
+    assert {p["config"]["backend"] for p in simulated["points"]} == {"simulateur_ideal"} and not simulated["simulator_reference"]
+    assert simulated["warning"] is None
+    assert simulated["chosen"]["cost_key"] == "evaluations"
+
+    strict = client.post(f"/projects/{project_id}/recommend", json={**body, "tolerance": 1.0}, headers=owner).json()["tradeoff"]
+    assert strict["decision"]["choice"] == "classical"
+    assert "ne vaut pas le coup" in strict["decision"]["explanation"]
+
+
+def test_compromis_backend_refuse(client):
+    owner, project_id, problem = _setup(client)
+    response = client.post(
+        f"/projects/{project_id}/recommend", json={"problem_id": problem["id"], "compare_backends": ["fiche:inconnue"]}, headers=owner
+    )
+    assert response.status_code == 422

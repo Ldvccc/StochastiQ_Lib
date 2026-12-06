@@ -27,6 +27,11 @@
 - Apprentissage actif : prochaines configurations à exécuter par incertitude / coût décroissant. Pas d'apprentissage par renforcement.
 - Route `POST /projects/{id}/recommend` ; la base de benchmarks est amorcée au démarrage avec la grille de référence (`BENCHMARKS_SEED_CSV`).
 
+### Compromis qualité / coût (v0.4, en cours)
+- Front de Pareto qualité (TVD, fidélité) / coût (temps machine, euros estimés, tirages, évaluations de circuits) entre les configurations conseillées sur un ou plusieurs matériels ; curseur performance ↔ économie (somme pondérée normalisée) qui choisit le point du front.
+- Tolérance : si le gain du QCBM sur la meilleure méthode classique, ou d'une machine sur le simulateur, est sous la tolérance, la recommandation est le classique ou le simulateur, et l'explication le dit.
+- Web : panneau « Le quantique vaut-il le coup ? » en tête de l'écran Recommandation, nuage du front, rapport imprimable du conseil (`rapport?conseil=…`) avec l'avertissement de comparabilité quand des fiches matériel sont utilisées.
+
 
 ### Corrigé
 - Recommandation : un ansatz déjà entraîné dans le projet, dont seule la dégradation sous bruit est prédite, pouvait encore être proposé à l'entraînement ; il ne l'est plus.

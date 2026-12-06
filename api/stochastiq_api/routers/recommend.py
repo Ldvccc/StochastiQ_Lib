@@ -16,7 +16,8 @@ from ..db import get_db
 from ..deps import ProjectAccess, require_role
 from ..ml.benchmarks import IDEAL_BACKEND, benchmarks_frame
 from ..ml.predictor import load_bundle
-from ..ml.recommender import Constraints, make_recommender
+from ..ml.recommender import Constraints, describe, make_recommender
+from ..ml.tradeoff import tradeoff
 from ..ml.service import NO_MODEL
 from ..models import Problem
 from ..roles import MIN_ROLE
@@ -53,11 +54,22 @@ class RecommendIn(Input):
     max_distance: Annotated[float, Field(gt=0, le=20)] = 2.0
     uncertainty_threshold: Annotated[float, Field(gt=0, le=1)] = 0.05
     n_proposals: Annotated[int, Field(ge=0, le=10)] = 3
+    # Compromis performance / coût (ml/tradeoff.py) : matériels comparés (le simulateur idéal est toujours compris),
+    # préférence 0 (performance) à 1 (économie), tolérance de gain relatif, tirages par circuit.
+    compare_backends: Annotated[list[str], Field(max_length=6)] = []
+    preference: Annotated[float, Field(ge=0, le=1)] = 0.0
+    tolerance: Annotated[float, Field(ge=0, le=1)] = 0.1
+    shots: Annotated[int, Field(ge=100, le=100_000)] = 1000
 
     @field_validator("backend")
     @classmethod
     def _backend(cls, value: str) -> str:
         return check_backend(value)
+
+    @field_validator("compare_backends")
+    @classmethod
+    def _backends(cls, values: list[str]) -> list[str]:
+        return [check_backend(v) for v in values]
 
 
 def problem_family(problem: Problem) -> str:
@@ -97,9 +109,20 @@ def recommend(
     )
     recommendation = recommender.recommend(problem.probabilities, constraints)
     proposals = recommender.propose_next(problem.probabilities, constraints, n=data.n_proposals) if data.n_proposals else []
+    compromise = tradeoff(
+        recommender,
+        problem.probabilities,
+        describe(problem.probabilities),
+        constraints,
+        [data.backend, *data.compare_backends],
+        data.preference,
+        data.tolerance,
+        data.shots,
+    )
     return to_json({
         "problem": {"id": problem.id, "name": problem.name, "n_qubits": problem.n_qubits, "family": problem_family(problem)},
         "recommendation": recommendation.as_dict(),
         "proposals": proposals,
+        "tradeoff": compromise,
         "base_rows": n_rows,
     })
