@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     # Mode local : prototype mono-utilisateur, sans compte ni équipe (ENV=dev seulement).
     # LOCAL_MODE=false rétablit les comptes, les projets, les rôles et les invitations.
     local_mode: bool = True
+    # Export de la grille importé dans la base de benchmarks au démarrage si elle n'a aucune ligne de grille
+    # (chemin relatif au dossier api/, comme MODELS_DIR ; vide : pas d'import).
+    benchmarks_seed_csv: str = "../data/results_grid.csv"
 
     def check(self) -> None:
         """Lève ``RuntimeError`` si la configuration n'est pas sûre hors développement."""

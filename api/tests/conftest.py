@@ -32,6 +32,8 @@ def settings(tmp_path) -> Settings:
         models_dir=str(tmp_path / "models"),
         # Mode équipe (comptes, projets, rôles) : le mode local a ses propres tests (test_local.py).
         local_mode=False,
+        # Base de benchmarks vide : chaque test la remplit lui-même.
+        benchmarks_seed_csv="",
     )
 
 

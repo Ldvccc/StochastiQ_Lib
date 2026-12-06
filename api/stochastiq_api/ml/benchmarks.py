@@ -493,3 +493,27 @@ def repetition_stats(frame, threshold: float = 0.02):
     stats[["tvd_std", "fidelity_std"]] = stats[["tvd_std", "fidelity_std"]].fillna(0.0)
     stats["unstable"] = (stats["n"] > 1) & (stats["tvd_std"] > threshold)
     return stats
+
+
+def seed_benchmarks(sessions, csv_path) -> int:
+    """Importe l'export de la grille si la base de benchmarks n'a aucune ligne de grille ; retourne le nombre ajouté.
+
+    Appelé au démarrage de l'API (réglage ``BENCHMARKS_SEED_CSV``), pour que la
+    recommandation V0 fonctionne dès une installation neuve. Fichier absent :
+    rien n'est fait.
+    """
+    import logging
+    from pathlib import Path
+
+    import pandas as pd
+
+    path = Path(csv_path)
+    if not path.is_file():
+        return 0
+    with sessions() as db:
+        if db.scalar(select(BenchmarkRun.id).where(BenchmarkRun.source == "grid").limit(1)) is not None:
+            return 0
+        added, _ = save_benchmarks(db, convert_flat_rows(pd.read_csv(path).to_dict(orient="records")))
+        db.commit()
+    logging.getLogger(__name__).info("Base de benchmarks : %s lignes de grille importées depuis %s.", added, path)
+    return added

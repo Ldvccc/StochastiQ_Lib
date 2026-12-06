@@ -10,7 +10,22 @@ from . import __version__
 from .config import Settings
 from .db import make_engine, make_sessionmaker, upgrade_database
 from .jobs import RunManager, mark_orphans_failed
-from .routers import auth, benchmarks, catalog, collaboration, custom_ansatz, invitations, local, meta, predict, problems, projects, runs
+from .ml.benchmarks import seed_benchmarks
+from .routers import (
+    auth,
+    benchmarks,
+    catalog,
+    collaboration,
+    custom_ansatz,
+    invitations,
+    local,
+    meta,
+    predict,
+    problems,
+    projects,
+    recommend,
+    runs,
+)
 from .security import MaskInvitationTokens
 
 
@@ -25,6 +40,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         mark_orphans_failed(app.state.sessionmaker)
         if settings.local_mode:
             app.state.local_workspace = local.ensure_local_workspace(app.state.sessionmaker)
+        if settings.benchmarks_seed_csv:
+            seed_benchmarks(app.state.sessionmaker, settings.benchmarks_seed_csv)
         app.state.runs = RunManager(app.state.sessionmaker, settings.run_timeout_seconds, settings.models_dir)
         yield
         app.state.runs.shutdown()
@@ -60,6 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         custom_ansatz.router,
         predict.router,
         benchmarks.router,
+        recommend.router,
     ):
         app.include_router(router)
 
