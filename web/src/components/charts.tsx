@@ -278,3 +278,50 @@ export function ScalingChart({ lines, legend, width }: { lines: ScalingLine[]; l
     </Frame>
   );
 }
+
+// ---- Compromis performance / coût (front de Pareto de la recommandation) ----
+
+export interface TradeoffPoint {
+  label: string;
+  backend: string;
+  tvd: number;
+  cost: number;
+  onFront: boolean;
+  chosen: boolean;
+}
+
+export function TradeoffScatter({ points, costLabel, width }: { points: TradeoffPoint[]; costLabel: string; width?: number }) {
+  const series = [
+    { name: "Point retenu", data: points.filter((p) => p.chosen), fill: COLORS.coral, stroke: COLORS.coral },
+    { name: "Front de Pareto", data: points.filter((p) => p.onFront && !p.chosen), fill: COLORS.violet, stroke: COLORS.violet },
+    { name: "Dominés", data: points.filter((p) => !p.onFront), fill: COLORS.violetSoft, stroke: COLORS.violet },
+  ];
+  return (
+    <Frame width={width} height={340}>
+      <ScatterChart width={width} height={340} margin={{ top: 10, right: 30, bottom: 30, left: 20 }}>
+        <CartesianGrid stroke={COLORS.line} />
+        <XAxis
+          dataKey="cost"
+          type="number"
+          name={costLabel}
+          tickFormatter={(v: number) => formatFr(v, v < 10 ? 2 : 0)}
+          tick={AXIS}
+          label={{ value: costLabel, position: "insideBottom", offset: -18, fill: COLORS.inkMuted }}
+        />
+        <YAxis
+          dataKey="tvd"
+          type="number"
+          name="TVD"
+          tickFormatter={decimalTick}
+          tick={AXIS}
+          label={{ value: "TVD prédite (plus bas = meilleur)", angle: -90, position: "insideLeft", fill: COLORS.inkMuted }}
+        />
+        <Tooltip formatter={(value: number) => formatMetric(value)} />
+        <Legend verticalAlign="top" />
+        {series.map((s) => (
+          <Scatter key={s.name} name={s.name} data={s.data} fill={s.fill} stroke={s.stroke} isAnimationActive={false} />
+        ))}
+      </ScatterChart>
+    </Frame>
+  );
+}

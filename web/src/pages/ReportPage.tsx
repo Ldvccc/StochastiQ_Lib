@@ -6,6 +6,7 @@ import { CsvButton } from "../components/science";
 import { formatDateTime, formatMetric, formatPercent } from "../lib/format";
 import { NOISE_DISCLAIMER, NOISE_TOPOLOGY_LABELS, profileLabel, recommendationSentences, type RecommendationResult } from "../lib/reading";
 import { useRunPolling } from "../lib/runs";
+import { AdvisorReport, decodeRequest } from "./AdvisorPanel";
 import { csvRows, RankingTable } from "./RecommendationPage";
 
 /** Téléchargement d'un objet en JSON (rapport exportable). */
@@ -23,6 +24,13 @@ export function downloadJson(filename: string, value: unknown): void {
 
 /** Rapport imprimable d'une recommandation (feuille de style d'impression dans theme.css). */
 export function ReportPage() {
+  const [params] = useSearchParams();
+  const advice = decodeRequest(params.get("conseil"));
+  if (advice) return <AdvisorReport request={advice} />;
+  return <RunReport />;
+}
+
+function RunReport() {
   const { project } = useProject();
   const [params] = useSearchParams();
   const runId = params.get("run") ? Number(params.get("run")) : null;
