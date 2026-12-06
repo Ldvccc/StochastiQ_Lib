@@ -360,6 +360,7 @@ const SCREENS: Partial<Record<RunKind, string>> = {
   hardware: "jobs?tab=materiel&",
   training: "entrainement",
   recommendation: "recommandation",
+  hardware_compare: "materiels",
 };
 
 // Paramètres recopiés pour la reproductibilité, trop longs pour être affichés (vecteur cible).

@@ -20,6 +20,7 @@ const DiagnosticPage = lazy(() => import("./pages/DiagnosticPage").then((m) => (
 const ComparePage = lazy(() => import("./pages/ComparePage").then((m) => ({ default: m.ComparePage })));
 const AnsatzPage = lazy(() => import("./pages/AnsatzPage").then((m) => ({ default: m.AnsatzPage })));
 const BarrenPage = lazy(() => import("./pages/BarrenPage").then((m) => ({ default: m.BarrenPage })));
+const HardwarePage = lazy(() => import("./pages/HardwarePage").then((m) => ({ default: m.HardwarePage })));
 const JobsPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m.JobsPage })));
 const RunDetailPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m.RunDetailPage })));
 
@@ -69,6 +70,7 @@ export function AppRoutes() {
           <Route path="entrainement" element={<Screen><TrainingPage /></Screen>} />
           <Route path="recommandation" element={<Screen><RecommendationPage /></Screen>} />
           <Route path="rapport" element={<Screen><ReportPage /></Screen>} />
+          <Route path="materiels" element={<Screen><HardwarePage /></Screen>} />
           <Route path="plateau-sterile" element={<Screen><BarrenPage /></Screen>} />
           <Route path="jobs" element={<Screen><JobsPage /></Screen>} />
           <Route path="jobs/:runId" element={<Screen><RunDetailPage /></Screen>} />

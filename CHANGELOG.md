@@ -15,6 +15,12 @@
 - Routes `GET /projects/{id}/benchmarks` et `/benchmarks/summary`.
 - Bibliothèque : `distribution_descriptors` (ajoute l'information mutuelle maximale), `classical_fidelity` et `fidelity_from_hellinger`.
 
+### Robustesse du benchmark (v0.4, en cours)
+- Bibliothèque `stochastiq.backends` : fiches matériel génériques (types IBM Heron, IonQ Aria, IQM Garnet, Rigetti Ankaa ; ordres de grandeur, pas des calibrations réelles), compilation vers les portes natives, simulateur bruité commun paramétré par la fiche (relaxation thermique et dépolarisation, lecture), dérive simulée, temps machine et coût estimés. Voir `docs/ROBUSTESSE.md`.
+- Run `hardware_compare` : entraînement idéal puis évaluation sur 1 à 4 machines, mêmes tirages et mêmes graines, répétitions (moyenne ± écart-type), instabilité au-delà d'un seuil réglable ; chaque répétition est enregistrée dans la base de benchmarks avec son snapshot de calibration. Route `GET /hardware-profiles`.
+- `scripts/repeat_benchmark.py` : répétitions espacées dans le temps d'une configuration, horodatées, avec verdict de stabilité.
+- Web : écran « Comparaison de matériels » (outils avancés), avec l'avertissement sur les limites de comparabilité entre fabricants, export CSV et impression.
+
 
 ### Corrigé
 - Recommandation : un ansatz déjà entraîné dans le projet, dont seule la dégradation sous bruit est prédite, pouvait encore être proposé à l'entraînement ; il ne l'est plus.

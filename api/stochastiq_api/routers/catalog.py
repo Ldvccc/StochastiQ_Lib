@@ -32,3 +32,11 @@ def structure(
 @router.get("/topologies")
 def list_topologies() -> list[dict]:
     return topology_catalog()
+
+
+@router.get("/hardware-profiles")
+def hardware_profiles() -> list[dict]:
+    """Fiches matériel génériques (ordres de grandeur, pas des calibrations réelles) et avertissement de comparabilité."""
+    from stochastiq.backends import COMPARABILITY_WARNING, PROFILES
+
+    return [{**profile.as_dict(), "warning": COMPARABILITY_WARNING} for profile in PROFILES.values()]

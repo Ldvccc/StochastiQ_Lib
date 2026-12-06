@@ -90,7 +90,7 @@ export interface Page<T> {
   total: number;
 }
 
-export type RunKind = "diagnostic" | "compare" | "scaling" | "hardware" | "training" | "noise" | "recommendation";
+export type RunKind = "diagnostic" | "compare" | "scaling" | "hardware" | "training" | "noise" | "recommendation" | "hardware_compare";
 export type RunStatus = "pending" | "running" | "done" | "failed";
 
 export interface RunSummary {
