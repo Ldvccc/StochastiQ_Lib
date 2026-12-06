@@ -13,6 +13,7 @@ const PROJECT_NAV = [
   { to: "mes-ansatz", label: "Mes ansatz" },
   { to: "entrainement", label: "Entraînement" },
   { to: "recommandation", label: "Recommandation" },
+  { to: "materiels", label: "Matériels" },
   { to: "plateau-sterile", label: "Plateau stérile" },
   { to: "jobs", label: "Jobs et matériel" },
   { to: "equipe", label: "Équipe" },
@@ -28,6 +29,7 @@ export const LOCAL_STEPS = [
 
 export const LOCAL_ADVANCED = [
   { to: "diagnostic", label: "Diagnostic" },
+  { to: "materiels", label: "Comparaison de matériels" },
   { to: "comparateur", label: "Comparateur" },
   { to: "ansatz", label: "Catalogue des ansatz" },
   { to: "plateau-sterile", label: "Plateau stérile" },

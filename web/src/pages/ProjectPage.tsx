@@ -22,6 +22,7 @@ export const KIND_LABELS: Record<string, string> = {
   training: "Entraînement",
   noise: "Bruit",
   recommendation: "Recommandation",
+  hardware_compare: "Comparaison de matériels",
 };
 
 const PAGE_SIZE = 20;
