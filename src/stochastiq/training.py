@@ -39,6 +39,22 @@ def hellinger(p: np.ndarray, q: np.ndarray) -> float:
     return float(np.sqrt(max(0.0, 1.0 - np.sqrt(p * q).sum())))
 
 
+def classical_fidelity(p: np.ndarray, q: np.ndarray) -> float:
+    """Fidélité classique (de Bhattacharyya) : (Σ sqrt(p q))², entre 0 et 1.
+
+    Vaut 1 pour deux distributions identiques ; liée à la distance de Hellinger
+    H par F = (1 - H²)².
+    """
+    p = np.asarray(p, dtype=float)
+    q = np.asarray(q, dtype=float)
+    return float(min(1.0, np.sqrt(np.clip(p, 0, None) * np.clip(q, 0, None)).sum() ** 2))
+
+
+def fidelity_from_hellinger(h: float) -> float:
+    """Fidélité classique déduite de la distance de Hellinger : (1 - H²)²."""
+    return float((1.0 - h * h) ** 2)
+
+
 def distribution_metrics(target: np.ndarray, probs: np.ndarray) -> dict:
     """KL(cible ‖ modèle), TVD et distance de Hellinger entre deux distributions."""
     target = np.asarray(target, dtype=float)
