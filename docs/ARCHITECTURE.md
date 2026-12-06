@@ -49,6 +49,7 @@ Tout ce qui accumule ou exploite des données vit dans `api/stochastiq_api/ml/`,
 - `service.py` : caractéristiques d'un cas et prédiction (route `/predict`, recommandation) ;
 - `recommendation.py` : entraînements existants, calcul de la recommandation, règles de décision ;
 - `bootstrap.py` : entraînement du modèle au démarrage s'il est absent.
+- `benchmarks.py` : base de benchmarks en colonnes typées (voir `docs/BENCHMARKS.md`).
 
 Le client ne fournit jamais de code exécutable : un ansatz personnalisé est une spec JSON ou un texte OpenQASM, validés (portes autorisées, tailles bornées) ; toutes les entrées passent par des schémas pydantic aux tailles bornées.
 
@@ -70,6 +71,7 @@ SQLite, avec un fichier configurable par `DATABASE_URL` et un schéma géré par
 - `users`, `projects`, `memberships`, `invitations` ;
 - `runs`, `comments`, `activity_events`, `pinned_circuits`, `machines` ;
 - `problems` (vecteur de probabilités et caractéristiques ; le texte d'un CSV importé n'est pas conservé), `custom_ansatz` ;
+- `benchmark_runs` : base de benchmarks (une exécution par ligne, colonnes typées, calibration), voir `docs/BENCHMARKS.md` ;
 - `results` : base de résultats (caractéristiques, profil de bruit, grandeurs mesurées ; jamais de probabilités brutes), alimentée par les runs et par la grille de référence (`scripts/build_results.py`).
 
 La colonne `projects.share_results` (faux par défaut) décide si les lignes d'un projet servent à entraîner l'IA. Le modèle de prédiction est un fichier (`predictor.joblib`) dans `MODELS_DIR`, hors base.
