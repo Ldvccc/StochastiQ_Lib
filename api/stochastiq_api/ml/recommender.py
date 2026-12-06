@@ -1,0 +1,375 @@
+"""Moteur de recommandation : interface commune ``Recommender``, versions V0 et V1.
+
+``recommend(distribution, contraintes)`` répond à « quelle configuration
+(ansatz, couches, perte, optimiseur) pour cette distribution sur ce
+matériel ? » et renvoie une ``Recommendation`` : configuration, qualité
+prédite (TVD, fidélité), incertitude, justification, alternatives, et le
+statut « ok » ou « insufficient_data ».
+
+V0, plus proches voisins (``KnnRecommender``) :
+
+- chaque problème de la base de benchmarks est décrit par ses descripteurs
+  (qubits, entropie, information mutuelle moyenne et maximale, part du
+  support, probabilité maximale), centrés-réduits sur la base ;
+- les ``k`` problèmes les plus proches (distance euclidienne) sont retenus,
+  parmi les lignes du matériel visé (``backend``) ; à défaut, du même mode
+  (idéal ou bruité), ce que la justification signale ;
+- pour chaque configuration, la TVD moyenne sur chaque voisin est pondérée
+  par 1 / (distance + 0,05) ; seules les configurations mesurées sur au
+  moins la moitié du poids des voisins sont classées ;
+- incertitude : écart-type pondéré de la TVD de la configuration entre
+  voisins (au moins deux voisins mesurés, sinon incertitude infinie).
+  Données insuffisantes si le voisin le plus proche est à plus de
+  ``max_distance`` (unités d'écart-type) ou si l'incertitude du premier
+  dépasse ``uncertainty_threshold``.
+
+V1, modèle de substitution (``SurrogateRecommender``) : le modèle de
+prédiction v0.3 (gradient boosting, intervalle conforme CQR) prédit la TVD
+de chaque ansatz du catalogue pour 1 à ``max_layers`` couches, avec la perte
+KL et l'optimiseur Adam (seule configuration de la grille d'entraînement du
+modèle). Incertitude : demi-largeur de l'intervalle 10-90 % quand il est
+fiable, sinon 2 × l'erreur absolue moyenne de validation du cas. Sous bruit,
+la dégradation prédite s'ajoute ; une fiche matériel est approchée par un
+profil de bruit (p1 = erreur à 1 qubit, p2 = erreur à 2 qubits, lecture) et
+une topologie (grille carrée approchée par un anneau) : approximation
+signalée dans la justification.
+
+Apprentissage actif (``propose_next``) : les configurations à exécuter
+d'abord sont celles dont l'incertitude par unité de coût est la plus grande
+(coût : temps machine estimé d'un entraînement sur une fiche, sinon nombre
+de portes à 2 qubits après transpilation + 1), afin de limiter les runs
+coûteux. Pas d'apprentissage par renforcement.
+"""
+
+import math
+from abc import ABC, abstractmethod
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass, field
+
+import numpy as np
+import pandas as pd
+from stochastiq import distribution_descriptors, list_ansatz
+
+from .benchmarks import IDEAL_BACKEND
+
+INSUFFICIENT_MESSAGE = "Données insuffisantes, lancez un benchmark sur vos données."
+DESCRIPTORS = ["n_qubits", "problem_entropy", "problem_mean_mi", "problem_max_mi", "problem_support", "problem_max_probability"]
+DESCRIPTOR_KEYS = {
+    "n_qubits": "n_qubits",
+    "problem_entropy": "entropy",
+    "problem_mean_mi": "mean_mutual_information",
+    "problem_max_mi": "max_mutual_information",
+    "problem_support": "support_fraction",
+    "problem_max_probability": "max_probability",
+}
+CONFIG = ["ansatz", "layers", "loss", "optimizer"]
+WEIGHT_EPSILON = 0.05
+MIN_COVERAGE = 0.5
+MAE_MARGIN_FACTOR = 2.0
+DEFAULT_MAX_LAYERS = 4
+
+
+@dataclass
+class Constraints:
+    """Contraintes et réglages d'une recommandation."""
+
+    backend: str = IDEAL_BACKEND
+    ansatz: list[str] | None = None
+    max_layers: int | None = None
+    k: int = 5
+    max_distance: float = 2.0
+    uncertainty_threshold: float = 0.05
+    shots: int = 1000
+    family: str | None = None
+
+
+@dataclass
+class Recommendation:
+    engine: str
+    status: str  # « ok » ou « insufficient_data »
+    config: dict | None
+    predicted: dict
+    uncertainty: float | None
+    justification: list[str]
+    alternatives: list[dict] = field(default_factory=list)
+    message: str | None = None
+    details: dict = field(default_factory=dict)
+
+    def as_dict(self) -> dict:
+        data = asdict(self)
+        if data["uncertainty"] is not None and not math.isfinite(data["uncertainty"]):
+            data["uncertainty"] = None
+        return data
+
+
+def describe(distribution) -> dict:
+    """Descripteurs d'une distribution : vecteur de probabilités, ou dict déjà calculé."""
+    if isinstance(distribution, Mapping):
+        return dict(distribution)
+    return distribution_descriptors(distribution)
+
+
+def config_label(config: dict) -> str:
+    loss = (config.get("loss") or "?").upper()
+    optimizer = (config.get("optimizer") or "?").upper() if config.get("optimizer") != "adam" else "Adam"
+    return f"{config['ansatz']}, {config['layers']} couche(s), {loss}/{optimizer}"
+
+
+def fmt(value: float | None, digits: int = 4) -> str:
+    if value is None or not math.isfinite(value):
+        return "n/a"
+    return f"{value:.{digits}f}".replace(".", ",")
+
+
+class Recommender(ABC):
+    """Interface commune : ``candidates`` classe les configurations, ``recommend`` décide."""
+
+    engine = "abstract"
+
+    @abstractmethod
+    def candidates(self, descriptors: dict, constraints: Constraints, exclude=None) -> tuple[list[dict], dict]:
+        """Configurations classables (``config``, ``tvd``, ``fidelity``, ``uncertainty``, ``cost``) et détails."""
+
+    def recommend(self, distribution, constraints: Constraints | None = None, exclude=None) -> Recommendation:
+        constraints = constraints or Constraints()
+        descriptors = describe(distribution)
+        items, details = self.candidates(descriptors, constraints, exclude)
+        items = sorted(items, key=lambda c: (c["tvd"], c["uncertainty"]))
+        justification = list(details.get("notes", []))
+        if not items:
+            return Recommendation(self.engine, "insufficient_data", None, {}, None, justification + ["Aucune configuration comparable dans la base."],
+                                  message=INSUFFICIENT_MESSAGE, details=details)
+        best = items[0]
+        alternatives = [self._public(c) for c in items[1:4]]
+        predicted = {"tvd": best["tvd"], "fidelity": best.get("fidelity")}
+        justification.append(
+            f"Configuration retenue : {config_label(best['config'])}, TVD prédite {fmt(best['tvd'])} ± {fmt(best['uncertainty'])}."
+        )
+        for alternative in items[1:3]:
+            justification.append(f"Ensuite : {config_label(alternative['config'])}, TVD {fmt(alternative['tvd'])} ± {fmt(alternative['uncertainty'])}.")
+        reasons = self._insufficient(best, details, constraints)
+        if reasons:
+            return Recommendation(self.engine, "insufficient_data", self._public(best)["config"], predicted, best["uncertainty"],
+                                  justification + reasons, alternatives, INSUFFICIENT_MESSAGE, details)
+        return Recommendation(self.engine, "ok", self._public(best)["config"], predicted, best["uncertainty"], justification, alternatives, None, details)
+
+    def _insufficient(self, best: dict, details: dict, constraints: Constraints) -> list[str]:
+        reasons = []
+        if not math.isfinite(best["uncertainty"]) or best["uncertainty"] > constraints.uncertainty_threshold:
+            reasons.append(
+                f"Incertitude {fmt(best['uncertainty'])} au-dessus du seuil {fmt(constraints.uncertainty_threshold)} : pas de recommandation."
+            )
+        return reasons
+
+    @staticmethod
+    def _public(item: dict) -> dict:
+        return {key: item.get(key) for key in ("config", "tvd", "fidelity", "uncertainty", "cost", "support")}
+
+    def propose_next(self, distribution, constraints: Constraints | None = None, n: int = 3, cost_of=None) -> list[dict]:
+        """Prochaines configurations à exécuter : incertitude par unité de coût décroissante.
+
+        ``cost_of(config)`` : coût d'une exécution (par défaut ``item["cost"]``, sinon 1).
+        """
+        constraints = constraints or Constraints()
+        items, _ = self.candidates(describe(distribution), constraints)
+        scored = []
+        for item in items:
+            cost = cost_of(item["config"]) if cost_of else (item.get("cost") or 1.0)
+            uncertainty = item["uncertainty"] if math.isfinite(item["uncertainty"]) else 1.0
+            scored.append({**self._public(item), "score": uncertainty / max(cost, 1e-9), "run_cost": cost})
+        scored.sort(key=lambda s: (-s["score"], s["tvd"]))
+        for s in scored[:n]:
+            s["reason"] = f"incertitude {fmt(s['uncertainty'])} pour un coût {fmt(s['run_cost'], 2)}"
+        return scored[:n]
+
+
+# ---- V0 : plus proches voisins ----
+
+
+def problem_key(frame: pd.DataFrame) -> pd.Series:
+    """Identifiant d'un problème : famille, qubits, entropie et information mutuelle moyenne arrondies."""
+    return (
+        frame["problem_family"].fillna("?").astype(str)
+        + "|" + frame["n_qubits"].astype(int).astype(str)
+        + "|" + frame["problem_entropy"].round(6).astype(str)
+        + "|" + frame["problem_mean_mi"].round(6).astype(str)
+    )
+
+
+class KnnRecommender(Recommender):
+    engine = "v0"
+
+    def __init__(self, frame: pd.DataFrame):
+        frame = frame[frame["tvd"].notna() & frame["problem_entropy"].notna()].copy()
+        frame["problem_max_mi"] = frame["problem_max_mi"].fillna(frame["problem_mean_mi"])
+        frame["problem_key"] = problem_key(frame) if len(frame) else pd.Series(dtype=str)
+        self.frame = frame
+
+    def _rows(self, constraints: Constraints) -> tuple[pd.DataFrame, list[str]]:
+        rows = self.frame[self.frame["backend"] == constraints.backend]
+        notes = []
+        if rows.empty:
+            mode = "ideal" if constraints.backend == IDEAL_BACKEND else "noisy"
+            rows = self.frame[self.frame["mode"] == mode]
+            if not rows.empty:
+                notes.append(
+                    f"Aucun benchmark sur « {constraints.backend} » : voisins cherchés parmi tous les benchmarks du mode {mode}."
+                )
+        if constraints.ansatz:
+            rows = rows[rows["ansatz"].isin(constraints.ansatz)]
+        if constraints.max_layers:
+            rows = rows[rows["layers"] <= constraints.max_layers]
+        return rows, notes
+
+    def candidates(self, descriptors: dict, constraints: Constraints, exclude=None) -> tuple[list[dict], dict]:
+        rows, notes = self._rows(constraints)
+        if exclude is not None:
+            rows = rows[rows["problem_key"] != exclude]
+        if rows.empty:
+            return [], {"notes": notes, "neighbors": []}
+        problems = rows.groupby("problem_key")[DESCRIPTORS + ["problem_family"]].first()
+        values = problems[DESCRIPTORS].astype(float)
+        scale = values.std(ddof=0).replace(0, 1).fillna(1)
+        query = pd.Series({col: float(descriptors.get(key, descriptors.get(col, np.nan)) or 0.0) for col, key in DESCRIPTOR_KEYS.items()})
+        if not math.isfinite(query["problem_max_mi"]):
+            query["problem_max_mi"] = query["problem_mean_mi"]
+        distances = np.sqrt((((values - query) / scale) ** 2).sum(axis=1)).sort_values()
+        nearest = distances.iloc[: max(1, constraints.k)]
+        weights = 1.0 / (nearest + WEIGHT_EPSILON)
+        neighbors = [
+            {"problem": key, "family": problems.loc[key, "problem_family"], "n_qubits": int(problems.loc[key, "n_qubits"]), "distance": float(d)}
+            for key, d in nearest.items()
+        ]
+        notes.append(
+            f"{len(neighbors)} problème(s) voisin(s) : "
+            + ", ".join(f"{n['family']} à {n['n_qubits']} qubits (distance {fmt(n['distance'], 2)})" for n in neighbors)
+            + "."
+        )
+        near = rows[rows["problem_key"].isin(nearest.index)]
+        per_problem = near.groupby(CONFIG + ["problem_key"], dropna=False).agg(
+            tvd=("tvd", "mean"), fidelity=("fidelity", "mean"), n=("tvd", "size"),
+            qpu=("qpu_time_s", "median"), n2q=("n2q_transpiled", "median"),
+        ).reset_index()
+        per_problem["weight"] = per_problem["problem_key"].map(weights)
+        total = float(weights.sum())
+        items = []
+        for config, group in per_problem.groupby(CONFIG, dropna=False):
+            w = group["weight"].to_numpy()
+            coverage = float(w.sum() / total)
+            if coverage < MIN_COVERAGE:
+                continue
+            tvd = float(np.average(group["tvd"], weights=w))
+            uncertainty = float(np.sqrt(np.average((group["tvd"] - tvd) ** 2, weights=w))) if len(group) >= 2 else math.inf
+            fidelity_values = group["fidelity"].to_numpy(dtype=float)
+            mask = np.isfinite(fidelity_values)
+            fidelity = float(np.average(fidelity_values[mask], weights=w[mask])) if mask.any() else None
+            qpu = group["qpu"].median()
+            n2q = group["n2q"].median()
+            cost = float(qpu) if pd.notna(qpu) and qpu > 0 else float((n2q if pd.notna(n2q) else 0) + 1)
+            cfg = dict(zip(CONFIG, config))
+            cfg = {k: (None if isinstance(v, float) and math.isnan(v) else v) for k, v in cfg.items()}
+            cfg["layers"] = int(cfg["layers"])
+            cfg["backend"] = constraints.backend
+            items.append(
+                {"config": cfg, "tvd": tvd, "fidelity": fidelity, "uncertainty": uncertainty, "cost": cost,
+                 "support": {"neighbors": int(len(group)), "coverage": coverage, "runs": int(group["n"].sum())}}
+            )
+        details = {"notes": notes, "neighbors": neighbors, "nearest_distance": float(nearest.iloc[0])}
+        return items, details
+
+    def _insufficient(self, best: dict, details: dict, constraints: Constraints) -> list[str]:
+        reasons = super()._insufficient(best, details, constraints)
+        if details.get("nearest_distance", 0.0) > constraints.max_distance:
+            reasons.insert(
+                0,
+                f"Problème voisin le plus proche à {fmt(details['nearest_distance'], 2)} écart-type, au-delà de {fmt(constraints.max_distance, 2)} : "
+                "votre distribution ne ressemble à aucune distribution de la base.",
+            )
+        return reasons
+
+
+# ---- V1 : modèle de substitution ----
+
+
+def backend_noise(backend: str) -> tuple[object | None, str, str | None]:
+    """Profil de bruit et topologie approchant un backend, et note d'approximation éventuelle."""
+    if backend == IDEAL_BACKEND:
+        return None, "line", None
+    if backend.startswith("aer:"):
+        _, name, topology = backend.split(":", 2)
+        return name, topology, None
+    if backend.startswith("fiche:"):
+        from stochastiq.backends import load_profile
+
+        profile = load_profile(backend.split(":", 1)[1])
+        topology = {"line": "line", "ring": "ring", "full": "full", "square": "ring"}[profile.connectivity]
+        rates = {"p1": profile.error_1q, "p2": profile.error_2q, "readout": profile.readout_error}
+        note = (
+            f"Fiche « {profile.label} » approchée par un bruit dépolarisant (p1 {fmt(rates['p1'], 5)}, p2 {fmt(rates['p2'], 5)}, "
+            f"lecture {fmt(rates['readout'], 4)}) sur une topologie « {topology} » : T1, T2 et les portes natives ne sont pas pris en compte par le modèle V1."
+        )
+        return rates, topology, note
+    raise ValueError(f"Backend inconnu : {backend!r}.")
+
+
+class SurrogateRecommender(Recommender):
+    engine = "v1"
+
+    def __init__(self, bundle: dict):
+        self.bundle = bundle
+
+    def candidates(self, descriptors: dict, constraints: Constraints, exclude=None) -> tuple[list[dict], dict]:
+        from stochastiq import transpiled_gate_counts
+
+        from ..runner import make_circuit
+        from .service import prediction
+
+        profile, topology, note = backend_noise(constraints.backend)
+        notes = [
+            "Modèle V1 : TVD prédite par le modèle de prédiction (entraîné avec la perte KL et l'optimiseur Adam, 200 itérations)."
+        ]
+        if note:
+            notes.append(note)
+        n_qubits = int(descriptors["n_qubits"])
+        features = {key: descriptors[key] for key in ("n_qubits", "entropy", "support_fraction", "max_probability", "mean_mutual_information")}
+        family = constraints.family or "csv"
+        items = []
+        for ansatz in constraints.ansatz or list_ansatz():
+            for layers in range(1, (constraints.max_layers or DEFAULT_MAX_LAYERS) + 1):
+                predicted = prediction(self.bundle, ansatz, n_qubits, layers, features, family, profile, topology)
+                final = predicted["final_tvd"]
+                if profile is None:
+                    value = final["value"]
+                    half = (final["high"] - final["low"]) / 2 if final["interval_reliable"] else MAE_MARGIN_FACTOR * final["mae"]
+                else:
+                    noisy, degradation = predicted["noisy_tvd"], predicted["degradation"]
+                    value = noisy["value"]
+                    half = (
+                        (noisy["high"] - noisy["low"]) / 2
+                        if noisy["interval_reliable"]
+                        else MAE_MARGIN_FACTOR * (final["mae"] + degradation["mae"])
+                    )
+                n2q = transpiled_gate_counts(make_circuit(ansatz, n_qubits, layers), topology, seed=0)["n2"]
+                items.append(
+                    {
+                        "config": {"ansatz": ansatz, "layers": layers, "loss": "kl", "optimizer": "adam", "backend": constraints.backend},
+                        "tvd": max(0.0, float(value)),
+                        "fidelity": None,
+                        "uncertainty": float(half),
+                        "cost": float(n2q + 1),
+                        "support": {"source": final["source"], "validation": final["validation_label"], "interval_reliable": final["interval_reliable"]},
+                    }
+                )
+        return items, {"notes": notes}
+
+
+def make_recommender(engine: str, frame: pd.DataFrame | None = None, bundle: dict | None = None) -> Recommender:
+    if engine == "v0":
+        if frame is None:
+            raise ValueError("V0 demande la base de benchmarks.")
+        return KnnRecommender(frame)
+    if engine == "v1":
+        if bundle is None:
+            raise ValueError("V1 demande un modèle de prédiction entraîné.")
+        return SurrogateRecommender(bundle)
+    raise ValueError(f"Moteur inconnu : {engine!r} (v0 ou v1).")
