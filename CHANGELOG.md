@@ -2,6 +2,13 @@
 
 ## Non publié
 
+### Prototype simple (v0.4, en cours)
+- **Mode local par défaut** (`LOCAL_MODE`, vrai par défaut, `ENV=dev` seulement) : utilisateur et projet uniques créés au démarrage, session sans mot de passe (`POST /local/session`, 404 hors mode local). Le projet local partage ses résultats avec l'IA.
+- **Web** : plus d'écrans de connexion, de projets, d'équipe ni d'invitations en mode local ; menu en 4 étapes (Problème, Ansatz, Entraînement, Recommandation) et outils avancés repliés (Diagnostic, Comparateur, Catalogue des ansatz, Plateau stérile, Historique des calculs) ; page d'accueil qui explique le parcours ; commentaires, circuits épinglés et machines masqués.
+- **Mode équipe conservé** : `LOCAL_MODE=false` rétablit l'interface v0.3 à l'identique ; les tests de l'API et les tests de bout en bout s'exécutent dans ce mode.
+- `scripts/seed_demo.py` : démonstration dans le projet local, option `--team` pour le mode équipe.
+
+
 ### Corrigé
 - Recommandation : un ansatz déjà entraîné dans le projet, dont seule la dégradation sous bruit est prédite, pouvait encore être proposé à l'entraînement ; il ne l'est plus.
 - Recommandation et rapport : quand le budget ne permet pas d'entraîner tous les ansatz encore ouverts, la phrase le dit (nombre d'ansatz ouverts, nombre d'entraînements permis, ansatz restant à départager).
