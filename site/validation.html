@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StochastiQ validation: how often the engine is right</title>
+<meta name="description" content="How StochastiQ&#x27;s recommender is validated against an exhaustive search: 6,300 training runs on 50 distributions, leave-one-out, results by size and family, and the raw data to download.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="StochastiQ validation: how often the engine is right">
+<meta property="og:description" content="How StochastiQ&#x27;s recommender is validated against an exhaustive search: 6,300 training runs on 50 distributions, leave-one-out, results by size and family, and the raw data to download.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.kpis{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:36px}
+.kpi{border:1px solid var(--line);border-radius:22px;padding:22px}
+.kpi .big{font-size:clamp(40px,4.6vw,64px)}
+.kpi p{margin-top:10px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:12px var(--mono);fill:var(--soft);stroke:none}
+.chart .g{stroke:#1f2937}
+.chart .b rect{fill:#9ca3af}
+.chart .b.hi rect{fill:#d28e05}
+.chart .b:hover rect{fill:#fcd34d}
+.chart .v{fill:#fff;font-weight:700}
+.chart .ref{stroke:#e5e7eb;stroke-dasharray:5 5;stroke-width:1.5}
+.chart .reft{fill:#e5e7eb}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,4vw,56px);align-items:start}
+.dl{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.dl a{display:flex;justify-content:space-between;gap:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none}
+.dl a:hover{border-color:rgba(245,158,11,.55)}
+.dl span{color:var(--dim);font:13px var(--mono);white-space:nowrap}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
+  <a class="l" href="index.html">Home</a>
+  <a class="l" href="validation.html" aria-current="page">Validation</a>
+  <a class="l" href="case-study.html">Case study</a>
+  <a class="l" href="investors.html">Investors</a>
+  <a class="l" href="blog.html">Blog</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <span class="tag">Published 2026-12-07</span>
+  <h1 style="margin-top:18px">We publish how often we are wrong</h1>
+  <p class="lead" style="margin-top:18px">Before trusting a recommendation, you should know how good it is. We trained every configuration on every test distribution, then asked the engine to guess the best one without seeing it. Here is everything, including where it does not beat a simple rule.</p>
+  <div class="kpis">
+    <div class="kpi"><span class="big">6,300</span><p class="soft small">training runs: 50 distributions × 126 configurations, exhaustive</p></div>
+    <div class="kpi"><span class="big amber">84%</span><p class="soft small">of the time, the best configuration is among the engine's first 6 suggestions</p></div>
+    <div class="kpi"><span class="big">75%</span><p class="soft small">of circuit evaluations avoided by training those 6 instead of all 126</p></div>
+    <div class="kpi"><span class="big">48%</span><p class="soft small">first pick optimal, against 56% for a fixed rule and 5% at random</p></div>
+  </div>
+</div></header>
+
+<section class="band ice" aria-labelledby="curve-title"><div class="wrap split">
+  <div>
+    <h2 id="curve-title">The value is in the ranking</h2>
+    <p class="lead" style="margin:14px 0 24px">Share of the 50 problems whose optimum is among the first k suggestions. The dashed line is the single pick of the best fixed rule.</p>
+    <div class="term" style="padding:20px 18px 12px"><svg viewBox="0 0 640 300" role="img" aria-labelledby="topk-title topk-desc" class="chart">
+<title id="topk-title">Share of problems whose optimum is among the first k suggestions</title>
+<desc id="topk-desc">top-1: 48%, top-2: 56%, top-3: 66%, top-4: 72%, top-5: 76%, top-6: 84%, top-7: 88%, top-8: 90%, top-9: 92%, top-10: 94%. Fixed rule: 56%.</desc>
+<line x1="44" x2="624" y1="260.0" y2="260.0" class="g"/><text x="36" y="264.0" text-anchor="end">0%</text><line x1="44" x2="624" y1="201.5" y2="201.5" class="g"/><text x="36" y="205.5" text-anchor="end">25%</text><line x1="44" x2="624" y1="143.0" y2="143.0" class="g"/><text x="36" y="147.0" text-anchor="end">50%</text><line x1="44" x2="624" y1="84.5" y2="84.5" class="g"/><text x="36" y="88.5" text-anchor="end">75%</text><line x1="44" x2="624" y1="26.0" y2="26.0" class="g"/><text x="36" y="30.0" text-anchor="end">100%</text><line x1="44" x2="624" y1="129.0" y2="129.0" class="ref"/><g class="b"><title>Top-1: optimum found for 48% of problems, 96% of circuits avoided</title><rect x="56.8" y="147.7" width="32.5" height="112.3" rx="4"/><text x="73.0" y="140.7" text-anchor="middle" class="v">48%</text><text x="73.0" y="280" text-anchor="middle">1</text></g><g class="b"><title>Top-2: optimum found for 56% of problems, 91% of circuits avoided</title><rect x="114.8" y="129.0" width="32.5" height="131.0" rx="4"/><text x="131.0" y="122.0" text-anchor="middle" class="v">56%</text><text x="131.0" y="280" text-anchor="middle">2</text></g><g class="b"><title>Top-3: optimum found for 66% of problems, 87% of circuits avoided</title><rect x="172.8" y="105.6" width="32.5" height="154.4" rx="4"/><text x="189.0" y="98.6" text-anchor="middle" class="v">66%</text><text x="189.0" y="280" text-anchor="middle">3</text></g><g class="b"><title>Top-4: optimum found for 72% of problems, 83% of circuits avoided</title><rect x="230.8" y="91.5" width="32.5" height="168.5" rx="4"/><text x="247.0" y="84.5" text-anchor="middle" class="v">72%</text><text x="247.0" y="280" text-anchor="middle">4</text></g><g class="b"><title>Top-5: optimum found for 76% of problems, 79% of circuits avoided</title><rect x="288.8" y="82.2" width="32.5" height="177.8" rx="4"/><text x="305.0" y="75.2" text-anchor="middle" class="v">76%</text><text x="305.0" y="280" text-anchor="middle">5</text></g><g class="b hi"><title>Top-6: optimum found for 84% of problems, 75% of circuits avoided</title><rect x="346.8" y="63.4" width="32.5" height="196.6" rx="4"/><text x="363.0" y="56.4" text-anchor="middle" class="v">84%</text><text x="363.0" y="280" text-anchor="middle">6</text></g><g class="b"><title>Top-7: optimum found for 88% of problems, 71% of circuits avoided</title><rect x="404.8" y="54.1" width="32.5" height="205.9" rx="4"/><text x="421.0" y="47.1" text-anchor="middle" class="v">88%</text><text x="421.0" y="280" text-anchor="middle">7</text></g><g class="b"><title>Top-8: optimum found for 90% of problems, 68% of circuits avoided</title><rect x="462.8" y="49.4" width="32.5" height="210.6" rx="4"/><text x="479.0" y="42.4" text-anchor="middle" class="v">90%</text><text x="479.0" y="280" text-anchor="middle">8</text></g><g class="b"><title>Top-9: optimum found for 92% of problems, 65% of circuits avoided</title><rect x="520.8" y="44.7" width="32.5" height="215.3" rx="4"/><text x="537.0" y="37.7" text-anchor="middle" class="v">92%</text><text x="537.0" y="280" text-anchor="middle">9</text></g><g class="b"><title>Top-10: optimum found for 94% of problems, 63% of circuits avoided</title><rect x="578.8" y="40.0" width="32.5" height="220.0" rx="4"/><text x="595.0" y="33.0" text-anchor="middle" class="v">94%</text><text x="595.0" y="280" text-anchor="middle">10</text></g><text x="334.0" y="296" text-anchor="middle">k, number of suggestions trained</text></svg><p class="small soft" style="margin:8px 0 4px 6px"><svg width="26" height="8" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><line x1="0" x2="26" y1="4" y2="4" stroke="#e5e7eb" stroke-width="1.5" stroke-dasharray="5 5"/></svg>Fixed rule, single pick: 56% · <span class="amber">amber</span>: the 6-suggestion shortlist quoted above</p></div>
+  </div>
+  <div class="prose" style="font-size:16px">
+    <h3 style="margin-top:0">What it means</h3>
+    <p><strong>As a single pick, the engine is no better than a fixed rule</strong>: 48% optimal against 56%, for the same mean regret (0.0118 vs 0.0118 in TVD). We say so on the home page too.</p>
+    <p><strong>As a ranking, it saves real compute</strong>: train its first 6 suggestions and you find the best configuration 84% of the time, with a mean regret of 0.0005, while skipping 75% of the circuit evaluations. A fixed rule gives one configuration, not an order.</p>
+    <p><strong>It knows when to doubt</strong>: 88% of its recommendations fall under the uncertainty threshold; on those, the first pick is optimal 52% of the time.</p>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="tables-title"><div class="wrap">
+  <h2 id="tables-title">Results in detail</h2>
+  <div class="grid g2" style="margin-top:32px;align-items:start">
+    <div>
+      <h3>Cost of a shortlist of k suggestions</h3>
+      <div class="table"><table>
+        <thead><tr><th class="n">k</th><th class="n">Optimum found</th><th class="n">Mean regret</th><th class="n">Trainings avoided</th><th class="n">Circuits avoided</th></tr></thead>
+        <tbody><tr><td class="n">1</td><td class="n">48%</td><td class="n">0.0118</td><td class="n">99%</td><td class="n">96%</td></tr><tr><td class="n">2</td><td class="n">56%</td><td class="n">0.0051</td><td class="n">98%</td><td class="n">91%</td></tr><tr><td class="n">3</td><td class="n">66%</td><td class="n">0.0035</td><td class="n">98%</td><td class="n">87%</td></tr><tr><td class="n">4</td><td class="n">72%</td><td class="n">0.0030</td><td class="n">97%</td><td class="n">83%</td></tr><tr><td class="n">5</td><td class="n">76%</td><td class="n">0.0014</td><td class="n">96%</td><td class="n">79%</td></tr><tr><td class="n">6</td><td class="n">84%</td><td class="n">0.0005</td><td class="n">95%</td><td class="n">75%</td></tr><tr><td class="n">7</td><td class="n">88%</td><td class="n">0.0003</td><td class="n">94%</td><td class="n">71%</td></tr><tr><td class="n">8</td><td class="n">90%</td><td class="n">0.0003</td><td class="n">94%</td><td class="n">68%</td></tr><tr><td class="n">9</td><td class="n">92%</td><td class="n">0.0001</td><td class="n">93%</td><td class="n">65%</td></tr><tr><td class="n">10</td><td class="n">94%</td><td class="n">0.0001</td><td class="n">92%</td><td class="n">63%</td></tr></tbody></table></div>
+    </div>
+    <div>
+      <h3>By problem size</h3>
+      <div class="table"><table>
+        <thead><tr><th class="n">Qubits</th><th class="n">Problems</th><th class="n">Top-1</th><th class="n">Top-3</th><th class="n">Regret, engine</th><th class="n">Regret, fixed rule</th></tr></thead>
+        <tbody><tr><td class="n">3</td><td class="n">12</td><td class="n">100%</td><td class="n">100%</td><td class="n">0.0000</td><td class="n">0.0000</td></tr><tr><td class="n">4</td><td class="n">13</td><td class="n">85%</td><td class="n">100%</td><td class="n">0.0018</td><td class="n">0.0094</td></tr><tr><td class="n">5</td><td class="n">12</td><td class="n">8%</td><td class="n">50%</td><td class="n">0.0092</td><td class="n">0.0067</td></tr><tr><td class="n">6</td><td class="n">13</td><td class="n">0%</td><td class="n">15%</td><td class="n">0.0350</td><td class="n">0.0297</td></tr></tbody></table></div>
+      <p class="note small">The weak spot: at 5 and 6 qubits, the first pick is rarely optimal and the fixed rule has a lower regret. The database has few neighbours at these sizes; more benchmarks at larger sizes are the first lever of improvement.</p>
+      <h3 style="margin-top:32px">By distribution family</h3>
+      <div class="table"><table>
+        <thead><tr><th>Family</th><th class="n">Problems</th><th class="n">Top-1</th><th class="n">Top-3</th><th class="n">Mean regret</th></tr></thead>
+        <tbody><tr><td>Gaussians</td><td class="n">12</td><td class="n">50%</td><td class="n">75%</td><td class="n">0.0111</td></tr><tr><td>Gaussian mixtures</td><td class="n">12</td><td class="n">50%</td><td class="n">67%</td><td class="n">0.0073</td></tr><tr><td>Ising models</td><td class="n">8</td><td class="n">50%</td><td class="n">75%</td><td class="n">0.0141</td></tr><tr><td>Log-normals</td><td class="n">8</td><td class="n">50%</td><td class="n">50%</td><td class="n">0.0083</td></tr><tr><td>Independent bits</td><td class="n">4</td><td class="n">50%</td><td class="n">50%</td><td class="n">0.0172</td></tr><tr><td>Sparse random</td><td class="n">4</td><td class="n">25%</td><td class="n">75%</td><td class="n">0.0292</td></tr><tr><td>Bars-and-Stripes</td><td class="n">2</td><td class="n">50%</td><td class="n">50%</td><td class="n">0.0011</td></tr></tbody></table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band ice" aria-labelledby="method-title"><div class="wrap grid g2" style="align-items:start">
+  <div class="prose">
+    <h2 id="method-title">Method</h2>
+    <h3>Test distributions</h3>
+    <p>50 problems from 3 to 6 qubits: Gaussians (centred, narrow and off-centre, wide) and Gaussian mixtures (2 and 3 components, asymmetric) for 24 of them; log-normals, weakly and strongly correlated Ising models, independent bits, sparse random distributions and Bars-and-Stripes for the other 26.</p>
+    <h3>Search space and ground truth</h3>
+    <p>7 ansätze × 1 to 3 layers × KL or MMD loss × Adam, SPSA or COBYLA: 126 configurations. Each one is trained on each problem in exact simulation (200 iterations, step 0.1, seed 0). The best configuration is the one with the lowest total variation distance (TVD) to the target. Two configurations within 0.001 TVD are counted as tied.</p>
+    <h3>Leave-one-out</h3>
+    <p>For each problem, the V0 recommender (5 nearest neighbours) only sees the other problems. Its ranking is then compared with the ground truth. Baselines: the fixed rule (always the configuration with the best mean rank on the other problems, data_reuploading, 3 layers, KL/Adam) and a uniform random pick.</p>
+  </div>
+  <div class="prose">
+    <h2>Limits</h2>
+    <ul>
+      <li>Exact simulation and a single seed: hardware noise and seed variance are not part of this validation.</li>
+      <li>3 to 6 qubits only, on reference distributions; your data may be further from the database than these test cases.</li>
+      <li>Costs and machine profiles elsewhere on the site come from generic spec sheets, not vendor quotes or calibrations.</li>
+      <li>V0 is a nearest-neighbour engine: its quality grows with the benchmark database.</li>
+    </ul>
+    <h2 style="margin-top:40px">Download the data</h2>
+    <ul class="dl" style="margin-top:18px">
+      <li><a href="data/validation/summary.json" download>All indicators (summary.json)<span>40 KB</span></a></li>
+      <li><a href="data/validation/per_problem.csv" download>Result per problem (per_problem.csv)<span>28 KB</span></a></li>
+      <li><a href="data/validation/grid.csv" download>The 6,300 training runs (grid.csv)<span>2 MB</span></a></li>
+      <li><a href="data/validation/gaussiennes/per_problem.csv" download>Gaussian subset, per problem<span>16 KB</span></a></li>
+      <li><a href="data/validation/variees/per_problem.csv" download>Diverse subset, per problem<span>16 KB</span></a></li>
+    </ul>
+    <p class="small dim" style="margin-top:12px">Columns are in English; problem labels are in French. Produced by scripts/validate_recommender.py, library version 0.2.0.</p>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="next-title" style="border-top:1px solid var(--line)"><div class="wrap grid g2" style="align-items:center">
+  <div>
+    <h2 id="next-title">See it on a real case</h2>
+    <p class="lead" style="margin-top:12px">A skewed distribution of returns on 6 variables: the recommendation, the real training that checks it, and the hardware bill it avoids.</p>
+  </div>
+  <div class="row" style="justify-content:flex-end"><a class="btn" href="case-study.html">Read the case study</a><a class="btn line" data-demo href="http://localhost:5178/">Try the demo</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a data-demo href="http://localhost:5178/">Demo</a></span>
+</div></footer>
+<script src="config.js"></script>
+</body>
+</html>

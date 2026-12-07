@@ -69,6 +69,31 @@ describe("mode local", () => {
     expect(sessionStorage.getItem("stochastiq.token")).toBe("jeton-local");
   });
 
+  it("propose la visite guidée quand l'exemple de démonstration est présent", async () => {
+    const example = { id: 7, name: "Case study: asset returns, log-normal (6 variables)", n_qubits: 6, origin: "reference", created_at: "2026-01-01T00:00:00" };
+    renderApp((url) => {
+      if (url.endsWith("/local/session")) return json(200, { access_token: "jeton-local", project_id: 3, user: USER });
+      if (url.endsWith("/projects/3")) return json(200, PROJECT);
+      if (url.endsWith("/projects/3/problems")) return json(200, [example]);
+      if (url.includes("/runs")) return json(200, { items: [], total: 0 });
+      return json(404, {});
+    });
+    const tour = await screen.findByRole("heading", { name: "Guided tour: asset returns, log-normal (6 variables)" });
+    expect(within(tour.closest("section")!).getByRole("link", { name: "See the problem" })).toHaveAttribute("href", "/projects/3/problemes?problem=7");
+  });
+
+  it("n'affiche pas de visite guidée sans exemple", async () => {
+    renderApp((url) => {
+      if (url.endsWith("/local/session")) return json(200, { access_token: "jeton-local", project_id: 3, user: USER });
+      if (url.endsWith("/projects/3")) return json(200, PROJECT);
+      if (url.endsWith("/projects/3/problems")) return json(200, []);
+      if (url.includes("/runs")) return json(200, { items: [], total: 0 });
+      return json(404, {});
+    });
+    expect(await screen.findByRole("heading", { name: "Workflow" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Guided tour/ })).not.toBeInTheDocument();
+  });
+
   it("revient à la connexion quand l'API n'est pas en mode local", async () => {
     renderApp((url) => (url.endsWith("/local/session") ? json(404, { detail: "Mode local désactivé." }) : json(401, {})));
     expect(await screen.findByText("Page de connexion")).toBeInTheDocument();

@@ -94,3 +94,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 svg text{font:13px var(--sans);fill:var(--soft);paint-order:stroke;stroke:#000;stroke-width:4px}
+/* Bande « Seen at » de l'accueil (texte seulement : pas de logos d'organisateurs) */
+.seen{border-bottom:1px solid var(--line);padding-block:26px}
+.seen .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 44px}
+.seen h2{font:600 13px var(--mono);letter-spacing:0;color:var(--dim)}
+.seen ul{display:flex;flex-wrap:wrap;gap:14px 44px;margin:0;padding:0;list-style:none}
+.seen a{display:grid;gap:2px;text-decoration:none}
+.seen strong{font-size:18px;font-weight:800;color:#fff}
+.seen span{font-size:13px;color:var(--soft)}
+.seen a:hover strong{color:var(--amber2)}
+button.btn:disabled{cursor:not-allowed}

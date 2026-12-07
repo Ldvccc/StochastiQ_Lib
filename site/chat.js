@@ -1,7 +1,9 @@
 // StochastiQ advisor: a company describes its problem in plain English (French also works),
 // the advisor extracts the number of variables, the shape of the distribution, the target
 // machines and the priority (quality or cost), then queries the local engine (StochastiQ API):
-// problem creation, V0 recommendation, quality / cost front and verdict.
+// problem creation, V0 recommendation, quality / cost front and verdict. The temporary problem
+// is deleted once the answer is in, so the demo workspace stays clean.
+// Engine addresses come from config.js (local ports, or the api. subdomain in production).
 // Without a reachable engine, it answers with the general rule from the validation.
 {
   const log = document.getElementById("chat-log");
@@ -97,10 +99,11 @@
     analyse();
   }
 
-  // ---- Local engine ----
+  // ---- Engine ----
   async function findApi() {
     const param = new URLSearchParams(location.search).get("api");
-    for (const base of [param, "http://localhost:8002", "http://localhost:8000"].filter(Boolean)) {
+    const known = (window.STOCHASTIQ && window.STOCHASTIQ.api) || ["http://localhost:8002", "http://localhost:8000"];
+    for (const base of [param, ...known].filter(Boolean)) {
       try {
         const r = await fetch(`${base}/local/session`, { method: "POST" });
         if (r.ok) { session = await r.json(); return base; }
@@ -109,8 +112,9 @@
     return null;
   }
 
-  async function call(path, body) {
-    const r = await fetch(api + path, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(body) });
+  async function call(path, body, method = "POST") {
+    const r = await fetch(api + path, { method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: body === undefined ? undefined : JSON.stringify(body) });
+    if (r.status === 204) return null;
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : `Error ${r.status}`);
     return data;
@@ -121,11 +125,12 @@
     const machines = state.machines.map((id) => MACHINES.find(([m]) => m === id)[2]);
     bot(`Got it: ${label}, ${state.n} variables${machines.length ? `, machines: ${machines.join(" and ")}` : ", simulator only"}, priority ${state.preference > 0.6 ? "on cost" : state.preference < 0.4 ? "on quality" : "balanced"}, tolerance ${Math.round(state.tolerance * 100)}%.`);
     setChips([]);
-    if (!api) { const s = step("connecting to the local engine…"); api = await findApi(); s.remove(); }
+    if (!api) { const s = step("connecting to the engine…"); api = await findApi(); s.remove(); }
     if (!api) return offline();
+    let problem = null;
     try {
       step(`problem created: ${label}, ${state.n} qubits`);
-      const problem = await call(`/projects/${session.project_id}/problems`, { name: `Advisor: ${label} (${state.n} variables)`.slice(0, 120), reference: { distribution: state.dist, n_qubits: state.n, seed: state.dist === "ising_boltzmann" ? 0 : undefined } });
+      problem = await call(`/projects/${session.project_id}/problems`, { name: `Advisor: ${label} (${state.n} variables)`.slice(0, 120), reference: { distribution: state.dist, n_qubits: state.n, seed: state.dist === "ising_boltzmann" ? 0 : undefined } });
       const backends = state.machines.map((id) => `fiche:${id}`);
       step("searching the benchmark database for similar distributions…");
       const res = await call(`/projects/${session.project_id}/recommend`, {
@@ -136,6 +141,8 @@
     } catch (error) {
       bot(`The engine rejected the request: ${error.message}`);
       setChips([["New problem", reset]]);
+    } finally {
+      if (problem) call(`/projects/${session.project_id}/problems/${problem.id}`, undefined, "DELETE").catch(() => {});
     }
   }
 
@@ -169,9 +176,9 @@
 
   function offline() {
     bot(
-      "The local engine is not responding: here is the general rule from our validation (6,300 training runs, 50 distributions).",
+      "The engine is not responding: here is the general rule from our validation (6,300 training runs, 50 distributions).",
       `At ${state.n} variables, an exact simulation on a laptop is enough: a noisy machine would do worse, at a real cost. Starting configuration: data_reuploading ansatz, 3 layers, KL loss, Adam optimizer; by trying the 6 configurations the engine suggests, you find the best one in 84% of cases.`,
-      el("p", "dim", "For a quantified answer on your case, start the engine: uvicorn stochastiq_api.main:app --port 8002 (from the api folder)."),
+      el("p", "dim", window.STOCHASTIQ && !window.STOCHASTIQ.local ? "The online demo engine is temporarily unavailable: please try again in a few minutes." : "For a quantified answer on your case, start the engine: uvicorn stochastiq_api.main:app --port 8002 (from the api folder)."),
     );
     setChips([["Retry", () => { api = null; analyse(); }], ["New problem", reset]]);
   }
@@ -194,6 +201,6 @@
     say(text);
   });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
-  findApi().then((base) => { api = base; status.textContent = base ? "local engine connected" : "local engine offline"; status.classList.toggle("on", Boolean(base)); });
+  findApi().then((base) => { api = base; status.textContent = base ? "engine connected" : "engine offline"; status.classList.toggle("on", Boolean(base)); });
   reset();
 }

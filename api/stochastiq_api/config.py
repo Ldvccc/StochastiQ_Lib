@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # Mode local : prototype mono-utilisateur, sans compte ni équipe (ENV=dev seulement).
     # LOCAL_MODE=false rétablit les comptes, les projets, les rôles et les invitations.
     local_mode: bool = True
+    # Démo publique assumée (deploy/) : autorise le mode local hors développement, pour un espace de
+    # démonstration partagé et sans compte. Exige quand même un SECRET_KEY fort. Faux par défaut.
+    public_demo: bool = False
     # Export de la grille importé dans la base de benchmarks au démarrage si elle n'a aucune ligne de grille
     # (chemin relatif au dossier api/, comme MODELS_DIR ; vide : pas d'import).
     benchmarks_seed_csv: str = "../data/results_grid.csv"
@@ -37,8 +40,11 @@ class Settings(BaseSettings):
             )
         if self.env != "dev" and len(self.secret_key) < 32:
             raise RuntimeError("SECRET_KEY must be at least 32 characters long outside development.")
-        if self.env != "dev" and self.local_mode:
-            raise RuntimeError("LOCAL_MODE is only allowed with ENV=dev (password-free access); set LOCAL_MODE=false.")
+        if self.env != "dev" and self.local_mode and not self.public_demo:
+            raise RuntimeError(
+                "LOCAL_MODE is only allowed with ENV=dev (password-free access); set LOCAL_MODE=false, "
+                "or PUBLIC_DEMO=true for a deliberately public, shared demo workspace."
+            )
 
     @property
     def cors_origins(self) -> list[str]:

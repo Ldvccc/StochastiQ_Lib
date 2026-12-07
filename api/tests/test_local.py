@@ -48,3 +48,12 @@ def test_session_locale_absente_en_mode_equipe(client):
 def test_mode_local_refuse_hors_dev(settings):
     with pytest.raises(RuntimeError, match="LOCAL_MODE"):
         create_app(Settings(**{**settings.model_dump(), "local_mode": True}))
+
+
+def test_demo_publique_autorise_le_mode_local_hors_dev(settings):
+    # PUBLIC_DEMO=true : démo partagée assumée, mais le secret fort reste exigé.
+    public = Settings(**{**settings.model_dump(), "local_mode": True, "public_demo": True})
+    with TestClient(create_app(public)) as client:
+        assert client.post("/local/session").status_code == 200
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        create_app(Settings(**{**settings.model_dump(), "local_mode": True, "public_demo": True, "secret_key": "court"}))

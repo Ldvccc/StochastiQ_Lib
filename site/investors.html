@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StochastiQ for investors</title>
+<meta name="description" content="StochastiQ in one page: the problem, the product, the published validation, what exists today, the offers we are preparing, the roadmap and the team.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="StochastiQ for investors">
+<meta property="og:description" content="StochastiQ in one page: the problem, the product, the published validation, what exists today, the offers we are preparing, the roadmap and the team.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.inv{display:grid;gap:clamp(18px,2.4vw,28px);grid-template-columns:repeat(12,minmax(0,1fr))}
+.inv>section{grid-column:span 6;border:1px solid var(--line);border-radius:24px;padding:clamp(20px,2.6vw,32px);display:grid;gap:12px;align-content:start}
+.inv>section.wide{grid-column:span 12}
+.inv>section.third{grid-column:span 4}
+.inv h2{font-size:clamp(24px,2.6vw,34px)}
+.inv .k{font:700 12px var(--mono);color:var(--amber2);letter-spacing:.06em}
+.inv ul{margin:0;padding-left:18px;color:#d1d5db;display:grid;gap:6px}
+.inv p{color:#d1d5db}
+.nums{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.nums b{display:block;font-size:clamp(30px,3.4vw,44px);font-weight:900;letter-spacing:-.03em;line-height:1}
+.nums span{color:var(--soft);font-size:14px}
+.road{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.road div{display:grid;gap:8px}
+.names{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:700;color:#fff}
+.print-only{display:none}
+@media(max-width:900px){.inv>section,.inv>section.third{grid-column:span 12}}
+@media print{
+  @page{size:A4;margin:12mm}
+  :root{color-scheme:light;--soft:#374151;--dim:#4b5563;--line:#d1d5db}
+  html,body{background:#fff!important;color:#000;font-size:10px;line-height:1.38}
+  .wrap{padding-inline:0!important;max-width:none}
+  .inv>section{grid-column:span 6!important}
+  .inv>section.wide{grid-column:span 12!important}
+  .inv>section.third{grid-column:span 4!important}
+  .small,.nums span,.inv li,.inv p{font-size:9.5px!important}
+  h1{max-width:none!important}
+  nav.top,footer,.noprint{display:none!important}
+  .print-only{display:block}
+  .band{padding:0!important}
+  h1{font-size:26px!important}
+  .lead{font-size:12px!important;color:#111!important;max-width:none}
+  .inv{gap:8px;margin-top:8px;padding-right:2px}
+  .inv>section{padding:10px 12px;border-radius:10px;border-color:#d1d5db;gap:5px;break-inside:avoid}
+  .inv h2{font-size:14px!important;color:#000}
+  .inv p,.inv ul{color:#111}
+  .inv ul{gap:2px}
+  .nums b{font-size:20px;color:#000}
+  .amber,.inv .k{color:#92400e!important}
+  .names{color:#000}
+  a{text-decoration:none;color:#000}
+}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
+  <a class="l" href="index.html">Home</a>
+  <a class="l" href="validation.html">Validation</a>
+  <a class="l" href="case-study.html">Case study</a>
+  <a class="l" href="investors.html" aria-current="page">Investors</a>
+  <a class="l" href="blog.html">Blog</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="band" style="padding-bottom:clamp(28px,4vw,48px)"><div class="wrap">
+  <p class="print-only"><strong>StochastiQ</strong> · one-pager · December 2026</p>
+  <h1 style="max-width:22ch">Quantum machine time is expensive. Knowing when not to buy it is worth more.</h1>
+  <p class="lead" style="margin-top:16px">StochastiQ is a pre-execution diagnostic and recommendation engine for generative quantum circuits. It tells an R&amp;D team which quantum model to train, on which machine, at what cost, or that a classical method is enough, before any machine time is spent.</p>
+  <div class="row noprint" style="margin-top:24px"><button class="btn" type="button" onclick="window.print()">Download the one-pager (PDF)</button><a class="btn line" href="contact.html">Talk to the team</a></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap inv">
+
+<section>
+  <span class="k">THE PROBLEM</span>
+  <h2>Too many choices, each one expensive to test</h2>
+  <ul>
+    <li>For a single dataset, our validated search space alone holds 126 circuit configurations (ansatz, depth, loss, optimiser), before choosing a machine.</li>
+    <li>One full training on a quantum machine costs from about €3,900 to €590,000 in our 6-qubit case study, depending on the machine (generic price sheets, orders of magnitude).</li>
+    <li>At today's sizes, an exact simulation or a classical method often does better: a team can spend that budget and learn only that.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="k">THE PRODUCT</span>
+  <h2>A verdict before the first shot</h2>
+  <ul>
+    <li>Compares the client's distribution with a database of reference benchmark training runs.</li>
+    <li>Ranks the configurations, with a predicted quality and an uncertainty.</li>
+    <li>Weighs quality against machine cost across several machine profiles.</li>
+    <li>Gives an explicit verdict: classical, simulator or hardware, and refuses to answer when the data are too far from what it knows.</li>
+  </ul>
+  <p class="small"><a class="amber noprint" href="case-study.html">See a worked case study →</a></p>
+</section>
+
+<section class="wide">
+  <span class="k">THE PROOF: A PUBLISHED VALIDATION</span>
+  <div class="nums">
+    <div><b>6,300</b><span>training runs: 50 distributions × 126 configurations, exhaustive</span></div>
+    <div><b class="amber">84%</b><span>optimum among the engine's first 6 suggestions</span></div>
+    <div><b>75%</b><span>of circuit evaluations avoided by training those 6</span></div>
+    <div><b>48% vs 56%</b><span>first pick versus a fixed rule: we publish it, the value is the ranking</span></div>
+  </div>
+  <p class="small">Leave-one-out against an exhaustive search; full method, results by size and raw data on <a class="amber" href="validation.html">our validation page</a>. Weak spot, also published: at 5 and 6 qubits the first pick is rarely optimal.</p>
+</section>
+
+<section>
+  <span class="k">WHAT EXISTS TODAY</span>
+  <h2>A working prototype</h2>
+  <ul>
+    <li>Python library, REST API, web application and a plain-English advisor, with an automated test suite.</li>
+    <li>Simulated profiles of four machine families (IBM Heron-like, IonQ Aria-like, IQM Garnet-like, Rigetti Ankaa-like) under one noise model.</li>
+    <li>Runs entirely on one machine if needed: client data never has to leave it.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="k">IN THE FIELD</span>
+  <h2>Three events in Shanghai, autumn 2026</h2>
+  <ul>
+    <li>S-Tron Shanghai (September), GREENEXT (October), Hongqiao Tech Week (November).</li>
+    <li>At Hongqiao Tech Week: conversations with PPIO (cloud infrastructure), Wezure (enterprise IT) and SiRREM (hardware).</li>
+    <li>What we heard: confidentiality and a clear ROI come before any R&amp;D budget.</li>
+  </ul>
+</section>
+
+<section class="third">
+  <span class="k">OFFERS WE ARE PREPARING</span>
+  <ul>
+    <li><strong>Go/No-Go pilot study</strong>: on the client's data, a verdict with configuration, machine and cost, checked by real training runs.</li>
+    <li><strong>Platform access</strong>: the engine and benchmark database for R&amp;D teams and labs.</li>
+    <li><strong>Neutral benchmarks</strong> for hardware vendors, same protocol for all.</li>
+  </ul>
+</section>
+
+<section class="third">
+  <span class="k">WHY US</span>
+  <ul>
+    <li>Neutral: we sell no machine time and no hardware.</li>
+    <li>Honest by design: the product says "stay classical" when that is the answer.</li>
+    <li>Measured: every version of the engine is validated and the results are published.</li>
+  </ul>
+</section>
+
+<section class="third">
+  <span class="k">ROADMAP</span>
+  <ul>
+    <li>Benchmarks on real hardware, starting with platforms such as IBM and Origin Quantum.</li>
+    <li>First Go/No-Go pilot studies with enterprise teams.</li>
+    <li>On-premise deployment; problems beyond 8 qubits.</li>
+  </ul>
+</section>
+
+<section class="wide" style="grid-template-columns:minmax(0,1fr) auto;align-items:center">
+  <div style="display:grid;gap:10px">
+    <span class="k">THE TEAM</span>
+    <div class="names"><span>Ivann Vasic</span><span>Alissa Chahine</span><span>Ludovic Blondeau</span><span>Lucas Vigny</span><span>Rayssa Ghostine-Abi-Nassif</span></div>
+    <p class="small">We are opening conversations with investors and first pilot partners. <span class="print-only" id="print-contact"></span></p>
+  </div>
+  <div class="row noprint"><a class="btn" href="contact.html">Get in touch</a><a class="btn line" href="equipe.html">Meet the team</a></div>
+</section>
+
+</div></main>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a data-demo href="http://localhost:5178/">Demo</a></span>
+</div></footer>
+<script src="config.js"></script>
+<script>
+{
+  // Contact line of the printed one-pager: the address from config.js, else the site's contact page.
+  const cfg = window.STOCHASTIQ || {};
+  const site = cfg.local ? "" : `${location.origin}/contact.html`;
+  document.getElementById("print-contact").textContent = cfg.contactEmail ? `Contact: ${cfg.contactEmail}` : site ? `Contact: ${site}` : "";
+}
+</script>
+</body>
+</html>

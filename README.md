@@ -72,20 +72,22 @@ L'application web est servie sur http://localhost:5173 et l'API sur http://local
 docker compose exec api python /app/scripts/seed_demo.py
 ```
 
+Mise en ligne sur un domaine, en HTTPS (site, démo et API) : voir [deploy/DEPLOY.md](deploy/DEPLOY.md).
+
 ## Démonstration en mode local
 
-En mode local, `scripts/seed_demo.py` ajoute au projet unique deux runs de diagnostic, deux problèmes, un ansatz personnalisé, un entraînement et une recommandation, sans créer de compte. L'option `--team` crée la démonstration du mode équipe décrite ci-dessous (à consulter avec `LOCAL_MODE=false`).
+En mode local, `scripts/seed_demo.py` ajoute au projet unique deux runs de diagnostic, trois problèmes (dont l'étude de cas du site, « Case study: asset returns, log-normal (6 variables) », que l'accueil de l'application propose en visite guidée), un ansatz personnalisé, deux entraînements et deux recommandations, sans créer de compte. L'option `--team` crée la démonstration du mode équipe décrite ci-dessous (à consulter avec `LOCAL_MODE=false`).
 
 ## Comptes de démonstration (mode équipe)
 
-`scripts/seed_demo.py` crée le projet « Démo universitaire », 4 runs de diagnostic réels de petite taille, des commentaires, deux circuits épinglés, une machine sans clé, un problème de référence (gaussienne, 4 qubits), un problème importé en CSV, un ansatz personnalisé, un entraînement évalué sous bruit et une recommandation. Il crée aussi 4 comptes fictifs, tous avec le mot de passe `demo-stochastiq-2026` (affiché dans la sortie du script) :
+`scripts/seed_demo.py` crée le projet « University demo », 4 runs de diagnostic réels de petite taille, des commentaires, deux circuits épinglés, une machine sans clé, un problème de référence (gaussienne, 4 qubits), un problème importé en CSV, un ansatz personnalisé, un entraînement évalué sous bruit et une recommandation. Il crée aussi 4 comptes fictifs, tous avec le mot de passe `demo-stochastiq-2026` (affiché dans la sortie du script) :
 
 | Compte | E-mail | Rôle | Titre |
 |---|---|---|---|
-| [Membre 1] | membre1@example.test | Propriétaire | CEO |
-| [Membre 2] | membre2@example.test | Gestionnaire des machines | CTO |
-| [Membre 3] | membre3@example.test | Éditeur | Chercheur |
-| [Membre 4] | membre4@example.test | Lecteur | Stagiaire |
+| [Member 1] | membre1@example.test | Propriétaire | CEO |
+| [Member 2] | membre2@example.test | Gestionnaire des machines | CTO |
+| [Member 3] | membre3@example.test | Éditeur | Researcher |
+| [Member 4] | membre4@example.test | Lecteur | Intern |
 
 ## Tests
 

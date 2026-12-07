@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StochastiQ Blog</title>
+<title>StochastiQ Blog: notes from Shanghai</title>
+<meta name="description" content="What founders, investors and industry teams at S-Tron, GREENEXT and Hongqiao Tech Week in Shanghai told the StochastiQ team about quantum computing.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="StochastiQ Blog: notes from Shanghai">
+<meta property="og:description" content="What founders, investors and industry teams at S-Tron, GREENEXT and Hongqiao Tech Week in Shanghai told the StochastiQ team about quantum computing.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
 .posts{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:32px}
@@ -21,10 +32,13 @@ article.full aside{position:sticky;top:96px;align-self:start;display:grid;gap:12
 <nav class="top" aria-label="Main navigation"><div class="wrap">
   <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
   <a class="l" href="index.html">Home</a>
+  <a class="l" href="validation.html">Validation</a>
+  <a class="l" href="case-study.html">Case study</a>
+  <a class="l" href="investors.html">Investors</a>
   <a class="l" href="blog.html" aria-current="page">Blog</a>
   <a class="l" href="equipe.html">Team</a>
-  <a class="btn sm line" href="index.html#conseiller">Talk to the advisor</a>
-  <a class="btn sm cta" href="http://localhost:5178/">Get in touch</a>
+  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
 </div></nav>
 
 <header class="band"><div class="wrap">
@@ -36,42 +50,23 @@ article.full aside{position:sticky;top:96px;align-self:start;display:grid;gap:12
 <main class="band" style="padding-top:0"><div class="wrap grid" style="gap:clamp(40px,6vw,80px)">
 
 <article class="full" id="hongqiao-tech-week">
-  <aside><span class="tag">Product</span><span class="small soft">Hongqiao Tech Week · Shanghai</span><span class="small dim">2 min read</span></aside>
+  <aside><span class="tag">Product</span><span class="small soft">Hongqiao Tech Week · Shanghai</span><span class="small soft">20–22 November 2026 · National Exhibition and Convention Center</span><span class="small dim">2 min read</span><a class="small amber" href="https://en.prnasia.com/releases/global/inaugural-hongqiao-tech-week-set-to-launch-november-2026-where-global-tech-ambition-meets-chinese-scale-536835.shtml" rel="noopener">About the event ↗</a></aside>
   <div class="prose">
     <h2>From Hongqiao Tech Week to smarter quantum R&amp;D</h2>
     <p style="margin-top:18px" class="lead">At StochastiQ, we are building a pre-execution diagnostic and recommendation engine for generative quantum circuits, helping R&amp;D teams predict circuit quality, compare backends, and run classical baselines before spending costly QPU time.</p>
     <h3>Who we met</h3>
     <p>This weekend at Hongqiao Tech Week in Shanghai, our team met with cloud infrastructure leaders like PPIO, enterprise IT providers such as Wezure, and hardware innovators including SiRREM.</p>
     <h3>What it changed in our roadmap</h3>
-    <p>Those conversations sharpened our roadmap: enterprise teams want strict data confidentiality, confirming our zero-client-data architecture and on-premise deployment option, and clear ROI before committing R&amp;D budgets.</p>
+    <p>Those conversations sharpened our roadmap. Enterprise teams want strict data confidentiality: that confirms our choice of an engine that can run entirely on one machine, so client data never has to leave it, and it puts an on-premise deployment on our roadmap. They also want a clear ROI before committing R&amp;D budgets, which is exactly the question our verdict answers.</p>
     <h3>What's next</h3>
-    <p>We are scaling our multi-backend benchmark database across IBM and Origin Quantum hardware and launching turnkey Go/No-Go pilot studies with early enterprise partners.</p>
-    <p><strong>Building in quantum or high-performance computing?</strong> <a class="amber" href="http://localhost:5178/">Let's connect.</a></p>
+    <p>Next on our roadmap: extending the benchmark database, today built on simulated machine profiles, with runs on real hardware (IBM and Origin Quantum machines are among the platforms we are looking at), and offering turnkey Go/No-Go pilot studies to the first enterprise teams who want one.</p>
+    <p><strong>Building in quantum or high-performance computing?</strong> <a class="amber" href="contact.html">Let's connect.</a></p>
     <p class="hashtags"><span>#QuantumComputing</span><span>#DeepTech</span><span>#GenerativeAI</span><span>#Startup</span><span>#ShanghaiTech</span><span>#StochastiQ</span></p>
   </div>
 </article>
 
-<article class="full" id="s-tron">
-  <aside><span class="tag">Event</span><span class="small soft">S-Tron · Shanghai</span><span class="small dim">5 min read</span></aside>
-  <div class="prose">
-    <h2>S-Tron Shanghai: two days that reshaped how we think about QReady</h2>
-    <p style="margin-top:18px" class="lead">We arrived at S-Tron with a pretty specific lens: we're building QReady, a startup helping companies prepare for the shift to quantum AI, and we weren't sure how relevant that angle would even feel in a room dominated by classic AI talk. Two days later, we left with a much clearer picture of where we fit, and honestly, a lot more excitement about it.</p>
-    <h3>An event built for international attendees</h3>
-    <p>The first thing that struck us was how seamless the event was for non-Chinese speakers. Every conference had instant subtitles running live, which meant we could actually follow deep technical talks in real time instead of catching fragments and guessing the rest. That single detail changed how much we got out of the content. Add in the concerts at the opening, closing, and even during lunch, and there was genuinely never a dead moment. It's rare for a business event to also feel like something you can dance and enjoy music at.</p>
-    <h3>Quantum, unprompted</h3>
-    <p>On the tech side, AI was everywhere, exactly like everyone told us it would be. But what surprised us was how many founders and investors brought up quantum computing unprompted, usually framed as "the next wave after AI," and a few even talked about the two converging. Nobody in the room was building quantum hardware, but several people immediately understood why a startup like QReady matters: the moment quantum starts boosting AI capabilities, companies that haven't prepared their infrastructure, data, or security will get left behind fast. Having conversations where we didn't have to justify why quantum AI readiness is a real problem, where people just nodded and said "yeah, that's coming," was a genuine confidence boost for us as a team.</p>
-    <h3>Three audiences, three pitches</h3>
-    <p>From an organizational standpoint, S-Tron did something smart: it mixed students, first-time founders, and investors in the same physical space. For QReady specifically, this mattered a lot, because quantum AI is still a concept most people haven't fully processed yet. Talking to people at every stage helped us figure out how to explain it clearly, depending on who we're talking to. Pitching to a technical founder versus an investor versus a student are three completely different conversations, and we got to practice all three in one weekend.</p>
-    <h3>Learning to network</h3>
-    <p>Networking wasn't something we felt naturally good at going in. But the culture at S-Tron made it easy to ease into it. WeChat exchanges happened constantly and casually, no awkwardness around asking for contact info, no long buildup needed. By the second day, we were approaching people directly, explaining QReady in a few sentences, and asking pointed questions instead of just listening. That shift, from passive observer to someone actively building relationships, was probably the single biggest personal growth moment of the trip.</p>
-    <h3>Being early is the point</h3>
-    <p>The overall innovation scene in Shanghai felt fast in a way that's hard to describe until you're in it. People aren't waiting around for the "right moment" to start something, they're building, testing, and adjusting in real time. It made us reflect on QReady's own timeline. Quantum AI might feel early to some outsiders, but sitting in that room, surrounded by people moving quickly on ideas that felt speculative just a year or two ago, it became obvious that being early is exactly the point. The startups that will matter in the quantum AI transition are the ones building the groundwork now, before it's an obvious problem everyone is racing to solve.</p>
-    <p>We came into S-Tron unsure how a quantum AI startup would land in a room already saturated with AI talk. We left with validation, new connections, and a much sharper sense of how to talk about what QReady is actually trying to solve.</p>
-  </div>
-</article>
-
 <article class="full" id="greenext">
-  <aside><span class="tag">Event</span><span class="small soft">GREENEXT · Shanghai</span><span class="small dim">4 min read</span></aside>
+  <aside><span class="tag">Event</span><span class="small soft">GREENEXT · Shanghai</span><span class="small soft">29–30 October 2026 · Shanghai Exhibition Center</span><span class="small dim">4 min read</span><a class="small amber" href="https://www.bagevent.com/event/9242872" rel="noopener">About the event ↗</a></aside>
   <div class="prose">
     <h2>GREENEXT Shanghai: shifting our perspective on quantum AI readiness</h2>
     <p style="margin-top:18px" class="lead">When we arrived at GREENEXT, we were eager to see how our team could connect with the sustainability ecosystem. At first glance, a conference centered around sustainable materials and eco-friendly supply chains seemed far removed from advanced algorithms and high-performance computing. However, spending the day on-site completely reframed how we view the industrial demand for computational speed.</p>
@@ -90,6 +85,25 @@ article.full aside{position:sticky;top:96px;align-self:start;display:grid;gap:12
   </div>
 </article>
 
+<article class="full" id="s-tron">
+  <aside><span class="tag">Event</span><span class="small soft">S-Tron · Shanghai</span><span class="small soft">22–23 September 2026 · Xuhui district</span><span class="small dim">5 min read</span><a class="small amber" href="https://m.163.com/dy/article/L808BN3D05118DFD.html" rel="noopener">About the event ↗</a></aside>
+  <div class="prose">
+    <h2>S-Tron Shanghai: two days that reshaped how we think about StochastiQ</h2>
+    <p style="margin-top:18px" class="lead">We arrived at S-Tron with a pretty specific lens: we're building StochastiQ, a startup helping companies prepare for the shift to quantum AI by telling them when quantum is worth it for their data, and when it is not, and we weren't sure how relevant that angle would even feel in a room dominated by classic AI talk. Two days later, we left with a much clearer picture of where we fit, and honestly, a lot more excitement about it.</p>
+    <h3>An event built for international attendees</h3>
+    <p>The first thing that struck us was how seamless the event was for non-Chinese speakers. Every conference had instant subtitles running live, which meant we could actually follow deep technical talks in real time instead of catching fragments and guessing the rest. That single detail changed how much we got out of the content. Add in the concerts at the opening, closing, and even during lunch, and there was genuinely never a dead moment. It's rare for a business event to also feel like something you can dance and enjoy music at.</p>
+    <h3>Quantum, unprompted</h3>
+    <p>On the tech side, AI was everywhere, exactly like everyone told us it would be. But what surprised us was how many founders and investors brought up quantum computing unprompted, usually framed as "the next wave after AI," and a few even talked about the two converging. Nobody in the room was building quantum hardware, but several people immediately understood why a startup like StochastiQ matters: the moment quantum starts boosting AI capabilities, companies that haven't prepared their infrastructure, data, or security will get left behind fast. Having conversations where we didn't have to justify why quantum AI readiness is a real problem, where people just nodded and said "yeah, that's coming," was a genuine confidence boost for us as a team.</p>
+    <h3>Three audiences, three pitches</h3>
+    <p>From an organizational standpoint, S-Tron did something smart: it mixed students, first-time founders, and investors in the same physical space. For StochastiQ specifically, this mattered a lot, because quantum AI is still a concept most people haven't fully processed yet. Talking to people at every stage helped us figure out how to explain it clearly, depending on who we're talking to. Pitching to a technical founder versus an investor versus a student are three completely different conversations, and we got to practice all three in one weekend.</p>
+    <h3>Learning to network</h3>
+    <p>Networking wasn't something we felt naturally good at going in. But the culture at S-Tron made it easy to ease into it. WeChat exchanges happened constantly and casually, no awkwardness around asking for contact info, no long buildup needed. By the second day, we were approaching people directly, explaining StochastiQ in a few sentences, and asking pointed questions instead of just listening. That shift, from passive observer to someone actively building relationships, was probably the single biggest personal growth moment of the trip.</p>
+    <h3>Being early is the point</h3>
+    <p>The overall innovation scene in Shanghai felt fast in a way that's hard to describe until you're in it. People aren't waiting around for the "right moment" to start something, they're building, testing, and adjusting in real time. It made us reflect on StochastiQ's own timeline. Quantum AI might feel early to some outsiders, but sitting in that room, surrounded by people moving quickly on ideas that felt speculative just a year or two ago, it became obvious that being early is exactly the point. The startups that will matter in the quantum AI transition are the ones building the groundwork now, before it's an obvious problem everyone is racing to solve.</p>
+    <p>We came into S-Tron unsure how a quantum AI startup would land in a room already saturated with AI talk. We left with validation, new connections, and a much sharper sense of how to talk about what StochastiQ is actually trying to solve.</p>
+  </div>
+</article>
+
 </div></main>
 
 <section class="band ice"><div class="wrap grid g2" style="align-items:center">
@@ -97,20 +111,21 @@ article.full aside{position:sticky;top:96px;align-self:start;display:grid;gap:12
     <h2>Want to see the product?</h2>
     <p class="lead" style="margin-top:12px">Open the demo, or describe your problem to the advisor and get a verdict in ten seconds.</p>
   </div>
-  <div class="row" style="justify-content:flex-end"><a class="btn" href="http://localhost:5178/">Get in touch</a><a class="btn line" href="index.html#conseiller">Talk to the advisor</a></div>
+  <div class="row" style="justify-content:flex-end"><a class="btn" href="contact.html">Get in touch</a><a class="btn line" data-demo href="http://localhost:5178/">Try the demo</a></div>
 </div></section>
 
 <footer><div class="wrap">
-  <span>StochastiQ, a prototype born from a university project.</span>
-  <span><a href="index.html">Home</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Team</a> · <a href="http://localhost:5178/">Demo</a></span>
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a data-demo href="http://localhost:5178/">Demo</a></span>
 </div></footer>
+<script src="config.js"></script>
 
 <script>
 {
   const posts = [
-    { id: "hongqiao-tech-week", tag: "Product", where: "Hongqiao Tech Week", title: "From Hongqiao Tech Week to smarter quantum R&D", text: "Meeting PPIO, Wezure and SiRREM: enterprise teams want strict data confidentiality and a clear ROI. Next up: a multi-backend benchmark database and Go/No-Go pilot studies.", art: "network" },
-    { id: "s-tron", tag: "Event", where: "S-Tron", title: "S-Tron Shanghai: two days that reshaped how we think about QReady", text: "Live subtitles, concerts at lunch, and founders bringing up quantum unprompted. What we learned about pitching quantum AI readiness to three very different audiences.", art: "wave" },
-    { id: "greenext", tag: "Event", where: "GREENEXT", title: "GREENEXT Shanghai: shifting our perspective on quantum AI readiness", text: "A sustainability conference showed us that green industry is, at heart, a multi-variable optimization problem, plus two suggestions for the organizers.", art: "chain" },
+    { id: "hongqiao-tech-week", tag: "Product", where: "Hongqiao Tech Week", when: "Nov 2026", title: "From Hongqiao Tech Week to smarter quantum R&D", text: "Meeting PPIO, Wezure and SiRREM: enterprise teams want strict data confidentiality and a clear ROI. On our roadmap: real-hardware benchmarks and Go/No-Go pilot studies.", art: "network" },
+    { id: "greenext", tag: "Event", where: "GREENEXT", when: "Oct 2026", title: "GREENEXT Shanghai: shifting our perspective on quantum AI readiness", text: "A sustainability conference showed us that green industry is, at heart, a multi-variable optimization problem, plus two suggestions for the organizers.", art: "chain" },
+    { id: "s-tron", tag: "Event", where: "S-Tron", when: "Sep 2026", title: "S-Tron Shanghai: two days that reshaped how we think about StochastiQ", text: "Live subtitles, concerts at lunch, and founders bringing up quantum unprompted. What we learned about pitching quantum AI readiness to three very different audiences.", art: "wave" },
   ];
   const ink = "#e5e7eb", amber = "#f59e0b";
   const art = {
@@ -122,7 +137,7 @@ article.full aside{position:sticky;top:96px;align-self:start;display:grid;gap:12
     wave: () => Array.from({ length: 24 }, (_, i) => { const h = 12 + Math.abs(Math.sin(i * 0.7) * 34) + (i % 3) * 6; return `<rect x="${30 + i * 10.5}" y="${70 - h / 2}" width="6" height="${h}" rx="3" fill="${i === 13 ? amber : ink}" opacity="${i === 13 ? 1 : 0.7}"/>`; }).join(""),
     chain: () => [40, 100, 160, 220].map((x, i) => `<rect x="${x}" y="52" width="42" height="36" rx="10" fill="none" stroke="${i === 3 ? amber : ink}" stroke-width="2"/>${i < 3 ? `<path d="M${x + 46} 70h10" stroke="${ink}" stroke-width="2"/>` : ""}`).join("") + `<path d="M241 112c-30 18-170 18-200 0" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="4 5"/><path d="M41 112l8-6M41 112l9 3" stroke="${amber}" stroke-width="2" stroke-linecap="round"/>`,
   };
-  document.getElementById("posts").innerHTML = posts.map((p) => `<a class="post card" href="#${p.id}"><svg viewBox="0 0 300 140" aria-hidden="true">${art[p.art]()}</svg><div class="meta"><span class="tag">${p.tag}</span><span>${p.where} · Shanghai</span></div><h3>${p.title}</h3><p class="soft">${p.text}</p></a>`).join("");
+  document.getElementById("posts").innerHTML = posts.map((p) => `<a class="post card" href="#${p.id}"><svg viewBox="0 0 300 140" aria-hidden="true">${art[p.art]()}</svg><div class="meta"><span class="tag">${p.tag}</span><span>${p.where} · Shanghai · ${p.when}</span></div><h3>${p.title}</h3><p class="soft">${p.text}</p></a>`).join("");
 }
 </script>
 </body>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact StochastiQ</title>
+<meta name="description" content="Get in touch with the StochastiQ team: pilot studies, investment, hardware benchmarks or research collaborations.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="Contact StochastiQ">
+<meta property="og:description" content="Get in touch with the StochastiQ team: pilot studies, investment, hardware benchmarks or research collaborations.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:start}
+form.mail{display:grid;gap:18px}
+form.mail label{display:grid;gap:8px;font-weight:600;font-size:15px}
+form.mail input,form.mail select,form.mail textarea{font:16px var(--sans);color:#fff;background:#000;border:1px solid #374151;border-radius:14px;padding:12px 14px;min-height:48px}
+form.mail textarea{min-height:160px;resize:vertical}
+form.mail input:focus-visible,form.mail select:focus-visible,form.mail textarea:focus-visible{outline:3px solid var(--amber2);outline-offset:2px}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.pending{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.1);border-radius:16px;padding:14px 16px;color:#fde68a}
+.side{display:grid;gap:16px}
+@media(max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
+  <a class="l" href="index.html">Home</a>
+  <a class="l" href="validation.html">Validation</a>
+  <a class="l" href="case-study.html">Case study</a>
+  <a class="l" href="investors.html">Investors</a>
+  <a class="l" href="blog.html">Blog</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="btn sm cta" href="contact.html" aria-current="page">Get in touch</a>
+</div></nav>
+
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <h1>Get in touch</h1>
+  <p class="lead" style="margin-top:14px">A pilot study on your data, an investment conversation, a benchmark campaign on your machine or a research collaboration: tell us in a few lines, we answer personally.</p>
+</div></header>
+
+<main class="band"><div class="wrap contact">
+  <form class="mail" id="contact-form" aria-describedby="contact-help">
+    <div class="pending" id="contact-pending" hidden>Our contact address is being set up: the form will be active very soon. Meanwhile, you can <a class="amber" data-demo href="http://localhost:5178/">try the demo</a> or read the <a class="amber" href="investors.html">investor page</a>.</div>
+    <div class="two">
+      <label>Name<input name="name" autocomplete="name" required></label>
+      <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+    </div>
+    <div class="two">
+      <label>Organisation<input name="org" autocomplete="organization"></label>
+      <label>You are interested in
+        <select name="topic">
+          <option>A Go/No-Go pilot study on our data</option>
+          <option>Investing in StochastiQ</option>
+          <option>Benchmarking our quantum hardware</option>
+          <option>A research collaboration</option>
+          <option>Something else</option>
+        </select>
+      </label>
+    </div>
+    <label>Message<textarea name="message" required placeholder="What you model, how many variables, what you would like to know…"></textarea></label>
+    <div class="row"><button class="btn" type="submit" id="contact-send">Write to us</button></div>
+    <p class="small dim" id="contact-help">The button opens your own email app with the message ready to send: this site stores nothing. See <a href="legal.html#privacy">privacy</a>.</p>
+  </form>
+
+  <aside class="side">
+    <a class="card" data-demo href="http://localhost:5178/"><span class="tag">Demo</span><h3>Try the product</h3><p class="soft">An example project is ready: a skewed distribution of returns on 6 variables, its recommendation and a real training run.</p></a>
+    <a class="card" href="investors.html"><span class="tag ghost">Investors</span><h3>The one-pager</h3><p class="soft">Problem, solution, proof, roadmap and team on one printable page.</p></a>
+    <a class="card" href="index.html#conseiller"><span class="tag ghost">Advisor</span><h3>A first verdict in seconds</h3><p class="soft">Describe your problem in plain English and get a recommendation from the real engine.</p></a>
+  </aside>
+</div></main>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a data-demo href="http://localhost:5178/">Demo</a></span>
+</div></footer>
+<script src="config.js"></script>
+<script>
+{
+  const email = (window.STOCHASTIQ && window.STOCHASTIQ.contactEmail) || "";
+  const form = document.getElementById("contact-form");
+  if (!email) {
+    document.getElementById("contact-pending").hidden = false;
+    document.getElementById("contact-send").disabled = true;
+    document.getElementById("contact-send").style.opacity = ".5";
+  }
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!email) return;
+    const f = new FormData(form);
+    const subject = `${f.get("topic")}: ${f.get("name")}${f.get("org") ? ` (${f.get("org")})` : ""}`;
+    const body = `${f.get("message")}\n\n${f.get("name")}${f.get("org") ? `, ${f.get("org")}` : ""}\n${f.get("email")}`;
+    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+}
+</script>
+</body>
+</html>

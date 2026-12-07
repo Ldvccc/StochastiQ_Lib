@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study: quantum or classical for skewed asset returns?</title>
+<meta name="description" content="A worked example with real StochastiQ outputs: a skewed distribution of returns on 6 qubits, the recommendation in seconds, a training run that confirms it, and the hardware bill it avoids.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="Case study: quantum or classical for skewed asset returns?">
+<meta property="og:description" content="A worked example with real StochastiQ outputs: a skewed distribution of returns on 6 qubits, the recommendation in seconds, a training run that confirms it, and the hardware bill it avoids.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.steps2{display:grid;gap:clamp(40px,6vw,72px)}
+.stepc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.num{font:700 13px var(--mono);color:var(--amber2)}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:12px var(--mono);fill:var(--soft);stroke:none}
+.chart .g{stroke:#1f2937}
+.chart .tg{fill:#4b5563}
+.chart .qc{fill:none;stroke:#d28e05;stroke-width:2.5;stroke-linejoin:round}
+.chart .cl{fill:none;stroke:#338ced;stroke-width:2;stroke-linejoin:round;stroke-dasharray:6 4}
+.chart .hit{fill:transparent}
+.chart .hit:hover{fill:rgba(255,255,255,.06)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--soft);margin:0 0 12px}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:8px;vertical-align:middle}
+.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.fact{border:1px solid var(--line);border-radius:18px;padding:16px}
+.fact b{display:block;font-size:28px;font-weight:900;letter-spacing:-.02em}
+.fact span{color:var(--soft);font-size:14px}
+.verdict{border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.1);border-radius:18px;padding:18px 20px}
+.verdict strong{display:block;font-size:20px;margin-bottom:6px}
+@media(max-width:900px){.stepc{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
+  <a class="l" href="index.html">Home</a>
+  <a class="l" href="validation.html">Validation</a>
+  <a class="l" href="case-study.html" aria-current="page">Case study</a>
+  <a class="l" href="investors.html">Investors</a>
+  <a class="l" href="blog.html">Blog</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <span class="tag">Case study · real outputs</span>
+  <h1 style="margin-top:18px;max-width:18ch">Skewed asset returns: quantum or classical?</h1>
+  <p class="lead" style="margin-top:18px">A quantitative team models a skewed quantity, such as asset returns or claim sizes, discretised on 64 levels, that is 6 qubits. Should it train a quantum generative model (QCBM)? On which machine? Or stay classical? Every number below comes from the StochastiQ engine and its API.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap steps2">
+
+<section class="stepc" aria-labelledby="s1">
+  <div class="prose">
+    <span class="num">STEP 1 · THE DATA</span>
+    <h2 id="s1" style="font-size:clamp(28px,3.6vw,44px);margin:10px 0 16px">A long right tail</h2>
+    <p>The target is a log-normal distribution from our library: a sharp peak at low levels and a long tail of rare, large values. The engine first describes it with a few features, the same ones it uses to compare problems.</p>
+    <div class="facts">
+      <div class="fact"><b>0.81</b><span>normalised entropy</span></div>
+      <div class="fact"><b>6.3%</b><span>largest probability</span></div>
+      <div class="fact"><b>100%</b><span>of the 64 levels used</span></div>
+    </div>
+    <p class="note small" style="margin-top:18px">A reference distribution, not client data. Its family is in the benchmark database (nearest neighbour at distance 0.00): a favourable case. On your own data, the engine shows a wider uncertainty, or refuses to answer.</p>
+  </div>
+  <figure class="term" style="margin:0;padding:18px">
+    <div class="legend" aria-hidden="true"><span><i style="background:#4b5563"></i>Target</span><span><i style="background:#d28e05"></i>Trained QCBM (step 3)</span><span><i style="background:#338ced"></i>Chow-Liu tree, best classical</span></div>
+    <svg viewBox="0 0 680 300" class="chart" role="img" aria-labelledby="dist-title dist-desc">
+<title id="dist-title">Target distribution and the two learned models</title>
+<desc id="dist-desc">64 levels. The trained QCBM follows the skewed peak closely (TVD 0.0233); the Chow-Liu tree misses it (TVD 0.1264).</desc>
+<line x1="48" x2="666" y1="260.0" y2="260.0" class="g"/><text x="40" y="264.0" text-anchor="end">0%</text><line x1="48" x2="666" y1="198.8" y2="198.8" class="g"/><text x="40" y="202.8" text-anchor="end">2%</text><line x1="48" x2="666" y1="137.6" y2="137.6" class="g"/><text x="40" y="141.6" text-anchor="end">4%</text><line x1="48" x2="666" y1="76.5" y2="76.5" class="g"/><text x="40" y="80.5" text-anchor="end">6%</text><rect x="49.4" y="260.0" width="7.0" height="0.0" rx="1.5" class="tg"/><rect x="59.0" y="259.9" width="7.0" height="0.1" rx="1.5" class="tg"/><rect x="68.7" y="257.7" width="7.0" height="2.3" rx="1.5" class="tg"/><rect x="78.3" y="246.6" width="7.0" height="13.4" rx="1.5" class="tg"/><rect x="88.0" y="222.3" width="7.0" height="37.7" rx="1.5" class="tg"/><rect x="97.6" y="188.1" width="7.0" height="71.9" rx="1.5" class="tg"/><rect x="107.3" y="151.1" width="7.0" height="108.9" rx="1.5" class="tg"/><rect x="116.9" y="117.8" width="7.0" height="142.2" rx="1.5" class="tg"/><rect x="126.6" y="92.2" width="7.0" height="167.8" rx="1.5" class="tg"/><rect x="136.3" y="75.4" width="7.0" height="184.6" rx="1.5" class="tg"/><rect x="145.9" y="67.3" width="7.0" height="192.7" rx="1.5" class="tg"/><rect x="155.6" y="66.5" width="7.0" height="193.5" rx="1.5" class="tg"/><rect x="165.2" y="71.3" width="7.0" height="188.7" rx="1.5" class="tg"/><rect x="174.9" y="80.1" width="7.0" height="179.9" rx="1.5" class="tg"/><rect x="184.5" y="91.5" width="7.0" height="168.5" rx="1.5" class="tg"/><rect x="194.2" y="104.4" width="7.0" height="155.6" rx="1.5" class="tg"/><rect x="203.9" y="117.9" width="7.0" height="142.1" rx="1.5" class="tg"/><rect x="213.5" y="131.4" width="7.0" height="128.6" rx="1.5" class="tg"/><rect x="223.2" y="144.5" width="7.0" height="115.5" rx="1.5" class="tg"/><rect x="232.8" y="156.8" width="7.0" height="103.2" rx="1.5" class="tg"/><rect x="242.5" y="168.2" width="7.0" height="91.8" rx="1.5" class="tg"/><rect x="252.1" y="178.7" width="7.0" height="81.3" rx="1.5" class="tg"/><rect x="261.8" y="188.1" width="7.0" height="71.9" rx="1.5" class="tg"/><rect x="271.4" y="196.7" width="7.0" height="63.3" rx="1.5" class="tg"/><rect x="281.1" y="204.3" width="7.0" height="55.7" rx="1.5" class="tg"/><rect x="290.8" y="211.1" width="7.0" height="48.9" rx="1.5" class="tg"/><rect x="300.4" y="217.1" width="7.0" height="42.9" rx="1.5" class="tg"/><rect x="310.1" y="222.3" width="7.0" height="37.7" rx="1.5" class="tg"/><rect x="319.7" y="227.0" width="7.0" height="33.0" rx="1.5" class="tg"/><rect x="329.4" y="231.1" width="7.0" height="28.9" rx="1.5" class="tg"/><rect x="339.0" y="234.7" width="7.0" height="25.3" rx="1.5" class="tg"/><rect x="348.7" y="237.8" width="7.0" height="22.2" rx="1.5" class="tg"/><rect x="358.4" y="240.5" width="7.0" height="19.5" rx="1.5" class="tg"/><rect x="368.0" y="243.0" width="7.0" height="17.0" rx="1.5" class="tg"/><rect x="377.7" y="245.0" width="7.0" height="15.0" rx="1.5" class="tg"/><rect x="387.3" y="246.9" width="7.0" height="13.1" rx="1.5" class="tg"/><rect x="397.0" y="248.5" width="7.0" height="11.5" rx="1.5" class="tg"/><rect x="406.6" y="249.9" width="7.0" height="10.1" rx="1.5" class="tg"/><rect x="416.3" y="251.1" width="7.0" height="8.9" rx="1.5" class="tg"/><rect x="425.9" y="252.2" width="7.0" height="7.8" rx="1.5" class="tg"/><rect x="435.6" y="253.1" width="7.0" height="6.9" rx="1.5" class="tg"/><rect x="445.3" y="253.9" width="7.0" height="6.1" rx="1.5" class="tg"/><rect x="454.9" y="254.7" width="7.0" height="5.3" rx="1.5" class="tg"/><rect x="464.6" y="255.3" width="7.0" height="4.7" rx="1.5" class="tg"/><rect x="474.2" y="255.8" width="7.0" height="4.2" rx="1.5" class="tg"/><rect x="483.9" y="256.3" width="7.0" height="3.7" rx="1.5" class="tg"/><rect x="493.5" y="256.8" width="7.0" height="3.2" rx="1.5" class="tg"/><rect x="503.2" y="257.1" width="7.0" height="2.9" rx="1.5" class="tg"/><rect x="512.9" y="257.5" width="7.0" height="2.5" rx="1.5" class="tg"/><rect x="522.5" y="257.8" width="7.0" height="2.2" rx="1.5" class="tg"/><rect x="532.2" y="258.0" width="7.0" height="2.0" rx="1.5" class="tg"/><rect x="541.8" y="258.2" width="7.0" height="1.8" rx="1.5" class="tg"/><rect x="551.5" y="258.4" width="7.0" height="1.6" rx="1.5" class="tg"/><rect x="561.1" y="258.6" width="7.0" height="1.4" rx="1.5" class="tg"/><rect x="570.8" y="258.7" width="7.0" height="1.3" rx="1.5" class="tg"/><rect x="580.4" y="258.9" width="7.0" height="1.1" rx="1.5" class="tg"/><rect x="590.1" y="259.0" width="7.0" height="1.0" rx="1.5" class="tg"/><rect x="599.8" y="259.1" width="7.0" height="0.9" rx="1.5" class="tg"/><rect x="609.4" y="259.2" width="7.0" height="0.8" rx="1.5" class="tg"/><rect x="619.1" y="259.3" width="7.0" height="0.7" rx="1.5" class="tg"/><rect x="628.7" y="259.4" width="7.0" height="0.6" rx="1.5" class="tg"/><rect x="638.4" y="259.4" width="7.0" height="0.6" rx="1.5" class="tg"/><rect x="648.0" y="259.5" width="7.0" height="0.5" rx="1.5" class="tg"/><rect x="657.7" y="259.5" width="7.0" height="0.5" rx="1.5" class="tg"/><polyline class="cl" points="52.8,217.5 62.5,214.5 72.1,211.5 81.8,208.1 91.5,204.1 101.1,200.3 110.8,196.2 120.4,191.8 130.1,120.2 139.7,110.5 149.4,100.5 159.0,89.4 168.7,76.4 178.4,63.6 188.0,50.5 197.7,35.9 207.3,125.2 217.0,140.1 226.6,153.5 236.3,165.3 246.0,176.5 255.6,185.8 265.3,194.0 274.9,201.4 284.6,206.5 294.2,212.4 303.9,217.8 313.5,222.4 323.2,226.9 332.9,230.5 342.5,233.8 352.2,236.7 361.8,255.8 371.5,255.5 381.1,255.2 390.8,254.8 400.5,254.5 410.1,254.1 419.8,253.7 429.4,253.2 439.1,256.6 448.7,256.3 458.4,256.1 468.0,255.8 477.7,255.5 487.4,255.2 497.0,254.9 506.7,254.5 516.3,246.6 526.0,248.1 535.6,249.4 545.3,250.6 555.0,251.7 564.6,252.6 574.3,253.5 583.9,254.2 593.6,258.7 603.2,258.8 612.9,259.0 622.5,259.1 632.2,259.2 641.9,259.3 651.5,259.4 661.2,259.4"/><polyline class="qc" points="52.8,259.8 62.5,259.5 72.1,255.3 81.8,248.2 91.5,216.7 101.1,191.6 110.8,135.6 120.4,136.0 130.1,84.0 139.7,78.3 149.4,63.6 159.0,76.2 168.7,76.0 178.4,85.2 188.0,90.0 197.7,98.8 207.3,112.9 217.0,138.3 226.6,148.6 236.3,158.1 246.0,167.3 255.6,176.3 265.3,190.1 274.9,192.9 284.6,203.1 294.2,209.1 303.9,216.9 313.5,220.3 323.2,228.0 332.9,232.2 342.5,236.5 352.2,239.4 361.8,242.9 371.5,242.0 381.1,243.5 390.8,248.2 400.5,248.7 410.1,249.6 419.8,250.5 429.4,252.1 439.1,253.2 448.7,254.2 458.4,254.1 468.0,254.9 477.7,256.5 487.4,256.9 497.0,256.5 506.7,257.3 516.3,256.8 526.0,257.4 535.6,258.3 545.3,257.9 555.0,258.2 564.6,258.5 574.3,257.9 583.9,258.2 593.6,258.8 603.2,258.5 612.9,259.1 622.5,259.3 632.2,259.2 641.9,258.7 651.5,259.2 661.2,259.0"/><text x="52.8" y="278" text-anchor="middle">0</text><text x="207.3" y="278" text-anchor="middle">16</text><text x="361.8" y="278" text-anchor="middle">32</text><text x="516.3" y="278" text-anchor="middle">48</text><text x="661.2" y="278" text-anchor="middle">63</text>
+<text x="357.0" y="296" text-anchor="middle">Discretised level (0 to 63), 6 qubits</text><rect x="48.0" y="18" width="9.7" height="242" class="hit"><title>Level 0: target 0.00%, QCBM 0.01%, Chow-Liu 1.39%</title></rect><rect x="57.7" y="18" width="9.7" height="242" class="hit"><title>Level 1: target 0.00%, QCBM 0.01%, Chow-Liu 1.49%</title></rect><rect x="67.3" y="18" width="9.7" height="242" class="hit"><title>Level 2: target 0.07%, QCBM 0.15%, Chow-Liu 1.59%</title></rect><rect x="77.0" y="18" width="9.7" height="242" class="hit"><title>Level 3: target 0.44%, QCBM 0.39%, Chow-Liu 1.70%</title></rect><rect x="86.6" y="18" width="9.7" height="242" class="hit"><title>Level 4: target 1.23%, QCBM 1.42%, Chow-Liu 1.83%</title></rect><rect x="96.3" y="18" width="9.7" height="242" class="hit"><title>Level 5: target 2.35%, QCBM 2.24%, Chow-Liu 1.95%</title></rect><rect x="105.9" y="18" width="9.7" height="242" class="hit"><title>Level 6: target 3.56%, QCBM 4.07%, Chow-Liu 2.08%</title></rect><rect x="115.6" y="18" width="9.7" height="242" class="hit"><title>Level 7: target 4.65%, QCBM 4.06%, Chow-Liu 2.23%</title></rect><rect x="125.2" y="18" width="9.7" height="242" class="hit"><title>Level 8: target 5.49%, QCBM 5.75%, Chow-Liu 4.57%</title></rect><rect x="134.9" y="18" width="9.7" height="242" class="hit"><title>Level 9: target 6.03%, QCBM 5.94%, Chow-Liu 4.89%</title></rect><rect x="144.6" y="18" width="9.7" height="242" class="hit"><title>Level 10: target 6.30%, QCBM 6.42%, Chow-Liu 5.21%</title></rect><rect x="154.2" y="18" width="9.7" height="242" class="hit"><title>Level 11: target 6.33%, QCBM 6.01%, Chow-Liu 5.58%</title></rect><rect x="163.9" y="18" width="9.7" height="242" class="hit"><title>Level 12: target 6.17%, QCBM 6.01%, Chow-Liu 6.00%</title></rect><rect x="173.5" y="18" width="9.7" height="242" class="hit"><title>Level 13: target 5.88%, QCBM 5.71%, Chow-Liu 6.42%</title></rect><rect x="183.2" y="18" width="9.7" height="242" class="hit"><title>Level 14: target 5.51%, QCBM 5.56%, Chow-Liu 6.85%</title></rect><rect x="192.8" y="18" width="9.7" height="242" class="hit"><title>Level 15: target 5.09%, QCBM 5.27%, Chow-Liu 7.32%</title></rect><rect x="202.5" y="18" width="9.7" height="242" class="hit"><title>Level 16: target 4.64%, QCBM 4.81%, Chow-Liu 4.41%</title></rect><rect x="212.2" y="18" width="9.7" height="242" class="hit"><title>Level 17: target 4.20%, QCBM 3.98%, Chow-Liu 3.92%</title></rect><rect x="221.8" y="18" width="9.7" height="242" class="hit"><title>Level 18: target 3.78%, QCBM 3.64%, Chow-Liu 3.48%</title></rect><rect x="231.5" y="18" width="9.7" height="242" class="hit"><title>Level 19: target 3.37%, QCBM 3.33%, Chow-Liu 3.09%</title></rect><rect x="241.1" y="18" width="9.7" height="242" class="hit"><title>Level 20: target 3.00%, QCBM 3.03%, Chow-Liu 2.73%</title></rect><rect x="250.8" y="18" width="9.7" height="242" class="hit"><title>Level 21: target 2.66%, QCBM 2.74%, Chow-Liu 2.43%</title></rect><rect x="260.4" y="18" width="9.7" height="242" class="hit"><title>Level 22: target 2.35%, QCBM 2.28%, Chow-Liu 2.16%</title></rect><rect x="270.1" y="18" width="9.7" height="242" class="hit"><title>Level 23: target 2.07%, QCBM 2.19%, Chow-Liu 1.92%</title></rect><rect x="279.8" y="18" width="9.7" height="242" class="hit"><title>Level 24: target 1.82%, QCBM 1.86%, Chow-Liu 1.75%</title></rect><rect x="289.4" y="18" width="9.7" height="242" class="hit"><title>Level 25: target 1.60%, QCBM 1.67%, Chow-Liu 1.55%</title></rect><rect x="299.1" y="18" width="9.7" height="242" class="hit"><title>Level 26: target 1.40%, QCBM 1.41%, Chow-Liu 1.38%</title></rect><rect x="308.7" y="18" width="9.7" height="242" class="hit"><title>Level 27: target 1.23%, QCBM 1.30%, Chow-Liu 1.23%</title></rect><rect x="318.4" y="18" width="9.7" height="242" class="hit"><title>Level 28: target 1.08%, QCBM 1.05%, Chow-Liu 1.08%</title></rect><rect x="328.0" y="18" width="9.7" height="242" class="hit"><title>Level 29: target 0.95%, QCBM 0.91%, Chow-Liu 0.96%</title></rect><rect x="337.7" y="18" width="9.7" height="242" class="hit"><title>Level 30: target 0.83%, QCBM 0.77%, Chow-Liu 0.86%</title></rect><rect x="347.3" y="18" width="9.7" height="242" class="hit"><title>Level 31: target 0.73%, QCBM 0.67%, Chow-Liu 0.76%</title></rect><rect x="357.0" y="18" width="9.7" height="242" class="hit"><title>Level 32: target 0.64%, QCBM 0.56%, Chow-Liu 0.14%</title></rect><rect x="366.7" y="18" width="9.7" height="242" class="hit"><title>Level 33: target 0.56%, QCBM 0.59%, Chow-Liu 0.15%</title></rect><rect x="376.3" y="18" width="9.7" height="242" class="hit"><title>Level 34: target 0.49%, QCBM 0.54%, Chow-Liu 0.16%</title></rect><rect x="386.0" y="18" width="9.7" height="242" class="hit"><title>Level 35: target 0.43%, QCBM 0.39%, Chow-Liu 0.17%</title></rect><rect x="395.6" y="18" width="9.7" height="242" class="hit"><title>Level 36: target 0.38%, QCBM 0.37%, Chow-Liu 0.18%</title></rect><rect x="405.3" y="18" width="9.7" height="242" class="hit"><title>Level 37: target 0.33%, QCBM 0.34%, Chow-Liu 0.19%</title></rect><rect x="414.9" y="18" width="9.7" height="242" class="hit"><title>Level 38: target 0.29%, QCBM 0.31%, Chow-Liu 0.21%</title></rect><rect x="424.6" y="18" width="9.7" height="242" class="hit"><title>Level 39: target 0.26%, QCBM 0.26%, Chow-Liu 0.22%</title></rect><rect x="434.2" y="18" width="9.7" height="242" class="hit"><title>Level 40: target 0.22%, QCBM 0.22%, Chow-Liu 0.11%</title></rect><rect x="443.9" y="18" width="9.7" height="242" class="hit"><title>Level 41: target 0.20%, QCBM 0.19%, Chow-Liu 0.12%</title></rect><rect x="453.6" y="18" width="9.7" height="242" class="hit"><title>Level 42: target 0.17%, QCBM 0.19%, Chow-Liu 0.13%</title></rect><rect x="463.2" y="18" width="9.7" height="242" class="hit"><title>Level 43: target 0.15%, QCBM 0.17%, Chow-Liu 0.14%</title></rect><rect x="472.9" y="18" width="9.7" height="242" class="hit"><title>Level 44: target 0.14%, QCBM 0.11%, Chow-Liu 0.15%</title></rect><rect x="482.5" y="18" width="9.7" height="242" class="hit"><title>Level 45: target 0.12%, QCBM 0.10%, Chow-Liu 0.16%</title></rect><rect x="492.2" y="18" width="9.7" height="242" class="hit"><title>Level 46: target 0.11%, QCBM 0.11%, Chow-Liu 0.17%</title></rect><rect x="501.8" y="18" width="9.7" height="242" class="hit"><title>Level 47: target 0.09%, QCBM 0.09%, Chow-Liu 0.18%</title></rect><rect x="511.5" y="18" width="9.7" height="242" class="hit"><title>Level 48: target 0.08%, QCBM 0.10%, Chow-Liu 0.44%</title></rect><rect x="521.2" y="18" width="9.7" height="242" class="hit"><title>Level 49: target 0.07%, QCBM 0.08%, Chow-Liu 0.39%</title></rect><rect x="530.8" y="18" width="9.7" height="242" class="hit"><title>Level 50: target 0.07%, QCBM 0.06%, Chow-Liu 0.35%</title></rect><rect x="540.5" y="18" width="9.7" height="242" class="hit"><title>Level 51: target 0.06%, QCBM 0.07%, Chow-Liu 0.31%</title></rect><rect x="550.1" y="18" width="9.7" height="242" class="hit"><title>Level 52: target 0.05%, QCBM 0.06%, Chow-Liu 0.27%</title></rect><rect x="559.8" y="18" width="9.7" height="242" class="hit"><title>Level 53: target 0.05%, QCBM 0.05%, Chow-Liu 0.24%</title></rect><rect x="569.4" y="18" width="9.7" height="242" class="hit"><title>Level 54: target 0.04%, QCBM 0.07%, Chow-Liu 0.21%</title></rect><rect x="579.1" y="18" width="9.7" height="242" class="hit"><title>Level 55: target 0.04%, QCBM 0.06%, Chow-Liu 0.19%</title></rect><rect x="588.8" y="18" width="9.7" height="242" class="hit"><title>Level 56: target 0.03%, QCBM 0.04%, Chow-Liu 0.04%</title></rect><rect x="598.4" y="18" width="9.7" height="242" class="hit"><title>Level 57: target 0.03%, QCBM 0.05%, Chow-Liu 0.04%</title></rect><rect x="608.1" y="18" width="9.7" height="242" class="hit"><title>Level 58: target 0.03%, QCBM 0.03%, Chow-Liu 0.03%</title></rect><rect x="617.7" y="18" width="9.7" height="242" class="hit"><title>Level 59: target 0.02%, QCBM 0.02%, Chow-Liu 0.03%</title></rect><rect x="627.4" y="18" width="9.7" height="242" class="hit"><title>Level 60: target 0.02%, QCBM 0.03%, Chow-Liu 0.03%</title></rect><rect x="637.0" y="18" width="9.7" height="242" class="hit"><title>Level 61: target 0.02%, QCBM 0.04%, Chow-Liu 0.02%</title></rect><rect x="646.7" y="18" width="9.7" height="242" class="hit"><title>Level 62: target 0.02%, QCBM 0.03%, Chow-Liu 0.02%</title></rect><rect x="656.3" y="18" width="9.7" height="242" class="hit"><title>Level 63: target 0.01%, QCBM 0.03%, Chow-Liu 0.02%</title></rect></svg>
+  </figure>
+</section>
+
+<section class="stepc" aria-labelledby="s2">
+  <div class="prose">
+    <span class="num">STEP 2 · THE RECOMMENDATION, IN ABOUT 5 SECONDS</span>
+    <h2 id="s2" style="font-size:clamp(28px,3.6vw,44px);margin:10px 0 16px">Simulate, don't buy</h2>
+    <p>StochastiQ looks up the closest problems in its database of 3,024 benchmark training runs (log-normal with 6 qubits (distance 0.00), log-normal with 5 qubits (distance 0.83), two-mode with 6 qubits (distance 0.92), two-mode with 5 qubits (distance 1.10), Ising with 6 qubits (distance 1.18)) and ranks the configurations they favour.</p>
+    <ul>
+      <li><strong>data_reuploading, 4 layers, KL loss, Adam</strong>: predicted TVD 0.0220 ± 0.0046</li>
+      <li>then strongly_entangling, 4 layers: 0.0300 ± 0.0088</li>
+      <li>then all_to_all, 4 layers: 0.0333 ± 0.0122</li>
+    </ul>
+    <p>It also fits the classical baselines on the same data: the Chow-Liu tree reaches TVD 0.1264, independent bits 0.2725.</p>
+  </div>
+  <div class="verdict">
+    <strong>Verdict: QCBM on a simulator</strong>
+    <p>Recommendation: the QCBM on a simulator (TVD 0.0220), 82.6% better than Chow-Liu tree in ideal simulation, above your tolerance of 10.0%.</p>
+    <p class="small dim" style="margin-top:10px">Engine output, word for word (tolerance 10%, balanced priority, no machine selected).</p>
+  </div>
+</section>
+
+<section class="stepc" aria-labelledby="s3">
+  <div class="prose">
+    <span class="num">STEP 3 · CHECKED BY A REAL TRAINING</span>
+    <h2 id="s3" style="font-size:clamp(28px,3.6vw,44px);margin:10px 0 16px">Prediction 0.0220, measured 0.0233</h2>
+    <p>We trained the recommended configuration on the problem: 200 Adam iterations in exact simulation, 12 seconds of computation in our demo environment. The measured TVD falls inside the predicted interval, and the QCBM ends up 5.4 times closer to the target than the best classical method. The chart in step 1 shows it: the amber curve follows the peak, the dashed blue one misses it.</p>
+  </div>
+  <div class="facts">
+    <div class="fact"><b class="amber">0.0233</b><span>TVD, trained QCBM</span></div>
+    <div class="fact"><b>0.1264</b><span>TVD, Chow-Liu tree</span></div>
+    <div class="fact"><b>12 s</b><span>to check the advice</span></div>
+  </div>
+</section>
+
+<section aria-labelledby="s4" style="display:grid;gap:24px">
+  <div class="prose" style="max-width:none">
+    <span class="num">STEP 4 · WHAT ABOUT REAL HARDWARE?</span>
+    <h2 id="s4" style="font-size:clamp(28px,3.6vw,44px);margin:10px 0 16px">The bill the verdict avoids</h2>
+    <p style="max-width:70ch">Asked to compare an IBM Heron-like and an IonQ Aria-like machine, the engine predicts the quality of hardware-compatible circuits under each machine's noise, and the cost of one full training. The best machine result (TVD 0.103) stays far behind the noise-free simulator (0.0220), for €3,949 to €7,850 per training on the IBM Heron-like profile and €296,940 to €587,820 on the IonQ Aria-like one.</p>
+  </div>
+  <div class="table"><table>
+    <thead><tr><th>Configuration</th><th>Machine profile</th><th class="n">Predicted TVD with noise</th><th class="n">Cost per training</th><th class="n">Machine time</th></tr></thead>
+    <tbody><tr><td>brick_wall, 4 layer(s), KL/Adam</td><td>IBM Heron-like</td><td class="n">0.103</td><td class="n">€7,828</td><td class="n">82 min</td></tr><tr><td>hardware_efficient, 3 layer(s), KL/Adam</td><td>IBM Heron-like</td><td class="n">0.128</td><td class="n">€5,902</td><td class="n">61 min</td></tr><tr><td>brick_wall, 3 layer(s), KL/Adam</td><td>IBM Heron-like</td><td class="n">0.154</td><td class="n">€5,887</td><td class="n">61 min</td></tr><tr><td>hardware_efficient, 4 layer(s), KL/Adam</td><td>IBM Heron-like</td><td class="n">0.192</td><td class="n">€7,850</td><td class="n">82 min</td></tr><tr><td>brick_wall, 2 layer(s), KL/Adam</td><td>IBM Heron-like</td><td class="n">0.207</td><td class="n">€3,949</td><td class="n">41 min</td></tr><tr><td>brick_wall, 4 layer(s), KL/Adam</td><td>IonQ Aria-like</td><td class="n">0.103</td><td class="n">€587,820</td><td class="n">1,764 min</td></tr><tr><td>hardware_efficient, 3 layer(s), KL/Adam</td><td>IonQ Aria-like</td><td class="n">0.128</td><td class="n">€442,380</td><td class="n">2,353 min</td></tr><tr><td>brick_wall, 3 layer(s), KL/Adam</td><td>IonQ Aria-like</td><td class="n">0.154</td><td class="n">€442,380</td><td class="n">1,083 min</td></tr><tr><td>hardware_efficient, 4 layer(s), KL/Adam</td><td>IonQ Aria-like</td><td class="n">0.192</td><td class="n">€587,820</td><td class="n">3,733 min</td></tr><tr><td>brick_wall, 2 layer(s), KL/Adam</td><td>IonQ Aria-like</td><td class="n">0.207</td><td class="n">€296,940</td><td class="n">563 min</td></tr></tbody></table></div>
+  <div class="grid g2">
+    <div class="verdict"><strong>Quality first: simulator</strong><p>Recommendation: the QCBM on a simulator. It is 58.8% better than Chow-Liu tree, but the machine "IBM Heron-like" (TVD 0.1026) does not improve on the simulator (TVD 0.0521) by at least 10.0%: at this number of qubits, exact simulation is more faithful and costs no machine time.</p></div>
+    <div class="verdict"><strong>Budget first: classical</strong><p>Recommendation: the classical method (Chow-Liu tree). The best QCBM, even simulated without noise (TVD 0.1851), is 46.4% worse than Chow-Liu tree (TVD 0.1264), below your tolerance of 10.0%: quantum is not worth it here.</p></div>
+  </div>
+  <p class="note small">Machines are simulated from generic spec sheets by one noise model; prices are orders of magnitude, not quotes. That is why the engine prints a comparability warning with every cross-vendor comparison.</p>
+</section>
+
+<section class="term" style="padding:clamp(24px,4vw,44px)" aria-labelledby="take">
+  <h2 id="take" style="font-size:clamp(28px,3.6vw,44px)">The takeaway</h2>
+  <p class="lead" style="margin-top:14px;max-width:none">At 6 variables, a simulated QCBM beats the best classical baseline by 82.6%, and a noisy machine would do worse for thousands to hundreds of thousands of euros per training. StochastiQ gave that answer in about five seconds, before anyone spent a minute of machine time. The question becomes interesting again at larger sizes, which is where our pilot studies start.</p>
+  <div class="row" style="margin-top:24px"><a class="btn" data-demo href="http://localhost:5178/">Open this example in the demo</a><a class="btn line" href="contact.html">Run it on your data</a></div>
+</section>
+
+</div></main>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a data-demo href="http://localhost:5178/">Demo</a></span>
+</div></footer>
+<script src="config.js"></script>
+</body>
+</html>

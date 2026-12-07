@@ -1,0 +1,35 @@
+# Caddy obtient et renouvelle seul les certificats HTTPS (Let's Encrypt) des quatre noms.
+# Prérequis : enregistrements DNS A (et AAAA) de DOMAIN, www, demo et api vers ce serveur, ports 80 et 443 ouverts.
+
+(securite) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	encode zstd gzip
+}
+
+# Site vitrine : fichiers statiques du dossier site/.
+{$DOMAIN} {
+	import securite
+	root * /srv/site
+	file_server
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+# Démo : l'application web (nginx du conteneur web).
+demo.{$DOMAIN} {
+	import securite
+	reverse_proxy web:80
+}
+
+# API : appelée par la démo et par le conseiller du site (CORS réglé dans l'API).
+api.{$DOMAIN} {
+	import securite
+	reverse_proxy api:8000
+}

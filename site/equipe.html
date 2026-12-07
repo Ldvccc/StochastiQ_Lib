@@ -4,11 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StochastiQ Team</title>
+<meta name="description" content="The StochastiQ team: Ivann Vasic, Alissa Chahine, Ludovic Blondeau, Lucas Vigny and Rayssa Ghostine-Abi-Nassif, and the principles written into the product.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="StochastiQ Team">
+<meta property="og:description" content="The StochastiQ team: Ivann Vasic, Alissa Chahine, Ludovic Blondeau, Lucas Vigny and Rayssa Ghostine-Abi-Nassif, and the principles written into the product.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
-.avatar{width:72px;height:72px;border-radius:50%;display:block;margin-bottom:18px}
-.role{display:flex;flex-direction:column;gap:10px}
-.role ul{margin:4px 0 0;padding-left:18px;color:var(--soft)}
+.people{display:grid;gap:clamp(14px,2vw,24px);grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.person{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.person .face{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font:900 30px var(--sans);letter-spacing:-.02em;color:#000;margin-bottom:8px;object-fit:cover}
+.person h3{font-size:clamp(18px,1.6vw,22px)}
+.person .role{color:var(--amber3);font-weight:600;font-size:15px}
+.person a.in{font-size:14px;color:var(--soft)}
 .principle{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start}
 .principle svg{width:44px;height:44px}
 .hero-team{display:grid;gap:28px clamp(24px,4vw,64px);grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
@@ -20,10 +34,13 @@
 <nav class="top" aria-label="Main navigation"><div class="wrap">
   <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
   <a class="l" href="index.html">Home</a>
+  <a class="l" href="validation.html">Validation</a>
+  <a class="l" href="case-study.html">Case study</a>
+  <a class="l" href="investors.html">Investors</a>
   <a class="l" href="blog.html">Blog</a>
   <a class="l" href="equipe.html" aria-current="page">Team</a>
-  <a class="btn sm line" href="index.html#conseiller">Talk to the advisor</a>
-  <a class="btn sm cta" href="http://localhost:5178/">Get in touch</a>
+  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
 </div></nav>
 
 <header class="band"><div class="wrap hero-team">
@@ -44,14 +61,14 @@
       <text x="40" y="326" style="stroke:none">Product and software</text>
       <text x="380" y="326" text-anchor="end" style="stroke:none">Hardware partnerships</text>
     </svg>
-    <figcaption class="note small">The cards describe the team's roles. Names, photos and backgrounds are to be added by the team itself.</figcaption>
+    <figcaption class="note small">Is quantum worth it for this problem, on this machine, at this price? Answering takes physics, machine learning, software and access to the machines.</figcaption>
   </figure>
 </div></header>
 
-<section class="band ice" aria-labelledby="roles"><div class="wrap">
-  <h2 id="roles">Four skills around a single question</h2>
-  <p class="lead" style="margin:12px 0 32px">Is quantum worth it for this problem, on this machine, at this price? Answering takes physics, machine learning, software and access to the machines.</p>
-  <div class="grid g4" id="team"></div>
+<section class="band ice" aria-labelledby="people-title"><div class="wrap">
+  <h2 id="people-title">The team</h2>
+  <p class="lead" style="margin:12px 0 32px">Five people building StochastiQ, from the research code to the pitch.</p>
+  <div class="people" id="team"></div>
 </div></section>
 
 <section class="band" aria-labelledby="principes"><div class="wrap grid g2">
@@ -67,29 +84,37 @@
     <h2 id="rejoindre">Work with us</h2>
     <p class="lead" style="margin-top:12px">We are looking for quantum hardware vendors, research labs and R&amp;D teams ready to share benchmarks: every real measurement makes the recommendations more reliable for everyone.</p>
   </div>
-  <div class="row" style="justify-content:flex-end"><a class="btn" href="index.html#conseiller">Talk to the advisor</a><a class="btn line" href="blog.html">Read the blog</a></div>
+  <div class="row" style="justify-content:flex-end"><a class="btn" href="contact.html">Get in touch</a><a class="btn line" href="investors.html">For investors</a></div>
 </div></section>
 
 <footer><div class="wrap">
-  <span>StochastiQ, a prototype born from a university project.</span>
-  <span><a href="index.html">Home</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Team</a> · <a href="http://localhost:5178/">Demo</a></span>
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a data-demo href="http://localhost:5178/">Demo</a></span>
 </div></footer>
+<script src="config.js"></script>
 
 <script>
 {
-  const roles = [
-    { title: "Quantum research", hue: 0, text: "Designs the ansätze, the training protocols and the cross-machine comparisons.", items: ["Ansätze and cost functions", "Hardware spec sheets and common noise model", "Barren plateaus and diagnostics"] },
-    { title: "Machine learning", hue: 1, text: "Builds the recommender and measures its reliability.", items: ["Nearest neighbours, prediction model", "Uncertainty and refusing to answer", "Validation against exhaustive search"] },
-    { title: "Product and software", hue: 2, text: "Turns the research into a tool you understand in five minutes.", items: ["Web platform and API", "Printable reports", "Reproducible benchmark database"] },
-    { title: "Hardware partnerships", hue: 3, text: "Opens access to real machines and calibration data.", items: ["Relationships with QPU vendors", "Repeated measurement campaigns", "Real prices and machine time"] },
+  // Équipe : nom obligatoire ; role, bio, linkedin (adresse complète) et photo (chemin d'image, ex. img/ivann.jpg)
+  // sont facultatifs et ne s'affichent que s'ils sont remplis. Ne jamais publier d'adresse e-mail ici.
+  const TEAM = [
+    { name: "Ivann Vasic", role: "", bio: "", linkedin: "", photo: "" },
+    { name: "Alissa Chahine", role: "", bio: "", linkedin: "", photo: "" },
+    { name: "Ludovic Blondeau", role: "", bio: "", linkedin: "", photo: "" },
+    { name: "Lucas Vigny", role: "", bio: "", linkedin: "", photo: "" },
+    { name: "Rayssa Ghostine-Abi-Nassif", role: "", bio: "", linkedin: "", photo: "" },
   ];
-  const tones = ["#1f2937", "#f59e0b", "#4b5563", "#fcd34d"];
-  const avatar = (i) => {
-    const a = tones[i], b = tones[(i + 1) % 4];
-    return `<svg class="avatar" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="${a}"/><circle cx="${26 + i * 6}" cy="${30 + (i % 2) * 10}" r="14" fill="${b}"/><circle cx="48" cy="48" r="6" fill="#000" opacity=".6"/></svg>`;
-  };
-  document.getElementById("team").innerHTML = roles.map((r, i) => `
-    <article class="card role">${avatar(i)}<h3>${r.title}</h3><p class="soft">${r.text}</p><ul>${r.items.map((x) => `<li>${x}</li>`).join("")}</ul></article>`).join("");
+  const tones = ["#fbbf24", "#e5e7eb", "#f59e0b", "#9ca3af", "#fcd34d"];
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const initials = (name) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  document.getElementById("team").innerHTML = TEAM.map((p, i) => `
+    <article class="card person">
+      ${p.photo ? `<img class="face" src="${esc(p.photo)}" alt="" width="88" height="88">` : `<span class="face" style="background:${tones[i % tones.length]}" aria-hidden="true">${initials(p.name)}</span>`}
+      <h3>${esc(p.name)}</h3>
+      ${p.role ? `<span class="role">${esc(p.role)}</span>` : ""}
+      ${p.bio ? `<p class="soft">${esc(p.bio)}</p>` : ""}
+      ${p.linkedin ? `<a class="in" href="${esc(p.linkedin)}" rel="noopener">LinkedIn ↗</a>` : ""}
+    </article>`).join("");
 
   const principles = [
     ["Say when quantum is not worth it", "If the gain over the best classical method is below your tolerance, the recommendation is classical, and it says so plainly."],

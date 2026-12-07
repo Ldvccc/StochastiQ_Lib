@@ -675,3 +675,9 @@ tbody tr:hover {
     text-decoration: none;
   }
 }
+
+/* Visite guidée de l'exemple, sur l'accueil */
+.card.guided {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), var(--surface-raised) 70%);
+}

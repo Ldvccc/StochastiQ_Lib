@@ -1,0 +1,57 @@
+# Mise en ligne : site vitrine, démo et API sur un domaine, en HTTPS (certificats automatiques par Caddy).
+#   cp deploy/.env.prod.example deploy/.env   puis remplir DOMAIN et SECRET_KEY
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+# Adresses : https://DOMAIN (site), https://demo.DOMAIN (application), https://api.DOMAIN (API).
+# Détails, premier remplissage de la démo et remise à zéro : deploy/DEPLOY.md.
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    environment:
+      ENV: prod
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set (48 random characters)}
+      DATABASE_URL: sqlite:////data/stochastiq.db
+      MODELS_DIR: /data/models
+      # Démo publique : espace partagé sans compte (mode local), assumé par PUBLIC_DEMO.
+      LOCAL_MODE: "true"
+      PUBLIC_DEMO: "true"
+      # La première origine sert aux liens d'invitation : l'application.
+      CORS_ORIGIN: https://demo.${DOMAIN:?DOMAIN must be set},https://${DOMAIN},https://www.${DOMAIN}
+    volumes:
+      - api-data:/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../web
+      args:
+        VITE_API_URL: https://api.${DOMAIN}
+        VITE_SITE_URL: https://${DOMAIN}/
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../site:/srv/site:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+      - api
+    restart: unless-stopped
+
+volumes:
+  api-data:
+  caddy-data:
+  caddy-config:

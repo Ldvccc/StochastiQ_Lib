@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StochastiQ</title>
+<title>StochastiQ: is quantum worth it for your data?</title>
+<meta name="description" content="StochastiQ tells R&amp;D teams whether a quantum generative model is worth it for their data, which configuration and machine to pick, or when to stay classical, before they spend any machine time.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="StochastiQ: is quantum worth it for your data?">
+<meta property="og:description" content="StochastiQ tells R&amp;D teams whether a quantum generative model is worth it for their data, which configuration and machine to pick, or when to stay classical, before they spend any machine time.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
 .hero h1 span{color:var(--amber2)}
@@ -42,10 +53,13 @@
 <nav class="top" aria-label="Main navigation"><div class="wrap">
   <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
   <a class="l" href="index.html" aria-current="page">Home</a>
+  <a class="l" href="validation.html">Validation</a>
+  <a class="l" href="case-study.html">Case study</a>
+  <a class="l" href="investors.html">Investors</a>
   <a class="l" href="blog.html">Blog</a>
   <a class="l" href="equipe.html">Team</a>
-  <a class="btn sm line" href="#conseiller">Talk to the advisor</a>
-  <a class="btn sm cta" href="http://localhost:5178/">Get in touch</a>
+  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
 </div></nav>
 
 <header class="hero">
@@ -61,9 +75,18 @@
 </header>
 
 <div class="marquee" id="marquee" aria-label="What the benchmark database covers">
-  <span class="label">Tested on</span>
+  <span class="label">In the benchmark</span>
   <div class="track" id="track"></div>
 </div>
+
+<section class="seen" aria-labelledby="seen-title"><div class="wrap">
+  <h2 id="seen-title">Seen at</h2>
+  <ul>
+    <li><a href="blog.html#s-tron"><strong>S-Tron Shanghai</strong><span>September 2026</span></a></li>
+    <li><a href="blog.html#greenext"><strong>GREENEXT Shanghai</strong><span>October 2026</span></a></li>
+    <li><a href="blog.html#hongqiao-tech-week"><strong>Hongqiao Tech Week</strong><span>November 2026</span></a></li>
+  </ul>
+</div></section>
 
 <section class="sec grad" aria-labelledby="offre"><div class="wrap">
   <div class="center" style="max-width:900px;margin-bottom:clamp(40px,6vw,80px)">
@@ -114,6 +137,7 @@
       <p class="mono small dim">▸ Is the optimum among the first k suggestions?</p>
       <div class="bars" id="topk"></div>
       <p class="note small">As a first pick, the engine does no better than a fixed rule (48% vs 56%, with equal error). Its value is the ranking: 6 trials instead of 126.</p>
+      <p class="small"><a class="amber" href="validation.html">Full methodology, results by size and raw data →</a></p>
     </div>
   </div>
 </div></section>
@@ -126,17 +150,19 @@
 <section class="sec" aria-labelledby="cta" style="border-top:1px solid var(--line)"><div class="wrap center" style="display:grid;gap:28px;justify-items:center">
   <h2 id="cta">Does your distribution deserve a quantum machine?</h2>
   <p class="lead">Ask the advisor: the answer takes ten seconds.</p>
-  <div class="row" style="justify-content:center"><a class="btn" href="#conseiller">Talk to the advisor</a><a class="btn line" href="http://localhost:5178/">See the demo</a></div>
+  <div class="row" style="justify-content:center"><a class="btn" href="#conseiller">Talk to the advisor</a><a class="btn line" data-demo href="http://localhost:5178/">Try the demo</a><a class="btn line" href="case-study.html">Read the case study</a></div>
 </div></section>
 
 <footer><div class="wrap">
-  <span>StochastiQ, a prototype born from a university project. Machines simulated from generic spec sheets.</span>
-  <span><a href="index.html">Home</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Team</a> · <a href="http://localhost:5178/">Demo</a></span>
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a data-demo href="http://localhost:5178/">Demo</a></span>
 </div></footer>
+<script src="config.js"></script>
+<script src="chat.js"></script>
 
 <script>
 {
-  const words = ["7 ansätze", "KL loss", "MMD loss", "Adam", "SPSA", "COBYLA", "Gaussians", "Mixtures", "Log-normals", "Ising model", "Bars-and-Stripes", "Sparse distributions", "IBM Heron type", "IonQ Aria type", "IQM Garnet type", "Rigetti Ankaa type", "3 to 8 qubits"];
+  const words = ["7 ansätze", "KL loss", "MMD loss", "Adam", "SPSA", "COBYLA", "Gaussians", "Mixtures", "Log-normals", "Ising model", "Bars-and-Stripes", "Sparse distributions", "IBM Heron-like profile", "IonQ Aria-like profile", "IQM Garnet-like profile", "Rigetti Ankaa-like profile", "3 to 8 qubits"];
   const track = document.getElementById("track");
   for (let k = 0; k < 2; k++) words.forEach((w) => { const s = document.createElement("span"); s.textContent = w; if (k) s.setAttribute("aria-hidden", "true"); track.append(s); });
 
@@ -152,7 +178,7 @@
     ["chip", "Hardware comparison", "", "Same shots and same seeds on every machine, repeated over time, instability flagged, limits written down.", "http://localhost:5178/", false],
     ["check", "Validation", "", "Every version of the engine is checked against an exhaustive search, and the results are published as they are.", "#validation", false],
   ];
-  document.getElementById("services").innerHTML = services.map(([i, t, tag, d, href, hot]) => `<a class="card${hot ? " hot" : ""}" href="${href}"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg></span>${tag ? `<span class="tag">${tag}</span>` : ""}<h3>${t}</h3><p class="soft">${d}</p></a>`).join("");
+  document.getElementById("services").innerHTML = services.map(([i, t, tag, d, href, hot]) => `<a class="card${hot ? " hot" : ""}" href="${href}"${href.startsWith("http") ? " data-demo" : ""}><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg></span>${tag ? `<span class="tag">${tag}</span>` : ""}<h3>${t}</h3><p class="soft">${d}</p></a>`).join("");
 
   const who = [
     ["R&D teams", "Find out in an hour whether a quantum generative model can beat your methods, before committing a machine-time budget."],
@@ -185,6 +211,5 @@
   ro.observe(cv);
 }
 </script>
-<script src="chat.js"></script>
 </body>
 </html>
