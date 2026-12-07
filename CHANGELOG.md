@@ -32,6 +32,12 @@
 - Tolérance : si le gain du QCBM sur la meilleure méthode classique, ou d'une machine sur le simulateur, est sous la tolérance, la recommandation est le classique ou le simulateur, et l'explication le dit.
 - Web : panneau « Le quantique vaut-il le coup ? » en tête de l'écran Recommandation, nuage du front, rapport imprimable du conseil (`rapport?conseil=…`) avec l'avertissement de comparabilité quand des fiches matériel sont utilisées.
 
+### Validation du recommandeur (v0.4, en cours)
+- Bibliothèque : `gaussian_mixture` (mélange de k gaussiennes), hors des distributions de la grille du modèle de prédiction.
+- `ml/validation.py` : 24 distributions de validation (gaussiennes et mélanges, 3 à 6 qubits), espace de recherche exhaustif (7 ansatz × 1 à 3 couches × KL/MMD × Adam/SPSA/COBYLA), leave-one-out du recommandeur V0 : top-1, top-k, regret en TVD et en fidélité, entraînements et circuits évités, comparés à une règle fixe et au hasard.
+- `scripts/validate_recommender.py` : `build` (grille exhaustive avec reprise, estimation de durée et arrêt au-delà de 2 h sans `--yes`), `evaluate` (CSV par problème, `summary.json`, tableau Markdown, trois figures). Voir `docs/VALIDATION.md`.
+- Route `GET /projects/{id}/recommend/validation` ; section « Validation » dans le rapport imprimable du conseil et rappel de la fiabilité mesurée sous le verdict.
+
 
 ### Corrigé
 - Recommandation : un ansatz déjà entraîné dans le projet, dont seule la dégradation sous bruit est prédite, pouvait encore être proposé à l'entraînement ; il ne l'est plus.

@@ -5,7 +5,9 @@ V1 interroge le modèle de prédiction pour chaque ansatz du catalogue et
 chaque nombre de couches (quelques secondes au plus).
 """
 
+import json
 import re
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -126,3 +128,14 @@ def recommend(
         "tradeoff": compromise,
         "base_rows": n_rows,
     })
+
+
+@router.get("/projects/{project_id}/recommend/validation")
+def validation_summary(request: Request, access: ProjectAccess = Depends(require_role(MIN_ROLE["read"]))) -> dict[str, Any]:
+    """Synthèse de la validation leave-one-out du recommandeur V0 (scripts/validate_recommender.py)."""
+    path = Path(request.app.state.settings.validation_summary)
+    if not path.is_file():
+        raise HTTPException(404, "Validation non calculée : lancez scripts/validate_recommender.py (build puis evaluate).")
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    summary.pop("per_problem", None)
+    return summary
