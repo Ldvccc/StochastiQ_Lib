@@ -1,6 +1,6 @@
 # Site vitrine StochastiQ
 
-Site statique : `index.html` (accueil et conseiller en chat), `blog.html` (en anglais : retours d'événements à Shanghai), `equipe.html`, `style.css`, `chat.js`. Aucune dépendance.
+Site statique : `index.html` (accueil et conseiller en chat), `blog.html` (retours d'événements à Shanghai) ; tout le site est en anglais, `equipe.html`, `style.css`, `chat.js`. Aucune dépendance.
 
 ## Lancer en local
 

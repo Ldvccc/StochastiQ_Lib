@@ -24,7 +24,7 @@ from ..models import Membership, Project, User
 from ..schemas import LocalSessionOut
 from ..security import create_token, hash_password
 
-router = APIRouter(tags=["mode local"])
+router = APIRouter(tags=["local mode"])
 
 LOCAL_EMAIL = "local@stochastiq.invalid"
 LOCAL_NAME = "Utilisateur local"
@@ -46,7 +46,7 @@ def ensure_local_workspace(sessions: sessionmaker[Session]) -> tuple[int, int]:
             project = Project(
                 name=LOCAL_PROJECT_NAME,
                 slug=LOCAL_PROJECT_SLUG,
-                description="Espace de travail du prototype local.",
+                description="Local prototype workspace.",
                 share_results=True,
                 created_by=user.id,
             )
@@ -64,7 +64,7 @@ def local_session(request: Request, db: Session = Depends(get_db)) -> LocalSessi
     settings = request.app.state.settings
     workspace = getattr(request.app.state, "local_workspace", None)
     if not settings.local_mode or workspace is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Mode local désactivé.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Local mode disabled.")
     user_id, project_id = workspace
     user = db.get(User, user_id)
     token = create_token(user_id, settings.secret_key, settings.jwt_expire_hours)

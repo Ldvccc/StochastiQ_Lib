@@ -81,11 +81,11 @@ def test_fiche_json_et_validation(tmp_path):
     path = tmp_path / "fiche.json"
     path.write_text(json.dumps({**PROFILES["ionq_aria_like"].as_dict(), "id": "maison"}), encoding="utf-8")
     assert load_profile(str(path)).id == "maison"
-    with pytest.raises(ValueError, match="Connectivité"):
+    with pytest.raises(ValueError, match="connectivity"):
         load_profile({**PROFILES["ionq_aria_like"].as_dict(), "connectivity": "hexagone"})
     with pytest.raises(ValueError, match="T2"):
         load_profile({**PROFILES["ionq_aria_like"].as_dict(), "t1_us": 1.0, "t2_us": 5.0})
-    with pytest.raises(ValueError, match="inconnue"):
+    with pytest.raises(ValueError, match="Unknown"):
         load_profile("machine_absente")
 
 

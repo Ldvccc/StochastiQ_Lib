@@ -12,7 +12,7 @@ from ..models import Membership, Project, User
 from ..roles import MIN_ROLE
 from ..schemas import MemberOut, MemberPatch, ProjectIn, ProjectOut, ProjectPatch
 
-router = APIRouter(tags=["projets"])
+router = APIRouter(tags=["projects"])
 
 
 def _slugify(name: str) -> str:
@@ -132,11 +132,11 @@ def list_members(
 def _get_member(db: Session, project_id: int, user_id: int) -> Membership:
     membership = db.get(Membership, (project_id, user_id))
     if membership is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Membre introuvable.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Member not found.")
     return membership
 
 
-LAST_OWNER = "Le dernier propriétaire du projet ne peut être ni rétrogradé ni retiré."
+LAST_OWNER = "The last owner of the project can be neither demoted nor removed."
 
 
 @router.patch("/projects/{project_id}/members/{user_id}", response_model=MemberOut)

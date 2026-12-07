@@ -40,7 +40,7 @@ def fidelity_histogram(
     """
     n_params = ansatz.num_parameters
     if n_params == 0:
-        raise ValueError("Le circuit n'a aucun paramètre libre.")
+        raise ValueError("The circuit has no free parameter.")
 
     rng = np.random.default_rng(seed)
     d = 2**ansatz.num_qubits
@@ -154,7 +154,7 @@ def entangling_capability(
     """
     n_params = ansatz.num_parameters
     if n_params == 0:
-        raise ValueError("Le circuit n'a aucun paramètre libre.")
+        raise ValueError("The circuit has no free parameter.")
 
     rng = np.random.default_rng(seed)
     values = np.empty(n_samples)

@@ -56,11 +56,11 @@ def test_cle_de_cout_par_defaut():
 
 def test_tolerance_recommande_le_classique():
     chosen = point("q", 0.095, 5)
-    decision = tolerance_decision(chosen, simulator_tvd=0.095, classical_tvd=0.10, classical_name="arbre de Chow-Liu", tolerance=0.10)
+    decision = tolerance_decision(chosen, simulator_tvd=0.095, classical_tvd=0.10, classical_name="Chow-Liu tree", tolerance=0.10)
     assert decision["choice"] == "classical"
     assert decision["gain_vs_classical"] == pytest.approx(0.05)
-    assert "méthode classique (arbre de Chow-Liu)" in decision["explanation"]
-    assert "ne vaut pas le coup" in decision["explanation"]
+    assert "classical method (Chow-Liu tree)" in decision["explanation"]
+    assert "not worth it" in decision["explanation"]
 
 
 def test_tolerance_recommande_le_simulateur_plutot_que_la_machine():
@@ -68,7 +68,7 @@ def test_tolerance_recommande_le_simulateur_plutot_que_la_machine():
     decision = tolerance_decision(chosen, simulator_tvd=0.03, classical_tvd=0.10, classical_name="marginales", tolerance=0.10)
     assert decision["choice"] == "simulator"
     assert decision["gain_vs_simulator"] < 0
-    assert "QCBM sur simulateur" in decision["explanation"]
+    assert "QCBM on a simulator" in decision["explanation"]
 
 
 def test_tolerance_garde_le_point_retenu():

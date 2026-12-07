@@ -82,7 +82,7 @@ def decide(candidates: list[dict], classical_tvd: float, budget: int) -> dict:
     ``n_trainings``.
     """
     if len(candidates) < 2:
-        raise ValueError("Au moins deux ansatz sont nécessaires.")
+        raise ValueError("At least two ansätze are needed.")
     items = []
     for c in candidates:
         low, high = effective_interval(c)
@@ -230,7 +230,7 @@ def run_recommendation(p: dict, models_dir: str | None) -> dict:
     for ref, measured in zip(p["ansatz"], p["existing"]):
         key = ansatz_key(ref)
         while key in keys:  # un nom personnalisé peut répéter un nom du catalogue
-            key += " (personnalisé)"
+            key += " (custom)"
         keys.add(key)
         circuit = make_circuit(ref, p["n_qubits"], p["layers"])
         stats = circuit_stats(circuit)

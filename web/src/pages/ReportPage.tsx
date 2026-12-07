@@ -35,11 +35,11 @@ function RunReport() {
   const [params] = useSearchParams();
   const runId = params.get("run") ? Number(params.get("run")) : null;
   const { run, error } = useRunPolling<RecommendationResult>(project.id, runId);
-  if (runId === null) return <ErrorState message="Aucune recommandation choisie : ouvrez le rapport depuis l'écran Recommandation." />;
+  if (runId === null) return <ErrorState message="No recommendation selected: open the report from the Recommendation screen." />;
   if (error) return <ErrorState message={error} />;
-  if (!run) return <Loading label="Chargement du rapport" />;
-  if (run.kind !== "recommendation") return <ErrorState message={`Le run n° ${run.id} n'est pas une recommandation.`} />;
-  if (run.status !== "done" || !run.result) return <ErrorState message={`La recommandation n° ${run.id} n'est pas terminée.`} />;
+  if (!run) return <Loading label="Loading report" />;
+  if (run.kind !== "recommendation") return <ErrorState message={`Run #${run.id} is not a recommendation.`} />;
+  if (run.status !== "done" || !run.result) return <ErrorState message={`Recommendation #${run.id} is not finished.`} />;
   const result = run.result;
   const p = run.params as Record<string, unknown>;
   const exportParams = { ...p, target: undefined, existing: undefined };
@@ -48,30 +48,30 @@ function RunReport() {
   return (
     <article className="report">
       <div className="no-print row" style={{ marginBottom: 16 }}>
-        <Link to={`/projects/${project.id}/recommandation?run=${run.id}`}>Retour à la recommandation</Link>
+        <Link to={`/projects/${project.id}/recommandation?run=${run.id}`}>Back to the recommendation</Link>
         <button type="button" onClick={() => window.print()}>
-          Imprimer
+          Print
         </button>
-        <CsvButton filename={`rapport-${run.id}.csv`} rows={csvRows(result)} params={exportParams} />
-        <button type="button" className="secondary" onClick={() => downloadJson(`rapport-${run.id}.json`, { run_id: run.id, project: project.name, params: exportParams, result })}>
-          Exporter en JSON
+        <CsvButton filename={`report-${run.id}.csv`} rows={csvRows(result)} params={exportParams} />
+        <button type="button" className="secondary" onClick={() => downloadJson(`report-${run.id}.json`, { run_id: run.id, project: project.name, params: exportParams, result })}>
+          Export as JSON
         </button>
       </div>
-      <h1>Rapport de recommandation</h1>
+      <h1>Recommendation report</h1>
       <p className="muted">
-        Projet « {project.name} », run n° {run.id}, terminé le {run.finished_at ? formatDateTime(run.finished_at) : "n/a"}. StochastiQ, prototype universitaire.
+        Project "{project.name}", run #{run.id}, finished {run.finished_at ? formatDateTime(run.finished_at) : "n/a"}. StochastiQ, university prototype.
       </p>
       <section className="card" aria-labelledby="rapport-cadre">
-        <h2 id="rapport-cadre">Cadre</h2>
+        <h2 id="rapport-cadre">Setup</h2>
         <ul>
           <li>
-            Problème « {String(p.problem_name)} » : {result.n_qubits} qubits.
+            Problem "{String(p.problem_name)}": {result.n_qubits} qubits.
           </li>
-          <li>{result.layers} couche(s) par ansatz ; budget de {result.budget} itérations.</li>
+          <li>{result.layers} layer(s) per ansatz; budget of {result.budget} iterations.</li>
           <li>
             {result.noise_profile
-              ? `Bruit ${profileLabel(result.noise_profile)}, topologie ${NOISE_TOPOLOGY_LABELS[result.topology]}. ${NOISE_DISCLAIMER}`
-              : "Sans bruit : TVD après entraînement exact."}
+              ? `Noise ${profileLabel(result.noise_profile)}, ${NOISE_TOPOLOGY_LABELS[result.topology]} topology. ${NOISE_DISCLAIMER}`
+              : "Noiseless: TVD after exact training."}
           </li>
         </ul>
       </section>
@@ -82,37 +82,37 @@ function RunReport() {
         ))}
       </section>
       <section className="card" aria-labelledby="rapport-classement">
-        <h2 id="rapport-classement">Classement</h2>
+        <h2 id="rapport-classement">Ranking</h2>
         <RankingTable result={result} />
         <p className="muted">
-          Meilleure référence classique : TVD {formatMetric(result.classical.best_tvd)}, calculée exactement sur la distribution du problème.
+          Best classical baseline: TVD {formatMetric(result.classical.best_tvd)}, computed exactly on the problem's distribution.
         </p>
       </section>
       <section className="card" aria-labelledby="rapport-methode">
-        <h2 id="rapport-methode">Méthode et limites</h2>
+        <h2 id="rapport-methode">Method and limits</h2>
         <p>
-          Les TVD non mesurées sont prédites par l'IA de StochastiQ (gradient boosting) à partir des caractéristiques du circuit, du problème et du bruit. Un entraînement
-          déjà fait dans le projet, sur le même problème et le même nombre de couches, prime sur la prédiction.
+          Unmeasured TVDs are predicted by StochastiQ's AI (gradient boosting) from the features of the circuit, the problem and the noise. A training run
+          already done in the project, on the same problem and the same number of layers, takes precedence over the prediction.
         </p>
         <p>
-          Un intervalle 10-90 % n'est affiché que si sa couverture mesurée en validation, pour un cas comparable, est entre 70 % et 90 %
-          {coverage.length > 0 ? ` (couvertures des cas de ce rapport : ${[...new Set(coverage.map(formatPercent))].join(", ")})` : ""}. Sans intervalle fiable, la
-          prédiction est entourée d'une marge de deux fois son erreur moyenne de validation, et le verdict n'est que « probable ».
+          A 10-90% interval is only shown if its coverage measured in validation, for a comparable case, is between 70% and 90%
+          {coverage.length > 0 ? ` (coverages of the cases in this report: ${[...new Set(coverage.map(formatPercent))].join(", ")})` : ""}. Without a reliable interval, the
+          prediction gets a margin of twice its mean validation error, and the verdict is only "probable".
         </p>
         <p>
-          Une TVD mesurée (une seule initialisation) n'a pas d'intervalle : elle n'est jugée meilleure ou moins bonne que la référence classique que si l'écart dépasse
-          10 % ; sinon, elle lui est équivalente.
+          A measured TVD (a single initialisation) has no interval: it is only judged better or worse than the classical baseline if the gap exceeds
+          10%; otherwise, it is equivalent.
         </p>
         <p>
-          Les colonnes Expressibilité, Intrication et Variance du gradient viennent d'un diagnostic léger ({String(p.n_samples ?? 200)} échantillons) : elles sont
-          données à titre indicatif, l'expressibilité est surestimée sous 1000 échantillons, et elles n'entrent pas dans la prédiction, qui ne repose que sur la
-          structure du circuit, le problème et le bruit.
+          The Expressibility, Entanglement and Gradient variance columns come from a light diagnostic ({String(p.n_samples ?? 200)} samples): they are
+          indicative only, expressibility is overestimated below 1000 samples, and they do not enter the prediction, which only relies on the
+          circuit structure, the problem and the noise.
         </p>
         <p>
-          Budget de {result.budget} itérations, soit {result.decision.n_trainings} entraînement(s) de 200 itérations : seuls les ansatz les mieux classés parmi ceux
-          qui restent à départager sont proposés à l'entraînement ; un ansatz déjà entraîné dans le projet n'est jamais proposé.
+          Budget of {result.budget} iterations, i.e. {result.decision.n_trainings} training run(s) of 200 iterations: only the best-ranked ansätze among those
+          still to be separated are suggested for training; an ansatz already trained in the project is never suggested.
         </p>
-        <p>Une seule initialisation par entraînement ; simulation, sans machine réelle. Le détail de la validation est décrit dans docs/PREDICTION.md.</p>
+        <p>A single initialisation per training run; simulation, no real machine. Validation details are in docs/PREDICTION.md.</p>
       </section>
     </article>
   );

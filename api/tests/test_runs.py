@@ -142,12 +142,12 @@ def test_duree_maximale_depassee(settings):
         run = wait_run(client, owner, project_id, run_id, timeout=60)
     assert run["status"] == "failed"
     # Message construit à partir de run_timeout_seconds, en notation française.
-    assert run["error"] == "Durée maximale dépassée (0,5 seconde)."
+    assert run["error"] == "Maximum duration exceeded (0.5 seconds)."
 
 
 @pytest.mark.parametrize(
     "seconds, text",
-    [(0.5, "0,5 seconde"), (1, "1 seconde"), (30, "30 secondes"), (60, "1 minute"), (90, "1,5 minute"), (600, "10 minutes")],
+    [(0.5, "0.5 seconds"), (1, "1 second"), (30, "30 seconds"), (60, "1 minute"), (90, "1.5 minutes"), (600, "10 minutes")],
 )
 def test_format_de_la_duree(seconds, text):
     assert format_duration(seconds) == text

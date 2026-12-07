@@ -85,7 +85,7 @@ def loss_value(loss: str, probs: np.ndarray, target: np.ndarray, kernel: np.ndar
     if loss == "mmd":
         diff = probs - target
         return float(diff @ kernel @ diff)
-    raise ValueError(f"Perte inconnue : {loss!r} (kl, tvd ou mmd attendu).")
+    raise ValueError(f"Unknown loss: {loss!r} (kl, tvd or mmd expected).")
 
 
 def _loss_derivative(loss: str, probs: np.ndarray, target: np.ndarray, kernel: np.ndarray | None) -> np.ndarray:
@@ -94,7 +94,7 @@ def _loss_derivative(loss: str, probs: np.ndarray, target: np.ndarray, kernel: n
         return -target / (probs + EPSILON)
     if loss == "mmd":
         return 2 * kernel @ (probs - target)
-    raise ValueError("La TVD n'est pas dérivable : utilisez SPSA ou COBYLA.")
+    raise ValueError("TVD is not differentiable: use SPSA or COBYLA.")
 
 
 class _Model:
@@ -197,21 +197,21 @@ def train_qcbm(
         taille différente de 2^n.
     """
     if loss not in LOSSES:
-        raise ValueError(f"Perte inconnue : {loss!r} (kl, tvd ou mmd attendu).")
+        raise ValueError(f"Unknown loss: {loss!r} (kl, tvd or mmd expected).")
     if optimizer not in OPTIMIZERS:
-        raise ValueError(f"Optimiseur inconnu : {optimizer!r} (adam, spsa ou cobyla attendu).")
+        raise ValueError(f"Unknown optimiser: {optimizer!r} (adam, spsa or cobyla expected).")
     if loss == "tvd" and optimizer == "adam":
-        raise ValueError("La TVD n'est pas dérivable : avec la perte « tvd », utilisez SPSA ou COBYLA.")
+        raise ValueError("TVD is not differentiable: with the \"tvd\" loss, use SPSA or COBYLA.")
     if max_iter < 1:
-        raise ValueError("max_iter doit valoir au moins 1.")
+        raise ValueError("max_iter must be at least 1.")
     if shots is not None and shots < 1:
-        raise ValueError("shots doit être None ou un entier strictement positif.")
+        raise ValueError("shots must be None or a strictly positive integer.")
     target = check_probabilities(target)
     if target.size != 2**ansatz.num_qubits:
-        raise ValueError(f"La cible a {target.size} états, l'ansatz en produit {2**ansatz.num_qubits}.")
+        raise ValueError(f"The target has {target.size} states, the ansatz produces {2**ansatz.num_qubits}.")
     n_params = ansatz.num_parameters
     if n_params == 0:
-        raise ValueError("L'ansatz n'a aucun paramètre libre.")
+        raise ValueError("The ansatz has no free parameter.")
 
     rng = np.random.default_rng(seed)
     theta = rng.uniform(0, 2 * np.pi, n_params)

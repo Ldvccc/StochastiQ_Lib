@@ -25,13 +25,13 @@ const JobsPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m
 const RunDetailPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m.RunDetailPage })));
 
 function Screen({ children }: { children: ReactNode }) {
-  return <Suspense fallback={<Loading label="Chargement de l'écran" />}>{children}</Suspense>;
+  return <Suspense fallback={<Loading label="Loading screen" />}>{children}</Suspense>;
 }
 
 /** Mode local : les écrans d'équipe (connexion, projets, équipe, invitations) renvoient au projet unique. */
 function TeamOnly({ children }: { children: JSX.Element }) {
   const { localProjectId, loading } = useAuth();
-  if (loading) return <Loading label="Vérification de la session" />;
+  if (loading) return <Loading label="Checking session" />;
   if (localProjectId !== null) return <Navigate to={`/projects/${localProjectId}`} replace />;
   return children;
 }

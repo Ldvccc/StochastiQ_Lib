@@ -96,7 +96,7 @@ def test_porte_non_supportee():
     theta = Parameter("t")
     qc = QuantumCircuit(1)
     qc.rx(2 * theta, 0)
-    with pytest.raises(ValueError, match="non supportée"):
+    with pytest.raises(ValueError, match="Unsupported gate"):
         gradient_variance(qc, n_samples=5)
 
 

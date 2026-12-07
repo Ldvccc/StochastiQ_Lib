@@ -5,13 +5,13 @@ import type { RunStatus } from "../api/types";
 
 export function Logo({ to = "/projects" }: { to?: string }) {
   return (
-    <Link to={to} className="logo" aria-label="StochastiQ, accueil">
+    <Link to={to} className="logo" aria-label="StochastiQ, home">
       Stochasti<span>Q</span>
     </Link>
   );
 }
 
-export function Loading({ label = "Chargement" }: { label?: string }) {
+export function Loading({ label = "Loading" }: { label?: string }) {
   return (
     <div className="state" role="status" aria-live="polite">
       {label}…
@@ -25,7 +25,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       <p style={{ margin: "0 0 8px" }}>{message}</p>
       {onRetry && (
         <button type="button" className="secondary" onClick={onRetry}>
-          Réessayer
+          Retry
         </button>
       )}
     </div>
@@ -37,10 +37,10 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 const STATUS_LABELS: Record<RunStatus, string> = {
-  pending: "En attente",
-  running: "En cours",
-  done: "Terminé",
-  failed: "Échec",
+  pending: "Pending",
+  running: "Running",
+  done: "Done",
+  failed: "Failed",
 };
 
 export function StatusPill({ status }: { status: RunStatus }) {

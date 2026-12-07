@@ -97,7 +97,7 @@ def validation_problems(qubits: Iterable[int] = VALIDATION_QUBITS, suite: str = 
     creuses aléatoires, Bars-and-Stripes) ou « all » (les 50).
     """
     if suite not in SUITES:
-        raise ValueError(f"Jeu inconnu : {suite!r} ({', '.join(SUITES)}).")
+        raise ValueError(f"Unknown suite: {suite!r} ({', '.join(SUITES)}).")
     problems = []
     for n in qubits:
         size = 2**n
@@ -158,7 +158,7 @@ def config_tuple(config) -> tuple:
 
 def label(config: tuple) -> str:
     ansatz, layers, loss, optimizer = config
-    return f"{ansatz}, {layers} couche(s), {str(loss).upper()}/{optimizer}"
+    return f"{ansatz}, {layers} layer(s), {str(loss).upper()}/{optimizer}"
 
 
 def truth_table(frame: pd.DataFrame) -> pd.DataFrame:
@@ -200,7 +200,7 @@ def leave_one_out(
 ) -> pd.DataFrame:
     """Une ligne par problème : recommandation V0 sans ce problème, comparée à sa vérité terrain."""
     if top_k < 1:
-        raise ValueError("top_k doit valoir au moins 1.")
+        raise ValueError("top_k must be at least 1.")
     frame = frame[frame["tvd"].notna()].copy()
     frame["problem_key"] = problem_key(frame)
     recommender = KnnRecommender(frame)

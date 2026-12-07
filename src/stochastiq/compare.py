@@ -65,7 +65,7 @@ def compare(
         Si ``n_seeds`` est inférieur à 1 ou si l'observable n'est pas supportée.
     """
     if n_seeds < 1:
-        raise ValueError("n_seeds doit être supérieur ou égal à 1.")
+        raise ValueError("n_seeds must be greater than or equal to 1.")
     seeds = [None] * n_seeds if seed is None else [seed + i for i in range(n_seeds)]
 
     rows = {}

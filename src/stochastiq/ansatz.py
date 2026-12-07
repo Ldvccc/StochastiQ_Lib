@@ -79,7 +79,7 @@ ENTANGLERS = {
 def entangler_pairs(name: str, n_qubits: int, layer: int) -> list[tuple[int, int]]:
     """CNOT (contrôle, cible) de la couche ``layer`` pour le motif ``name`` (voir ``ENTANGLERS``)."""
     if name not in ENTANGLERS:
-        raise ValueError(f"Motif d'intrication inconnu : {name!r}. Motifs valides : {', '.join(ENTANGLERS)}.")
+        raise ValueError(f"Unknown entangling pattern: {name!r}. Valid patterns: {', '.join(ENTANGLERS)}.")
     return ENTANGLERS[name](n_qubits, layer)
 
 
@@ -128,7 +128,7 @@ def build_ansatz(name: str, n_qubits: int, layers: int) -> QuantumCircuit:
     """
     if name not in _ANSATZ:
         raise ValueError(
-            f"Ansatz inconnu : {name!r}. Noms valides : {', '.join(list_ansatz())}."
+            f"Unknown ansatz: {name!r}. Valid names: {', '.join(list_ansatz())}."
         )
 
     rotations, entanglers = _ANSATZ[name]
@@ -176,7 +176,7 @@ def ansatz_structure(name: str, n_qubits: int, layers: int) -> dict:
     """
     if name not in _ANSATZ:
         raise ValueError(
-            f"Ansatz inconnu : {name!r}. Noms valides : {', '.join(list_ansatz())}."
+            f"Unknown ansatz: {name!r}. Valid names: {', '.join(list_ansatz())}."
         )
 
     rotations, entanglers = _ANSATZ[name]

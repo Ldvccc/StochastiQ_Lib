@@ -13,10 +13,10 @@ import { useAsync } from "../lib/useAsync";
 import { KIND_LABELS } from "./ProjectPage";
 
 const STATUSES: { value: RunStatus; label: string }[] = [
-  { value: "pending", label: "En attente" },
-  { value: "running", label: "En cours" },
-  { value: "done", label: "Terminé" },
-  { value: "failed", label: "Échec" },
+  { value: "pending", label: "Pending" },
+  { value: "running", label: "Running" },
+  { value: "done", label: "Done" },
+  { value: "failed", label: "Failed" },
 ];
 
 function RunsList({ projectId }: { projectId: number }) {
@@ -31,9 +31,9 @@ function RunsList({ projectId }: { projectId: number }) {
     <>
       <div className="row" style={{ marginBottom: 16 }}>
         <label>
-          État
+          Status
           <select value={status} onChange={(e) => setStatus(e.target.value as RunStatus | "")}>
-            <option value="">Tous</option>
+            <option value="">All</option>
             {STATUSES.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
@@ -44,7 +44,7 @@ function RunsList({ projectId }: { projectId: number }) {
         <label>
           Type
           <select value={kind} onChange={(e) => setKind(e.target.value as RunKind | "")}>
-            <option value="">Tous</option>
+            <option value="">All</option>
             {Object.entries(KIND_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -53,7 +53,7 @@ function RunsList({ projectId }: { projectId: number }) {
           </select>
         </label>
         <button type="button" className="secondary" onClick={runs.reload}>
-          Actualiser
+          Refresh
         </button>
       </div>
       {runs.loading && !runs.data ? (
@@ -61,17 +61,17 @@ function RunsList({ projectId }: { projectId: number }) {
       ) : runs.error ? (
         <ErrorState message={runs.error} onRetry={runs.reload} />
       ) : runs.data!.items.length === 0 ? (
-        <Empty>Aucun run ne correspond à ces filtres.</Empty>
+        <Empty>No run matches these filters.</Empty>
       ) : (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th scope="col">N°</th>
+                <th scope="col">#</th>
                 <th scope="col">Type</th>
-                <th scope="col">État</th>
-                <th scope="col">Lancé le</th>
-                <th scope="col">Terminé le</th>
+                <th scope="col">Status</th>
+                <th scope="col">Launched</th>
+                <th scope="col">Finished</th>
               </tr>
             </thead>
             <tbody>
@@ -92,7 +92,7 @@ function RunsList({ projectId }: { projectId: number }) {
           </table>
           {runs.data!.total > runs.data!.items.length && (
             <button type="button" className="secondary" onClick={() => setLimit(limit + 20)}>
-              Afficher plus
+              Show more
             </button>
           )}
         </div>
@@ -111,9 +111,9 @@ interface HardwareResult {
 
 export function hardwareRows(result: HardwareResult) {
   return [
-    { level: "Circuit d'origine", key: "before", ...result.before },
-    { level: "Après traduction", key: "basis_only", ...result.basis_only },
-    { level: "Après routage", key: "after", ...result.after },
+    { level: "Original circuit", key: "before", ...result.before },
+    { level: "After translation", key: "basis_only", ...result.basis_only },
+    { level: "After routing", key: "after", ...result.after },
   ];
 }
 
@@ -128,7 +128,7 @@ function HardwareTab({ projectId }: { projectId: number }) {
   const [error, setError] = useState<string | null>(null);
   const errors = boundErrors({ n_qubits: form.n_qubits, layers: form.layers, seed: form.seed });
   const fixed = catalog.data?.find((o) => o.value === form.ansatz)?.fixedQubits ?? null;
-  if (!errors.n_qubits && fixed !== null && form.n_qubits !== fixed) errors.n_qubits = `Cet ansatz fixe ${fixed} qubits.`;
+  if (!errors.n_qubits && fixed !== null && form.n_qubits !== fixed) errors.n_qubits = `This ansatz fixes ${fixed} qubits.`;
   const invalid = Object.keys(errors).length > 0;
   const topologyLabel = (name: string) => topologies.data?.find((t) => t.name === name)?.label ?? name;
 
@@ -149,7 +149,7 @@ function HardwareTab({ projectId }: { projectId: number }) {
   const result = run?.status === "done" && run.kind === "hardware" ? run.result : null;
   return (
     <>
-      <form onSubmit={submit} aria-label="Paramètres du coût matériel">
+      <form onSubmit={submit} aria-label="Hardware cost parameters">
         <div className="row">
           <label>
             Ansatz
@@ -162,9 +162,9 @@ function HardwareTab({ projectId }: { projectId: number }) {
             </select>
           </label>
           <NumberField label="Qubits" value={form.n_qubits} min={2} max={8} onChange={(v) => setForm({ ...form, n_qubits: v })} error={errors.n_qubits} />
-          <NumberField label="Couches" value={form.layers} min={1} max={8} onChange={(v) => setForm({ ...form, layers: v })} error={errors.layers} />
+          <NumberField label="Layers" value={form.layers} min={1} max={8} onChange={(v) => setForm({ ...form, layers: v })} error={errors.layers} />
           <label>
-            Topologie
+            Topology
             <select value={form.topology} onChange={(e) => setForm({ ...form, topology: e.target.value })}>
               {(topologies.data ?? []).map((t) => (
                 <option key={t.name} value={t.name}>
@@ -173,25 +173,25 @@ function HardwareTab({ projectId }: { projectId: number }) {
               ))}
             </select>
           </label>
-          <NumberField label="Graine du transpileur" value={form.seed} min={0} max={1_000_000} onChange={(v) => setForm({ ...form, seed: v })} error={errors.seed} />
+          <NumberField label="Transpiler seed" value={form.seed} min={0} max={1_000_000} onChange={(v) => setForm({ ...form, seed: v })} error={errors.seed} />
           <GuardedButton type="submit" allowed={can("run")} reason={reason("run")} disabled={invalid}>
-            Calculer le coût
+            Compute the cost
           </GuardedButton>
         </div>
         {error && <ErrorState message={error} />}
       </form>
-      <p className="muted">Transpilation hors ligne avec Qiskit, vers les portes cx, rz, sx et x : aucune connexion à une vraie machine.</p>
+      <p className="muted">Offline transpilation with Qiskit, to the cx, rz, sx and x gates: no connection to a real machine.</p>
       <RunStatusBanner run={run} error={pollError} />
       {result && (
         <>
           <div className="table-wrap">
             <table>
-              <caption style={{ textAlign: "left", fontWeight: 600, padding: "8px 0" }}>Topologie : {topologyLabel(result.topology)}</caption>
+              <caption style={{ textAlign: "left", fontWeight: 600, padding: "8px 0" }}>Topology: {topologyLabel(result.topology)}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Niveau</th>
-                  <th scope="col">Portes à 2 qubits</th>
-                  <th scope="col">Profondeur</th>
+                  <th scope="col">Level</th>
+                  <th scope="col">2-qubit gates</th>
+                  <th scope="col">Depth</th>
                 </tr>
               </thead>
               <tbody>
@@ -206,11 +206,11 @@ function HardwareTab({ projectId }: { projectId: number }) {
             </table>
           </div>
           <p>
-            Surcoût du routage : <span className="num">{formatFactor(result.routing_overhead_two_qubit)}</span> (portes à 2 qubits après routage, rapportées à la
-            traduction seule).
+            Routing overhead: <span className="num">{formatFactor(result.routing_overhead_two_qubit)}</span> (2-qubit gates after routing, relative to
+            translation alone).
           </p>
           <CsvButton
-            filename={`materiel-${run!.id}.csv`}
+            filename={`hardware-cost-${run!.id}.csv`}
             rows={hardwareRows(result).map(({ key, n_two_qubit_gates, depth }) => ({ level: key, n_two_qubit_gates, depth }))}
             params={{ ...run!.params }}
           />
@@ -251,11 +251,11 @@ function MachinesSection({ projectId }: { projectId: number }) {
   return (
     <section className="card" aria-labelledby="machines">
       <h2 id="machines">Machines</h2>
-      <div className="info">Aucune clé n'est stockée dans ce prototype : une entrée ne contient qu'un fournisseur et un libellé, et aucun calcul n'est envoyé à une vraie machine.</div>
+      <div className="info">No key is stored in this prototype: an entry only holds a provider and a label, and no computation is sent to a real machine.</div>
       <ul className="activity">
         <li>
-          <span>Simulateur local (vecteur d'état, sans bruit)</span>
-          <span className="pill done">Disponible</span>
+          <span>Local simulator (state vector, noiseless)</span>
+          <span className="pill done">Available</span>
         </li>
         {allowed && machines.data?.map((m) => (
           <li key={m.id}>
@@ -263,24 +263,24 @@ function MachinesSection({ projectId }: { projectId: number }) {
               {m.provider} · {m.label}
             </span>
             <button type="button" className="secondary" onClick={() => remove(m.id)}>
-              Retirer
+              Remove
             </button>
           </li>
         ))}
       </ul>
-      {!allowed && <p className="muted">{reason("machines")} La liste des machines déclarées est visible à partir de ce rôle.</p>}
+      {!allowed && <p className="muted">{reason("machines")} The list of declared machines is visible from this role.</p>}
       {machines.error && <ErrorState message={machines.error} onRetry={machines.reload} />}
       <form className="row" onSubmit={add} style={{ marginTop: 12 }}>
         <label>
-          Fournisseur
+          Provider
           <input value={form.provider} maxLength={50} disabled={!allowed} onChange={(e) => setForm({ ...form, provider: e.target.value })} />
         </label>
         <label>
-          Libellé
+          Label
           <input value={form.label} maxLength={100} disabled={!allowed} onChange={(e) => setForm({ ...form, label: e.target.value })} />
         </label>
         <GuardedButton type="submit" allowed={allowed} reason={reason("machines")} disabled={!form.provider.trim() || !form.label.trim()}>
-          Ajouter
+          Add
         </GuardedButton>
       </form>
       {error && <ErrorState message={error} />}
@@ -294,14 +294,14 @@ export function JobsPage() {
   const tab = params.get("tab") === "materiel" ? "materiel" : "runs";
   return (
     <>
-      <h1>{local ? "Historique des calculs" : "Jobs et matériel"}</h1>
+      <h1>{local ? "Run history" : "Jobs and hardware"}</h1>
       <div className="card">
         <div className="tabs" role="tablist" aria-label="Sections">
           <button type="button" role="tab" aria-selected={tab === "runs"} onClick={() => setParams({})}>
             Runs
           </button>
           <button type="button" role="tab" aria-selected={tab === "materiel"} onClick={() => setParams({ tab: "materiel" })}>
-            Matériel
+            Hardware
           </button>
         </div>
         <div role="tabpanel">{tab === "runs" ? <RunsList projectId={project.id} /> : <HardwareTab projectId={project.id} />}</div>
@@ -314,40 +314,40 @@ export function JobsPage() {
 const PARAM_LABELS: Record<string, string> = {
   ansatz: "Ansatz",
   n_qubits: "Qubits",
-  layers: "Couches",
-  n_samples: "Échantillons",
-  n_seeds: "Nombre de graines",
-  seed: "Graine",
+  layers: "Layers",
+  n_samples: "Samples",
+  n_seeds: "Number of seeds",
+  seed: "Seed",
   observable: "Observable",
-  topology: "Topologie",
-  qubit_min: "Qubits min",
-  qubit_max: "Qubits max",
-  layers_mode: "Mode de couches",
-  compare_observables: "Comparer local et global",
-  problem_id: "Problème (n°)",
-  problem_name: "Problème",
-  loss: "Perte",
-  optimizer: "Optimiseur",
-  max_iter: "Itérations",
-  learning_rate: "Pas d'apprentissage",
-  shots: "Tirages",
-  profile: "Profil de bruit",
-  noise_profile: "Bruit",
-  evaluate_noise: "Évaluation sous bruit",
-  budget: "Budget d'itérations",
-  problem_family: "Famille du problème",
+  topology: "Topology",
+  qubit_min: "Min qubits",
+  qubit_max: "Max qubits",
+  layers_mode: "Layer mode",
+  compare_observables: "Compare local and global",
+  problem_id: "Problem (#)",
+  problem_name: "Problem",
+  loss: "Loss",
+  optimizer: "Optimizer",
+  max_iter: "Iterations",
+  learning_rate: "Learning rate",
+  shots: "Shots",
+  profile: "Noise profile",
+  noise_profile: "Noise",
+  evaluate_noise: "Evaluation under noise",
+  budget: "Iteration budget",
+  problem_family: "Problem family",
 };
 
 function paramValue(value: unknown): string {
-  if (value === null || value === undefined) return "aucun";
+  if (value === null || value === undefined) return "none";
   if (Array.isArray(value)) return value.map(refLabel).join(", ");
   if (typeof value === "object" && "p1" in value) return profileLabel(value as NoiseRates);
   if (typeof value === "object" && "profile" in value) {
     const evaluation = value as { profile: NoiseProfile; topology: NoiseTopology };
-    return `${profileLabel(evaluation.profile)}, topologie ${NOISE_TOPOLOGY_LABELS[evaluation.topology]}`;
+    return `${profileLabel(evaluation.profile)}, ${NOISE_TOPOLOGY_LABELS[evaluation.topology]} topology`;
   }
   if (typeof value === "object" && value !== null) return refLabel(value);
-  if (typeof value === "boolean") return value ? "oui" : "non";
+  if (typeof value === "boolean") return value ? "yes" : "no";
   if (typeof value === "string") return ansatzLabel(value);
   return String(value);
 }
@@ -371,17 +371,17 @@ export function RunDetailPage() {
   const { runId } = useParams();
   const { run, error } = useRunPolling<Record<string, unknown>>(project.id, Number(runId));
   if (error) return <ErrorState message={error} />;
-  if (!run) return <Loading label="Chargement du run" />;
+  if (!run) return <Loading label="Loading run" />;
   const screen = SCREENS[run.kind];
   const resultLink = !screen ? null : screen.endsWith("&") ? `/projects/${project.id}/${screen}run=${run.id}` : `/projects/${project.id}/${screen}?run=${run.id}`;
   return (
     <>
       <h1>
-        Run n° {run.id} : {KIND_LABELS[run.kind]}
+        Run #{run.id}: {KIND_LABELS[run.kind]}
       </h1>
       <RunStatusBanner run={run as Run<unknown>} error={null} />
       <section className="card" aria-labelledby="parametres">
-        <h2 id="parametres">Paramètres</h2>
+        <h2 id="parametres">Parameters</h2>
         <table>
           <tbody>
             {Object.entries(run.params)
@@ -393,30 +393,30 @@ export function RunDetailPage() {
               </tr>
             ))}
             <tr>
-              <th scope="row">État</th>
+              <th scope="row">Status</th>
               <td>
                 <StatusPill status={run.status} />
               </td>
             </tr>
             <tr>
-              <th scope="row">Lancé le</th>
+              <th scope="row">Launched</th>
               <td className="num">{formatDateTime(run.created_at)}</td>
             </tr>
             <tr>
-              <th scope="row">Terminé le</th>
+              <th scope="row">Finished</th>
               <td className="num">{run.finished_at ? formatDateTime(run.finished_at) : "n/a"}</td>
             </tr>
           </tbody>
         </table>
         {run.status === "done" && resultLink && (
           <p>
-            <Link to={resultLink}>Voir le résultat dans l'écran {KIND_LABELS[run.kind]}</Link>
+            <Link to={resultLink}>See the result in the {KIND_LABELS[run.kind]} screen</Link>
           </p>
         )}
-        {run.status === "failed" && <ErrorState message={run.error ?? "Erreur inconnue."} />}
+        {run.status === "failed" && <ErrorState message={run.error ?? "Unknown error."} />}
         {run.result && (
           <details>
-            <summary>Résultat brut (JSON)</summary>
+            <summary>Raw result (JSON)</summary>
             <pre className="num" style={{ whiteSpace: "pre-wrap", fontSize: "0.8rem" }}>
               {JSON.stringify(run.result, null, 2)}
             </pre>

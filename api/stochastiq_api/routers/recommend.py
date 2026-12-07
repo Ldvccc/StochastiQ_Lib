@@ -27,7 +27,7 @@ from ..runner import to_json
 from ..run_schemas import AnsatzName
 from ..schemas import Input
 
-router = APIRouter(tags=["recommandation"])
+router = APIRouter(tags=["recommendation"])
 
 _AER = re.compile(r"^aer:(faible|moyen|fort):(line|ring|full)$")
 
@@ -41,8 +41,8 @@ def check_backend(value: str) -> str:
     if value.startswith("fiche:") and value.split(":", 1)[1] in list_profiles():
         return value
     raise ValueError(
-        f"Backend inconnu : {value!r}. Attendu : {IDEAL_BACKEND}, aer:<faible|moyen|fort>:<line|ring|full> "
-        f"ou fiche:<{'|'.join(list_profiles())}>."
+        f"Unknown backend: {value!r}. Expected: {IDEAL_BACKEND}, aer:<faible|moyen|fort>:<line|ring|full> "
+        f"or fiche:<{'|'.join(list_profiles())}>."
     )
 
 
@@ -98,7 +98,7 @@ def recommend(
     """Configuration conseillée, incertitude, justification et prochaines configurations à exécuter."""
     problem = db.get(Problem, data.problem_id)
     if problem is None or problem.project_id != access.project.id:
-        raise HTTPException(422, f"Problème n° {data.problem_id} introuvable dans ce projet.")
+        raise HTTPException(422, f"Problem #{data.problem_id} not found in this project.")
     recommender, n_rows = build_recommender(data.engine, request, db)
     constraints = Constraints(
         backend=data.backend,
@@ -135,7 +135,7 @@ def validation_summary(request: Request, access: ProjectAccess = Depends(require
     """Synthèse de la validation leave-one-out du recommandeur V0 (scripts/validate_recommender.py)."""
     path = Path(request.app.state.settings.validation_summary)
     if not path.is_file():
-        raise HTTPException(404, "Validation non calculée : lancez scripts/validate_recommender.py (build puis evaluate).")
+        raise HTTPException(404, "Validation not computed: run scripts/validate_recommender.py (build then evaluate).")
     summary = json.loads(path.read_text(encoding="utf-8"))
     summary.pop("per_problem", None)
     return summary

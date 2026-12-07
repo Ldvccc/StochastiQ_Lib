@@ -4,9 +4,9 @@ import { formatDateTime } from "../lib/format";
 import { Empty } from "./common";
 
 export function ActivityList({ events }: { events: ActivityEvent[] }) {
-  if (events.length === 0) return <Empty>Aucune activité pour l'instant.</Empty>;
+  if (events.length === 0) return <Empty>No activity yet.</Empty>;
   return (
-    <ul className="activity" aria-label="Fil d'activité">
+    <ul className="activity" aria-label="Activity feed">
       {events.map((event) => (
         <li key={event.id}>
           <span>{describeEvent(event)}</span>

@@ -515,5 +515,5 @@ def seed_benchmarks(sessions, csv_path) -> int:
             return 0
         added, _ = save_benchmarks(db, convert_flat_rows(pd.read_csv(path).to_dict(orient="records")))
         db.commit()
-    logging.getLogger(__name__).info("Base de benchmarks : %s lignes de grille importées depuis %s.", added, path)
+    logging.getLogger(__name__).info("Benchmark database: %s grid rows imported from %s.", added, path)
     return added

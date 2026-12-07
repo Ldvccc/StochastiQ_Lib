@@ -52,7 +52,7 @@ from stochastiq import distribution_descriptors, list_ansatz
 
 from .benchmarks import IDEAL_BACKEND
 
-INSUFFICIENT_MESSAGE = "Données insuffisantes, lancez un benchmark sur vos données."
+INSUFFICIENT_MESSAGE = "Insufficient data, run a benchmark on your data."
 DESCRIPTORS = ["n_qubits", "problem_entropy", "problem_mean_mi", "problem_max_mi", "problem_support", "problem_max_probability"]
 DESCRIPTOR_KEYS = {
     "n_qubits": "n_qubits",
@@ -112,13 +112,13 @@ def describe(distribution) -> dict:
 def config_label(config: dict) -> str:
     loss = (config.get("loss") or "?").upper()
     optimizer = (config.get("optimizer") or "?").upper() if config.get("optimizer") != "adam" else "Adam"
-    return f"{config['ansatz']}, {config['layers']} couche(s), {loss}/{optimizer}"
+    return f"{config['ansatz']}, {config['layers']} layer(s), {loss}/{optimizer}"
 
 
 def fmt(value: float | None, digits: int = 4) -> str:
     if value is None or not math.isfinite(value):
         return "n/a"
-    return f"{value:.{digits}f}".replace(".", ",")
+    return f"{value:.{digits}f}"
 
 
 class Recommender(ABC):
@@ -137,16 +137,16 @@ class Recommender(ABC):
         items = sorted(items, key=lambda c: (c["tvd"], c["uncertainty"]))
         justification = list(details.get("notes", []))
         if not items:
-            return Recommendation(self.engine, "insufficient_data", None, {}, None, justification + ["Aucune configuration comparable dans la base."],
+            return Recommendation(self.engine, "insufficient_data", None, {}, None, justification + ["No comparable configuration in the database."],
                                   message=INSUFFICIENT_MESSAGE, details=details)
         best = items[0]
         alternatives = [self._public(c) for c in items[1:4]]
         predicted = {"tvd": best["tvd"], "fidelity": best.get("fidelity")}
         justification.append(
-            f"Configuration retenue : {config_label(best['config'])}, TVD prédite {fmt(best['tvd'])} ± {fmt(best['uncertainty'])}."
+            f"Chosen configuration: {config_label(best['config'])}, predicted TVD {fmt(best['tvd'])} ± {fmt(best['uncertainty'])}."
         )
         for alternative in items[1:3]:
-            justification.append(f"Ensuite : {config_label(alternative['config'])}, TVD {fmt(alternative['tvd'])} ± {fmt(alternative['uncertainty'])}.")
+            justification.append(f"Next: {config_label(alternative['config'])}, TVD {fmt(alternative['tvd'])} ± {fmt(alternative['uncertainty'])}.")
         reasons = self._insufficient(best, details, constraints)
         if reasons:
             return Recommendation(self.engine, "insufficient_data", self._public(best)["config"], predicted, best["uncertainty"],
@@ -157,7 +157,7 @@ class Recommender(ABC):
         reasons = []
         if not math.isfinite(best["uncertainty"]) or best["uncertainty"] > constraints.uncertainty_threshold:
             reasons.append(
-                f"Incertitude {fmt(best['uncertainty'])} au-dessus du seuil {fmt(constraints.uncertainty_threshold)} : pas de recommandation."
+                f"Uncertainty {fmt(best['uncertainty'])} above the threshold {fmt(constraints.uncertainty_threshold)}: no recommendation."
             )
         return reasons
 
@@ -179,7 +179,7 @@ class Recommender(ABC):
             scored.append({**self._public(item), "score": uncertainty / max(cost, 1e-9), "run_cost": cost})
         scored.sort(key=lambda s: (-s["score"], s["tvd"]))
         for s in scored[:n]:
-            s["reason"] = f"incertitude {fmt(s['uncertainty'])} pour un coût {fmt(s['run_cost'], 2)}"
+            s["reason"] = f"uncertainty {fmt(s['uncertainty'])} for a cost of {fmt(s['run_cost'], 2)}"
         return scored[:n]
 
 
@@ -213,7 +213,7 @@ class KnnRecommender(Recommender):
             rows = self.frame[self.frame["mode"] == mode]
             if not rows.empty:
                 notes.append(
-                    f"Aucun benchmark sur « {constraints.backend} » : voisins cherchés parmi tous les benchmarks du mode {mode}."
+                    f"No benchmark on \"{constraints.backend}\": neighbours searched among all benchmarks in {mode} mode."
                 )
         if constraints.ansatz:
             rows = rows[rows["ansatz"].isin(constraints.ansatz)]
@@ -241,8 +241,8 @@ class KnnRecommender(Recommender):
             for key, d in nearest.items()
         ]
         notes.append(
-            f"{len(neighbors)} problème(s) voisin(s) : "
-            + ", ".join(f"{n['family']} à {n['n_qubits']} qubits (distance {fmt(n['distance'], 2)})" for n in neighbors)
+            f"{len(neighbors)} neighbouring problem(s): "
+            + ", ".join(f"{n['family']} with {n['n_qubits']} qubits (distance {fmt(n['distance'], 2)})" for n in neighbors)
             + "."
         )
         near = rows[rows["problem_key"].isin(nearest.index)]
@@ -282,8 +282,8 @@ class KnnRecommender(Recommender):
         if details.get("nearest_distance", 0.0) > constraints.max_distance:
             reasons.insert(
                 0,
-                f"Problème voisin le plus proche à {fmt(details['nearest_distance'], 2)} écart-type, au-delà de {fmt(constraints.max_distance, 2)} : "
-                "votre distribution ne ressemble à aucune distribution de la base.",
+                f"Nearest neighbouring problem at {fmt(details['nearest_distance'], 2)} standard deviations, beyond {fmt(constraints.max_distance, 2)}: "
+                "your distribution does not resemble any distribution in the database.",
             )
         return reasons
 
@@ -305,11 +305,11 @@ def backend_noise(backend: str) -> tuple[object | None, str, str | None]:
         topology = {"line": "line", "ring": "ring", "full": "full", "square": "ring"}[profile.connectivity]
         rates = {"p1": profile.error_1q, "p2": profile.error_2q, "readout": profile.readout_error}
         note = (
-            f"Fiche « {profile.label} » approchée par un bruit dépolarisant (p1 {fmt(rates['p1'], 5)}, p2 {fmt(rates['p2'], 5)}, "
-            f"lecture {fmt(rates['readout'], 4)}) sur une topologie « {topology} » : T1, T2 et les portes natives ne sont pas pris en compte par le modèle V1."
+            f"Sheet \"{profile.label}\" approximated by depolarising noise (p1 {fmt(rates['p1'], 5)}, p2 {fmt(rates['p2'], 5)}, "
+            f"readout {fmt(rates['readout'], 4)}) on a \"{topology}\" topology: T1, T2 and native gates are not taken into account by the V1 model."
         )
         return rates, topology, note
-    raise ValueError(f"Backend inconnu : {backend!r}.")
+    raise ValueError(f"Unknown backend: {backend!r}.")
 
 
 class SurrogateRecommender(Recommender):
@@ -326,7 +326,7 @@ class SurrogateRecommender(Recommender):
 
         profile, topology, note = backend_noise(constraints.backend)
         notes = [
-            "Modèle V1 : TVD prédite par le modèle de prédiction (entraîné avec la perte KL et l'optimiseur Adam, 200 itérations)."
+            "V1 model: TVD predicted by the prediction model (trained with the KL loss and the Adam optimiser, 200 iterations)."
         ]
         if note:
             notes.append(note)
@@ -366,10 +366,10 @@ class SurrogateRecommender(Recommender):
 def make_recommender(engine: str, frame: pd.DataFrame | None = None, bundle: dict | None = None) -> Recommender:
     if engine == "v0":
         if frame is None:
-            raise ValueError("V0 demande la base de benchmarks.")
+            raise ValueError("V0 needs the benchmark database.")
         return KnnRecommender(frame)
     if engine == "v1":
         if bundle is None:
-            raise ValueError("V1 demande un modèle de prédiction entraîné.")
+            raise ValueError("V1 needs a trained prediction model.")
         return SurrogateRecommender(bundle)
-    raise ValueError(f"Moteur inconnu : {engine!r} (v0 ou v1).")
+    raise ValueError(f"Unknown engine: {engine!r} (v0 or v1).")

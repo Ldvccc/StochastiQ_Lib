@@ -52,13 +52,13 @@ from qiskit import QuantumCircuit, transpile
 from qiskit.transpiler import CouplingMap
 
 COMPARABILITY_WARNING = (
-    "Comparaison entre fabricants indicative seulement. Les machines sont simulées à partir de fiches "
-    "(moyennes de T1, T2 et des erreurs de portes et de lecture) par un même modèle de bruit "
-    "(relaxation thermique et dépolarisation indépendantes, sans diaphonie, fuite, erreur cohérente ni dérive "
-    "pendant l'exécution). Les fiches fournies sont des ordres de grandeur génériques, pas des calibrations ni "
-    "des tarifs vérifiés. Les compilateurs des fabricants peuvent produire des circuits différents de ceux de "
-    "Qiskit. Seule une exécution sur chaque machine réelle, avec les mêmes tirages et les mêmes graines, "
-    "permettrait une comparaison fiable."
+    "Cross-vendor comparison is indicative only. Machines are simulated from sheets "
+    "(averages of T1, T2 and gate and readout errors) by one and the same noise model "
+    "(independent thermal relaxation and depolarisation, with no crosstalk, leakage, coherent error or drift "
+    "during execution). The sheets provided are generic orders of magnitude, not verified calibrations or "
+    "prices. Vendor compilers may produce circuits that differ from Qiskit's. "
+    "Only a run on each real machine, with the same shots and the same seeds, "
+    "would allow a reliable comparison."
 )
 
 CONNECTIVITIES = ("line", "ring", "full", "square")
@@ -90,7 +90,7 @@ class HardwareProfile:
     price_per_shot: float = 0.0
     price_per_task: float = 0.0
     currency: str = "EUR"
-    source: str = "ordre de grandeur générique, à remplacer par une calibration réelle"
+    source: str = "generic order of magnitude, to be replaced by a real calibration"
 
     def as_dict(self) -> dict:
         data = asdict(self)
@@ -113,28 +113,28 @@ class HardwareProfile:
 # Ordres de grandeur génériques (SUPPOSITIONS, non vérifiées) : à remplacer par des calibrations réelles.
 PROFILES: dict[str, HardwareProfile] = {
     "ibm_heron_like": HardwareProfile(
-        id="ibm_heron_like", vendor="IBM", label="Type IBM Heron", technology="supraconducteur",
+        id="ibm_heron_like", vendor="IBM", label="IBM Heron-like", technology="superconducting",
         basis_gates=("cz", "rz", "sx", "x"), two_qubit_gate="cz", connectivity="line",
         t1_us=250.0, t2_us=150.0, error_1q=2.5e-4, error_2q=3e-3, readout_error=1.5e-2,
         time_1q_ns=32.0, time_2q_ns=70.0, readout_ns=1500.0, shot_overhead_us=250.0,
         price_per_second=1.6,
     ),
     "ionq_aria_like": HardwareProfile(
-        id="ionq_aria_like", vendor="IonQ", label="Type IonQ Aria", technology="ions piégés",
+        id="ionq_aria_like", vendor="IonQ", label="IonQ Aria-like", technology="trapped ions",
         basis_gates=("rxx", "rx", "ry", "rz"), two_qubit_gate="rxx", connectivity="full",
         t1_us=1e7, t2_us=1e6, error_1q=6e-4, error_2q=6e-3, readout_error=4e-3,
         time_1q_ns=135_000.0, time_2q_ns=600_000.0, readout_ns=300_000.0, shot_overhead_us=1000.0,
         price_per_shot=0.03, price_per_task=0.3,
     ),
     "iqm_garnet_like": HardwareProfile(
-        id="iqm_garnet_like", vendor="IQM", label="Type IQM Garnet", technology="supraconducteur",
+        id="iqm_garnet_like", vendor="IQM", label="IQM Garnet-like", technology="superconducting",
         basis_gates=("cz", "r"), two_qubit_gate="cz", connectivity="square",
         t1_us=40.0, t2_us=20.0, error_1q=1e-3, error_2q=1e-2, readout_error=2.5e-2,
         time_1q_ns=32.0, time_2q_ns=40.0, readout_ns=1000.0, shot_overhead_us=100.0,
         price_per_second=0.3,
     ),
     "rigetti_ankaa_like": HardwareProfile(
-        id="rigetti_ankaa_like", vendor="Rigetti", label="Type Rigetti Ankaa", technology="supraconducteur",
+        id="rigetti_ankaa_like", vendor="Rigetti", label="Rigetti Ankaa-like", technology="superconducting",
         basis_gates=("cz", "rx", "rz"), two_qubit_gate="cz", connectivity="square",
         t1_us=20.0, t2_us=12.0, error_1q=2e-3, error_2q=2e-2, readout_error=5e-2,
         time_1q_ns=40.0, time_2q_ns=70.0, readout_ns=1000.0, shot_overhead_us=100.0,
@@ -156,31 +156,31 @@ def load_profile(source: str | Path | Mapping | HardwareProfile) -> HardwareProf
     if isinstance(source, (str, Path)):
         path = Path(source)
         if not path.is_file():
-            raise ValueError(f"Fiche matériel inconnue : {source!r}. Fiches : {', '.join(PROFILES)} ou fichier JSON.")
+            raise ValueError(f"Unknown hardware sheet: {source!r}. Sheets: {', '.join(PROFILES)} or a JSON file.")
         source = json.loads(path.read_text(encoding="utf-8"))
     data = dict(source)
     data["basis_gates"] = tuple(data.get("basis_gates", ()))
     try:
         profile = HardwareProfile(**data)
     except TypeError as error:
-        raise ValueError(f"Fiche matériel invalide : {error}") from error
+        raise ValueError(f"Invalid hardware sheet: {error}") from error
     _check(profile)
     return profile
 
 
 def _check(profile: HardwareProfile) -> None:
     if profile.connectivity not in CONNECTIVITIES:
-        raise ValueError(f"Connectivité inconnue : {profile.connectivity!r} ({', '.join(CONNECTIVITIES)}).")
+        raise ValueError(f"Unknown connectivity: {profile.connectivity!r} ({', '.join(CONNECTIVITIES)}).")
     if profile.two_qubit_gate not in profile.basis_gates:
-        raise ValueError("La porte à 2 qubits doit faire partie des portes natives.")
+        raise ValueError("The 2-qubit gate must be one of the native gates.")
     for name in ("error_1q", "error_2q", "readout_error"):
         if not 0 <= getattr(profile, name) <= 0.5:
-            raise ValueError(f"{name} doit être compris entre 0 et 0,5.")
+            raise ValueError(f"{name} must be between 0 and 0.5.")
     for name in ("t1_us", "t2_us", "time_1q_ns", "time_2q_ns", "readout_ns"):
         if getattr(profile, name) <= 0:
-            raise ValueError(f"{name} doit être strictement positif.")
+            raise ValueError(f"{name} must be strictly positive.")
     if profile.t2_us > 2 * profile.t1_us:
-        raise ValueError("T2 ne peut pas dépasser 2 × T1.")
+        raise ValueError("T2 cannot exceed 2 × T1.")
 
 
 def coupling_map(connectivity: str, n_qubits: int) -> CouplingMap | None:
@@ -202,7 +202,7 @@ def coupling_map(connectivity: str, n_qubits: int) -> CouplingMap | None:
             if r + 1 < rows and index + cols < n_qubits:
                 edges.append([index, index + cols])
         return CouplingMap(edges + [[b, a] for a, b in edges])
-    raise ValueError(f"Connectivité inconnue : {connectivity!r}.")
+    raise ValueError(f"Unknown connectivity: {connectivity!r}.")
 
 
 def compile_for(ansatz: QuantumCircuit, profile: HardwareProfile | str, seed: int | None = 0) -> tuple[QuantumCircuit, dict]:
@@ -214,7 +214,7 @@ def compile_for(ansatz: QuantumCircuit, profile: HardwareProfile | str, seed: in
     """
     profile = load_profile(profile)
     if ansatz.num_qubits > MAX_QUBITS:
-        raise ValueError(f"Au plus {MAX_QUBITS} qubits pour la simulation en matrice densité.")
+        raise ValueError(f"At most {MAX_QUBITS} qubits for density-matrix simulation.")
     compiled = transpile(
         ansatz,
         basis_gates=list(profile.basis_gates),
@@ -341,7 +341,7 @@ def training_circuits(optimizer: str, n_parameters: int, n_iterations: int) -> i
     """
     per_iteration = {"adam": 2 * n_parameters + 1, "spsa": 3, "cobyla": 1}.get(optimizer)
     if per_iteration is None:
-        raise ValueError(f"Optimiseur inconnu : {optimizer!r}.")
+        raise ValueError(f"Unknown optimiser: {optimizer!r}.")
     return per_iteration * max(1, n_iterations)
 
 

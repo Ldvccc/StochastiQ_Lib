@@ -3,7 +3,7 @@
 
 import { refLabel } from "./reading";
 
-export const CSV_LABEL = "Télécharger en CSV";
+export const CSV_LABEL = "Download as CSV";
 export const APP_VERSION = "0.3.0";
 
 function cell(value: unknown): string {

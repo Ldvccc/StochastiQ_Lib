@@ -40,20 +40,20 @@ def ensure_model(models_dir: str | Path, grid_csv: str | Path) -> str:
 def main() -> int:
     from ..config import Settings
 
-    parser = argparse.ArgumentParser(description="Entraîne le modèle de prédiction s'il est absent de MODELS_DIR.")
-    parser.add_argument("--grid", default=DEFAULT_GRID, help="Export CSV de la grille de référence.")
-    parser.add_argument("--models-dir", default=None, help="Dossier du modèle (par défaut : MODELS_DIR).")
+    parser = argparse.ArgumentParser(description="Trains the prediction model if it is missing from MODELS_DIR.")
+    parser.add_argument("--grid", default=DEFAULT_GRID, help="CSV export of the reference grid.")
+    parser.add_argument("--models-dir", default=None, help="Model folder (default: MODELS_DIR).")
     args = parser.parse_args()
     models_dir = args.models_dir or Settings().models_dir
     start = time.perf_counter()
     status = ensure_model(models_dir, args.grid)
     if status == "present":
-        print(f"Modèle de prédiction présent dans {models_dir}.")
+        print(f"Prediction model present in {models_dir}.")
     elif status == "trained":
-        print(f"Modèle de prédiction entraîné dans {models_dir} en {time.perf_counter() - start:.0f} s.")
+        print(f"Prediction model trained in {models_dir} in {time.perf_counter() - start:.0f} s.")
     else:
         # L'API démarre quand même : /predict et les recommandations répondront 409.
-        print(f"Aucun modèle dans {models_dir} et export {args.grid} introuvable : prédiction indisponible.")
+        print(f"No model in {models_dir} and export {args.grid} not found: prediction unavailable.")
     return 0
 
 

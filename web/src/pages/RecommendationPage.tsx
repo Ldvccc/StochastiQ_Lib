@@ -45,24 +45,24 @@ export interface RecommendationForm {
 /** Erreurs du formulaire de recommandation (mêmes bornes que l'API). */
 export function recommendationErrors(form: RecommendationForm, problemQubits: number | null, options: AnsatzOption[]): Record<string, string> {
   const errors = { ...boundErrors({ layers: form.layers }), ...noiseErrors(form.noise) };
-  if (form.problem === null) errors.problem = "Choisissez un problème (écran Problèmes).";
-  if (form.ansatz.length < 2 || form.ansatz.length > 7) errors.ansatz = "Choisissez de 2 à 7 ansatz.";
+  if (form.problem === null) errors.problem = "Choose a problem (Problems screen).";
+  if (form.ansatz.length < 2 || form.ansatz.length > 7) errors.ansatz = "Choose 2 to 7 ansätze.";
   const mismatched = options.filter((o) => form.ansatz.includes(o.value) && o.fixedQubits !== null && problemQubits !== null && o.fixedQubits !== problemQubits);
-  if (mismatched.length > 0) errors.ansatz = `${mismatched.map((o) => o.label).join(", ")} : nombre de qubits différent de celui du problème (${problemQubits}).`;
-  if (!Number.isInteger(form.budget) || form.budget < 200 || form.budget > 7000) errors.budget = "Budget : entier de 200 à 7000 itérations.";
+  if (mismatched.length > 0) errors.ansatz = `${mismatched.map((o) => o.label).join(", ")}: number of qubits differs from the problem's (${problemQubits}).`;
+  if (!Number.isInteger(form.budget) || form.budget < 200 || form.budget > 7000) errors.budget = "Budget: integer from 200 to 7000 iterations.";
   return errors;
 }
 
 /** Intervalle affiché d'un ansatz : bornes, ou motif de leur absence. */
 export function intervalText(item: RecommendationItem): string {
-  if (item.evidence === "measured") return "mesure, sans intervalle";
-  if (item.evidence === "interval" && item.low !== null && item.high !== null) return `[${formatMetric(item.low)} ; ${formatMetric(item.high)}]`;
-  const margin = item.margin !== null ? ` Marge retenue : ± ${formatMetric(item.margin)} (deux fois l'erreur moyenne de validation).` : "";
-  return `${item.interval_message ?? "Intervalle non affiché."}${margin}`;
+  if (item.evidence === "measured") return "measured, no interval";
+  if (item.evidence === "interval" && item.low !== null && item.high !== null) return `[${formatMetric(item.low)}; ${formatMetric(item.high)}]`;
+  const margin = item.margin !== null ? ` Margin used: ± ${formatMetric(item.margin)} (twice the mean validation error).` : "";
+  return `${item.interval_message ?? "Interval not shown."}${margin}`;
 }
 
 export function sourceText(item: RecommendationItem): string {
-  return item.measured ? `${SOURCE_LABELS[item.source]} (run n° ${item.measured.run_id})` : SOURCE_LABELS[item.source];
+  return item.measured ? `${SOURCE_LABELS[item.source]} (run #${item.measured.run_id})` : SOURCE_LABELS[item.source];
 }
 
 /** Lignes du classement, pour le tableau et l'export CSV. */
@@ -90,21 +90,21 @@ export function rankingRows(result: RecommendationResult) {
 
 /** Tableau du classement, partagé par l'écran et par le rapport imprimable. */
 export function RankingTable({ result }: { result: RecommendationResult }) {
-  const quantity = result.noise_profile ? "TVD sous bruit" : "TVD";
+  const quantity = result.noise_profile ? "Noisy TVD" : "TVD";
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
-            <th scope="col">Rang</th>
+            <th scope="col">Rank</th>
             <th scope="col">Ansatz</th>
             <th scope="col">{quantity}</th>
-            <th scope="col">Intervalle 10-90 %</th>
+            <th scope="col">10-90% interval</th>
             <th scope="col">Source</th>
-            <th scope="col">Expressibilité</th>
-            <th scope="col">Intrication</th>
-            <th scope="col">Variance du gradient</th>
-            <th scope="col">Paramètres</th>
+            <th scope="col">Expressibility</th>
+            <th scope="col">Entanglement</th>
+            <th scope="col">Gradient variance</th>
+            <th scope="col">Parameters</th>
             <th scope="col">CNOT</th>
           </tr>
         </thead>
@@ -126,10 +126,10 @@ export function RankingTable({ result }: { result: RecommendationResult }) {
           {Object.entries(result.classical.baselines).map(([name, b]) => (
             <tr key={name}>
               <td />
-              <th scope="row">Référence classique : {BASELINE_LABELS[name]}</th>
+              <th scope="row">Classical baseline: {BASELINE_LABELS[name]}</th>
               <td className="num">{formatMetric(b.tvd)}</td>
-              <td>calcul exact</td>
-              <td>Référence classique</td>
+              <td>exact computation</td>
+              <td>Classical baseline</td>
               <td colSpan={3} />
               <td className="num">{b.n_parameters}</td>
               <td />
@@ -195,22 +195,22 @@ export function RecommendationPage() {
 
   return (
     <>
-      <h1>Recommandation</h1>
+      <h1>Recommendation</h1>
       <AdvisorPanel />
-      <h2 style={{ marginTop: 32 }}>Classer des ansatz sur mon problème</h2>
+      <h2 style={{ marginTop: 32 }}>Rank ansätze on my problem</h2>
       <p className="muted">
-        Classe de 2 à 7 ansatz sur un problème : diagnostic, TVD prédite par l'IA (ou mesurée si un entraînement existe déjà dans le projet), et comparaison avec les
-        références classiques.
+        Ranks 2 to 7 ansätze on a problem: diagnostic, TVD predicted by the AI (or measured if a training run already exists in the project), and comparison with the
+        classical baselines.
       </p>
-      <form className="card" onSubmit={submit} aria-label="Paramètres de la recommandation">
+      <form className="card" onSubmit={submit} aria-label="Recommendation parameters">
         {problems.loading || options.loading ? <Loading /> : null}
         {problems.error && <ErrorState message={problems.error} onRetry={problems.reload} />}
         {options.error && <ErrorState message={options.error} onRetry={options.reload} />}
         <div className="row">
           <label style={{ flex: "1 1 220px" }}>
-            Problème
+            Problem
             <select value={form.problem ?? ""} onChange={(e) => setForm({ ...form, problem: e.target.value ? Number(e.target.value) : null })} aria-invalid={Boolean(errors.problem)}>
-              <option value="">Choisir…</option>
+              <option value="">Choose…</option>
               {(problems.data ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} ({p.n_qubits} qubits)
@@ -219,11 +219,11 @@ export function RecommendationPage() {
             </select>
             {errors.problem && <span className="field-error">{errors.problem}</span>}
           </label>
-          <NumberField label="Couches" value={form.layers} min={1} max={8} onChange={(layers) => setForm({ ...form, layers })} error={errors.layers} />
-          <NumberField label="Budget d'itérations" value={form.budget} min={200} max={7000} onChange={(budget) => setForm({ ...form, budget })} error={errors.budget} note="200 itérations par entraînement conseillé." />
+          <NumberField label="Layers" value={form.layers} min={1} max={8} onChange={(layers) => setForm({ ...form, layers })} error={errors.layers} />
+          <NumberField label="Iteration budget" value={form.budget} min={200} max={7000} onChange={(budget) => setForm({ ...form, budget })} error={errors.budget} note="200 iterations per suggested training run." />
         </div>
         <fieldset style={{ border: 0, padding: 0, marginTop: 12 }} aria-invalid={Boolean(errors.ansatz)}>
-          <legend>Ansatz à classer (2 à 7)</legend>
+          <legend>Ansätze to rank (2 to 7)</legend>
           <div className="row">
             {allOptions.map((o) => (
               <label key={o.value} style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }}>
@@ -235,9 +235,9 @@ export function RecommendationPage() {
           {errors.ansatz && <span className="field-error">{errors.ansatz}</span>}
         </fieldset>
         <div className="row" style={{ marginTop: 12 }}>
-          <NoiseProfileField label="Bruit (facultatif)" choice={form.noise} onChange={(noise) => setForm({ ...form, noise })} errors={errors} />
+          <NoiseProfileField label="Noise (optional)" choice={form.noise} onChange={(noise) => setForm({ ...form, noise })} errors={errors} />
           <label>
-            Topologie
+            Topology
             <select value={form.topology} disabled={form.noise.mode === "none"} onChange={(e) => setForm({ ...form, topology: e.target.value as NoiseTopology })}>
               {Object.entries(NOISE_TOPOLOGY_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
@@ -249,7 +249,7 @@ export function RecommendationPage() {
         </div>
         <div style={{ marginTop: 16 }}>
           <GuardedButton type="submit" allowed={can("run")} reason={reason("run")} disabled={invalid}>
-            Recommander
+            Recommend
           </GuardedButton>
         </div>
         {error && <ErrorState message={error} />}
@@ -263,15 +263,15 @@ export function RecommendationPage() {
               <p key={sentence}>{sentence}</p>
             ))}
             <p className="muted">
-              Problème « {String(runParams.problem_name)} » ({result.n_qubits} qubits), {result.layers} couche(s), budget {result.budget} itérations
-              {result.noise_profile ? `, bruit sur topologie ${NOISE_TOPOLOGY_LABELS[result.topology]}` : ", sans bruit"}.
+              Problem "{String(runParams.problem_name)}" ({result.n_qubits} qubits), {result.layers} layer(s), budget {result.budget} iterations
+              {result.noise_profile ? `, noise on ${NOISE_TOPOLOGY_LABELS[result.topology]} topology` : ", noiseless"}.
             </p>
-            <Link to={`/projects/${project.id}/rapport?run=${run!.id}`}>Ouvrir le rapport imprimable</Link>
+            <Link to={`/projects/${project.id}/rapport?run=${run!.id}`}>Open the printable report</Link>
           </section>
           <section className="card" aria-labelledby="classement">
-            <h2 id="classement">Classement</h2>
+            <h2 id="classement">Ranking</h2>
             <RankingTable result={result} />
-            <CsvButton filename={`recommandation-${run!.id}.csv`} rows={csvRows(result)} params={{ ...runParams, target: undefined, existing: undefined }} />
+            <CsvButton filename={`recommendation-${run!.id}.csv`} rows={csvRows(result)} params={{ ...runParams, target: undefined, existing: undefined }} />
           </section>
           <CommentsPanel runId={run!.id} />
         </>

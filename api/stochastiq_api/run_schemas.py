@@ -37,7 +37,7 @@ AnsatzRef = Union[AnsatzName, CustomRef]
 def _unique(refs: list) -> list:
     keys = [ref if isinstance(ref, str) else ("custom", ref.custom_id) for ref in refs]
     if len(set(keys)) != len(keys):
-        raise ValueError("Chaque ansatz ne doit figurer qu'une fois.")
+        raise ValueError("Each ansatz must appear only once.")
     return refs
 
 
@@ -102,7 +102,7 @@ class ScalingParams(Input):
     @model_validator(mode="after")
     def _range(self) -> "ScalingParams":
         if self.qubit_min > self.qubit_max:
-            raise ValueError("qubit_min doit être inférieur ou égal à qubit_max.")
+            raise ValueError("qubit_min must be less than or equal to qubit_max.")
         return self
 
 
@@ -133,7 +133,7 @@ class TrainingParams(Input):
     @model_validator(mode="after")
     def _tvd_not_with_adam(self) -> "TrainingParams":
         if self.loss == "tvd" and self.optimizer == "adam":
-            raise ValueError("La TVD n'est pas dérivable : avec la perte « tvd », choisissez SPSA ou COBYLA.")
+            raise ValueError("TVD is not differentiable: with the \"tvd\" loss, choose SPSA or COBYLA.")
         return self
 
 
@@ -194,15 +194,15 @@ class HardwareCompareParams(Input):
 
         unknown = [p for p in profiles if p not in list_profiles()]
         if unknown:
-            raise ValueError(f"Fiche matériel inconnue : {', '.join(unknown)}. Fiches : {', '.join(list_profiles())}.")
+            raise ValueError(f"Unknown hardware sheet: {', '.join(unknown)}. Sheets: {', '.join(list_profiles())}.")
         if len(set(profiles)) != len(profiles):
-            raise ValueError("Chaque fiche ne peut figurer qu'une fois.")
+            raise ValueError("Each sheet may appear only once.")
         return profiles
 
     @model_validator(mode="after")
     def _tvd_not_with_adam(self) -> "HardwareCompareParams":
         if self.loss == "tvd" and self.optimizer == "adam":
-            raise ValueError("La TVD n'est pas dérivable : avec la perte « tvd », choisissez SPSA ou COBYLA.")
+            raise ValueError("TVD is not differentiable: with the \"tvd\" loss, choose SPSA or COBYLA.")
         return self
 
 
@@ -338,8 +338,8 @@ class MachineIn(Input):
     def _no_secret(cls, data: Any) -> Any:
         if isinstance(data, dict) and any(field in data for field in SECRET_FIELDS):
             raise ValueError(
-                "Ce prototype ne stocke aucune clé ni aucun secret de machine : "
-                "seuls le fournisseur et le libellé sont acceptés."
+                "This prototype stores no machine key or secret: "
+                "only the provider and the label are accepted."
             )
         return data
 

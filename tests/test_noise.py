@@ -60,19 +60,19 @@ def test_ordre_logique_des_qubits():
 def test_profils():
     assert resolve_profile("fort") == {"p1": 1e-2, "p2": 2e-2, "readout": 5e-2}
     assert resolve_profile({"p1": 0.001, "p2": 0.01, "readout": 0.02})["p2"] == 0.01
-    with pytest.raises(ValueError, match="Profil de bruit inconnu"):
+    with pytest.raises(ValueError, match="Unknown noise profile"):
         resolve_profile("extreme")
-    with pytest.raises(ValueError, match="entre 0 et 0.5"):
+    with pytest.raises(ValueError, match="between 0 and 0.5"):
         resolve_profile({"p1": -0.1, "p2": 0.0, "readout": 0.0})
-    with pytest.raises(ValueError, match="exactement p1, p2 et readout"):
+    with pytest.raises(ValueError, match="exactly p1, p2 and readout"):
         resolve_profile({"p1": 0.1})
 
 
 def test_hexagone_lourd_refuse():
     qc = build_ansatz("hardware_efficient", 3, 1)
-    with pytest.raises(ValueError, match="hexagone lourd"):
+    with pytest.raises(ValueError, match="heavy hexagon"):
         noisy_probabilities(qc, np.zeros(qc.num_parameters), "moyen", "heavy_hex")
-    with pytest.raises(ValueError, match="Topologie inconnue"):
+    with pytest.raises(ValueError, match="Unknown topology"):
         noisy_probabilities(qc, np.zeros(qc.num_parameters), "moyen", "etoile")
 
 

@@ -100,7 +100,7 @@ def _compare(p: dict) -> dict:
     for ref in p["ansatz"]:
         key = ansatz_key(ref)
         while key in circuits:  # un nom personnalisé peut répéter un nom du catalogue
-            key += " (personnalisé)"
+            key += " (custom)"
         circuits[key] = make_circuit(ref, p["n_qubits"], p["layers"])
     df = compare(circuits, n_samples=p["n_samples"], seed=p["seed"], n_seeds=p["n_seeds"])
     front = pareto_front(list(zip(df["expressibility"], df["gradient_variance_active"])))

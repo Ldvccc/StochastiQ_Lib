@@ -58,7 +58,7 @@ def test_v0_retrouve_la_meilleure_configuration_des_voisins(family, expected):
     assert (recommendation.config["ansatz"], recommendation.config["layers"]) == expected
     assert recommendation.predicted["tvd"] == pytest.approx(0.02, abs=0.005)
     assert recommendation.uncertainty < 0.01
-    assert any("voisin" in line for line in recommendation.justification)
+    assert any("neighbouring" in line for line in recommendation.justification)
     assert recommendation.details["neighbors"][0]["family"] == family
     assert len(recommendation.alternatives) == 2
 
@@ -68,7 +68,7 @@ def test_v0_distribution_eloignee_donnees_insuffisantes():
     recommendation = KnnRecommender(synthetic_base()).recommend(far, Constraints(k=3, max_distance=1.0))
     assert recommendation.status == "insufficient_data"
     assert recommendation.message == INSUFFICIENT_MESSAGE
-    assert any("ne ressemble à aucune" in line for line in recommendation.justification)
+    assert any("does not resemble any" in line for line in recommendation.justification)
 
 
 def test_v0_incertitude_au_dessus_du_seuil():
@@ -79,7 +79,7 @@ def test_v0_incertitude_au_dessus_du_seuil():
     noisy.loc[mask, "tvd"] = np.where(noisy.loc[mask, "n_qubits"] % 2 == 0, 0.0, 0.2)
     recommendation = KnnRecommender(noisy).recommend(query("lisse"), Constraints(k=6, uncertainty_threshold=0.01))
     assert recommendation.status == "insufficient_data"
-    assert any("Incertitude" in line for line in recommendation.justification)
+    assert any("Uncertainty" in line for line in recommendation.justification)
 
 
 def test_v0_base_vide_ou_backend_absent():
@@ -110,7 +110,7 @@ def test_apprentissage_actif_privilegie_l_incertitude_par_unite_de_cout():
     proposals = KnnRecommender(base).propose_next(query("lisse"), Constraints(k=6), n=2)
     assert proposals[0]["config"]["ansatz"] == "rotation_only"
     assert proposals[0]["score"] >= proposals[1]["score"]
-    assert "incertitude" in proposals[0]["reason"]
+    assert "uncertainty" in proposals[0]["reason"]
 
 
 def test_v0_sur_la_grille_reelle():
@@ -128,7 +128,7 @@ def test_backend_noise():
     assert backend_noise("simulateur_ideal")[0] is None
     assert backend_noise("aer:moyen:ring")[:2] == ("moyen", "ring")
     rates, topology, note = backend_noise("fiche:iqm_garnet_like")
-    assert topology == "ring" and rates["p2"] == pytest.approx(1e-2) and "approchée" in note
+    assert topology == "ring" and rates["p2"] == pytest.approx(1e-2) and "approximated" in note
     with pytest.raises(ValueError):
         backend_noise("inconnu")
 
@@ -151,6 +151,6 @@ def test_v1_classe_le_catalogue_avec_incertitude(bundle):
     strict = recommender.recommend(probs, Constraints(max_layers=2, uncertainty_threshold=1e-6, family="bimodal"))
     assert strict.status == "insufficient_data" and strict.message == INSUFFICIENT_MESSAGE
     noisy = recommender.recommend(distribution_descriptors(probs), Constraints(max_layers=1, backend="fiche:ibm_heron_like", uncertainty_threshold=1.0))
-    assert any("approchée" in line for line in noisy.justification)
+    assert any("approximated" in line for line in noisy.justification)
     proposals = recommender.propose_next(probs, Constraints(max_layers=2), n=3)
     assert len(proposals) == 3 and proposals[0]["score"] >= proposals[-1]["score"]

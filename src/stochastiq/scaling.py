@@ -68,11 +68,11 @@ def gradient_scaling(
     """
     if layers_mode not in _LAYERS_MODES:
         raise ValueError(
-            f"Mode de couches inconnu : {layers_mode!r} (attendu : 'fixed' ou 'linear')."
+            f"Unknown layer mode: {layers_mode!r} (expected: 'fixed' or 'linear')."
         )
     qubits = list(qubit_range)
     if not qubits:
-        raise ValueError("qubit_range est vide.")
+        raise ValueError("qubit_range is empty.")
 
     rows = []
     for done, n_qubits in enumerate(qubits, start=1):

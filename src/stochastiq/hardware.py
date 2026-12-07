@@ -76,13 +76,13 @@ def hardware_cost(
     """
     if topology not in _TOPOLOGIES:
         raise ValueError(
-            f"Topologie inconnue : {topology!r}. Noms valides : {', '.join(list_topologies())}."
+            f"Unknown topology: {topology!r}. Valid names: {', '.join(list_topologies())}."
         )
     coupling_map = _TOPOLOGIES[topology](ansatz.num_qubits)
     if coupling_map.size() < ansatz.num_qubits:
         raise ValueError(
-            f"La topologie {topology!r} a {coupling_map.size()} qubits, "
-            f"l'ansatz en demande {ansatz.num_qubits}."
+            f"The topology {topology!r} has {coupling_map.size()} qubits, "
+            f"the ansatz needs {ansatz.num_qubits}."
         )
 
     stats = circuit_stats(ansatz)
@@ -102,7 +102,7 @@ def hardware_cost(
     after = _transpiled(coupling_map)
     if basis_only["n_two_qubit_gates"] == 0:
         raise ValueError(
-            "Le circuit traduit n'a aucune porte à 2 qubits : surcoût du routage non défini."
+            "The transpiled circuit has no 2-qubit gate: routing overhead undefined."
         )
 
     n_before = before["n_two_qubit_gates"]

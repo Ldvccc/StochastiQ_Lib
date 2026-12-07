@@ -31,7 +31,7 @@ export function useAnsatzOptions(projectId: number) {
       ...catalog.map((a) => ({ value: `cat:${a.name}`, label: a.label, ref: a.name, fixedQubits: null })),
       ...custom.map((a) => ({
         value: `custom:${a.id}`,
-        label: `${a.name} (personnalisé${a.n_qubits ? `, ${a.n_qubits} qubits` : ""})`,
+        label: `${a.name} (custom${a.n_qubits ? `, ${a.n_qubits} qubits` : ""})`,
         ref: { custom_id: a.id },
         fixedQubits: a.n_qubits,
       })),
@@ -56,7 +56,7 @@ export function MetricCard({ label, value, help, detail }: { label: string; valu
           tabIndex={0}
           role="note"
           title={help}
-          aria-label={`Explication : ${help}`}
+          aria-label={`Explanation: ${help}`}
           aria-describedby={id}
 
         >
@@ -86,11 +86,11 @@ export function CsvButton({ filename, rows, params }: { filename: string; rows: 
 export function RunStatusBanner({ run, error }: { run: Run<unknown> | null; error: string | null }) {
   if (error) return <ErrorState message={error} />;
   if (!run) return null;
-  if (run.status === "failed") return <ErrorState message={`Le run n° ${run.id} a échoué : ${run.error ?? "erreur inconnue"}`} />;
+  if (run.status === "failed") return <ErrorState message={`Run #${run.id} failed: ${run.error ?? "unknown error"}`} />;
   if (run.status === "done") return null;
   return (
     <div className="info" role="status" aria-live="polite">
-      Run n° {run.id} : <StatusPill status={run.status} /> (actualisation toutes les 2 secondes)
+      Run #{run.id}: <StatusPill status={run.status} /> (refreshed every 2 seconds)
     </div>
   );
 }
@@ -122,19 +122,19 @@ function TeamComments({ runId }: { runId: number }) {
 
   return (
     <section className="card" aria-labelledby={`commentaires-${runId}`}>
-      <h2 id={`commentaires-${runId}`}>Commentaires</h2>
+      <h2 id={`commentaires-${runId}`}>Comments</h2>
       {comments.loading ? (
         <Loading />
       ) : comments.error ? (
         <ErrorState message={comments.error} onRetry={comments.reload} />
       ) : comments.data!.length === 0 ? (
-        <Empty>Aucun commentaire sur ce run.</Empty>
+        <Empty>No comments on this run.</Empty>
       ) : (
         <ul className="activity">
           {comments.data!.map((c) => (
             <li key={c.id}>
               <span>
-                <strong>{c.user?.name ?? "Ancien membre"}</strong> : {c.text}
+                <strong>{c.user?.name ?? "Former member"}</strong>: {c.text}
               </span>
               <time className="muted num">{formatDateTime(c.created_at)}</time>
             </li>
@@ -143,12 +143,12 @@ function TeamComments({ runId }: { runId: number }) {
       )}
       <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
         <label>
-          Nouveau commentaire
+          New comment
           <textarea maxLength={2000} value={text} disabled={!can("comment")} onChange={(e) => setText(e.target.value)} />
         </label>
         <div>
           <GuardedButton type="submit" allowed={can("comment")} reason={reason("comment")} disabled={!text.trim()}>
-            Publier
+            Post
           </GuardedButton>
         </div>
         {error && <ErrorState message={error} />}
@@ -221,12 +221,13 @@ export function noiseErrors(choice: NoiseChoice): Record<string, string> {
   if (choice.mode !== "custom") return errors;
   for (const key of ["p1", "p2", "readout"] as const) {
     const value = choice.rates[key];
-    if (!(value >= 0 && value <= 0.5)) errors[key] = "Taux entre 0 et 0,5.";
+    if (!(value >= 0 && value <= 0.5)) errors[key] = "Rate between 0 and 0.5.";
   }
   return errors;
 }
 
-const RATE_LABELS = { p1: "Dépolarisation 1 qubit", p2: "Dépolarisation 2 qubits", readout: "Erreur de lecture" } as const;
+const RATE_LABELS = { p1: "1-qubit depolarisation", p2: "2-qubit depolarisation", readout: "Readout error" } as const;
+const LEVEL_LABELS = { faible: "Low", moyen: "Medium", fort: "High" } as const;
 
 /** Liste « Bruit » (aucun, faible, moyen, fort, personnalisé) et, en mode personnalisé, les trois taux. */
 export function NoiseProfileField({ label, choice, onChange, errors }: { label: string; choice: NoiseChoice; onChange: (choice: NoiseChoice) => void; errors: Record<string, string> }) {
@@ -235,13 +236,13 @@ export function NoiseProfileField({ label, choice, onChange, errors }: { label: 
       <label>
         {label}
         <select value={choice.mode} onChange={(e) => onChange({ ...choice, mode: e.target.value as NoiseChoice["mode"] })}>
-          <option value="none">Aucun</option>
+          <option value="none">None</option>
           {(["faible", "moyen", "fort"] as const).map((name) => (
             <option key={name} value={name}>
-              {name[0].toUpperCase() + name.slice(1)} (p1 {formatRate(NOISE_PROFILES[name].p1)}, p2 {formatRate(NOISE_PROFILES[name].p2)}, lecture {formatRate(NOISE_PROFILES[name].readout)})
+              {LEVEL_LABELS[name]} (p1 {formatRate(NOISE_PROFILES[name].p1)}, p2 {formatRate(NOISE_PROFILES[name].p2)}, readout {formatRate(NOISE_PROFILES[name].readout)})
             </option>
           ))}
-          <option value="custom">Personnalisé</option>
+          <option value="custom">Custom</option>
         </select>
       </label>
       {choice.mode === "custom" &&

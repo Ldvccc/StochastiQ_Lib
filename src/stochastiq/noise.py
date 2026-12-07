@@ -41,14 +41,14 @@ def resolve_profile(profile: str | Mapping[str, float]) -> dict[str, float]:
     """Taux d'un profil nommé (faible, moyen, fort) ou personnalisé ``{p1, p2, readout}``."""
     if isinstance(profile, str):
         if profile not in PROFILES:
-            raise ValueError(f"Profil de bruit inconnu : {profile!r}. Profils : {', '.join(PROFILES)} ou personnalisé.")
+            raise ValueError(f"Unknown noise profile: {profile!r}. Profiles: {', '.join(PROFILES)} or custom.")
         return dict(PROFILES[profile])
     if not isinstance(profile, Mapping) or set(profile) != {"p1", "p2", "readout"}:
-        raise ValueError("Un profil personnalisé doit fournir exactement p1, p2 et readout.")
+        raise ValueError("A custom profile must provide exactly p1, p2 and readout.")
     rates = {key: float(value) for key, value in profile.items()}
     for key, value in rates.items():
         if not 0 <= value <= MAX_RATE:
-            raise ValueError(f"Le taux {key} doit être compris entre 0 et {MAX_RATE}.")
+            raise ValueError(f"The rate {key} must be between 0 and {MAX_RATE}.")
     return rates
 
 
@@ -68,12 +68,12 @@ def noise_model(profile: str | Mapping[str, float]):
 def _coupling_map(topology: str, n_qubits: int) -> CouplingMap:
     if topology == "heavy_hex":
         raise ValueError(
-            "Le bruit n'est pas simulable sur l'hexagone lourd : 19 qubits, soit une matrice densité "
-            "de 2^19 × 2^19 coefficients. Choisissez ligne, anneau ou complète."
+            "Noise cannot be simulated on the heavy hexagon: 19 qubits, i.e. a density matrix "
+            "of 2^19 × 2^19 coefficients. Choose line, ring or all-to-all."
         )
     builders = {"line": CouplingMap.from_line, "ring": CouplingMap.from_ring, "full": CouplingMap.from_full}
     if topology not in builders:
-        raise ValueError(f"Topologie inconnue : {topology!r}. Topologies : {', '.join(NOISE_TOPOLOGIES)}.")
+        raise ValueError(f"Unknown topology: {topology!r}. Topologies: {', '.join(NOISE_TOPOLOGIES)}.")
     return builders[topology](n_qubits)
 
 
@@ -158,7 +158,7 @@ def noisy_tvd(
     ``profile`` (taux utilisés) et ``topology``.
     """
     if n_samples < 1:
-        raise ValueError("n_samples doit valoir au moins 1.")
+        raise ValueError("n_samples must be at least 1.")
     rates = resolve_profile(profile)
     rng = np.random.default_rng(seed)
     thetas = rng.uniform(0, 2 * np.pi, (n_samples, ansatz.num_parameters))

@@ -9,31 +9,31 @@ export function HomePage() {
   const base = `/projects/${project.id}`;
   return (
     <>
-      <h1>Le quantique vaut-il le coup pour ma distribution ?</h1>
+      <h1>Is quantum worth it for my distribution?</h1>
       <p className="muted">
-        StochastiQ entraîne des machines de Born quantiques (QCBM) en simulation, les compare à des méthodes classiques simples et recommande un ansatz et un
-        matériel, ou dit quand le quantique ne se justifie pas. Prototype universitaire, tout tourne sur ce poste.
+        StochastiQ trains quantum circuit Born machines (QCBMs) in simulation, compares them with simple classical methods and recommends an ansatz and
+        hardware, or says when quantum is not justified. University prototype, everything runs on this computer.
       </p>
       <section className="card" aria-labelledby="parcours">
-        <h2 id="parcours">Parcours</h2>
+        <h2 id="parcours">Workflow</h2>
         <ol className="steps">
           <li>
-            <Link to={`${base}/problemes`}>Problème</Link> : choisissez une distribution de référence ou importez la vôtre en CSV.
+            <Link to={`${base}/problemes`}>Problem</Link>: pick a reference distribution or import your own as CSV.
           </li>
           <li>
-            <Link to={`${base}/mes-ansatz`}>Ansatz</Link> : facultatif, ajoutez vos propres circuits (les 7 ansatz du catalogue sont toujours disponibles).
+            <Link to={`${base}/mes-ansatz`}>Ansatz</Link>: optional, add your own circuits (the 7 catalogue ansätze are always available).
           </li>
           <li>
-            <Link to={`${base}/entrainement`}>Entraînement</Link> : entraînez un ansatz sur le problème, avec ou sans bruit, et comparez-le au classique.
+            <Link to={`${base}/entrainement`}>Training</Link>: train an ansatz on the problem, with or without noise, and compare it with classical methods.
           </li>
           <li>
-            <Link to={`${base}/recommandation`}>Recommandation</Link> : obtenez l'ansatz conseillé, le verdict quantique ou classique et un rapport imprimable.
+            <Link to={`${base}/recommandation`}>Recommendation</Link>: get the recommended ansatz, the quantum or classical verdict and a printable report.
           </li>
         </ol>
-        <p className="muted">Les outils avancés (diagnostic d'expressibilité, plateau stérile, coût de transpilation) restent accessibles dans le menu.</p>
+        <p className="muted">The advanced tools (expressibility diagnostic, barren plateau, transpilation cost) remain available in the menu.</p>
       </section>
       <section className="card" aria-labelledby="derniers-calculs">
-        <h2 id="derniers-calculs">Derniers calculs</h2>
+        <h2 id="derniers-calculs">Latest runs</h2>
         <RunsTab projectId={project.id} />
       </section>
     </>

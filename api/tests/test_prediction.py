@@ -86,7 +86,7 @@ def test_message_d_intervalle_non_fiable(bundle):
         features = {"entropy": 0.6, "support_fraction": 1.0, "max_probability": 0.2, "mean_mutual_information": 0.05}
         row = feature_row("hardware_efficient", 4, 1, features, "csv")
         result = predict(bundle, "final_tvd", row)
-        assert result["interval_message"] == "Intervalle non fiable pour ce cas : couverture mesurée 52,4 %."
+        assert result["interval_message"] == "Unreliable interval for this case: measured coverage 52.4%."
     finally:
         validation.clear()
         validation.update(original)

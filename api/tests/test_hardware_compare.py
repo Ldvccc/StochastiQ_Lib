@@ -74,12 +74,12 @@ def test_comparaison_inter_materiels(client, setup):
 @pytest.mark.parametrize(
     "change, message",
     [
-        ({"profiles": ["machine_inconnue"]}, "Fiche matériel inconnue"),
-        ({"profiles": ["ibm_heron_like", "ibm_heron_like"]}, "qu'une fois"),
+        ({"profiles": ["machine_inconnue"]}, "Unknown hardware sheet"),
+        ({"profiles": ["ibm_heron_like", "ibm_heron_like"]}, "only once"),
         ({"profiles": []}, "at least 1"),
         ({"repetitions": 11}, "less than or equal to 10"),
         ({"drift": 0.9}, "less than or equal to 0.5"),
-        ({"loss": "tvd", "optimizer": "adam"}, "pas dérivable"),
+        ({"loss": "tvd", "optimizer": "adam"}, "not differentiable"),
     ],
 )
 def test_parametres_refuses(client, setup, change, message):

@@ -20,15 +20,15 @@ describe("problèmes", () => {
 
   it("au-delà de 4 qubits, les étiquettes d'états sont remplacées par le nombre d'états", () => {
     render(<DistributionChart width={600} probabilities={Array(32).fill(1 / 32)} />);
-    expect(screen.getByText("32 états (qubit n-1 à gauche)")).toBeInTheDocument();
+    expect(screen.getByText("32 states (qubit n-1 on the left)")).toBeInTheDocument();
   });
 
   it("lecture des intervalles min:max", () => {
     expect(parseRanges("0:10; 0:4")).toEqual({ ranges: [[0, 10], [0, 4]] });
     expect(parseRanges("0,5:1,5")).toEqual({ ranges: [[0.5, 1.5]] });
-    expect(parseRanges("")).toEqual({ error: "Indiquez au moins un intervalle « min:max »." });
-    expect(parseRanges("1:1")).toEqual({ error: "Intervalle vide : « 1:1 » (max doit dépasser min)." });
-    expect(parseRanges("a:b")).toEqual({ error: "Intervalle invalide : « a:b »." });
+    expect(parseRanges("")).toEqual({ error: 'Enter at least one "min:max" range.' });
+    expect(parseRanges("1:1")).toEqual({ error: 'Empty range: "1:1" (max must exceed min).' });
+    expect(parseRanges("a:b")).toEqual({ error: 'Invalid range: "a:b".' });
   });
 
   it("événement problem_added", () => {
@@ -39,6 +39,6 @@ describe("problèmes", () => {
       payload: { problem_id: 3, name: "Prix", n_qubits: 4, origin: "csv" },
       created_at: "2026-11-08T00:00:00",
     });
-    expect(text).toBe("Ada a ajouté le problème « Prix » (4 qubits, fichier CSV).");
+    expect(text).toBe('Ada added the problem "Prix" (4 qubits, CSV file).');
   });
 });

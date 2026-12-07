@@ -24,7 +24,7 @@ describe("partage des résultats avec l'IA", () => {
     const fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify({}), { status: 200 })));
     vi.stubGlobal("fetch", fetchMock);
     const reload = renderCard("owner");
-    const box = screen.getByRole("checkbox", { name: "Partager les résultats de ce projet avec l'IA" });
+    const box = screen.getByRole("checkbox", { name: "Share this project's results with the AI" });
     expect(box).not.toBeChecked();
     await userEvent.click(box);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];

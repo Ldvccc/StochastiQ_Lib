@@ -10,10 +10,10 @@ import { ansatzLabel, compareSentence, LOW_SAMPLES_THRESHOLD, LOW_SAMPLES_WARNIN
 import { boundErrors, launchRun, useRunPolling } from "../lib/runs";
 
 const METRICS: { key: string; label: string }[] = [
-  { key: "expressibility", label: "Expressibilité" },
-  { key: "entangling_capability", label: "Intrication" },
-  { key: "gradient_variance", label: "Variance du gradient" },
-  { key: "gradient_variance_active", label: "Variance (actifs)" },
+  { key: "expressibility", label: "Expressibility" },
+  { key: "entangling_capability", label: "Entanglement" },
+  { key: "gradient_variance", label: "Gradient variance" },
+  { key: "gradient_variance_active", label: "Variance (active)" },
 ];
 
 function cell(row: CompareRow, key: string): string {
@@ -29,15 +29,15 @@ export function CompareTable({ rows }: { rows: CompareRow[] }) {
         <thead>
           <tr>
             <th scope="col">Ansatz</th>
-            <th scope="col">Paramètres</th>
-            <th scope="col">Profondeur</th>
-            <th scope="col">Portes à 2 qubits</th>
+            <th scope="col">Parameters</th>
+            <th scope="col">Depth</th>
+            <th scope="col">2-qubit gates</th>
             {METRICS.map((m) => (
               <th key={m.key} scope="col">
                 {m.label}
               </th>
             ))}
-            <th scope="col">Paramètres inactifs</th>
+            <th scope="col">Inactive parameters</th>
           </tr>
         </thead>
         <tbody>
@@ -96,11 +96,11 @@ export function ComparePage() {
 
   return (
     <>
-      <h1>Comparateur</h1>
-      <form className="card" onSubmit={submit} aria-label="Paramètres de la comparaison">
+      <h1>Comparator</h1>
+      <form className="card" onSubmit={submit} aria-label="Comparison parameters">
         {catalog.error && <ErrorState message={catalog.error} onRetry={catalog.reload} />}
         <fieldset style={{ border: "none", padding: 0, margin: "0 0 16px" }}>
-          <legend style={{ fontWeight: 500, marginBottom: 8 }}>Ansatz à comparer</legend>
+          <legend style={{ fontWeight: 500, marginBottom: 8 }}>Ansätze to compare</legend>
           <div className="row">
             {(catalog.data ?? []).map((a) => (
               <label key={a.value} style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }}>
@@ -109,24 +109,24 @@ export function ComparePage() {
               </label>
             ))}
           </div>
-          {chosen.length === 0 && <span className="field-error">Sélectionnez au moins un ansatz.</span>}
+          {chosen.length === 0 && <span className="field-error">Select at least one ansatz.</span>}
           {wrongSize.length > 0 && (
             <span className="field-error">
-              {wrongSize.map((o) => o.label).join(", ")} : nombre de qubits fixé différent de {form.n_qubits}.
+              {wrongSize.map((o) => o.label).join(", ")}: fixed number of qubits differs from {form.n_qubits}.
             </span>
           )}
         </fieldset>
         <div className="row">
           <NumberField label="Qubits" value={form.n_qubits} min={2} max={8} onChange={set("n_qubits")} error={errors.n_qubits} />
-          <NumberField label="Couches" value={form.layers} min={1} max={8} onChange={set("layers")} error={errors.layers} />
-          <NumberField label="Échantillons" value={form.n_samples} min={50} max={5000} onChange={set("n_samples")} error={errors.n_samples} />
-          <NumberField label="Nombre de graines" value={form.n_seeds} min={1} max={10} onChange={set("n_seeds")} error={errors.n_seeds} />
-          <NumberField label="Graine" value={form.seed} min={0} max={1_000_000} onChange={set("seed")} error={errors.seed} />
+          <NumberField label="Layers" value={form.layers} min={1} max={8} onChange={set("layers")} error={errors.layers} />
+          <NumberField label="Samples" value={form.n_samples} min={50} max={5000} onChange={set("n_samples")} error={errors.n_samples} />
+          <NumberField label="Number of seeds" value={form.n_seeds} min={1} max={10} onChange={set("n_seeds")} error={errors.n_seeds} />
+          <NumberField label="Seed" value={form.seed} min={0} max={1_000_000} onChange={set("seed")} error={errors.seed} />
         </div>
         {form.n_samples < LOW_SAMPLES_THRESHOLD && <div className="info" style={{ marginTop: 16 }}>{LOW_SAMPLES_WARNING}</div>}
         <div style={{ marginTop: 16 }}>
           <GuardedButton type="submit" allowed={can("run")} reason={reason("run")} disabled={invalid}>
-            Comparer
+            Compare
           </GuardedButton>
         </div>
         {error && <ErrorState message={error} />}
@@ -135,17 +135,17 @@ export function ComparePage() {
       {rows.length > 0 && runParams && (
         <>
           <section className="card" aria-labelledby="tableau-comparaison">
-            <h2 id="tableau-comparaison">Résultats</h2>
+            <h2 id="tableau-comparaison">Results</h2>
             <CompareTable rows={rows} />
             <p className="muted">
-              Calcul effectué avec {String(runParams.n_samples)} échantillons, graine {String(runParams.seed)},{" "}
-              {runParams.n_seeds === 1 ? "1 graine" : `${String(runParams.n_seeds)} graines`}.
+              Computed with {String(runParams.n_samples)} samples, seed {String(runParams.seed)},{" "}
+              {runParams.n_seeds === 1 ? "1 seed" : `${String(runParams.n_seeds)} seeds`}.
             </p>
             <p>{compareSentence(rows)}</p>
-            <CsvButton filename={`comparaison-${run!.id}.csv`} rows={rows} params={runParams} />
+            <CsvButton filename={`comparison-${run!.id}.csv`} rows={rows} params={runParams} />
           </section>
           <section className="card" aria-labelledby="pareto">
-            <h2 id="pareto">Expressibilité et variance du gradient</h2>
+            <h2 id="pareto">Expressibility and gradient variance</h2>
             <ParetoScatter rows={rows} />
             <p>{paretoSentence(rows)}</p>
             <p className="muted">{PARETO_NOTE}</p>

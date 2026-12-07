@@ -32,7 +32,7 @@ export interface DiagnosticForm {
   observable: "Z0" | "Zall";
 }
 
-export const OBSERVABLE_LABELS = { Z0: "Locale Z0", Zall: "Globale Z⊗n" } as const;
+export const OBSERVABLE_LABELS = { Z0: "Local Z0", Zall: "Global Z⊗n" } as const;
 
 interface DiagnosticResult {
   expressibility: number;
@@ -78,9 +78,9 @@ export function DiagnosticFormFields({
         </select>
       </label>
       <NumberField label="Qubits" value={form.n_qubits} min={2} max={8} onChange={set("n_qubits")} error={errors.n_qubits} />
-      <NumberField label="Couches" value={form.layers} min={1} max={8} onChange={set("layers")} error={errors.layers} />
-      <NumberField label="Échantillons" value={form.n_samples} min={50} max={5000} onChange={set("n_samples")} error={errors.n_samples} />
-      <NumberField label="Graine" value={form.seed} min={0} max={1_000_000} onChange={set("seed")} error={errors.seed} />
+      <NumberField label="Layers" value={form.layers} min={1} max={8} onChange={set("layers")} error={errors.layers} />
+      <NumberField label="Samples" value={form.n_samples} min={50} max={5000} onChange={set("n_samples")} error={errors.n_samples} />
+      <NumberField label="Seed" value={form.seed} min={0} max={1_000_000} onChange={set("seed")} error={errors.seed} />
       <label>
         Observable
         <select value={form.observable} onChange={(e) => setForm({ ...form, observable: e.target.value as DiagnosticForm["observable"] })}>
@@ -109,7 +109,7 @@ export function DiagnosticPage() {
   const option = options.find((o) => o.value === form.ansatz);
   const errors = { ...validateDiagnostic(form), ...noiseErrors(noise) };
   if (!errors.n_qubits && option?.fixedQubits && form.n_qubits !== option.fixedQubits) {
-    errors.n_qubits = `Cet ansatz fixe ${option.fixedQubits} qubits.`;
+    errors.n_qubits = `This ansatz fixes ${option.fixedQubits} qubits.`;
   }
   const invalid = Object.keys(errors).length > 0 || !option;
 
@@ -131,7 +131,7 @@ export function DiagnosticPage() {
     const p = run.params as unknown as { ansatz: unknown; n_qubits: number; layers: number };
     try {
       await api.post(`/projects/${project.id}/pins`, { ansatz: p.ansatz, n_qubits: p.n_qubits, layers: p.layers });
-      setPinMessage("Circuit épinglé : il apparaît dans l'onglet Circuits épinglés du projet.");
+      setPinMessage("Circuit pinned: it appears in the project's Pinned circuits tab.");
     } catch (err) {
       setPinMessage((err as Error).message);
     }
@@ -143,16 +143,16 @@ export function DiagnosticPage() {
   return (
     <>
       <h1>Diagnostic</h1>
-      <form className="card" onSubmit={submit} aria-label="Paramètres du diagnostic">
+      <form className="card" onSubmit={submit} aria-label="Diagnostic parameters">
         {catalog.error && <ErrorState message={catalog.error} onRetry={catalog.reload} />}
         <DiagnosticFormFields form={form} setForm={setForm} errors={errors} ansatzOptions={options} />
         <div className="row" style={{ marginTop: 12 }}>
-          <NoiseProfileField label="Dégradation sous bruit (facultative)" choice={noise} onChange={setNoise} errors={errors} />
+          <NoiseProfileField label="Degradation under noise (optional)" choice={noise} onChange={setNoise} errors={errors} />
         </div>
         {form.n_samples < LOW_SAMPLES_THRESHOLD && <div className="info" style={{ marginTop: 16 }}>{LOW_SAMPLES_WARNING}</div>}
         <div style={{ marginTop: 16 }}>
           <GuardedButton type="submit" allowed={can("run")} reason={reason("run")} disabled={invalid || options.length === 0}>
-            Diagnostiquer
+            Diagnose
           </GuardedButton>
         </div>
         {error && <ErrorState message={error} />}
@@ -161,27 +161,27 @@ export function DiagnosticPage() {
       {result && runParams && (
         <>
           <p className="muted">
-            Run n° {run!.id} : {refLabel(runParams.ansatz)}, {runParams.n_qubits} qubits, {runParams.layers} couches, {runParams.n_samples} échantillons,
-            graine {runParams.seed}, observable {OBSERVABLE_LABELS[runParams.observable as "Z0" | "Zall"] ?? runParams.observable}.
+            Run #{run!.id}: {refLabel(runParams.ansatz)}, {runParams.n_qubits} qubits, {runParams.layers} layers, {runParams.n_samples} samples,
+            seed {runParams.seed}, observable {OBSERVABLE_LABELS[runParams.observable as "Z0" | "Zall"] ?? runParams.observable}.
           </p>
           <div className="grid-3" style={{ marginBottom: 20 }}>
             <MetricCard
-              label="Expressibilité"
+              label="Expressibility"
               value={formatMetric(result.expressibility)}
-              help="Divergence KL entre l'histogramme des fidélités du circuit et la référence de Haar. Plus bas = plus expressif."
+              help="KL divergence between the circuit's fidelity histogram and the Haar reference. Lower = more expressive."
             />
             <MetricCard
-              label="Intrication"
+              label="Entanglement"
               value={formatMetric(result.entangling_capability)}
-              help="Mesure de Meyer-Wallach moyenne, entre 0 (états produits) et 1."
+              help="Mean Meyer-Wallach measure, between 0 (product states) and 1."
             />
             <MetricCard
-              label="Variance du gradient"
+              label="Gradient variance"
               value={formatMetric(result.gradient.mean_variance)}
-              help="Variance du gradient moyennée sur tous les paramètres (règle du décalage de paramètre). Une valeur qui s'effondre avec le nombre de qubits signale un plateau stérile."
+              help="Gradient variance averaged over all parameters (parameter-shift rule). A value that collapses with the number of qubits signals a barren plateau."
               detail={
                 <>
-                  Paramètres actifs : {formatMetric(result.gradient.active_mean_variance)}. Inactifs : {result.gradient.n_inactive_parameters} sur{" "}
+                  Active parameters: {formatMetric(result.gradient.active_mean_variance)}. Inactive: {result.gradient.n_inactive_parameters} of{" "}
                   {result.gradient.n_parameters} ({formatPercent(result.gradient.inactive_fraction)}).
                 </>
               }
@@ -189,30 +189,30 @@ export function DiagnosticPage() {
           </div>
           {result.noise && (
             <section className="card" aria-labelledby="degradation-bruit">
-              <h2 id="degradation-bruit">Dégradation sous bruit</h2>
+              <h2 id="degradation-bruit">Degradation under noise</h2>
               <div className="num" style={{ fontSize: "1.8rem" }}>
                 {formatMetric(result.noise.mean_tvd)}
               </div>
               <p>{degradationSentence(result.noise, (run!.params as { noise_profile: NoiseProfile }).noise_profile)}</p>
               <p className="muted">
-                Circuit transpilé sur une ligne de {runParams.n_qubits} qubits (portes cx, rz, sx et x), simulé en matrice densité ; rz est supposée sans erreur.
+                Circuit transpiled on a line of {runParams.n_qubits} qubits (cx, rz, sx and x gates), simulated as a density matrix; rz is assumed error-free.
               </p>
             </section>
           )}
           <section className="card" aria-labelledby="histogramme">
-            <h2 id="histogramme">Histogramme des fidélités</h2>
+            <h2 id="histogramme">Fidelity histogram</h2>
             <FidelityHistogram histogram={result.histogram} />
-            <p className="muted">Plus bas = plus expressif : l'expressibilité mesure l'écart entre l'histogramme du circuit (barres) et la référence de Haar (courbe).</p>
+            <p className="muted">Lower = more expressive: expressibility measures the gap between the circuit's histogram (bars) and the Haar reference (curve).</p>
             <div className="row">
               <CsvButton filename={`diagnostic-${run!.id}.csv`} rows={histogramRows(result.histogram)} params={{ ...runParams }} />
               {!local && (
                 <GuardedButton
                   className="secondary"
                   allowed={can("pin") && typeof runParams.ansatz === "string"}
-                  reason={typeof runParams.ansatz === "string" ? reason("pin") : "Seuls les ansatz du catalogue peuvent être épinglés."}
+                  reason={typeof runParams.ansatz === "string" ? reason("pin") : "Only catalogue ansätze can be pinned."}
                   onClick={pin}
                 >
-                  Épingler ce circuit
+                  Pin this circuit
                 </GuardedButton>
               )}
             </div>

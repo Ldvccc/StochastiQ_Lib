@@ -24,7 +24,7 @@ function MemberRow({ member, isSelf, canManage, deniedReason, onChange, onRemove
     <tr>
       <td>
         {member.name}
-        {isSelf && <span className="muted"> (vous)</span>}
+        {isSelf && <span className="muted"> (you)</span>}
         <div className="muted" style={{ fontSize: "0.85rem" }}>
           {member.email}
         </div>
@@ -32,7 +32,7 @@ function MemberRow({ member, isSelf, canManage, deniedReason, onChange, onRemove
       <td>
         <select
           id={roleId}
-          aria-label={`Rôle de ${member.name}`}
+          aria-label={`Role of ${member.name}`}
           value={member.role}
           disabled={!canManage}
           title={canManage ? undefined : deniedReason}
@@ -48,7 +48,7 @@ function MemberRow({ member, isSelf, canManage, deniedReason, onChange, onRemove
       <td>
         <input
           id={titleId}
-          aria-label={`Titre de ${member.name}`}
+          aria-label={`Title of ${member.name}`}
           value={title}
           maxLength={50}
           placeholder="CEO, CTO..."
@@ -65,7 +65,7 @@ function MemberRow({ member, isSelf, canManage, deniedReason, onChange, onRemove
           reason={deniedReason}
           onClick={() => onRemove(member.user_id)}
         >
-          Retirer
+          Remove
         </GuardedButton>
       </td>
     </tr>
@@ -79,9 +79,9 @@ export function MembersTable({ members, currentUserId, ...rest }: Props) {
       <table>
         <thead>
           <tr>
-            <th scope="col">Membre</th>
-            <th scope="col">Rôle</th>
-            <th scope="col">Titre (sans effet sur les droits)</th>
+            <th scope="col">Member</th>
+            <th scope="col">Role</th>
+            <th scope="col">Title (no effect on permissions)</th>
             <th scope="col">
               <span className="visually-hidden">Actions</span>
             </th>

@@ -75,15 +75,15 @@ def test_tirages_metriques_finales_exactes():
 
 def test_refus():
     qc = build_ansatz("hardware_efficient", 2, 1)
-    with pytest.raises(ValueError, match="SPSA ou COBYLA"):
+    with pytest.raises(ValueError, match="SPSA or COBYLA"):
         train_qcbm(qc, TARGET_2Q, loss="tvd", optimizer="adam")
-    with pytest.raises(ValueError, match="Perte inconnue"):
+    with pytest.raises(ValueError, match="Unknown loss"):
         train_qcbm(qc, TARGET_2Q, loss="js")
-    with pytest.raises(ValueError, match="Optimiseur inconnu"):
+    with pytest.raises(ValueError, match="Unknown optimiser"):
         train_qcbm(qc, TARGET_2Q, optimizer="lbfgs")
-    with pytest.raises(ValueError, match="8 états"):
+    with pytest.raises(ValueError, match="8 states"):
         train_qcbm(qc, uniform(3))
-    with pytest.raises(ValueError, match="somme"):
+    with pytest.raises(ValueError, match="sum to"):
         train_qcbm(qc, [0.5, 0.5, 0.5, 0.5])
 
 

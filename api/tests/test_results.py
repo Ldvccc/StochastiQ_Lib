@@ -125,7 +125,7 @@ def test_lignes_eligibles_et_export(client, tmp_path):
         assert sorted((r.source, r.project_id) for r in eligible) == [("grid", None), ("run", shared)]
         assert export_results(db, tmp_path / "base.csv") == 2
         assert export_results(db, tmp_path / "toute.csv", eligible_only=False) == 3
-        with pytest.raises(ValueError, match=r"\.csv ou \.parquet"):
+        with pytest.raises(ValueError, match=r"\.csv or \.parquet"):
             export_results(db, tmp_path / "base.xlsx")
     frame = pd.read_csv(tmp_path / "base.csv")
     assert {"circuit_n_qubits", "q_expressibility", "ansatz_fingerprint"} <= set(frame.columns)

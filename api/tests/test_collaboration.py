@@ -79,7 +79,7 @@ def test_machine_sans_secret(client, team, field):
         headers=owner,
     )
     assert response.status_code == 422
-    assert "ne stocke aucune clé" in response.text
+    assert "stores no machine key" in response.text
     assert "sk-123" not in client.get(f"/projects/{project_id}/machines", headers=owner).text
 
 

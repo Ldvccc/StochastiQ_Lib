@@ -62,15 +62,15 @@ function result(items: RecommendationItem[], decision: Partial<RecommendationRes
 
 describe("recommandation", () => {
   it("liste entre guillemets", () => {
-    expect(quotedList(["A"])).toBe("« A »");
-    expect(quotedList(["A", "B"])).toBe("« A » et « B »");
-    expect(quotedList(["A", "B", "C"])).toBe("« A », « B » et « C »");
+    expect(quotedList(["A"])).toBe('"A"');
+    expect(quotedList(["A", "B"])).toBe('"A" and "B"');
+    expect(quotedList(["A", "B", "C"])).toBe('"A", "B" and "C"');
   });
 
   it("le quantique se justifie", () => {
     const r = result([item("hardware_efficient", 0.05, 0.02, 0.08), item("rotation_only", 0.3, 0.25, 0.35)], { verdict: "justified" });
     expect(recommendationSentences(r)).toEqual([
-      "Le quantique se justifie sur ce problème : la borne haute de « HardwareEfficient » (TVD 0,0800) est sous la meilleure TVD classique (0,1000, arbre de Chow-Liu).",
+      'Quantum is justified on this problem: the upper bound of "HardwareEfficient" (TVD 0.0800) is below the best classical TVD (0.1000, Chow-Liu tree).',
     ]);
   });
 
@@ -81,8 +81,8 @@ describe("recommandation", () => {
     });
     r.noise_profile = { p1: 0.01, p2: 0.02, readout: 0.05 };
     expect(recommendationSentences(r)).toEqual([
-      "« HardwareEfficient » et « BrickWall » sont indistinguables : leurs intervalles se recouvrent.",
-      "Le quantique ne se justifie pas : la borne basse de « HardwareEfficient » (TVD sous bruit 0,2000) est au-dessus de la meilleure TVD classique (0,1000, arbre de Chow-Liu).",
+      '"HardwareEfficient" and "BrickWall" are indistinguishable: their intervals overlap.',
+      'Quantum is not justified: the lower bound of "HardwareEfficient" (noisy TVD 0.2000) is above the best classical TVD (0.1000, Chow-Liu tree).',
     ]);
   });
 
@@ -93,7 +93,7 @@ describe("recommandation", () => {
     r.classical = { best: "chow_liu", best_tvd: 0.0588, baselines: { independent: { tvd: 0.3, n_parameters: 4 }, chow_liu: { tvd: 0.0588, n_parameters: 7 } } };
     const sentences = recommendationSentences(r);
     expect(sentences).toEqual([
-      "Équivalent au classique (écart inférieur à 10 %) : le quantique n'apporte rien sur ce problème. « HardwareEfficient » atteint une TVD mesurée de 0,0585 avec 16 paramètres, la meilleure référence classique (arbre de Chow-Liu) 0,0588 avec 7 paramètres.",
+      'Equivalent to classical (gap below 10%): quantum brings nothing on this problem. "HardwareEfficient" reaches a measured TVD of 0.0585 with 16 parameters, the best classical baseline (Chow-Liu tree) 0.0588 with 7 parameters.',
     ]);
     expect(sentences.join(" ")).not.toContain("borne");
   });
@@ -101,24 +101,24 @@ describe("recommandation", () => {
   it("valeur mesurée : justifié et non justifié, sans parler de borne", () => {
     const justified = result([item("hardware_efficient", 0.05, null, null, "measured", null, 16), item("rotation_only", 0.3, 0.25, 0.35)], { verdict: "justified" });
     expect(recommendationSentences(justified)).toEqual([
-      "Le quantique se justifie sur ce problème : « HardwareEfficient » atteint une TVD mesurée de 0,0500, plus de 10 % sous la meilleure TVD classique (0,1000, arbre de Chow-Liu ; 16 paramètres pour l'ansatz, 7 pour la référence).",
+      'Quantum is justified on this problem: "HardwareEfficient" reaches a measured TVD of 0.0500, more than 10% below the best classical TVD (0.1000, Chow-Liu tree; 16 parameters for the ansatz, 7 for the baseline).',
     ]);
     const not = result([item("hardware_efficient", 0.2, null, null, "measured", null, 16), item("rotation_only", 0.3, 0.25, 0.35)], { verdict: "not_justified" });
     expect(recommendationSentences(not)[0]).toBe(
-      "Le quantique ne se justifie pas : « HardwareEfficient » atteint une TVD mesurée de 0,2000, plus de 10 % au-dessus de la meilleure TVD classique (0,1000, arbre de Chow-Liu ; 16 paramètres pour l'ansatz, 7 pour la référence).",
+      'Quantum is not justified: "HardwareEfficient" reaches a measured TVD of 0.2000, more than 10% above the best classical TVD (0.1000, Chow-Liu tree; 16 parameters for the ansatz, 7 for the baseline).',
     );
   });
 
   it("valeur prédite sans intervalle : verdicts probables avec la marge", () => {
     const probable = result([item("hardware_efficient", 0.05, null, null, "model", 0.03), item("rotation_only", 0.3, 0.25, 0.35)], { verdict: "probably_justified" });
     expect(recommendationSentences(probable)).toEqual([
-      "Le quantique se justifie probablement sur ce problème : la TVD prédite de « HardwareEfficient » (0,0500), même augmentée de deux fois l'erreur moyenne de validation (0,0300), reste sous la meilleure TVD classique (0,1000, arbre de Chow-Liu).",
+      'Quantum is probably justified on this problem: the predicted TVD of "HardwareEfficient" (0.0500), even increased by twice the mean validation error (0.0300), stays below the best classical TVD (0.1000, Chow-Liu tree).',
     ]);
     const improbable = result([item("hardware_efficient", 0.2, null, null, "model", 0.04), item("rotation_only", 0.3, null, null, "model", 0.04)], {
       verdict: "probably_not_justified",
     });
     expect(recommendationSentences(improbable)[0]).toBe(
-      "Le quantique ne se justifie probablement pas : la TVD prédite de « HardwareEfficient » (0,2000), même diminuée de deux fois l'erreur moyenne de validation (0,0400), reste au-dessus de la meilleure TVD classique (0,1000, arbre de Chow-Liu).",
+      'Quantum is probably not justified: the predicted TVD of "HardwareEfficient" (0.2000), even reduced by twice the mean validation error (0.0400), stays above the best classical TVD (0.1000, Chow-Liu tree).',
     );
   });
 
@@ -127,16 +127,16 @@ describe("recommandation", () => {
       indistinguishable: ["brick_wall"],
       to_train: ["hardware_efficient", "brick_wall"],
     });
-    expect(recommendationSentences(r)[1]).toBe("Indéterminé : entraînez « HardwareEfficient » et « BrickWall » pour trancher.");
+    expect(recommendationSentences(r)[1]).toBe('Undetermined: train "HardwareEfficient" and "BrickWall" to decide.');
     const limited = result(
       [item("hardware_efficient", 0.08, 0.02, 0.2), item("brick_wall", 0.09, 0.03, 0.25), item("all_to_all", 0.1, 0.04, 0.3), item("basic_entangler", 0.11, 0.05, 0.3)],
       { to_train: ["hardware_efficient", "brick_wall"], open: ["hardware_efficient", "brick_wall", "all_to_all", "basic_entangler"] },
     );
     expect(recommendationSentences(limited)[1]).toBe(
-      "4 ansatz non entraînés ont un intervalle qui contient la meilleure TVD classique ; le budget de 400 itérations permet 2 entraînement(s) de 200 itérations, donc seuls les 2 mieux classés sont proposés. « AllToAll » et « BasicEntangler » restent à départager.",
+      '4 untrained ansätze have an interval that contains the best classical TVD; the budget of 400 iterations allows 2 training run(s) of 200 iterations, so only the 2 best ranked are suggested. "AllToAll" and "BasicEntangler" remain to be separated.',
     );
     expect(recommendationSentences({ ...r, decision: { ...r.decision, to_train: [] } })[1]).toBe(
-      "Indéterminé : aucun entraînement supplémentaire ne permet de trancher.",
+      "Undetermined: no additional training can settle it.",
     );
   });
 });
@@ -149,24 +149,24 @@ describe("écran et rapport de recommandation", () => {
   const OPTIONS = [
     { value: "cat:a", label: "A", ref: "a", fixedQubits: null },
     { value: "cat:b", label: "B", ref: "b", fixedQubits: null },
-    { value: "custom:3", label: "Q (personnalisé, 5 qubits)", ref: { custom_id: 3 }, fixedQubits: 5 },
+    { value: "custom:3", label: "Q (custom, 5 qubits)", ref: { custom_id: 3 }, fixedQubits: 5 },
   ];
 
   it("validation du formulaire", () => {
     expect(recommendationErrors(FORM, 4, OPTIONS)).toEqual({});
-    expect(recommendationErrors({ ...FORM, ansatz: ["cat:a"] }, 4, OPTIONS).ansatz).toBe("Choisissez de 2 à 7 ansatz.");
-    expect(recommendationErrors({ ...FORM, budget: 100 }, 4, OPTIONS).budget).toBe("Budget : entier de 200 à 7000 itérations.");
+    expect(recommendationErrors({ ...FORM, ansatz: ["cat:a"] }, 4, OPTIONS).ansatz).toBe("Choose 2 to 7 ansätze.");
+    expect(recommendationErrors({ ...FORM, budget: 100 }, 4, OPTIONS).budget).toBe("Budget: integer from 200 to 7000 iterations.");
     expect(recommendationErrors({ ...FORM, ansatz: ["cat:a", "custom:3"] }, 4, OPTIONS).ansatz).toBe(
-      "Q (personnalisé, 5 qubits) : nombre de qubits différent de celui du problème (4).",
+      "Q (custom, 5 qubits): number of qubits differs from the problem's (4).",
     );
     expect(recommendationErrors({ ...FORM, problem: null }, null, OPTIONS).problem).toBeDefined();
   });
 
   it("intervalle : bornes, mesure ou message", () => {
-    expect(intervalText(item("a", 0.1, 0.05, 0.2))).toBe("[0,0500 ; 0,2000]");
-    expect(intervalText(item("a", 0.1, 0.1, 0.1, "measured"))).toBe("mesure, sans intervalle");
-    expect(intervalText({ ...item("a", 0.1, null, null, "model", 0.06), interval_message: "Intervalle non fiable pour ce cas : couverture mesurée 52,4 %." })).toBe(
-      "Intervalle non fiable pour ce cas : couverture mesurée 52,4 %. Marge retenue : ± 0,0600 (deux fois l'erreur moyenne de validation).",
+    expect(intervalText(item("a", 0.1, 0.05, 0.2))).toBe("[0.0500; 0.2000]");
+    expect(intervalText(item("a", 0.1, 0.1, 0.1, "measured"))).toBe("measured, no interval");
+    expect(intervalText({ ...item("a", 0.1, null, null, "model", 0.06), interval_message: "Unreliable interval for this case: measured coverage 52.4%." })).toBe(
+      "Unreliable interval for this case: measured coverage 52.4%. Margin used: ± 0.0600 (twice the mean validation error).",
     );
   });
 
@@ -178,9 +178,9 @@ describe("écran et rapport de recommandation", () => {
     render(<RankingTable result={r} />);
     const rows = screen.getAllByRole("row");
     expect(within(rows[1]).getByText("HardwareEfficient")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Entraînement mesuré (run n° 7)")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("Measured training (run #7)")).toBeInTheDocument();
     expect(within(rows[2]).getByText("RotationOnly")).toBeInTheDocument();
-    expect(screen.getByText("Référence classique : arbre de Chow-Liu")).toBeInTheDocument();
+    expect(screen.getByText("Classical baseline: Chow-Liu tree")).toBeInTheDocument();
   });
 
   it("rapport imprimable : verdict, classement et exports", async () => {
@@ -195,11 +195,11 @@ describe("écran et rapport de recommandation", () => {
         </ProjectContextProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByRole("heading", { name: "Rapport de recommandation" })).toBeInTheDocument();
-    expect(screen.getByText(/Le quantique se justifie sur ce problème/)).toBeInTheDocument();
-    expect(screen.getByText(/Problème « Gauss » : 4 qubits/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Imprimer" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Exporter en JSON" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Recommendation report" })).toBeInTheDocument();
+    expect(screen.getByText(/Quantum is justified on this problem/)).toBeInTheDocument();
+    expect(screen.getByText(/Problem "Gauss": 4 qubits/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Export as JSON" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /CSV/ })).toBeEnabled();
   });
 });

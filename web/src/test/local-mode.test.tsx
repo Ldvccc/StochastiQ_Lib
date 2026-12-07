@@ -57,14 +57,14 @@ describe("mode local", () => {
       if (url.includes("/runs")) return json(200, { items: [], total: 0 });
       return json(404, {});
     });
-    expect(await screen.findByRole("heading", { name: "Le quantique vaut-il le coup pour ma distribution ?" })).toBeInTheDocument();
-    const nav = screen.getByRole("navigation", { name: "Navigation principale" });
-    for (const label of ["1. Problème", "2. Ansatz", "3. Entraînement", "4. Recommandation", "Outils avancés"]) {
+    expect(await screen.findByRole("heading", { name: "Is quantum worth it for my distribution?" })).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    for (const label of ["1. Problem", "2. Ansatz", "3. Training", "4. Recommendation", "Advanced tools"]) {
       expect(within(nav).getByText(label)).toBeInTheDocument();
     }
-    expect(within(nav).queryByText("Équipe")).not.toBeInTheDocument();
-    expect(within(nav).queryByText("Tous les projets")).not.toBeInTheDocument();
-    expect(within(nav).queryByRole("button", { name: "Se déconnecter" })).not.toBeInTheDocument();
+    expect(within(nav).queryByText("Team")).not.toBeInTheDocument();
+    expect(within(nav).queryByText("All projects")).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
     expect(sessionStorage.getItem("stochastiq.token")).toBe("jeton-local");
   });
 
@@ -75,6 +75,6 @@ describe("mode local", () => {
 
   it("signale une API injoignable au démarrage", async () => {
     renderApp(() => Promise.reject(new TypeError("réseau")));
-    expect(await screen.findByRole("alert")).toHaveTextContent("API injoignable");
+    expect(await screen.findByRole("alert")).toHaveTextContent("API unreachable");
   });
 });

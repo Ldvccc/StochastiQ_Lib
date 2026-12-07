@@ -18,7 +18,7 @@ import {
   useAnsatzOptions,
   type NoiseChoice,
 } from "../components/science";
-import { formatFr, formatMetric } from "../lib/format";
+import { formatNumber, formatMetric } from "../lib/format";
 import {
   BASELINE_LABELS,
   LOSS_LABELS,
@@ -52,35 +52,35 @@ export interface TrainingForm {
 /** Erreurs du formulaire d'entraînement (mêmes bornes que l'API). */
 export function trainingErrors(form: TrainingForm, problemQubits: number | null, fixedQubits: number | null): Record<string, string> {
   const errors = boundErrors({ layers: form.layers, seed: form.seed });
-  if (form.problem === null) errors.problem = "Choisissez un problème (écran Problèmes).";
-  if (!Number.isInteger(form.max_iter) || form.max_iter < 10 || form.max_iter > 1000) errors.max_iter = "Itérations : entier de 10 à 1000.";
-  if (!(form.learning_rate > 0 && form.learning_rate <= 5)) errors.learning_rate = "Pas d'apprentissage : nombre strictement positif, 5 au plus.";
-  if (!form.exact && (!Number.isInteger(form.shots) || form.shots < 100 || form.shots > 100_000)) errors.shots = "Tirages : entier de 100 à 100 000.";
-  if (form.loss === "tvd" && form.optimizer === "adam") errors.optimizer = "La TVD n'est pas dérivable : choisissez SPSA ou COBYLA.";
+  if (form.problem === null) errors.problem = "Choose a problem (Problems screen).";
+  if (!Number.isInteger(form.max_iter) || form.max_iter < 10 || form.max_iter > 1000) errors.max_iter = "Iterations: integer from 10 to 1000.";
+  if (!(form.learning_rate > 0 && form.learning_rate <= 5)) errors.learning_rate = "Learning rate: strictly positive number, at most 5.";
+  if (!form.exact && (!Number.isInteger(form.shots) || form.shots < 100 || form.shots > 100_000)) errors.shots = "Shots: integer from 100 to 100,000.";
+  if (form.loss === "tvd" && form.optimizer === "adam") errors.optimizer = "TVD is not differentiable: choose SPSA or COBYLA.";
   if (problemQubits !== null && fixedQubits !== null && problemQubits !== fixedQubits) {
-    errors.ansatz = `Cet ansatz fixe ${fixedQubits} qubits, le problème en a ${problemQubits}.`;
+    errors.ansatz = `This ansatz fixes ${fixedQubits} qubits, the problem has ${problemQubits}.`;
   }
   return { ...errors, ...noiseErrors(form.noise) };
 }
 
 function ResultTable({ result }: { result: TrainingResult }) {
   const rows = [
-    { label: "Ansatz entraîné", metrics: result.metrics, params: result.n_parameters },
+    { label: "Trained ansatz", metrics: result.metrics, params: result.n_parameters },
     ...(result.noise
-      ? [{ label: `Ansatz entraîné, sous bruit ${profileLabel(result.noise.profile)}`, metrics: result.noise.metrics, params: result.n_parameters }]
+      ? [{ label: `Trained ansatz, under ${profileLabel(result.noise.profile)} noise`, metrics: result.noise.metrics, params: result.n_parameters }]
       : []),
-    ...Object.entries(result.baselines).map(([name, b]) => ({ label: `Référence : ${BASELINE_LABELS[name]}`, metrics: b.metrics, params: b.n_parameters })),
+    ...Object.entries(result.baselines).map(([name, b]) => ({ label: `Baseline: ${BASELINE_LABELS[name]}`, metrics: b.metrics, params: b.n_parameters })),
   ];
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
-            <th scope="col">Modèle</th>
+            <th scope="col">Model</th>
             <th scope="col">KL</th>
             <th scope="col">TVD</th>
             <th scope="col">Hellinger</th>
-            <th scope="col">Paramètres</th>
+            <th scope="col">Parameters</th>
           </tr>
         </thead>
         <tbody>
@@ -158,17 +158,17 @@ export function TrainingPage() {
 
   return (
     <>
-      <h1>Entraînement</h1>
-      <p className="muted">Entraîne un ansatz à reproduire la distribution d'un problème, en simulation, et le compare à deux références classiques simples.</p>
-      <form className="card" onSubmit={submit} aria-label="Paramètres de l'entraînement">
+      <h1>Training</h1>
+      <p className="muted">Trains an ansatz to reproduce a problem's distribution, in simulation, and compares it with two simple classical baselines.</p>
+      <form className="card" onSubmit={submit} aria-label="Training parameters">
         {problems.loading || options.loading ? <Loading /> : null}
         {problems.error && <ErrorState message={problems.error} onRetry={problems.reload} />}
         {options.error && <ErrorState message={options.error} onRetry={options.reload} />}
         <div className="row">
           <label style={{ flex: "1 1 220px" }}>
-            Problème
+            Problem
             <select value={form.problem ?? ""} onChange={(e) => setForm({ ...form, problem: e.target.value ? Number(e.target.value) : null })} aria-invalid={Boolean(errors.problem)}>
-              <option value="">Choisir…</option>
+              <option value="">Choose…</option>
               {(problems.data ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} ({p.n_qubits} qubits)
@@ -188,19 +188,19 @@ export function TrainingPage() {
             </select>
             {errors.ansatz && <span className="field-error">{errors.ansatz}</span>}
           </label>
-          <NumberField label="Couches" value={form.layers} min={1} max={8} onChange={set("layers")} error={errors.layers} />
+          <NumberField label="Layers" value={form.layers} min={1} max={8} onChange={set("layers")} error={errors.layers} />
         </div>
         <div className="row" style={{ marginTop: 12 }}>
           <label>
-            Perte
+            Loss
             <select value={form.loss} onChange={(e) => setForm({ ...form, loss: e.target.value as TrainingForm["loss"] })}>
-              <option value="kl">KL (gradient exact)</option>
-              <option value="mmd">MMD, noyau gaussien (gradient exact)</option>
-              <option value="tvd">TVD (non dérivable)</option>
+              <option value="kl">KL (exact gradient)</option>
+              <option value="mmd">MMD, Gaussian kernel (exact gradient)</option>
+              <option value="tvd">TVD (not differentiable)</option>
             </select>
           </label>
           <label>
-            Optimiseur
+            Optimizer
             <select value={form.optimizer} onChange={(e) => setForm({ ...form, optimizer: e.target.value as TrainingForm["optimizer"] })} aria-invalid={Boolean(errors.optimizer)}>
               <option value="adam" disabled={form.loss === "tvd"}>Adam</option>
               <option value="spsa">SPSA</option>
@@ -208,24 +208,24 @@ export function TrainingPage() {
             </select>
             {errors.optimizer && <span className="field-error">{errors.optimizer}</span>}
           </label>
-          <NumberField label="Itérations" value={form.max_iter} min={10} max={1000} onChange={set("max_iter")} error={errors.max_iter} />
+          <NumberField label="Iterations" value={form.max_iter} min={10} max={1000} onChange={set("max_iter")} error={errors.max_iter} />
           <label style={{ minWidth: 120 }}>
-            Pas d'apprentissage
+            Learning rate
             <input type="number" step="0.01" min={0.01} max={5} value={form.learning_rate} onChange={(e) => setForm({ ...form, learning_rate: Number(e.target.value) })} aria-invalid={Boolean(errors.learning_rate)} />
             {errors.learning_rate && <span className="field-error">{errors.learning_rate}</span>}
           </label>
           <label style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }}>
             <input type="checkbox" checked={form.exact} onChange={(e) => setForm({ ...form, exact: e.target.checked })} style={{ minHeight: 0, width: 20, height: 20 }} />
-            Probabilités exactes
+            Exact probabilities
           </label>
-          <NumberField label="Tirages" value={form.shots} min={100} max={100000} onChange={set("shots")} disabled={form.exact} error={errors.shots} note={form.exact ? "Sans objet en mode exact." : undefined} />
-          <NumberField label="Graine" value={form.seed} min={0} max={1_000_000} onChange={set("seed")} error={errors.seed} />
+          <NumberField label="Shots" value={form.shots} min={100} max={100000} onChange={set("shots")} disabled={form.exact} error={errors.shots} note={form.exact ? "Not applicable in exact mode." : undefined} />
+          <NumberField label="Seed" value={form.seed} min={0} max={1_000_000} onChange={set("seed")} error={errors.seed} />
         </div>
         <fieldset className="row" style={{ marginTop: 12, border: 0, padding: 0 }}>
-          <legend className="muted" style={{ marginBottom: 4 }}>Évaluation finale sous bruit (facultative, mêmes paramètres appris)</legend>
-          <NoiseProfileField label="Bruit" choice={form.noise} onChange={(noise) => setForm({ ...form, noise })} errors={errors} />
+          <legend className="muted" style={{ marginBottom: 4 }}>Final evaluation under noise (optional, same learned parameters)</legend>
+          <NoiseProfileField label="Noise" choice={form.noise} onChange={(noise) => setForm({ ...form, noise })} errors={errors} />
           <label>
-            Topologie
+            Topology
             <select value={form.noiseTopology} disabled={form.noise.mode === "none"} onChange={(e) => setForm({ ...form, noiseTopology: e.target.value as NoiseTopology })}>
               {Object.entries(NOISE_TOPOLOGY_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
@@ -237,7 +237,7 @@ export function TrainingPage() {
         </fieldset>
         <div style={{ marginTop: 16 }}>
           <GuardedButton type="submit" allowed={can("run")} reason={reason("run")} disabled={invalid}>
-            Lancer l'entraînement
+            Start training
           </GuardedButton>
         </div>
         {error && <ErrorState message={error} />}
@@ -246,25 +246,25 @@ export function TrainingPage() {
       {result && runParams && (
         <>
           <p className="muted">
-            Run n° {run!.id} : {refLabel(runParams.ansatz)}, {String(runParams.layers)} couche(s), problème « {String(runParams.problem_name)} » ({nQubits} qubits),
-            perte {LOSS_LABELS[String(runParams.loss)]}, {OPTIMIZER_LABELS[String(runParams.optimizer)]}, pas {formatFr(Number(runParams.learning_rate), 2)}, graine {String(runParams.seed)}.
+            Run #{run!.id}: {refLabel(runParams.ansatz)}, {String(runParams.layers)} layer(s), problem "{String(runParams.problem_name)}" ({nQubits} qubits),
+            {LOSS_LABELS[String(runParams.loss)]} loss, {OPTIMIZER_LABELS[String(runParams.optimizer)]}, learning rate {formatNumber(Number(runParams.learning_rate), 2)}, seed {String(runParams.seed)}.
           </p>
           <section className="card" aria-labelledby="comparaison-classique">
-            <h2 id="comparaison-classique">Quantique contre classique</h2>
+            <h2 id="comparaison-classique">Quantum vs classical</h2>
             <ResultTable result={result} />
             <p>{trainingSentence(result, (runParams.shots as number | null) ?? null)}</p>
             {result.noise && <p>{noiseEvaluationSentence(result)}</p>}
           </section>
           <section className="card" aria-labelledby="courbe-perte">
-            <h2 id="courbe-perte">Courbe de perte</h2>
+            <h2 id="courbe-perte">Loss curve</h2>
             <LossChart history={result.history} />
-            <CsvButton filename={`entrainement-${run!.id}-perte.csv`} rows={result.history.map((loss, i) => ({ iteration: i + 1, loss }))} params={{ ...runParams, target: undefined }} />
+            <CsvButton filename={`training-${run!.id}-loss.csv`} rows={result.history.map((loss, i) => ({ iteration: i + 1, loss }))} params={{ ...runParams, target: undefined }} />
           </section>
           <section className="card" aria-labelledby="distribution-apprise">
-            <h2 id="distribution-apprise">Distribution apprise contre distribution cible</h2>
-            <DistributionChart probabilities={target} compare={{ label: "Apprise", values: result.probabilities }} />
+            <h2 id="distribution-apprise">Learned distribution vs target distribution</h2>
+            <DistributionChart probabilities={target} compare={{ label: "Learned", values: result.probabilities }} />
             <CsvButton
-              filename={`entrainement-${run!.id}-distributions.csv`}
+              filename={`training-${run!.id}-distributions.csv`}
               rows={target.map((t, i) => ({
                 bitstring: bitstring(i, nQubits),
                 target: t,

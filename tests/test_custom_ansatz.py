@@ -67,7 +67,7 @@ def test_spec_identique_au_catalogue(name, n_qubits, layers):
 def test_entangleurs_publics():
     assert set(ENTANGLERS) == {"ring", "basic_ring", "strongly", "linear", "all_pairs", "brick", "none"}
     assert entangler_pairs("brick", 5, 1) == [(1, 2), (3, 4)]
-    with pytest.raises(ValueError, match="Motif d'intrication inconnu"):
+    with pytest.raises(ValueError, match="Unknown entangling pattern"):
         entangler_pairs("etoile", 3, 0)
 
 
@@ -77,7 +77,7 @@ def test_spec_custom_fixe_n():
     qc = build_from_spec(spec, 3, 2)
     assert qc.num_parameters == 6
     assert Counter(i.operation.name for i in qc.data) == {"ry": 6, "cx": 4}
-    with pytest.raises(ValueError, match="fixe 3 qubits"):
+    with pytest.raises(ValueError, match="fixes 3 qubits"):
         build_from_spec(spec, 4, 1)
     assert spec_qubits({"rotations": ["rx"], "entangler": "ring"}) is None
 
@@ -85,17 +85,17 @@ def test_spec_custom_fixe_n():
 @pytest.mark.parametrize(
     "spec, message",
     [
-        ({"rotations": [], "entangler": "ring"}, "de 1 à 3 rotations"),
-        ({"rotations": ["ry", "rz", "rx", "ry"], "entangler": "ring"}, "de 1 à 3 rotations"),
-        ({"rotations": ["u3"], "entangler": "ring"}, "Rotation inconnue"),
-        ({"rotations": ["ry"], "entangler": "etoile"}, "Motif d'intrication inconnu"),
-        ({"rotations": ["ry"], "entangler": "ring", "pairs": [[0, 1]]}, "n'est permis qu'avec"),
-        ({"rotations": ["ry"], "entangler": "custom"}, "demande « pairs »"),
-        ({"rotations": ["ry"], "entangler": "custom", "pairs": [[0, 0]]}, "distincts"),
-        ({"rotations": ["ry"], "entangler": "custom", "pairs": [[0, 9]]}, "fixent 10 qubits"),
-        ({"rotations": ["ry"], "entangler": "custom", "pairs": [[0, True]]}, "CNOT invalide"),
-        ({"rotations": ["ry"], "entangler": "ring", "code": "import os"}, "Clé(s) inconnue(s)"),
-        ("ry", "objet JSON"),
+        ({"rotations": [], "entangler": "ring"}, "1 to 3 rotations"),
+        ({"rotations": ["ry", "rz", "rx", "ry"], "entangler": "ring"}, "1 to 3 rotations"),
+        ({"rotations": ["u3"], "entangler": "ring"}, "Unknown rotation"),
+        ({"rotations": ["ry"], "entangler": "etoile"}, "Unknown entangling pattern"),
+        ({"rotations": ["ry"], "entangler": "ring", "pairs": [[0, 1]]}, "is only allowed with"),
+        ({"rotations": ["ry"], "entangler": "custom"}, "needs \"pairs\""),
+        ({"rotations": ["ry"], "entangler": "custom", "pairs": [[0, 0]]}, "distinct"),
+        ({"rotations": ["ry"], "entangler": "custom", "pairs": [[0, 9]]}, "fix 10 qubits"),
+        ({"rotations": ["ry"], "entangler": "custom", "pairs": [[0, True]]}, "Invalid CNOT"),
+        ({"rotations": ["ry"], "entangler": "ring", "code": "import os"}, "Unknown key(s)"),
+        ("ry", "JSON object"),
     ],
 )
 def test_spec_invalide(spec, message):
@@ -113,16 +113,16 @@ def test_qasm3_charge_et_valide():
 def test_qasm2_sans_parametre_refuse():
     qc = load_qasm('OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\nry(0.3) q[0];\ncx q[0],q[1];\n')
     assert qc.num_parameters == 0
-    with pytest.raises(ValueError, match="OpenQASM 2 ne permet pas de paramètres"):
+    with pytest.raises(ValueError, match="OpenQASM 2 does not allow parameters"):
         validate_ansatz(qc)
 
 
 @pytest.mark.parametrize(
     "text, message",
     [
-        ("", "vide"),
-        ("OPENQASM 2.0;\nqreg q[2];\nfoo q[0];\n", "Texte OpenQASM invalide"),
-        ("x" * 20_001, "20000 caractères"),
+        ("", "empty"),
+        ("OPENQASM 2.0;\nqreg q[2];\nfoo q[0];\n", "Invalid OpenQASM text"),
+        ("x" * 20_001, "20000 characters"),
     ],
 )
 def test_qasm_invalide(text, message):
@@ -139,11 +139,11 @@ def _circuit(builder) -> QuantumCircuit:
 @pytest.mark.parametrize(
     "builder, message",
     [
-        (lambda qc, a, b: (qc.ry(2 * a, 0), qc.rz(b, 1)), "porte n° 1 « ry »"),
-        (lambda qc, a, b: (qc.ry(a, 0), qc.p(b, 1)), "porte n° 2 « p »"),
-        (lambda qc, a, b: (qc.ry(a, 0), qc.ry(a, 1)), "utilisé\\(s\\) plusieurs fois : a"),
-        (lambda qc, a, b: (qc.ry(a, 0), qc.rz(b, 1), qc.measure_all()), "« measure »"),
-        (lambda qc, a, b: (qc.ry(a, 0), qc.rz(b, 1), qc.reset(0)), "« reset »"),
+        (lambda qc, a, b: (qc.ry(2 * a, 0), qc.rz(b, 1)), 'gate #1 "ry"'),
+        (lambda qc, a, b: (qc.ry(a, 0), qc.p(b, 1)), 'gate #2 "p"'),
+        (lambda qc, a, b: (qc.ry(a, 0), qc.ry(a, 1)), "used more than once: a"),
+        (lambda qc, a, b: (qc.ry(a, 0), qc.rz(b, 1), qc.measure_all()), '"measure"'),
+        (lambda qc, a, b: (qc.ry(a, 0), qc.rz(b, 1), qc.reset(0)), '"reset"'),
     ],
 )
 def test_validation_nomme_la_porte_fautive(builder, message):
@@ -152,18 +152,18 @@ def test_validation_nomme_la_porte_fautive(builder, message):
 
 
 def test_validation_tailles():
-    with pytest.raises(ValueError, match="de 2 à 8"):
+    with pytest.raises(ValueError, match="2 to 8"):
         validate_ansatz(QuantumCircuit(9))
     big = QuantumCircuit(2)
     for i in range(301):
         big.ry(Parameter(f"p{i:03d}"), i % 2)
-    with pytest.raises(ValueError, match="300 au plus"):
+    with pytest.raises(ValueError, match="at most 300"):
         validate_ansatz(big)
     deep = QuantumCircuit(2)
     deep.ry(Parameter("a"), 0)
     for _ in range(501):
         deep.x(1)
-    with pytest.raises(ValueError, match="profondeur"):
+    with pytest.raises(ValueError, match="depth"):
         validate_ansatz(deep)
     assert validate_ansatz(build_ansatz("all_to_all", 8, 8)).num_parameters == 192
 

@@ -37,13 +37,13 @@ export function CircuitSvg({ structure, label }: { structure: Structure; label: 
   const rotations = gates.filter((g) => ROTATIONS.has(g.type)).length;
   const cnots = gates.filter((g) => g.type === "CNOT").length;
   const others = gates.length - rotations - cnots;
-  const layersText = structure.layers ? `, ${count(structure.layers, "couche")}` : "";
-  const othersText = others === 0 ? "" : others === 1 ? " et 1 autre porte" : ` et ${others} autres portes`;
+  const layersText = structure.layers ? `, ${count(structure.layers, "layer")}` : "";
+  const othersText = others === 0 ? "" : others === 1 ? " and 1 other gate" : ` and ${others} other gates`;
   return (
     <div className="table-wrap">
       <svg
         role="img"
-        aria-label={`${label} : ${structure.n_qubits} qubits${layersText}, ${count(rotations, "rotation")}, ${cnots} CNOT${othersText}`}
+        aria-label={`${label}: ${structure.n_qubits} qubits${layersText}, ${count(rotations, "rotation")}, ${cnots} CNOT${othersText}`}
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}

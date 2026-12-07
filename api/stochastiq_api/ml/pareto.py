@@ -83,9 +83,9 @@ def _normalized(values: list[float]) -> list[float]:
 def choose(front: list[dict], preference: float) -> dict:
     """Point du front retenu pour une préférence entre 0 (performance) et 1 (économie)."""
     if not front:
-        raise ValueError("Front vide.")
+        raise ValueError("Empty front.")
     if not 0 <= preference <= 1:
-        raise ValueError("La préférence doit être comprise entre 0 et 1.")
+        raise ValueError("The preference must be between 0 and 1.")
     key = cost_key(front)
     quality = _normalized([float(item["tvd"]) for item in front])
     cost = _normalized([float(_value(item, key) or 0.0) for item in front])
@@ -99,7 +99,7 @@ def relative_gain(reference: float, candidate: float) -> float:
 
 
 def pct(value: float) -> str:
-    return f"{100 * value:.1f} %".replace(".", ",")
+    return f"{100 * value:.1f}%"
 
 
 def tolerance_decision(chosen: dict, simulator_tvd: float, classical_tvd: float, classical_name: str, tolerance: float) -> dict:
@@ -116,24 +116,26 @@ def tolerance_decision(chosen: dict, simulator_tvd: float, classical_tvd: float,
     gain_simulator = relative_gain(simulator_tvd, chosen["tvd"]) if on_hardware else None
     if gain_classical < tolerance:
         explanation = (
-            f"Recommandation : la méthode classique ({classical_name}). Le meilleur QCBM, même simulé sans bruit "
-            f"(TVD {chosen_tvd(simulator_tvd)}), ne fait que {pct(gain_classical)} de mieux que {classical_name} "
-            f"(TVD {chosen_tvd(classical_tvd)}), sous votre tolérance de {pct(tolerance)} : le quantique ne vaut pas le coup ici."
+            f"Recommendation: the classical method ({classical_name}). The best QCBM, even simulated without noise "
+            f"(TVD {chosen_tvd(simulator_tvd)}), is "
+            + (f"only {pct(gain_classical)} better than" if gain_classical >= 0 else f"{pct(-gain_classical)} worse than")
+            + f" {classical_name} "
+            f"(TVD {chosen_tvd(classical_tvd)}), below your tolerance of {pct(tolerance)}: quantum is not worth it here."
         )
         choice = "classical"
     elif on_hardware and gain_simulator < tolerance:
         explanation = (
-            f"Recommandation : le QCBM sur simulateur. Il fait {pct(gain_classical)} de mieux que {classical_name}, "
-            f"mais la machine « {machine} » (TVD {chosen_tvd(chosen['tvd'])}) n'améliore pas le simulateur "
-            f"(TVD {chosen_tvd(simulator_tvd)}) d'au moins {pct(tolerance)} : à ce nombre de qubits, la simulation exacte est plus fidèle "
-            "et ne coûte pas de temps machine."
+            f"Recommendation: the QCBM on a simulator. It is {pct(gain_classical)} better than {classical_name}, "
+            f"but the machine \"{machine}\" (TVD {chosen_tvd(chosen['tvd'])}) does not improve on the simulator "
+            f"(TVD {chosen_tvd(simulator_tvd)}) by at least {pct(tolerance)}: at this number of qubits, exact simulation is more faithful "
+            "and costs no machine time."
         )
         choice = "simulator"
     else:
-        where = f"sur « {machine} »" if on_hardware else "sur simulateur"
+        where = f"on \"{machine}\"" if on_hardware else "on a simulator"
         explanation = (
-            f"Recommandation : le QCBM {where} (TVD {chosen_tvd(chosen['tvd'])}), {pct(gain_classical)} de mieux que "
-            f"{classical_name} en simulation idéale, au-delà de votre tolérance de {pct(tolerance)}."
+            f"Recommendation: the QCBM {where} (TVD {chosen_tvd(chosen['tvd'])}), {pct(gain_classical)} better than "
+            f"{classical_name} in ideal simulation, above your tolerance of {pct(tolerance)}."
         )
         choice = "quantum_hardware" if on_hardware else "simulator"
     return {
@@ -148,7 +150,7 @@ def tolerance_decision(chosen: dict, simulator_tvd: float, classical_tvd: float,
 
 
 def chosen_tvd(value: float) -> str:
-    return f"{value:.4f}".replace(".", ",")
+    return f"{value:.4f}"
 
 
 def front_mask(points: np.ndarray, senses: list[str]) -> np.ndarray:

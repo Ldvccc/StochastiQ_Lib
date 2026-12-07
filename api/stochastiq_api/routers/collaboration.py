@@ -76,7 +76,7 @@ def pin_circuit(
         )
     )
     if exists is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Ce circuit est déjà épinglé.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "This circuit is already pinned.")
     pin = PinnedCircuit(project_id=access.project.id, pinned_by=access.user.id, **data.model_dump())
     db.add(pin)
     db.flush()
@@ -93,7 +93,7 @@ def unpin_circuit(
 ) -> Response:
     pin = db.get(PinnedCircuit, pin_id)
     if pin is None or pin.project_id != access.project.id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Circuit épinglé introuvable.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Pinned circuit not found.")
     db.delete(pin)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -142,7 +142,7 @@ def remove_machine(
 ) -> Response:
     machine = db.get(Machine, machine_id)
     if machine is None or machine.project_id != access.project.id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Machine introuvable.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Machine not found.")
     db.delete(machine)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

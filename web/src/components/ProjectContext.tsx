@@ -26,9 +26,9 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   const project = useAsync(() => api.get<Project>(`/projects/${projectId}`), [projectId]);
   const roles = useAsync(() => api.get<RolesInfo>("/roles"), []);
 
-  if (project.loading) return <Loading label="Chargement du projet" />;
+  if (project.loading) return <Loading label="Loading project" />;
   if (project.error || !project.data) {
-    return <ErrorState message={project.error ?? "Projet introuvable."} onRetry={project.reload} />;
+    return <ErrorState message={project.error ?? "Project not found."} onRetry={project.reload} />;
   }
   const permissions = roles.data?.permissions ?? DEFAULT_PERMISSIONS;
   const role = project.data.role;
@@ -45,7 +45,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
 
 export function useProject(): ProjectState {
   const context = useContext(ProjectContext);
-  if (!context) throw new Error("useProject doit être utilisé dans ProjectProvider");
+  if (!context) throw new Error("useProject must be used inside ProjectProvider");
   return context;
 }
 

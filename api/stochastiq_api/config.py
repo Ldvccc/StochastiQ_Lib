@@ -33,12 +33,12 @@ class Settings(BaseSettings):
         """Lève ``RuntimeError`` si la configuration n'est pas sûre hors développement."""
         if self.env != "dev" and self.secret_key == DEFAULT_SECRET_KEY:
             raise RuntimeError(
-                "SECRET_KEY doit être définie (valeur par défaut interdite quand ENV n'est pas « dev »)."
+                "SECRET_KEY must be set (the default value is forbidden when ENV is not \"dev\")."
             )
         if self.env != "dev" and len(self.secret_key) < 32:
-            raise RuntimeError("SECRET_KEY doit compter au moins 32 caractères hors développement.")
+            raise RuntimeError("SECRET_KEY must be at least 32 characters long outside development.")
         if self.env != "dev" and self.local_mode:
-            raise RuntimeError("LOCAL_MODE n'est permis qu'avec ENV=dev (accès sans mot de passe) ; mettez LOCAL_MODE=false.")
+            raise RuntimeError("LOCAL_MODE is only allowed with ENV=dev (password-free access); set LOCAL_MODE=false.")
 
     @property
     def cors_origins(self) -> list[str]:

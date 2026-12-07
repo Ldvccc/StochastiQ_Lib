@@ -20,7 +20,7 @@ describe("graphiques sur données synthétiques", () => {
     );
     expect(container.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(4);
     expect(container.querySelector(".recharts-line-curve")).toHaveAttribute("stroke", "#d42a45");
-    expect(screen.getByText("Référence de Haar")).toBeInTheDocument();
+    expect(screen.getByText("Haar reference")).toBeInTheDocument();
   });
 
   it("nuage de Pareto : un point par ansatz, étiquettes, deux séries", () => {
@@ -31,8 +31,8 @@ describe("graphiques sur données synthétiques", () => {
     const { container } = render(<ParetoScatter width={600} rows={rows} />);
     expect(container.querySelectorAll(".recharts-scatter-symbol")).toHaveLength(2);
     expect(screen.getByText("AllToAll")).toBeInTheDocument();
-    expect(screen.getByText("Front de Pareto")).toBeInTheDocument();
-    expect(screen.getByText("Autres")).toBeInTheDocument();
+    expect(screen.getByText("Pareto front")).toBeInTheDocument();
+    expect(screen.getByText("Others")).toBeInTheDocument();
   });
 
   it("courbes en échelle log : graduations françaises, trait plein et pointillé", () => {
@@ -45,17 +45,17 @@ describe("graphiques sur données synthétiques", () => {
           { key: "b", name: "HardwareEfficient (tous)", color: "#5b4bff", marker: "circle", dash: "dashed", data: data([0.08, 0.04, 0.003]) },
         ]}
         legend={[
-          { label: "Trait plein : paramètres actifs", dash: "solid" },
-          { label: "Pointillé : tous les paramètres", dash: "dashed" },
+          { label: "Solid line: active parameters", dash: "solid" },
+          { label: "Dashed line: all parameters", dash: "dashed" },
         ]}
       />,
     );
     const curves = container.querySelectorAll(".recharts-line-curve");
     expect(curves).toHaveLength(2);
     expect(curves[1]).toHaveAttribute("stroke-dasharray", "6 4");
-    expect(screen.getByText("0,01")).toBeInTheDocument();
-    expect(screen.getByText("0,1")).toBeInTheDocument();
-    expect(screen.getByText("Pointillé : tous les paramètres")).toBeInTheDocument();
+    expect(screen.getByText("0.01")).toBeInTheDocument();
+    expect(screen.getByText("0.1")).toBeInTheDocument();
+    expect(screen.getByText("Dashed line: all parameters")).toBeInTheDocument();
   });
 
   it("schéma de circuit en SVG", () => {
@@ -69,7 +69,7 @@ describe("graphiques sur données synthétiques", () => {
       ],
     };
     const { container } = render(<CircuitSvg structure={structure} label="HardwareEfficient" />);
-    expect(screen.getByRole("img")).toHaveAccessibleName("HardwareEfficient : 3 qubits, 1 couche, 3 rotations, 2 CNOT");
+    expect(screen.getByRole("img")).toHaveAccessibleName("HardwareEfficient: 3 qubits, 1 layer, 3 rotations, 2 CNOT");
     expect(container.querySelectorAll('[data-gate="RY"]')).toHaveLength(3);
     expect(container.querySelectorAll('[data-gate="CNOT"]')).toHaveLength(2);
   });
@@ -87,7 +87,7 @@ describe("formulaire de diagnostic", () => {
       "seed",
     ]);
     expect(validateDiagnostic({ ...base, n_qubits: 8, layers: 8, n_samples: 5000 })).toEqual({});
-    expect(validateDiagnostic({ ...base, n_samples: 5001 }).n_samples).toBe("Échantillons : entier de 50 à 5 000.");
+    expect(validateDiagnostic({ ...base, n_samples: 5001 }).n_samples).toBe("Samples: integer from 50 to 5,000.");
     expect(validateDiagnostic({ ...base, n_qubits: 3.5 }).n_qubits).toBeDefined();
   });
 
@@ -118,30 +118,30 @@ describe("formulaire de diagnostic", () => {
 
   it("valeur hors bornes : message d'erreur et lancement désactivé", async () => {
     renderPage("editor");
-    const button = await screen.findByRole("button", { name: "Diagnostiquer" });
+    const button = await screen.findByRole("button", { name: "Diagnose" });
     await screen.findByRole("option", { name: "HardwareEfficient" });
     expect(button).toBeEnabled();
     const qubits = screen.getByLabelText(/^Qubits/);
     await userEvent.clear(qubits);
     await userEvent.type(qubits, "9");
-    expect(screen.getByText("Qubits : entier de 2 à 8.")).toBeInTheDocument();
+    expect(screen.getByText("Qubits: integer from 2 to 8.")).toBeInTheDocument();
     expect(qubits).toHaveAttribute("aria-invalid", "true");
     expect(button).toBeDisabled();
   });
 
   it("avertissement sous 1000 échantillons", async () => {
     renderPage("editor");
-    const samples = await screen.findByLabelText(/^Échantillons/);
+    const samples = await screen.findByLabelText(/^Samples/);
     await userEvent.clear(samples);
     await userEvent.type(samples, "500");
-    expect(screen.getByText(/l'expressibilité est surestimée/)).toBeInTheDocument();
+    expect(screen.getByText(/expressibility is overestimated/)).toBeInTheDocument();
   });
 
   it("un lecteur voit le bouton désactivé avec la raison", async () => {
     renderPage("viewer");
-    const button = await screen.findByRole("button", { name: "Diagnostiquer" });
+    const button = await screen.findByRole("button", { name: "Diagnose" });
     expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription("Réservé au rôle « Éditeur » ou supérieur.");
-    expect(within(screen.getByRole("form", { name: "Paramètres du diagnostic" })).getByLabelText("Observable")).toBeInTheDocument();
+    expect(button).toHaveAccessibleDescription('Reserved for the "Editor" role or higher.');
+    expect(within(screen.getByRole("form", { name: "Diagnostic parameters" })).getByLabelText("Observable")).toBeInTheDocument();
   });
 });

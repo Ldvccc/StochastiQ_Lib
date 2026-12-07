@@ -6,42 +6,42 @@ from stochastiq import list_ansatz, list_topologies
 ANSATZ_INFO: dict[str, tuple[str, str, str]] = {
     "basic_entangler": (
         "BasicEntangler",
-        "RX sur chaque qubit, puis un anneau de CNOT (un seul CNOT pour 2 qubits).",
+        "RX on each qubit, then a ring of CNOTs (a single CNOT for 2 qubits).",
         "L·n",
     ),
     "strongly_entangling": (
         "StronglyEntangling",
-        "RZ, RY, RZ sur chaque qubit, puis CNOT(i, i+r) avec une portée r qui varie selon la couche.",
+        "RZ, RY, RZ on each qubit, then CNOT(i, i+r) with a range r that varies with the layer.",
         "3·L·n",
     ),
     "hardware_efficient": (
         "HardwareEfficient",
-        "RY puis RZ sur chaque qubit, puis une chaîne de CNOT entre voisins.",
+        "RY then RZ on each qubit, then a chain of CNOTs between neighbours.",
         "2·L·n",
     ),
-    "rotation_only": ("RotationOnly", "RY sur chaque qubit, sans aucune intrication.", "L·n"),
+    "rotation_only": ("RotationOnly", "RY on each qubit, with no entanglement at all.", "L·n"),
     "all_to_all": (
         "AllToAll",
-        "RX, RY, RZ sur chaque qubit, puis un CNOT pour chaque paire de qubits.",
+        "RX, RY, RZ on each qubit, then a CNOT for each pair of qubits.",
         "3·L·n",
     ),
     "brick_wall": (
         "BrickWall",
-        "RY puis RZ sur chaque qubit, puis des CNOT entre paires paires et impaires en alternance.",
+        "RY then RZ on each qubit, then CNOTs alternating between even and odd pairs.",
         "2·L·n",
     ),
     "data_reuploading": (
         "DataReuploading",
-        "RZ, RY, RZ sur chaque qubit, puis un anneau de CNOT.",
+        "RZ, RY, RZ on each qubit, then a ring of CNOTs.",
         "3·L·n",
     ),
 }
 
 TOPOLOGY_LABELS = {
-    "line": "Ligne",
-    "ring": "Anneau",
-    "full": "Complète",
-    "heavy_hex": "Hexagone lourd (19 qubits)",
+    "line": "Line",
+    "ring": "Ring",
+    "full": "All-to-all",
+    "heavy_hex": "Heavy hexagon (19 qubits)",
 }
 
 ANSATZ_NAMES: tuple[str, ...] = tuple(list_ansatz())

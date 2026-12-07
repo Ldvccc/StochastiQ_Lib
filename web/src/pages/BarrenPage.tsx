@@ -5,7 +5,7 @@ import { ScalingChart, SERIES_STYLES, type ScalingLine } from "../components/cha
 import { ErrorState, GuardedButton } from "../components/common";
 import { useProject } from "../components/ProjectContext";
 import { CommentsPanel, CsvButton, NumberField, RunStatusBanner, useAnsatzOptions } from "../components/science";
-import { formatFactor, formatFr, formatPercent } from "../lib/format";
+import { formatFactor, formatNumber, formatPercent } from "../lib/format";
 import { ansatzLabel, layersLine, observablesSentence, PROPORTIONAL_LAYERS_NOTE, scalingSentence, type Fit } from "../lib/reading";
 import { boundErrors, launchRun, useRunPolling } from "../lib/runs";
 
@@ -20,11 +20,11 @@ interface Series {
 const MAX_ANSATZ = 4;
 
 function factor(fit: Fit): string {
-  return fit.factor_per_qubit === null ? "données insuffisantes" : formatFactor(fit.factor_per_qubit);
+  return fit.factor_per_qubit === null ? "insufficient data" : formatFactor(fit.factor_per_qubit);
 }
 
 function r2(fit: Fit): string {
-  return fit.r2 === null ? "n/a" : formatFr(fit.r2, 3);
+  return fit.r2 === null ? "n/a" : formatNumber(fit.r2, 3);
 }
 
 /** Courbes : actifs (trait plein) et tous (pointillé), ou coût local (plein) et global (mixte). */
@@ -43,7 +43,7 @@ export function scalingLines(series: Series[], compareObservables: boolean): Sca
     const s = series.find((x) => x.ansatz === name)!;
     return [
       { key: `${name}-actifs`, name: ansatzLabel(name), ...style, dash: "solid" as const, data: points(s, "active_mean_variance") },
-      { key: `${name}-tous`, name: `${ansatzLabel(name)} (tous)`, ...style, dash: "dashed" as const, data: points(s, "mean_variance") },
+      { key: `${name}-tous`, name: `${ansatzLabel(name)} (all)`, ...style, dash: "dashed" as const, data: points(s, "mean_variance") },
     ];
   });
 }
@@ -67,7 +67,7 @@ export function BarrenPage() {
   const maxErrors = boundErrors({ n_qubits: form.qubit_max });
   if (maxErrors.n_qubits) errors.qubit_max = maxErrors.n_qubits;
   if (errors.n_qubits) errors.qubit_min = errors.n_qubits;
-  if (!errors.qubit_min && !errors.qubit_max && form.qubit_min > form.qubit_max) errors.qubit_max = "Le maximum doit être supérieur ou égal au minimum.";
+  if (!errors.qubit_min && !errors.qubit_max && form.qubit_min > form.qubit_max) errors.qubit_max = "The maximum must be greater than or equal to the minimum.";
   delete errors.n_qubits;
   const invalid = Object.keys(errors).length > 0 || selected.length === 0;
 
@@ -101,17 +101,17 @@ export function BarrenPage() {
 
   return (
     <>
-      <h1>Plateau stérile</h1>
-      <form className="card" onSubmit={submit} aria-label="Paramètres de l'étude">
+      <h1>Barren plateau</h1>
+      <form className="card" onSubmit={submit} aria-label="Study parameters">
         {catalog.error && <ErrorState message={catalog.error} onRetry={catalog.reload} />}
         <fieldset style={{ border: "none", padding: 0, margin: "0 0 16px" }}>
-          <legend style={{ fontWeight: 500, marginBottom: 8 }}>Ansatz ({MAX_ANSATZ} au plus)</legend>
+          <legend style={{ fontWeight: 500, marginBottom: 8 }}>Ansätze (at most {MAX_ANSATZ})</legend>
           <div className="row">
             {(catalog.data ?? []).map((a) => {
               const checked = selected.includes(a.value);
               const blocked = !checked && selected.length >= MAX_ANSATZ;
               return (
-                <label key={a.value} style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }} title={blocked ? "4 ansatz au plus" : undefined}>
+                <label key={a.value} style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }} title={blocked ? "At most 4 ansätze" : undefined}>
                   <input type="checkbox" checked={checked} disabled={blocked} onChange={() => toggle(a.value)} style={{ minHeight: 0, width: 20, height: 20 }} />
                   {a.label}
                 </label>
@@ -120,17 +120,17 @@ export function BarrenPage() {
           </div>
         </fieldset>
         <div className="row">
-          <NumberField label="Qubits min" value={form.qubit_min} min={2} max={8} onChange={set("qubit_min")} error={errors.qubit_min} />
-          <NumberField label="Qubits max" value={form.qubit_max} min={2} max={8} onChange={set("qubit_max")} error={errors.qubit_max} />
+          <NumberField label="Min qubits" value={form.qubit_min} min={2} max={8} onChange={set("qubit_min")} error={errors.qubit_min} />
+          <NumberField label="Max qubits" value={form.qubit_max} min={2} max={8} onChange={set("qubit_max")} error={errors.qubit_max} />
           <label>
-            Mode de couches
+            Layer mode
             <select value={mode} onChange={(e) => setMode(e.target.value as "fixed" | "linear")}>
-              <option value="fixed">Fixe</option>
-              <option value="linear">Proportionnel aux qubits</option>
+              <option value="fixed">Fixed</option>
+              <option value="linear">Proportional to qubits</option>
             </select>
           </label>
           <NumberField
-            label="Couches"
+            label="Layers"
             value={form.layers}
             min={1}
             max={8}
@@ -139,24 +139,24 @@ export function BarrenPage() {
             disabled={mode === "linear"}
             note={mode === "linear" ? PROPORTIONAL_LAYERS_NOTE : undefined}
           />
-          <NumberField label="Échantillons" value={form.n_samples} min={50} max={5000} onChange={set("n_samples")} error={errors.n_samples} />
-          <NumberField label="Graine" value={form.seed} min={0} max={1_000_000} onChange={set("seed")} error={errors.seed} />
+          <NumberField label="Samples" value={form.n_samples} min={50} max={5000} onChange={set("n_samples")} error={errors.n_samples} />
+          <NumberField label="Seed" value={form.seed} min={0} max={1_000_000} onChange={set("seed")} error={errors.seed} />
           <label>
             Observable
             <select value={observable} disabled={compareObservables} onChange={(e) => setObservable(e.target.value as "Z0" | "Zall")}>
-              <option value="Z0">Locale Z0</option>
-              <option value="Zall">Globale Z⊗n</option>
+              <option value="Z0">Local Z0</option>
+              <option value="Zall">Global Z⊗n</option>
             </select>
           </label>
           <label style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }}>
             <input type="checkbox" checked={compareObservables} onChange={(e) => setCompareObservables(e.target.checked)} style={{ minHeight: 0, width: 20, height: 20 }} />
-            Comparer local et global
+            Compare local and global
           </label>
         </div>
-        {form.qubit_max > 6 && <div className="info" style={{ marginTop: 16 }}>Plage au-delà de 6 qubits : calcul plus long.</div>}
+        {form.qubit_max > 6 && <div className="info" style={{ marginTop: 16 }}>Range beyond 6 qubits: longer computation.</div>}
         <div style={{ marginTop: 16 }}>
           <GuardedButton type="submit" allowed={can("run")} reason={reason("run")} disabled={invalid}>
-            Lancer l'étude
+            Start the study
           </GuardedButton>
         </div>
         {error && <ErrorState message={error} />}
@@ -165,18 +165,18 @@ export function BarrenPage() {
       {series.length > 0 && runParams && (
         <>
           <section className="card" aria-labelledby="courbes">
-            <h2 id="courbes">Variance du gradient en fonction du nombre de qubits</h2>
+            <h2 id="courbes">Gradient variance versus number of qubits</h2>
             <ScalingChart
               lines={scalingLines(series, ranCompare)}
               legend={
                 ranCompare
                   ? [
-                      { label: "Trait plein : coût local Z0 (actifs)", dash: "solid" },
-                      { label: "Trait mixte : coût global Z⊗n (actifs)", dash: "dashdot" },
+                      { label: "Solid line: local cost Z0 (active)", dash: "solid" },
+                      { label: "Dash-dot line: global cost Z⊗n (active)", dash: "dashdot" },
                     ]
                   : [
-                      { label: "Trait plein : paramètres actifs", dash: "solid" },
-                      { label: "Pointillé : tous les paramètres", dash: "dashed" },
+                      { label: "Solid line: active parameters", dash: "solid" },
+                      { label: "Dashed line: all parameters", dash: "dashed" },
                     ]
               }
             />
@@ -186,19 +186,19 @@ export function BarrenPage() {
                   {ranCompare ? (
                     <tr>
                       <th scope="col">Ansatz</th>
-                      <th scope="col">Facteur par qubit (local)</th>
+                      <th scope="col">Factor per qubit (local)</th>
                       <th scope="col">R² (local)</th>
-                      <th scope="col">Facteur par qubit (global)</th>
+                      <th scope="col">Factor per qubit (global)</th>
                       <th scope="col">R² (global)</th>
                     </tr>
                   ) : (
                     <tr>
                       <th scope="col">Ansatz</th>
-                      <th scope="col">Facteur par qubit (actifs)</th>
-                      <th scope="col">R² (actifs)</th>
-                      <th scope="col">Facteur par qubit (tous)</th>
-                      <th scope="col">R² (tous)</th>
-                      <th scope="col">Paramètres inactifs (moyenne)</th>
+                      <th scope="col">Factor per qubit (active)</th>
+                      <th scope="col">R² (active)</th>
+                      <th scope="col">Factor per qubit (all)</th>
+                      <th scope="col">R² (all)</th>
+                      <th scope="col">Inactive parameters (mean)</th>
                     </tr>
                   )}
                 </thead>
@@ -247,12 +247,12 @@ export function BarrenPage() {
             </div>
             <p className="muted">
               {ranCompare
-                ? "Comparaison d'un coût local (Z0) et d'un coût global (Z⊗n), sur les paramètres actifs ; le résultat dépend du nombre de couches."
+                ? "Comparison of a local cost (Z0) and a global cost (Z⊗n), on the active parameters; the result depends on the number of layers."
                 : runParams.observable === "Zall"
-                  ? "Résultat sur une observable globale Z⊗n ; il dépend de l'observable et du nombre de couches."
-                  : "Résultat sur une observable locale Z0 ; il dépend de l'observable et du nombre de couches."}
+                  ? "Result on a global observable Z⊗n; it depends on the observable and the number of layers."
+                  : "Result on a local observable Z0; it depends on the observable and the number of layers."}
             </p>
-            <CsvButton filename={`plateau-sterile-${run!.id}.csv`} rows={csvRows} params={runParams} />
+            <CsvButton filename={`barren-plateau-${run!.id}.csv`} rows={csvRows} params={runParams} />
           </section>
           <CommentsPanel runId={run!.id} />
         </>

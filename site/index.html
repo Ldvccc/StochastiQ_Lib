@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -39,12 +39,12 @@
 </style>
 </head>
 <body>
-<nav class="top" aria-label="Navigation principale"><div class="wrap">
+<nav class="top" aria-label="Main navigation"><div class="wrap">
   <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
-  <a class="l" href="index.html" aria-current="page">Accueil</a>
+  <a class="l" href="index.html" aria-current="page">Home</a>
   <a class="l" href="blog.html">Blog</a>
-  <a class="l" href="equipe.html">Équipe</a>
-  <a class="btn sm line" href="#conseiller">Parler au conseiller</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="btn sm line" href="#conseiller">Talk to the advisor</a>
   <a class="btn sm cta" href="http://localhost:5175/">Get in touch</a>
 </div></nav>
 
@@ -52,22 +52,22 @@
   <canvas id="particles" aria-hidden="true"></canvas>
   <div class="wrap">
     <div style="max-width:980px">
-      <h1>Le quantique vaut-il <span>le coup</span> pour vos données ?</h1>
-      <p class="lead">StochastiQ compare votre problème à des milliers d'entraînements de référence, puis vous dit quel modèle quantique choisir, sur quelle machine, ou s'il vaut mieux rester en classique. Avant de dépenser une minute de temps machine.</p>
-      <div class="row"><a class="btn" href="#conseiller">Décrire mon problème</a><a class="btn line" href="#validation">Voir la validation</a></div>
+      <h1>Is quantum <span>worth it</span> for your data?</h1>
+      <p class="lead">StochastiQ compares your problem with thousands of reference training runs, then tells you which quantum model to pick, on which machine, or whether you are better off staying classical. Before you spend a single minute of machine time.</p>
+      <div class="row"><a class="btn" href="#conseiller">Describe my problem</a><a class="btn line" href="#validation">See the validation</a></div>
     </div>
   </div>
-  <a class="scroll-cue" href="#marquee" aria-label="Descendre vers le contenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+  <a class="scroll-cue" href="#marquee" aria-label="Scroll to content"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
 </header>
 
-<div class="marquee" id="marquee" aria-label="Ce que couvre la base de benchmarks">
-  <span class="label">Testé sur</span>
+<div class="marquee" id="marquee" aria-label="What the benchmark database covers">
+  <span class="label">Tested on</span>
   <div class="track" id="track"></div>
 </div>
 
 <section class="sec grad" aria-labelledby="offre"><div class="wrap">
   <div class="center" style="max-width:900px;margin-bottom:clamp(40px,6vw,80px)">
-    <h2 id="offre">Conseiller, mesurer, comparer, valider</h2>
+    <h2 id="offre">Advise, measure, compare, validate</h2>
   </div>
   <div class="cards" id="services"></div>
 </div></section>
@@ -76,23 +76,23 @@
   <div class="rule" style="position:absolute;top:0;left:0;right:0"></div>
   <div class="wrap chatgrid">
     <div class="intro">
-      <span class="tag">Démo en direct</span>
-      <h2 id="chat-title">Décrivez votre problème, le conseiller répond</h2>
-      <p class="lead">Pas de formulaire : expliquez avec vos mots ce que vous modélisez. Le conseiller en tire la forme de vos données, leur taille et votre priorité, puis interroge le vrai moteur de recommandation.</p>
+      <span class="tag">Live demo</span>
+      <h2 id="chat-title">Describe your problem, the advisor answers</h2>
+      <p class="lead">No form: explain in your own words what you are modelling. The advisor works out the shape of your data, its size and your priority, then queries the real recommendation engine.</p>
       <ol class="how">
-        <li>Il reconnaît le nombre de variables, la forme de la distribution, les machines et votre priorité, qualité ou coût.</li>
-        <li>Il cherche les distributions les plus proches dans la base de benchmarks et classe les configurations.</li>
-        <li>Il vous donne un verdict clair : classique, simulateur ou machine, avec la configuration et son coût.</li>
+        <li>It picks up the number of variables, the shape of the distribution, the machines and your priority, quality or cost.</li>
+        <li>It looks for the closest distributions in the benchmark database and ranks the configurations.</li>
+        <li>It gives you a clear verdict: classical, simulator or hardware, with the configuration and its cost.</li>
       </ol>
     </div>
     <div class="term chat">
-      <div class="bar"><span><i></i><i></i><i></i></span><span>stochastiq · conseiller</span><span id="chat-status">connexion…</span></div>
-      <div id="chat-log" role="log" aria-live="polite" aria-label="Conversation avec le conseiller"></div>
+      <div class="bar"><span><i></i><i></i><i></i></span><span>stochastiq · advisor</span><span id="chat-status">connecting…</span></div>
+      <div id="chat-log" role="log" aria-live="polite" aria-label="Conversation with the advisor"></div>
       <div id="chat-chips" aria-label="Suggestions"></div>
-      <form id="chat-form" aria-label="Votre message">
-        <label for="chat-input" class="sr">Votre message</label>
-        <textarea id="chat-input" rows="1" placeholder="Ex. : nous modélisons 5 capteurs corrélés, budget serré…"></textarea>
-        <button class="btn sm" type="submit" style="min-height:48px">Envoyer</button>
+      <form id="chat-form" aria-label="Your message">
+        <label for="chat-input" class="sr">Your message</label>
+        <textarea id="chat-input" rows="1" placeholder="E.g. we model 5 correlated sensors, tight budget…"></textarea>
+        <button class="btn sm" type="submit" style="min-height:48px">Send</button>
       </form>
     </div>
   </div>
@@ -100,43 +100,43 @@
 
 <section class="sec dots" id="validation" aria-labelledby="valid" style="border-top:1px solid var(--line)"><div class="wrap valgrid">
   <div style="display:grid;gap:24px">
-    <h2 id="valid">Une IA qui publie sa propre validation</h2>
-    <p class="lead">Nous avons entraîné les 126 configurations possibles sur 50 distributions, puis demandé au moteur de deviner la meilleure pour chacune, sans la voir.</p>
+    <h2 id="valid">An AI that publishes its own validation</h2>
+    <p class="lead">We trained all 126 possible configurations on 50 distributions, then asked the engine to guess the best one for each, without seeing it.</p>
     <div class="figs">
-      <div><span class="big">6 300</span><p class="soft small">entraînements de référence</p></div>
-      <div><span class="big amber">84 %</span><p class="soft small">l'optimum est dans ses 6 premières propositions</p></div>
-      <div><span class="big">75 %</span><p class="soft small">des circuits évités</p></div>
+      <div><span class="big">6,300</span><p class="soft small">reference training runs</p></div>
+      <div><span class="big amber">84%</span><p class="soft small">of the time, the optimum is among its first 6 suggestions</p></div>
+      <div><span class="big">75%</span><p class="soft small">of circuits avoided</p></div>
     </div>
   </div>
   <div class="term">
     <div class="bar"><span><i></i><i></i><i></i></span><span>validation · leave-one-out</span><span></span></div>
     <div style="padding:26px;display:grid;gap:18px">
-      <p class="mono small dim">▸ L'optimum est-il parmi les k premières propositions ?</p>
+      <p class="mono small dim">▸ Is the optimum among the first k suggestions?</p>
       <div class="bars" id="topk"></div>
-      <p class="note small">En premier choix, le moteur ne fait pas mieux qu'une règle fixe (48 % contre 56 %, à erreur égale). Son intérêt est le classement : 6 essais au lieu de 126.</p>
+      <p class="note small">As a first pick, the engine does no better than a fixed rule (48% vs 56%, with equal error). Its value is the ranking: 6 trials instead of 126.</p>
     </div>
   </div>
 </div></section>
 
 <section class="sec grad" aria-labelledby="pourqui"><div class="wrap">
-  <h2 id="pourqui" style="margin-bottom:clamp(32px,5vw,64px)">Pour qui</h2>
+  <h2 id="pourqui" style="margin-bottom:clamp(32px,5vw,64px)">Who it is for</h2>
   <div class="cards" id="who"></div>
 </div></section>
 
 <section class="sec" aria-labelledby="cta" style="border-top:1px solid var(--line)"><div class="wrap center" style="display:grid;gap:28px;justify-items:center">
-  <h2 id="cta">Votre distribution mérite-t-elle une machine quantique ?</h2>
-  <p class="lead">Posez la question au conseiller : la réponse prend dix secondes.</p>
-  <div class="row" style="justify-content:center"><a class="btn" href="#conseiller">Parler au conseiller</a><a class="btn line" href="http://localhost:5175/">Voir la démo</a></div>
+  <h2 id="cta">Does your distribution deserve a quantum machine?</h2>
+  <p class="lead">Ask the advisor: the answer takes ten seconds.</p>
+  <div class="row" style="justify-content:center"><a class="btn" href="#conseiller">Talk to the advisor</a><a class="btn line" href="http://localhost:5175/">See the demo</a></div>
 </div></section>
 
 <footer><div class="wrap">
-  <span>StochastiQ, prototype issu d'un projet universitaire. Machines simulées d'après des fiches génériques.</span>
-  <span><a href="index.html">Accueil</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Équipe</a> · <a href="http://localhost:5175/">Démo</a></span>
+  <span>StochastiQ, a prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="index.html">Home</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Team</a> · <a href="http://localhost:5175/">Demo</a></span>
 </div></footer>
 
 <script>
 {
-  const words = ["7 ansatz", "Perte KL", "Perte MMD", "Adam", "SPSA", "COBYLA", "Gaussiennes", "Mélanges", "Log-normales", "Modèle d'Ising", "Bars-and-Stripes", "Distributions creuses", "Type IBM Heron", "Type IonQ Aria", "Type IQM Garnet", "Type Rigetti Ankaa", "3 à 8 qubits"];
+  const words = ["7 ansätze", "KL loss", "MMD loss", "Adam", "SPSA", "COBYLA", "Gaussians", "Mixtures", "Log-normals", "Ising model", "Bars-and-Stripes", "Sparse distributions", "IBM Heron type", "IonQ Aria type", "IQM Garnet type", "Rigetti Ankaa type", "3 to 8 qubits"];
   const track = document.getElementById("track");
   for (let k = 0; k < 2; k++) words.forEach((w) => { const s = document.createElement("span"); s.textContent = w; if (k) s.setAttribute("aria-hidden", "true"); track.append(s); });
 
@@ -147,25 +147,25 @@
     check: '<path d="M4 13l5 5L20 6" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   };
   const services = [
-    ["chat", "Conseil", "Nouveau", "Une recommandation en français : modèle, machine, coût, et un verdict explicite quand le classique ou le simulateur suffit.", "#conseiller", true],
-    ["base", "Benchmarks", "", "Une base de résultats reproductible : configuration, graine, calibration, qualité et temps machine de chaque entraînement.", "blog.html#validation-variee", false],
-    ["chip", "Comparaison de machines", "", "Mêmes tirages et mêmes graines sur chaque machine, répétitions dans le temps, instabilité signalée, limites écrites.", "blog.html#comparer-les-machines", false],
-    ["check", "Validation", "", "Chaque version du moteur est confrontée à une recherche exhaustive, et les résultats sont publiés tels quels.", "#validation", false],
+    ["chat", "Advice", "New", "A plain-English recommendation: model, machine, cost, and an explicit verdict when classical methods or a simulator are enough.", "#conseiller", true],
+    ["base", "Benchmarks", "", "A reproducible results database: configuration, seed, calibration, quality and machine time of every training run.", "#validation", false],
+    ["chip", "Hardware comparison", "", "Same shots and same seeds on every machine, repeated over time, instability flagged, limits written down.", "http://localhost:5175/", false],
+    ["check", "Validation", "", "Every version of the engine is checked against an exhaustive search, and the results are published as they are.", "#validation", false],
   ];
   document.getElementById("services").innerHTML = services.map(([i, t, tag, d, href, hot]) => `<a class="card${hot ? " hot" : ""}" href="${href}"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg></span>${tag ? `<span class="tag">${tag}</span>` : ""}<h3>${t}</h3><p class="soft">${d}</p></a>`).join("");
 
   const who = [
-    ["Équipes R&D", "Savoir en une heure si un modèle génératif quantique peut battre vos méthodes, avant d'engager un budget de temps machine."],
-    ["Fabricants de machines", "Un benchmark neutre, à protocole égal entre fabricants, avec répétitions et limites de comparabilité écrites."],
-    ["Laboratoires", "Des résultats reproductibles et exportables : chaque configuration, chaque graine, chaque calibration."],
-    ["Enseignement", "Un parcours en quatre étapes pour comprendre ansatz, bruit, plateau stérile et coût sur des cas concrets."],
+    ["R&D teams", "Find out in an hour whether a quantum generative model can beat your methods, before committing a machine-time budget."],
+    ["Hardware vendors", "A neutral benchmark, with the same protocol for every vendor, repeated runs and written comparability limits."],
+    ["Research labs", "Reproducible, exportable results: every configuration, every seed, every calibration."],
+    ["Teaching", "A four-step path to understand ansätze, noise, barren plateaus and cost on concrete cases."],
   ];
   document.getElementById("who").innerHTML = who.map(([t, d]) => `<div class="card"><h3>${t}</h3><p class="soft">${d}</p></div>`).join("");
 
-  const topk = [["Top-1", 48, ""], ["Top-3", 66, ""], ["Top-6", 84, "hi"], ["Top-10", 94, ""], ["Règle fixe", 56, "mute"]];
-  document.getElementById("topk").innerHTML = topk.map(([l, v, c]) => `<div class="bar ${c}"><span>${l}</span><span class="t"><i style="width:${v}%"></i></span><b>${v} %</b></div>`).join("");
+  const topk = [["Top-1", 48, ""], ["Top-3", 66, ""], ["Top-6", 84, "hi"], ["Top-10", 94, ""], ["Fixed rule", 56, "mute"]];
+  document.getElementById("topk").innerHTML = topk.map(([l, v, c]) => `<div class="bar ${c}"><span>${l}</span><span class="t"><i style="width:${v}%"></i></span><b>${v}%</b></div>`).join("");
 
-  // Champ de particules du héros : points ambre reliés quand ils sont proches.
+  // Hero particle field: amber dots linked when they are close.
   const cv = document.getElementById("particles"), ctx = cv.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let pts = [], W = 0, H = 0, raf = 0;

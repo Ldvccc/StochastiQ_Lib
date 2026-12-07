@@ -30,7 +30,7 @@ from .recommender import Constraints, Recommender, config_label, fmt
 
 TOP_PER_BACKEND = 5
 TRAINING_ITERATIONS = 200
-BASELINE_NAMES = {"independent": "marginales indépendantes", "chow_liu": "arbre de Chow-Liu"}
+BASELINE_NAMES = {"independent": "independent marginals", "chow_liu": "Chow-Liu tree"}
 
 
 def training_cost(config: dict, n_qubits: int, shots: int, iterations: int = TRAINING_ITERATIONS) -> dict:
@@ -75,13 +75,14 @@ def _circuits(config: dict, n_qubits: int, iterations: int, n_parameters: int | 
 def backend_label(backend: str) -> str:
     """Nom lisible d'un matériel : simulateur, profil de bruit ou fiche."""
     if backend == IDEAL_BACKEND:
-        return "simulateur idéal"
+        return "ideal simulator"
     if backend.startswith("fiche:"):
         from stochastiq.backends import load_profile
 
         return load_profile(backend.split(":", 1)[1]).label
     _, profile, topology = backend.split(":")
-    return f"bruit {profile} ({topology})"
+    level = {"faible": "low", "moyen": "medium", "fort": "high"}.get(profile, profile)
+    return f"{level} noise ({topology})"
 
 
 def best_classical(probabilities) -> tuple[str, float]:
@@ -112,7 +113,7 @@ def tradeoff(
     for backend in targets:
         constraints = Constraints(**{**base.__dict__, "backend": backend})
         items, details = recommender.candidates(descriptors, constraints)
-        notes += [f"{backend} : {note}" for note in details.get("notes", []) if "Aucun benchmark" in note or "approchée" in note]
+        notes += [f"{backend}: {note}" for note in details.get("notes", []) if "No benchmark" in note or "approximated" in note]
         items = sorted(items, key=lambda c: (c["tvd"], c["uncertainty"]))
         for item in items[:TOP_PER_BACKEND]:
             cost = training_cost(item["config"], n_qubits, shots)
@@ -138,12 +139,12 @@ def tradeoff(
     classical_name, classical_tvd = best_classical(probabilities)
     decision = tolerance_decision(chosen, simulator_tvd, classical_tvd, classical_name, tolerance)
     if any(not p["cost"]["known"] for p in front):
-        notes.append("Profils de bruit sans fiche matériel : temps machine et coût inconnus, seuls les tirages comptent.")
+        notes.append("Noise profiles without a hardware sheet: machine time and cost unknown, only shots count.")
     summary = (
-        f"Préférence {fmt(preference, 2)} (0 : performance, 1 : économie) : point retenu {chosen['label']} "
-        f"sur « {chosen['backend_label']} », TVD {fmt(chosen['tvd'])}, coût d'entraînement "
-        + (f"{fmt(chosen['cost']['money'], 2)} {chosen['cost']['currency'] or ''}".strip() if chosen["cost"]["money"] is not None else "inconnu")
-        + f", {chosen['cost']['evaluations']} évaluations de circuits, parmi {len(front)} point(s) du front sur {len(points)}."
+        f"Preference {fmt(preference, 2)} (0: performance, 1: cost): chosen point {chosen['label']} "
+        f"on \"{chosen['backend_label']}\", TVD {fmt(chosen['tvd'])}, training cost "
+        + (f"{fmt(chosen['cost']['money'], 2)} {chosen['cost']['currency'] or ''}".strip() if chosen["cost"]["money"] is not None else "unknown")
+        + f", {chosen['cost']['evaluations']} circuit evaluations, among {len(front)} front point(s) out of {len(points)}."
     )
     return {
         "points": points,

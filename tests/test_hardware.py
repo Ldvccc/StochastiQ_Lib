@@ -46,5 +46,5 @@ def test_routage_sur_ligne_d_un_circuit_circulaire():
 
 
 def test_sans_porte_a_2_qubits():
-    with pytest.raises(ValueError, match="routage"):
+    with pytest.raises(ValueError, match="routing"):
         hardware_cost(build_ansatz("rotation_only", 2, 2), topology="line")

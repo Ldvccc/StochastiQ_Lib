@@ -40,15 +40,15 @@ export function LoginPage() {
     <div className="auth-page">
       <div className="card">
         <Logo to="/login" />
-        <h1>Connexion</h1>
+        <h1>Sign in</h1>
         <form onSubmit={submit} noValidate>
           {error && <ErrorState message={error} />}
           <label>
-            Adresse e-mail
+            Email address
             <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <label>
-            Mot de passe
+            Password
             <input
               type="password"
               autoComplete="current-password"
@@ -58,10 +58,10 @@ export function LoginPage() {
             />
           </label>
           <button type="submit" disabled={busy || !email || !password}>
-            {busy ? "Connexion…" : "Se connecter"}
+            {busy ? "Signing in…" : "Sign in"}
           </button>
           <p className="muted">
-            Pas encore de compte ? <Link to={`/register?next=${encodeURIComponent(next)}`}>Créer un compte</Link>
+            No account yet? <Link to={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link>
           </p>
         </form>
       </div>
@@ -72,12 +72,12 @@ export function LoginPage() {
 /** Erreurs de saisie du formulaire d'inscription (vide si tout est valide). */
 export function registerErrors(name: string, email: string, password: string, confirmation: string): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (!name.trim()) errors.name = "Indiquez votre nom.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Adresse e-mail invalide.";
+  if (!name.trim()) errors.name = "Enter your name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Invalid email address.";
   if (password.length < MIN_PASSWORD_LENGTH) {
-    errors.password = `Le mot de passe doit compter au moins ${MIN_PASSWORD_LENGTH} caractères.`;
+    errors.password = `The password must be at least ${MIN_PASSWORD_LENGTH} characters long.`;
   }
-  if (confirmation !== password) errors.confirmation = "Les deux mots de passe ne correspondent pas.";
+  if (confirmation !== password) errors.confirmation = "The two passwords do not match.";
   return errors;
 }
 
@@ -123,21 +123,21 @@ export function RegisterPage() {
     <div className="auth-page">
       <div className="card">
         <Logo to="/login" />
-        <h1>Créer un compte</h1>
+        <h1>Create an account</h1>
         <form onSubmit={submit} noValidate>
           {error && <ErrorState message={error} />}
           <label>
-            Nom
+            Name
             <input autoComplete="name" aria-describedby={describedBy("name")} {...field("name")} />
             {show("name")}
           </label>
           <label>
-            Adresse e-mail
+            Email address
             <input type="email" autoComplete="email" aria-describedby={describedBy("email")} {...field("email")} />
             {show("email")}
           </label>
           <label>
-            Mot de passe ({MIN_PASSWORD_LENGTH} caractères au moins)
+            Password (at least {MIN_PASSWORD_LENGTH} characters)
             <input
               type="password"
               autoComplete="new-password"
@@ -147,7 +147,7 @@ export function RegisterPage() {
             {show("password")}
           </label>
           <label>
-            Confirmation du mot de passe
+            Confirm password
             <input
               type="password"
               autoComplete="new-password"
@@ -157,10 +157,10 @@ export function RegisterPage() {
             {show("confirmation")}
           </label>
           <button type="submit" disabled={busy}>
-            {busy ? "Création…" : "Créer le compte"}
+            {busy ? "Creating…" : "Create the account"}
           </button>
           <p className="muted">
-            Déjà inscrit ? <Link to={`/login?next=${encodeURIComponent(next)}`}>Se connecter</Link>
+            Already registered? <Link to={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>
           </p>
         </form>
       </div>
@@ -170,7 +170,7 @@ export function RegisterPage() {
 
 export function RequireAuth({ children }: { children: JSX.Element }) {
   const { user, loading, startupError } = useAuth();
-  if (loading) return <Loading label="Vérification de la session" />;
+  if (loading) return <Loading label="Checking session" />;
   if (startupError) return <ErrorState message={startupError} onRetry={() => window.location.reload()} />;
   if (!user) {
     const next = encodeURIComponent(window.location.pathname + window.location.search);

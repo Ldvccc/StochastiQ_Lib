@@ -30,7 +30,7 @@ def _email(value: str) -> str:
     try:
         result = validate_email(value, check_deliverability=False, test_environment=True)
     except EmailNotValidError as error:
-        raise ValueError(f"Adresse e-mail invalide : {error}") from error
+        raise ValueError(f"Invalid email address: {error}") from error
     return result.normalized.lower()
 
 

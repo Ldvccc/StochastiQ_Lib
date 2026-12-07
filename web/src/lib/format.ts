@@ -1,28 +1,28 @@
-// Formatage français à l'affichage (l'API renvoie des nombres JSON standard).
+// Display formatting in English (the API returns standard JSON numbers).
 
-/** Nombre avec virgule décimale et ``decimals`` décimales ; « n/a » si non défini. */
-export function formatFr(value: number | null | undefined, decimals: number): string {
+/** Number with a decimal point and ``decimals`` decimals; "n/a" when undefined. */
+export function formatNumber(value: number | null | undefined, decimals: number): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "n/a";
-  return value.toFixed(decimals).replace(".", ",").replace(/^-(0,0*)$/, "$1");
+  return value.toFixed(decimals).replace(/^-(0\.0*)$/, "$1");
 }
 
-/** Métrique : 4 décimales, sans notation scientifique. */
+/** Metric: 4 decimals, no scientific notation. */
 export function formatMetric(value: number | null | undefined): string {
-  return formatFr(value, 4);
+  return formatNumber(value, 4);
 }
 
-/** Rapport de nombres de portes : « ×1,00 ». */
+/** Gate-count ratio: "×1.00". */
 export function formatFactor(value: number | null | undefined): string {
-  return value === null || value === undefined || !Number.isFinite(value) ? "n/a" : `×${formatFr(value, 2)}`;
+  return value === null || value === undefined || !Number.isFinite(value) ? "n/a" : `×${formatNumber(value, 2)}`;
 }
 
-/** Proportion en pourcentage : « 33,3 % ». */
+/** Share as a percentage: "33.3%". */
 export function formatPercent(value: number | null | undefined): string {
-  return value === null || value === undefined || !Number.isFinite(value) ? "n/a" : `${formatFr(100 * value, 1)} %`;
+  return value === null || value === undefined || !Number.isFinite(value) ? "n/a" : `${formatNumber(100 * value, 1)}%`;
 }
 
-/** Date et heure locales, en français. Les dates de l'API sont en UTC sans fuseau. */
+/** Local date and time, in English. API dates are UTC without a time zone. */
 export function formatDateTime(iso: string): string {
   const date = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}Z`);
-  return date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+  return date.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" });
 }

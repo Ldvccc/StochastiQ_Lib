@@ -200,7 +200,7 @@ def export_results(db: Session, path: str | Path, eligible_only: bool = True) ->
     """Exporte la base en CSV (``.csv``) ou Parquet (``.parquet``, demande pyarrow) ; retourne le nombre de lignes."""
     path = Path(path)
     if path.suffix not in (".csv", ".parquet"):
-        raise ValueError("Format d'export : .csv ou .parquet.")
+        raise ValueError("Export format: .csv or .parquet.")
     frame = results_frame(db, eligible_only)
     if path.suffix == ".csv":
         frame.to_csv(path, index=False)
@@ -208,5 +208,5 @@ def export_results(db: Session, path: str | Path, eligible_only: bool = True) ->
         try:
             frame.to_parquet(path, index=False)
         except ImportError as error:
-            raise ValueError("L'export Parquet demande pyarrow (pip install pyarrow) ; utilisez .csv sinon.") from error
+            raise ValueError("Parquet export needs pyarrow (pip install pyarrow); use .csv otherwise.") from error
     return len(frame)

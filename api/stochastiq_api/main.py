@@ -50,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="API StochastiQ",
         version=__version__,
-        description="Prototype universitaire : comptes, projets, rôles et diagnostics d'ansatz.",
+        description="University prototype: accounts, projects, roles and ansatz diagnostics.",
         lifespan=lifespan,
     )
     app.state.settings = settings

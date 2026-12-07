@@ -53,7 +53,7 @@ def test_recommandation_v0_sous_bruit_et_base_vide(client):
     owner, project_id, problem = _setup(client)
     empty = client.post(f"/projects/{project_id}/recommend", json={"problem_id": problem["id"]}, headers=owner).json()
     assert empty["recommendation"]["status"] == "insufficient_data"
-    assert empty["recommendation"]["message"] == "Données insuffisantes, lancez un benchmark sur vos données."
+    assert empty["recommendation"]["message"] == "Insufficient data, run a benchmark on your data."
     _fill(client)
     noisy = client.post(
         f"/projects/{project_id}/recommend",
@@ -67,7 +67,7 @@ def test_recommandation_v0_sous_bruit_et_base_vide(client):
 def test_backend_refuse(client, backend):
     owner, project_id, problem = _setup(client)
     response = client.post(f"/projects/{project_id}/recommend", json={"problem_id": problem["id"], "backend": backend}, headers=owner)
-    assert response.status_code == 422 and "Backend inconnu" in response.text
+    assert response.status_code == 422 and "Unknown backend" in response.text
 
 
 def test_v1_sans_modele(client):
@@ -86,7 +86,7 @@ def test_v1_avec_modele(model_client):
     assert response.status_code == 200, response.text
     recommendation = response.json()["recommendation"]
     assert recommendation["engine"] == "v1" and recommendation["config"]["layers"] == 1
-    assert any("approchée" in line for line in recommendation["justification"])
+    assert any("approximated" in line for line in recommendation["justification"])
 
 
 def test_probleme_d_un_autre_projet(client):
@@ -120,7 +120,7 @@ def test_compromis_performance_cout(client):
     backends = {p["config"]["backend"] for p in performance["points"]}
     # Machines visées : le simulateur sert de référence, hors du front.
     assert backends == {"fiche:ibm_heron_like", "fiche:ionq_aria_like"} and performance["simulator_reference"]
-    assert performance["warning"].startswith("Comparaison entre fabricants")
+    assert performance["warning"].startswith("Cross-vendor comparison")
     machine = next(p for p in performance["points"] if p["config"]["backend"] == "fiche:ionq_aria_like")
     assert machine["cost"]["money"] > 0 and machine["cost"]["qpu_s"] > 0 and machine["cost"]["shots"] > 0
     assert performance["front"] and all(p["on_front"] for p in performance["front"])
@@ -131,8 +131,8 @@ def test_compromis_performance_cout(client):
     decision = performance["decision"]
     # À 4 qubits, une machine bruitée n'améliore pas le simulateur : classique ou simulateur.
     assert decision["choice"] in ("classical", "simulator")
-    assert decision["explanation"].startswith("Recommandation :")
-    assert any("Aucun benchmark" in note for note in performance["notes"])
+    assert decision["explanation"].startswith("Recommendation:")
+    assert any("No benchmark" in note for note in performance["notes"])
 
     simulated = client.post(f"/projects/{project_id}/recommend", json={**body, "compare_backends": []}, headers=owner).json()["tradeoff"]
     assert {p["config"]["backend"] for p in simulated["points"]} == {"simulateur_ideal"} and not simulated["simulator_reference"]
@@ -141,7 +141,7 @@ def test_compromis_performance_cout(client):
 
     strict = client.post(f"/projects/{project_id}/recommend", json={**body, "tolerance": 1.0}, headers=owner).json()["tradeoff"]
     assert strict["decision"]["choice"] == "classical"
-    assert "ne vaut pas le coup" in strict["decision"]["explanation"]
+    assert "not worth it" in strict["decision"]["explanation"]
 
 
 def test_compromis_backend_refuse(client):

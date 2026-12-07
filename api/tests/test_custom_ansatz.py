@@ -54,10 +54,10 @@ def test_spec_custom_et_qasm3_fixent_n(client, owner_project):
 @pytest.mark.parametrize(
     "body, message",
     [
-        ({"format": "qasm", "qasm": QASM2}, "OpenQASM 2 ne permet pas de paramètres"),
-        ({"format": "spec", "spec": {"rotations": ["u3"], "entangler": "ring"}}, "Rotation inconnue"),
-        ({"format": "spec", "spec": {"rotations": ["ry"], "entangler": "ring", "code": "import os"}}, "Clé(s) inconnue(s)"),
-        ({"format": "spec", "qasm": QASM3}, "demande le champ spec"),
+        ({"format": "qasm", "qasm": QASM2}, "OpenQASM 2 does not allow parameters"),
+        ({"format": "spec", "spec": {"rotations": ["u3"], "entangler": "ring"}}, "Unknown rotation"),
+        ({"format": "spec", "spec": {"rotations": ["ry"], "entangler": "ring", "code": "import os"}}, "Unknown key(s)"),
+        ({"format": "spec", "qasm": QASM3}, "needs the spec field"),
         ({"format": "qasm", "qasm": "OPENQASM 3.0;\nqubit[2] q;\nmeasure q;"}, "OpenQASM"),
         ({"format": "qasm", "qasm": "x" * 20_001}, "20000"),
     ],
@@ -134,16 +134,16 @@ def test_refus_au_lancement(client, owner_project):
     fixed = _create(client, owner, project_id, format="spec", spec=PAIRS).json()["id"]
     mismatch = launch(client, owner, project_id, "diagnostic", {"ansatz": {"custom_id": fixed}, "n_qubits": 4, "layers": 1, "n_samples": 50})
     assert mismatch.status_code == 422
-    assert "fixe 3 qubits, mais le run en demande 4" in mismatch.text
+    assert "fixes 3 qubits, but the run asks for 4" in mismatch.text
     scaling = launch(client, owner, project_id, "scaling", {"ansatz": [{"custom_id": fixed}], "qubit_min": 2, "qubit_max": 3, "n_samples": 50})
     assert scaling.status_code == 422
-    assert "paramétrable en nombre de qubits" in scaling.text
+    assert "takes any number of qubits" in scaling.text
     other = register(client)
     other_project = create_project(client, other)
     foreign = _create(client, other, other_project, format="spec", spec=SPEC).json()["id"]
     response = launch(client, owner, project_id, "diagnostic", {"ansatz": {"custom_id": foreign}, "n_qubits": 2, "layers": 1, "n_samples": 50})
     assert response.status_code == 422
-    assert "introuvable dans ce projet" in response.text
+    assert "not found in this project" in response.text
     duplicate = launch(
         client, owner, project_id, "compare",
         {"ansatz": [{"custom_id": fixed}, {"custom_id": fixed}], "n_qubits": 3, "layers": 1, "n_samples": 50},
