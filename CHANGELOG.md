@@ -43,6 +43,7 @@
 ### Site vitrine et conseiller en ligne (v0.4, en cours)
 - `site/` : site statique (accueil, blog, équipe) au style sombre, sans dépendance ni police externe. Voir `site/README.md`.
 - Conseiller en chat sur l'accueil (`site/chat.js`) : l'entreprise décrit son problème en français, le conseiller en déduit la forme de la distribution, le nombre de variables, les machines visées, la priorité qualité ou coût et la tolérance, pose une question s'il manque une information, puis interroge l'API locale (`POST /local/session`, création du problème, `POST /recommend`) et rend le verdict. Analyse par règles, pas de modèle de langue ; réponse générique si l'API ne répond pas.
+- Bouton « Get in touch » en haut à droite de chaque page, vers la démo (application web) ; blog réécrit en anglais avec trois retours d'événements à Shanghai (Hongqiao Tech Week, S-Tron, GREENEXT).
 - API : `CORS_ORIGIN` accepte plusieurs origines séparées par des virgules ; la première reste l'adresse des liens d'invitation.
 
 ### Corrigé

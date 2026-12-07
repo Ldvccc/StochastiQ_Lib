@@ -85,7 +85,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 .table th,.table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 .table th{color:var(--soft);font-weight:600}
 .table .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--mono)}
-@media(max-width:640px){nav.top .btn{display:none}nav.top .wrap{gap:4px 18px}.bar{grid-template-columns:5.6em minmax(0,1fr) 3.2em;font-size:13px}.track{padding-left:150px}}
+@media(max-width:640px){nav.top .btn:not(.cta){display:none}nav.top .cta{margin-left:auto;min-height:36px;padding:0 16px;font-size:13px}nav.top .wrap{gap:4px 18px}.bar{grid-template-columns:5.6em minmax(0,1fr) 3.2em;font-size:13px}.track{padding-left:150px}}
 /* Pages Blog et Équipe */
 .band{padding-block:clamp(56px,8vw,112px);padding-inline:max(24px,4vw)}
 .band>.wrap{padding-inline:0}
