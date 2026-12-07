@@ -26,7 +26,7 @@ def _refresh_status(invitation: Invitation) -> None:
 
 
 def _out(invitation: Invitation, request: Request) -> InvitationOut:
-    base = request.app.state.settings.cors_origin.rstrip("/")
+    base = request.app.state.settings.cors_origins[0]
     return InvitationOut(
         id=invitation.id,
         project_id=invitation.project_id,

@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StochastiQ Équipe</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
 .avatar{width:72px;height:72px;border-radius:50%;display:block;margin-bottom:18px}
@@ -14,16 +12,17 @@
 .principle{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start}
 .principle svg{width:44px;height:44px}
 .hero-team{display:grid;gap:28px clamp(24px,4vw,64px);grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+.hero-team h1{font-size:clamp(40px,5.6vw,76px)}
 @media(max-width:820px){.hero-team{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <nav class="top" aria-label="Navigation principale"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 20l7 7" stroke="#ff2e7e" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="15" r="3.2" fill="#ff2e7e"/></svg>StochastiQ</a>
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
   <a class="l" href="index.html">Accueil</a>
   <a class="l" href="blog.html">Blog</a>
   <a class="l" href="equipe.html" aria-current="page">Équipe</a>
-  <a class="btn" href="index.html#contact">Demander une démo</a>
+  <a class="btn sm" href="index.html#conseiller">Parler au conseiller</a>
 </div></nav>
 
 <header class="band"><div class="wrap hero-team">
@@ -33,12 +32,12 @@
   </div>
   <figure style="margin:0;display:grid;gap:16px">
     <svg viewBox="0 0 420 330" role="img" aria-label="Quatre compétences qui se recouvrent autour d'une même question" style="width:100%;height:auto">
-      <circle cx="160" cy="130" r="92" fill="#06222e" opacity=".92"/>
-      <circle cx="262" cy="130" r="92" fill="#ff2e7e" opacity=".82" style="mix-blend-mode:multiply"/>
-      <circle cx="160" cy="208" r="92" fill="#2a8fb0" opacity=".72" style="mix-blend-mode:multiply"/>
-      <circle cx="262" cy="208" r="92" fill="#7fc6dc" opacity=".8" style="mix-blend-mode:multiply"/>
+      <circle cx="160" cy="130" r="92" fill="#374151" opacity=".9"/>
+      <circle cx="262" cy="130" r="92" fill="#f59e0b" opacity=".75" style="mix-blend-mode:screen"/>
+      <circle cx="160" cy="208" r="92" fill="#6b7280" opacity=".7" style="mix-blend-mode:screen"/>
+      <circle cx="262" cy="208" r="92" fill="#b45309" opacity=".8" style="mix-blend-mode:screen"/>
       <circle cx="211" cy="169" r="16" fill="#fff"/>
-      <text x="211" y="174" text-anchor="middle" style="font:600 15px 'Space Grotesk',sans-serif;fill:#06222e;stroke:none">?</text>
+      <text x="211" y="174" text-anchor="middle" style="font:800 15px var(--sans);fill:#000;stroke:none">?</text>
       <text x="40" y="18" style="stroke:none">Recherche quantique</text>
       <text x="380" y="18" text-anchor="end" style="stroke:none">Apprentissage automatique</text>
       <text x="40" y="326" style="stroke:none">Produit et logiciel</text>
@@ -67,10 +66,10 @@
     <h2 id="rejoindre">Travailler avec nous</h2>
     <p class="lead" style="margin-top:12px">Nous cherchons des fabricants de machines quantiques, des laboratoires et des équipes R&amp;D prêts à partager des benchmarks : chaque mesure réelle rend les recommandations plus sûres pour tous.</p>
   </div>
-  <div class="row" style="justify-content:flex-end"><a class="btn" href="index.html#contact">Nous écrire</a><a class="btn ghost" href="blog.html">Lire le blog</a></div>
+  <div class="row" style="justify-content:flex-end"><a class="btn" href="index.html#conseiller">Parler au conseiller</a><a class="btn line" href="blog.html">Lire le blog</a></div>
 </div></section>
 
-<footer class="band"><div class="wrap small soft">
+<footer><div class="wrap">
   <span>StochastiQ, prototype issu d'un projet universitaire.</span>
   <span><a href="index.html">Accueil</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Équipe</a></span>
 </div></footer>
@@ -83,10 +82,10 @@
     { title: "Produit et logiciel", hue: 2, text: "Transforme la recherche en un outil que l'on comprend en cinq minutes.", items: ["Plateforme web et API", "Rapports imprimables", "Base de benchmarks reproductible"] },
     { title: "Partenariats matériel", hue: 3, text: "Ouvre l'accès aux vraies machines et aux données de calibration.", items: ["Relations avec les fabricants de QPU", "Campagnes de mesure répétées", "Tarifs et temps machine réels"] },
   ];
-  const tones = ["#06222e", "#ff2e7e", "#2a8fb0", "#7fc6dc"];
+  const tones = ["#1f2937", "#f59e0b", "#4b5563", "#fcd34d"];
   const avatar = (i) => {
     const a = tones[i], b = tones[(i + 1) % 4];
-    return `<svg class="avatar" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="${a}"/><circle cx="${26 + i * 6}" cy="${30 + (i % 2) * 10}" r="14" fill="${b}"/><circle cx="48" cy="48" r="6" fill="#fff" opacity=".85"/></svg>`;
+    return `<svg class="avatar" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="${a}"/><circle cx="${26 + i * 6}" cy="${30 + (i % 2) * 10}" r="14" fill="${b}"/><circle cx="48" cy="48" r="6" fill="#000" opacity=".6"/></svg>`;
   };
   document.getElementById("team").innerHTML = roles.map((r, i) => `
     <article class="card role">${avatar(i)}<h3>${r.title}</h3><p class="soft">${r.text}</p><ul>${r.items.map((x) => `<li>${x}</li>`).join("")}</ul></article>`).join("");
@@ -97,7 +96,7 @@
     ["Publier notre propre validation", "Chaque version du recommandeur est comparée à une recherche exhaustive, y compris quand une règle simple fait aussi bien."],
     ["Comparer les machines à protocole égal", "Mêmes tirages, mêmes graines, compilation native, répétitions dans le temps, et un avertissement quand la comparaison a ses limites."],
   ];
-  const icon = (i) => `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="12" fill="var(--ice)"/><path d="M13 ${30 - i * 3}L20 ${22 + (i % 2) * 3}L26 ${25 - i}L32 14" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="3.6" fill="#ff2e7e"/></svg>`;
+  const icon = (i) => `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="12" fill="var(--ice)"/><path d="M13 ${30 - i * 3}L20 ${22 + (i % 2) * 3}L26 ${25 - i}L32 14" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="3.6" fill="#f59e0b"/></svg>`;
   document.getElementById("principles").innerHTML = principles.map(([t, d], i) => `<div class="principle">${icon(i)}<div><h3>${t}</h3><p class="soft" style="margin-top:6px">${d}</p></div></div>`).join("");
 }
 </script>

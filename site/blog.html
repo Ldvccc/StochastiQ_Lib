@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StochastiQ Blog</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
 .posts{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:32px}
@@ -24,11 +22,11 @@ article.full aside{position:sticky;top:96px;align-self:start;display:grid;gap:12
 </head>
 <body>
 <nav class="top" aria-label="Navigation principale"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 20l7 7" stroke="#ff2e7e" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="15" r="3.2" fill="#ff2e7e"/></svg>StochastiQ</a>
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
   <a class="l" href="index.html">Accueil</a>
   <a class="l" href="blog.html" aria-current="page">Blog</a>
   <a class="l" href="equipe.html">Équipe</a>
-  <a class="btn" href="index.html#contact">Demander une démo</a>
+  <a class="btn sm" href="index.html#conseiller">Parler au conseiller</a>
 </div></nav>
 
 <header class="band"><div class="wrap">
@@ -111,10 +109,10 @@ article.full aside{position:sticky;top:96px;align-self:start;display:grid;gap:12
 
 <section class="band ice"><div class="wrap grid g2" style="align-items:center">
   <h2>Une distribution à tester ?</h2>
-  <div class="row" style="justify-content:flex-end"><a class="btn" href="index.html#contact">Demander une démo</a></div>
+  <div class="row" style="justify-content:flex-end"><a class="btn" href="index.html#conseiller">Parler au conseiller</a></div>
 </div></section>
 
-<footer class="band"><div class="wrap small soft">
+<footer><div class="wrap">
   <span>StochastiQ, prototype issu d'un projet universitaire.</span>
   <span><a href="index.html">Accueil</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Équipe</a></span>
 </div></footer>
@@ -127,9 +125,9 @@ article.full aside{position:sticky;top:96px;align-self:start;display:grid;gap:12
     { id: "comparer-les-machines", tag: "Méthode", date: "26 novembre 2026", title: "Comparer des machines de fabricants différents sans se mentir", text: "Bruit qui dérive, portes natives différentes : le protocole qui rend une comparaison honnête, et ses limites.", art: "error" },
   ];
   const art = {
-    bars: () => [48, 56, 66, 72, 76, 84, 88, 90].map((v, i) => `<rect x="${24 + i * 34}" y="${128 - v}" width="22" height="${v}" rx="4" fill="${i === 4 ? "#ff2e7e" : "var(--ink)"}" opacity="${i === 4 ? 1 : 0.75}"/>`).join(""),
-    split: () => `<rect x="30" y="34" width="110" height="72" rx="12" fill="var(--ink)"/><rect x="160" y="34" width="110" height="72" rx="12" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M60 72l14 14 26-30" stroke="#ff2e7e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="215" cy="70" r="16" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M226 81l12 12" stroke="var(--ink)" stroke-width="2"/>`,
-    error: () => [[40, 70, 18], [80, 60, 10], [120, 78, 22], [160, 52, 8], [200, 66, 16], [240, 58, 12]].map(([x, y, e], i) => `<line x1="${x}" x2="${x}" y1="${y - e}" y2="${y + e}" stroke="var(--ink)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="6" fill="${i === 3 ? "#ff2e7e" : "var(--ink)"}"/>`).join(""),
+    bars: () => [48, 56, 66, 72, 76, 84, 88, 90].map((v, i) => `<rect x="${24 + i * 34}" y="${128 - v}" width="22" height="${v}" rx="4" fill="${i === 4 ? "#f59e0b" : "var(--ink)"}" opacity="${i === 4 ? 1 : 0.75}"/>`).join(""),
+    split: () => `<rect x="30" y="34" width="110" height="72" rx="12" fill="var(--ink)"/><rect x="160" y="34" width="110" height="72" rx="12" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M60 72l14 14 26-30" stroke="#f59e0b" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="215" cy="70" r="16" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M226 81l12 12" stroke="var(--ink)" stroke-width="2"/>`,
+    error: () => [[40, 70, 18], [80, 60, 10], [120, 78, 22], [160, 52, 8], [200, 66, 16], [240, 58, 12]].map(([x, y, e], i) => `<line x1="${x}" x2="${x}" y1="${y - e}" y2="${y + e}" stroke="var(--ink)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="6" fill="${i === 3 ? "#f59e0b" : "var(--ink)"}"/>`).join(""),
   };
   document.getElementById("posts").innerHTML = posts.map((p) => `<a class="post card" href="#${p.id}"><svg viewBox="0 0 300 140" aria-hidden="true">${art[p.art]()}</svg><div class="meta"><span class="tag">${p.tag}</span><span>${p.date}</span></div><h3>${p.title}</h3><p class="soft">${p.text}</p></a>`).join("");
 }
