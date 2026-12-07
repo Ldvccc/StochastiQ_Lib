@@ -37,6 +37,7 @@
 - `ml/validation.py` : 24 distributions de validation (gaussiennes et mélanges, 3 à 6 qubits), espace de recherche exhaustif (7 ansatz × 1 à 3 couches × KL/MMD × Adam/SPSA/COBYLA), leave-one-out du recommandeur V0 : top-1, top-k, regret en TVD et en fidélité, entraînements et circuits évités, comparés à une règle fixe et au hasard.
 - `scripts/validate_recommender.py` : `build` (grille exhaustive avec reprise, estimation de durée et arrêt au-delà de 2 h sans `--yes`), `evaluate` (CSV par problème, `summary.json`, tableau Markdown, trois figures). Voir `docs/VALIDATION.md`.
 - Route `GET /projects/{id}/recommend/validation` ; section « Validation » dans le rapport imprimable du conseil et rappel de la fiabilité mesurée sous le verdict.
+- Jeu de validation varié (`--suite diverse`, 26 problèmes : log-normales, Ising, bits indépendants, distributions creuses aléatoires, Bars-and-Stripes) et jeu complet de 50 problèmes (`--suite all`, par défaut, 6 300 entraînements) : V0 n'y bat pas la règle fixe en premier choix (48 % contre 56 %, regret égal), son classement trouve l'optimum en 6 essais dans 84 % des cas. Estimation de durée par la médiane (robuste aux mises en veille), coût en circuits de la configuration recommandée et de la règle.
 
 
 ### Corrigé

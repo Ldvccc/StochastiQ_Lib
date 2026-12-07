@@ -126,7 +126,15 @@ export function loadValidation(projectId: number): Promise<ValidationSummary | n
   });
 }
 
-const FAMILY_LABELS: Record<string, string> = { gaussian: "Gaussiennes", gaussian_mixture: "Mélanges de gaussiennes" };
+const FAMILY_LABELS: Record<string, string> = {
+  gaussian: "Gaussiennes",
+  gaussian_mixture: "Mélanges de gaussiennes",
+  lognormal: "Log-normales",
+  ising_boltzmann: "Ising",
+  independent_bits: "Bits indépendants",
+  sparse_random: "Creuses aléatoires",
+  bars_and_stripes: "Bars-and-Stripes",
+};
 
 function pct(value: number | null | undefined): string {
   return value === null || value === undefined ? "n/a" : `${formatFr(value * 100, 0)} %`;
@@ -135,9 +143,9 @@ function pct(value: number | null | undefined): string {
 export function validationSentence(v: ValidationSummary): string {
   const o = v.overall;
   return (
-    `Validation leave-one-out sur ${o.n_problems} distributions (gaussiennes et mélanges, ${v.grid ? `${Math.min(...v.grid.qubits)} à ${Math.max(...v.grid.qubits)}` : "3 à 6"} qubits) : ` +
+    `Validation leave-one-out sur ${o.n_problems} distributions (${Object.keys(v.by_family).length} famille${Object.keys(v.by_family).length > 1 ? "s" : ""}, ${v.grid ? `${Math.min(...v.grid.qubits)} à ${Math.max(...v.grid.qubits)}` : "3 à 6"} qubits) : ` +
     `la configuration recommandée est la meilleure dans ${pct(o.top1_accuracy)} des cas, la meilleure est parmi les ${v.top_k} premières dans ${pct(o.topk_accuracy)} des cas, ` +
-    `regret moyen ${formatMetric(o.mean_regret_tvd)} en TVD, ${pct(o.avoided_fraction)} des entraînements évités.`
+    `regret moyen ${formatMetric(o.mean_regret_tvd)} en TVD (règle fixe : ${pct(o.rule_top1_accuracy)} et ${formatMetric(o.rule_mean_regret_tvd)}), ${pct(o.avoided_fraction)} des entraînements évités.`
   );
 }
 

@@ -1,0 +1,62 @@
+/* VOICE   startup tech, minimal: few words, exact figures, air
+   IDEA    the product's own instrument readout: a verdict card over a quality / cost front
+   PICTURE hero mock-up of the advisor panel: Pareto front, preference slider, verdict that moves
+   COLOUR  white ground, deep ink #06222e, ice bands #dff1f7, one hot pink accent #ff2e7e; night #06222e
+   TYPE    Space Grotesk 600 display + Inter text
+   LAYOUT  title across the top with figures on its right, instrument full width beneath; phone: title, instrument, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06222e);--ink:light-dark(#06222e,#e4f3f8);--soft:light-dark(#46606b,#9fbcc7);--ice:light-dark(#dff1f7,#0b3342);--line:light-dark(#c9e2eb,#1b4a5c);--card:light-dark(#ffffff,#0a2c3a);--pink:#ff2e7e;--pinkink:light-dark(#d4005a,#ff6fa5);--front:light-dark(#06222e,#e4f3f8)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img,svg{max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,54px)}
+h2{font-size:clamp(28px,3.4vw,40px)}
+h3{font-size:20px;line-height:1.2}
+p{margin:0}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.ice{background:var(--ice)}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+.lead{font-size:18px;max-width:58ch;color:var(--soft)}
+nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:600 20px "Space Grotesk",Inter,sans-serif;text-decoration:none;margin-right:auto}
+.logo svg{width:28px;height:28px}
+nav.top a.l{text-decoration:none;color:var(--soft);padding:10px 2px;font-size:15px}
+nav.top a.l:hover,nav.top a.l[aria-current=page]{color:var(--ink)}
+nav.top a.l[aria-current=page]{box-shadow:inset 0 -2px 0 var(--pink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;border:0;font-size:15px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grid{display:grid;gap:clamp(16px,2.4vw,32px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.num{font:600 clamp(32px,4vw,46px)/1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:20px}
+.figs div p{margin-top:6px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:15px}
+.bar .t{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ink);border-radius:7px}
+.bar.hi .t i{background:var(--pink)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--ice);color:var(--ink)}
+.prose{max-width:68ch}
+.prose p,.prose ul{margin:0 0 16px}
+.prose h3{margin:28px 0 10px}
+.note{border-left:3px solid var(--pink);padding:4px 0 4px 16px;color:var(--soft)}
+@media (prefers-reduced-motion:no-preference){.move{transition:transform .35s ease,cx .35s ease,cy .35s ease}}
+@media(max-width:600px){.bar{grid-template-columns:6.5em minmax(0,1fr) 3.5em;font-size:14px}nav.top a.l{font-size:14px}nav.top .btn{display:none}nav.top .wrap{gap:4px 16px}}

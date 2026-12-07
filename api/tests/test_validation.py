@@ -133,3 +133,22 @@ def test_tolerance_d_ex_aequo():
     assert loose["top1_hit"] == 1 and loose["rank"] == 1
     assert loose["random_top1"] == pytest.approx(2 / 3) and loose["n_optimal"] == 2
     assert summarize(leave_one_out(frame(), top_k=1, neighbors=2), top_k=1)["tie"] == 1e-3
+
+
+def test_jeux_varies():
+    from stochastiq import distribution_descriptors
+
+    from stochastiq_api.ml.validation import independent_bits, sparse_random
+
+    diverse = validation_problems(suite="diverse")
+    assert len(diverse) == 26
+    assert {p["family"] for p in diverse} == {"lognormal", "ising_boltzmann", "independent_bits", "sparse_random", "bars_and_stripes"}
+    every = validation_problems(suite="all")
+    assert len(every) == 50 and len({p["name"] for p in every}) == 50
+    keys = {(p["family"], p["n_qubits"], round(distribution_descriptors(p["target"])["entropy"], 6)) for p in every}
+    assert len(keys) == 50
+    # Bits indépendants : information mutuelle nulle ; creuse : quelques états dominent.
+    assert distribution_descriptors(independent_bits(4, seed=1))["max_mutual_information"] < 1e-9
+    assert np.sort(sparse_random(5, seed=2))[-4:].sum() > 0.5
+    with pytest.raises(ValueError):
+        validation_problems(suite="autre")

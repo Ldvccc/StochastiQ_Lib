@@ -160,7 +160,7 @@ Définis d'après le rapport QCBM Lab, section 2.4 (détails dans la docstring d
   - aucun lien n'est démontré entre ces métriques et la qualité d'apprentissage.
 - **Entraînement** : une seule initialisation par entraînement, en simulation (au plus 8 qubits).
 - **IA de prédiction** : entraînée sur une grille de 756 configurations ; les intervalles ne sont affichés que pour les cas où leur couverture a été vérifiée, ce qui exclut aujourd'hui les problèmes importés en CSV (famille jamais vue). Voir [`docs/PREDICTION.md`](docs/PREDICTION.md).
-- **Recommandeur (v0.4)** : en validation leave-one-out sur 24 gaussiennes et mélanges, la configuration recommandée est optimale dans 46 % des cas, autant qu'une règle fixe ; son classement trouve l'optimum parmi ses 6 premières dans 83 % des cas. Les machines sont simulées d'après des fiches génériques et les coûts sont des ordres de grandeur. Voir [`docs/VALIDATION.md`](docs/VALIDATION.md).
+- **Recommandeur (v0.4)** : en validation leave-one-out sur 50 distributions de 7 familles, la configuration recommandée est optimale dans 48 % des cas, contre 56 % pour une règle fixe, à regret moyen égal ; son classement trouve l'optimum parmi ses 6 premières propositions dans 84 % des cas. Machines simulées d'après des fiches génériques, coûts en ordres de grandeur. Voir [`docs/VALIDATION.md`](docs/VALIDATION.md).
 - **Dashboard Streamlit** : il n'est pas étendu en v0.3 ; les phrases de lecture des nouvelles fonctions n'existent que dans l'application web.
 - **Ansatz** : les 7 ansatz sont reconstruits d'après le rapport du projet. Ils sont vérifiés contre PennyLane si l'option `verify` est installée, mais pas contre le code d'origine de QCBM Lab.
 
