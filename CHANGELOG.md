@@ -40,6 +40,11 @@
 - Jeu de validation varié (`--suite diverse`, 26 problèmes : log-normales, Ising, bits indépendants, distributions creuses aléatoires, Bars-and-Stripes) et jeu complet de 50 problèmes (`--suite all`, par défaut, 6 300 entraînements) : V0 n'y bat pas la règle fixe en premier choix (48 % contre 56 %, regret égal), son classement trouve l'optimum en 6 essais dans 84 % des cas. Estimation de durée par la médiane (robuste aux mises en veille), coût en circuits de la configuration recommandée et de la règle.
 
 
+### Site vitrine et conseiller en ligne (v0.4, en cours)
+- `site/` : site statique (accueil, blog, équipe) au style sombre, sans dépendance ni police externe. Voir `site/README.md`.
+- Conseiller en chat sur l'accueil (`site/chat.js`) : l'entreprise décrit son problème en français, le conseiller en déduit la forme de la distribution, le nombre de variables, les machines visées, la priorité qualité ou coût et la tolérance, pose une question s'il manque une information, puis interroge l'API locale (`POST /local/session`, création du problème, `POST /recommend`) et rend le verdict. Analyse par règles, pas de modèle de langue ; réponse générique si l'API ne répond pas.
+- API : `CORS_ORIGIN` accepte plusieurs origines séparées par des virgules ; la première reste l'adresse des liens d'invitation.
+
 ### Corrigé
 - Recommandation : un ansatz déjà entraîné dans le projet, dont seule la dégradation sous bruit est prédite, pouvait encore être proposé à l'entraînement ; il ne l'est plus.
 - Recommandation et rapport : quand le budget ne permet pas d'entraîner tous les ansatz encore ouverts, la phrase le dit (nombre d'ansatz ouverts, nombre d'entraînements permis, ansatz restant à départager).

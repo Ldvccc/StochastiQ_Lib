@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     env: str = "dev"
     secret_key: str = DEFAULT_SECRET_KEY
     database_url: str = "sqlite:///./stochastiq.db"
+    # Origine(s) autorisée(s), séparées par des virgules ; la première est l'adresse du front (liens d'invitation).
     cors_origin: str = "http://localhost:5173"
     jwt_expire_hours: int = 12
     # Durée maximale d'un run, en secondes (10 minutes).
@@ -38,3 +39,7 @@ class Settings(BaseSettings):
             raise RuntimeError("SECRET_KEY doit compter au moins 32 caractères hors développement.")
         if self.env != "dev" and self.local_mode:
             raise RuntimeError("LOCAL_MODE n'est permis qu'avec ENV=dev (accès sans mot de passe) ; mettez LOCAL_MODE=false.")
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [origin.strip().rstrip("/") for origin in self.cors_origin.split(",") if origin.strip()]

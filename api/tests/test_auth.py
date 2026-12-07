@@ -124,3 +124,16 @@ def test_mot_de_passe_hache_en_argon2(client):
         stored = session.scalar(select(User).where(User.email == "g@example.test")).password_hash
     assert stored.startswith("$argon2id$")
     assert PASSWORD not in stored
+
+
+def test_cors_plusieurs_origines(settings):
+    from fastapi.testclient import TestClient
+
+    from stochastiq_api.main import create_app
+
+    settings = settings.model_copy(update={"cors_origin": "http://front.test, http://site.test/"})
+    assert settings.cors_origins == ["http://front.test", "http://site.test"]
+    with TestClient(create_app(settings)) as client:
+        for origin in ("http://front.test", "http://site.test"):
+            response = client.options("/projects", headers={"Origin": origin, "Access-Control-Request-Method": "GET"})
+            assert response.headers.get("access-control-allow-origin") == origin
