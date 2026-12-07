@@ -1,5 +1,8 @@
 """Route POST /projects/{id}/recommend (moteurs V0 et V1) et amorçage de la base de benchmarks."""
 
+import json
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -147,3 +150,16 @@ def test_compromis_backend_refuse(client):
         f"/projects/{project_id}/recommend", json={"problem_id": problem["id"], "compare_backends": ["fiche:inconnue"]}, headers=owner
     )
     assert response.status_code == 422
+
+
+def test_synthese_de_validation(client):
+    owner, project_id, _ = _setup(client)
+    url = f"/projects/{project_id}/recommend/validation"
+    missing = client.get(url, headers=owner)
+    assert missing.status_code == 404 and "validate_recommender" in missing.text
+    path = Path(client.app.state.settings.validation_summary)
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"top_k": 3, "overall": {"top1_accuracy": 0.5}, "per_problem": [{"problem": "x"}]}), encoding="utf-8")
+    body = client.get(url, headers=owner).json()
+    assert body == {"top_k": 3, "overall": {"top1_accuracy": 0.5}}
+    assert client.get(url).status_code == 401

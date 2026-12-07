@@ -75,6 +75,38 @@ def bimodal(
     return _normalize(mixture)
 
 
+def gaussian_mixture(
+    n_qubits: int,
+    k: int = 2,
+    means: Sequence[float] | None = None,
+    stds: Sequence[float] | float | None = None,
+    weights: Sequence[float] | None = None,
+) -> np.ndarray:
+    """Mélange de ``k`` gaussiennes discrétisées sur les entiers 0..2^n-1.
+
+    Par défaut : modes régulièrement espacés, (i + 1/2)·2^n/k pour i = 0..k-1,
+    écart-type 2^n/(5k), poids égaux. ``stds`` accepte une valeur commune.
+    Hors des distributions de référence de la grille (``list_distributions``),
+    pour ne pas changer les données du modèle de prédiction.
+    """
+    n_qubits = _check_qubits(n_qubits)
+    if k < 1:
+        raise ValueError("Un mélange demande au moins une composante.")
+    size = 2**n_qubits
+    means = tuple((i + 0.5) * size / k for i in range(k)) if means is None else tuple(means)
+    if stds is None:
+        stds = size / (5 * k)
+    stds = tuple(stds) if isinstance(stds, Sequence) else (float(stds),) * k
+    weights = (1.0,) * k if weights is None else tuple(weights)
+    if not len(means) == len(stds) == len(weights) == k:
+        raise ValueError(f"Un mélange à {k} composantes demande {k} moyennes, écarts-types et poids.")
+    if min(stds) <= 0 or min(weights) < 0 or sum(weights) <= 0:
+        raise ValueError("Écarts-types strictement positifs et poids positifs requis.")
+    x = _grid(n_qubits)
+    mixture = sum(w * np.exp(-((x - m) ** 2) / (2 * sd**2)) for m, sd, w in zip(means, stds, weights))
+    return _normalize(mixture)
+
+
 def lognormal(n_qubits: int, mu: float = 0.0, sigma: float = 0.5) -> np.ndarray:
     """Log-normale (cas finance : prix d'un actif) discrétisée.
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
 import type { ProblemSummary } from "../api/types";
 import { TradeoffScatter } from "../components/charts";
 import { ErrorState, Loading } from "../components/common";
@@ -87,6 +87,154 @@ export interface AdvisorRequest {
   preference: number;
   tolerance: number;
   uncertainty_threshold: number;
+}
+
+export interface ValidationBlock {
+  n_problems: number;
+  top1_accuracy: number | null;
+  topk_accuracy: number | null;
+  near_optimal_rate: number | null;
+  mean_regret_tvd: number | null;
+  median_regret_tvd: number | null;
+  max_regret_tvd: number | null;
+  mean_regret_tvd_topk: number | null;
+  mean_regret_fidelity: number | null;
+  avoided_fraction: number | null;
+  circuits_avoided_fraction: number | null;
+  rule_top1_accuracy: number | null;
+  rule_mean_regret_tvd: number | null;
+  random_top1_accuracy: number | null;
+  random_mean_regret_tvd: number | null;
+}
+
+export interface ValidationSummary {
+  top_k: number;
+  near: number;
+  overall: ValidationBlock;
+  confident: ValidationBlock & { share: number | null };
+  by_qubits: Record<string, ValidationBlock>;
+  by_family: Record<string, ValidationBlock>;
+  generated_at?: string;
+  grid?: { rows: number; problems: number; configs_per_problem: number; seeds: number[]; qubits: number[] };
+}
+
+/** Synthèse de la validation, ou null si elle n'a pas été calculée (404). */
+export function loadValidation(projectId: number): Promise<ValidationSummary | null> {
+  return api.get<ValidationSummary>(`/projects/${projectId}/recommend/validation`).catch((err: unknown) => {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
+  });
+}
+
+const FAMILY_LABELS: Record<string, string> = { gaussian: "Gaussiennes", gaussian_mixture: "Mélanges de gaussiennes" };
+
+function pct(value: number | null | undefined): string {
+  return value === null || value === undefined ? "n/a" : `${formatFr(value * 100, 0)} %`;
+}
+
+export function validationSentence(v: ValidationSummary): string {
+  const o = v.overall;
+  return (
+    `Validation leave-one-out sur ${o.n_problems} distributions (gaussiennes et mélanges, ${v.grid ? `${Math.min(...v.grid.qubits)} à ${Math.max(...v.grid.qubits)}` : "3 à 6"} qubits) : ` +
+    `la configuration recommandée est la meilleure dans ${pct(o.top1_accuracy)} des cas, la meilleure est parmi les ${v.top_k} premières dans ${pct(o.topk_accuracy)} des cas, ` +
+    `regret moyen ${formatMetric(o.mean_regret_tvd)} en TVD, ${pct(o.avoided_fraction)} des entraînements évités.`
+  );
+}
+
+export function ValidationSection({ summary }: { summary: ValidationSummary | null }) {
+  if (!summary) {
+    return (
+      <section className="card" aria-labelledby="validation">
+        <h2 id="validation">Validation</h2>
+        <p className="muted">Validation non calculée : lancez scripts/validate_recommender.py (build puis evaluate) pour mesurer la fiabilité du recommandeur.</p>
+      </section>
+    );
+  }
+  const o = summary.overall;
+  const k = summary.top_k;
+  return (
+    <section className="card" aria-labelledby="validation">
+      <h2 id="validation">Validation</h2>
+      <p>{validationSentence(summary)}</p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Indicateur</th>
+              <th scope="col">Recommandeur V0</th>
+              <th scope="col">Règle fixe</th>
+              <th scope="col">Hasard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Top-1</th>
+              <td className="num">{pct(o.top1_accuracy)}</td>
+              <td className="num">{pct(o.rule_top1_accuracy)}</td>
+              <td className="num">{pct(o.random_top1_accuracy)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Top-{k}</th>
+              <td className="num">{pct(o.topk_accuracy)}</td>
+              <td />
+              <td />
+            </tr>
+            <tr>
+              <th scope="row">Regret moyen en TVD</th>
+              <td className="num">{formatMetric(o.mean_regret_tvd)}</td>
+              <td className="num">{formatMetric(o.rule_mean_regret_tvd)}</td>
+              <td className="num">{formatMetric(o.random_mean_regret_tvd)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Regret moyen, meilleure des {k}</th>
+              <td className="num">{formatMetric(o.mean_regret_tvd_topk)}</td>
+              <td />
+              <td />
+            </tr>
+            <tr>
+              <th scope="row">Entraînements évités</th>
+              <td className="num">{pct(o.avoided_fraction)}</td>
+              <td />
+              <td />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="table-wrap">
+        <table>
+          <caption className="muted">Par nombre de qubits et par famille</caption>
+          <thead>
+            <tr>
+              <th scope="col">Groupe</th>
+              <th scope="col">Problèmes</th>
+              <th scope="col">Top-1</th>
+              <th scope="col">Top-{k}</th>
+              <th scope="col">Regret moyen</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ...Object.entries(summary.by_qubits).map(([n, b]) => [`${n} qubits`, b] as const),
+              ...Object.entries(summary.by_family).map(([f, b]) => [FAMILY_LABELS[f] ?? f, b] as const),
+            ].map(([name, b]) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td className="num">{b.n_problems}</td>
+                <td className="num">{pct(b.top1_accuracy)}</td>
+                <td className="num">{pct(b.topk_accuracy)}</td>
+                <td className="num">{formatMetric(b.mean_regret_tvd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted">
+        Vérité terrain : recherche exhaustive{summary.grid ? ` (${summary.grid.configs_per_problem} configurations par problème, ${summary.grid.rows} entraînements)` : ""}. Pour
+        chaque distribution, le recommandeur ne voit que les autres. Règle fixe : la configuration de meilleur rang moyen sur les autres distributions. Recommandations
+        jugées fiables : {pct(summary.confident.share)} des cas, avec un top-1 de {pct(summary.confident.top1_accuracy)}. Détail et figures : docs/VALIDATION.md.
+      </p>
+    </section>
+  );
 }
 
 export const IDEAL = "simulateur_ideal";
@@ -258,6 +406,7 @@ export function ProposalsTable({ result }: { result: AdvisorResult }) {
 export function AdvisorPanel() {
   const { project } = useProject();
   const problems = useAsync(() => api.get<ProblemSummary[]>(`/projects/${project.id}/problems`), [project.id]);
+  const validation = useAsync(() => loadValidation(project.id), [project.id]);
   const profiles = useAsync(() => api.get<HardwareProfileInfo[]>("/hardware-profiles"), []);
   const [problem, setProblem] = useState<number | null>(null);
   const [engine, setEngine] = useState<"v0" | "v1">("v0");
@@ -411,6 +560,7 @@ export function AdvisorPanel() {
       {result && (
         <>
           <VerdictCard result={result} />
+          {result.recommendation.engine === "v0" && validation.data && <p className="muted">{validationSentence(validation.data)}</p>}
           <section className="card" aria-labelledby="compromis">
             <h2 id="compromis">Compromis performance / coût</h2>
             <TradeoffSection result={result} />
@@ -427,6 +577,7 @@ export function AdvisorReport({ request }: { request: AdvisorRequest }) {
   const { project } = useProject();
   const body = JSON.stringify(request);
   const response = useAsync(() => api.post<AdvisorResult>(`/projects/${project.id}/recommend`, JSON.parse(body) as AdvisorRequest), [project.id, body]);
+  const validation = useAsync(() => loadValidation(project.id), [project.id]);
   if (response.loading) return <Loading label="Chargement du rapport" />;
   if (response.error || !response.data) return <ErrorState message={response.error ?? "Rapport indisponible."} onRetry={response.reload} />;
   const result = response.data;
@@ -461,6 +612,7 @@ export function AdvisorReport({ request }: { request: AdvisorRequest }) {
         <TradeoffSection result={result} chartWidth={680} />
       </section>
       <ProposalsTable result={result} />
+      {result.recommendation.engine === "v0" && !validation.loading && !validation.error && <ValidationSection summary={validation.data} />}
       <section className="card" aria-labelledby="conseil-methode">
         <h2 id="conseil-methode">Méthode et limites</h2>
         <p>

@@ -34,6 +34,7 @@ def settings(tmp_path) -> Settings:
         local_mode=False,
         # Base de benchmarks vide : chaque test la remplit lui-même.
         benchmarks_seed_csv="",
+        validation_summary=str(tmp_path / "validation" / "summary.json"),
     )
 
 

@@ -156,3 +156,29 @@ def test_check_probabilities():
         check_probabilities([0.5, 0.25, 0.25])
     with pytest.raises(ValueError, match="somme"):
         check_probabilities([0.5, 0.5, 0.5, 0.5])
+
+
+# ---- Mélange de gaussiennes (validation du recommandeur, v0.4) ----
+
+
+def test_melange_de_gaussiennes():
+    import numpy as np
+    import pytest
+
+    from stochastiq import bimodal, gaussian, gaussian_mixture, list_distributions
+
+    p = gaussian_mixture(5, k=3)
+    assert p.shape == (32,) and abs(p.sum() - 1) < 1e-12 and (p >= 0).all()
+    # Trois modes régulièrement espacés : maxima locaux près de 32/6, 32/2 et 5·32/6.
+    peaks = [i for i in range(1, 31) if p[i] >= p[i - 1] and p[i] >= p[i + 1]]
+    assert len(peaks) == 3
+    # Une composante : la gaussienne ; deux composantes avec les réglages de bimodal : bimodal.
+    assert np.allclose(gaussian_mixture(4, k=1, means=[7.5], stds=16 / 6), gaussian(4))
+    assert np.allclose(gaussian_mixture(4, k=2, means=[4, 12], stds=1.6, weights=[0.5, 0.5]), bimodal(4))
+    assert "gaussian_mixture" not in list_distributions()
+    with pytest.raises(ValueError):
+        gaussian_mixture(4, k=2, means=[1, 2, 3])
+    with pytest.raises(ValueError):
+        gaussian_mixture(4, k=0)
+    with pytest.raises(ValueError):
+        gaussian_mixture(4, k=2, stds=[1, -1])

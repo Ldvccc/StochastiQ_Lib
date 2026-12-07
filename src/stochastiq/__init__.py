@@ -5,6 +5,7 @@ from .custom_ansatz import build_from_spec, circuit_structure, load_qasm, spec_q
 from .distributions import (
     bars_and_stripes,
     bimodal,
+    gaussian_mixture,
     distribution_descriptors,
     from_probabilities,
     from_samples,
@@ -43,6 +44,7 @@ __all__ = [
     "fit_decay",
     "gaussian",
     "bimodal",
+    "gaussian_mixture",
     "lognormal",
     "uniform",
     "bars_and_stripes",

@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # Export de la grille importé dans la base de benchmarks au démarrage si elle n'a aucune ligne de grille
     # (chemin relatif au dossier api/, comme MODELS_DIR ; vide : pas d'import).
     benchmarks_seed_csv: str = "../data/results_grid.csv"
+    # Synthèse de la validation du recommandeur (scripts/validate_recommender.py evaluate).
+    validation_summary: str = "../data/validation/summary.json"
 
     def check(self) -> None:
         """Lève ``RuntimeError`` si la configuration n'est pas sûre hors développement."""

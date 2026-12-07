@@ -11,7 +11,11 @@ import {
   encodeRequest,
   preferenceLabel,
   TradeoffSection,
+  validationSentence,
+  ValidationSection,
   VerdictCard,
+  type ValidationBlock,
+  type ValidationSummary,
   type AdvisorPoint,
   type AdvisorRequest,
   type AdvisorResult,
@@ -69,6 +73,24 @@ function advice(choice: "classical" | "simulator" | "quantum_hardware" = "simula
   };
 }
 
+function block(top1: number, topk: number, regret: number): ValidationBlock {
+  return {
+    n_problems: 24, top1_accuracy: top1, topk_accuracy: topk, near_optimal_rate: 0.7, mean_regret_tvd: regret, median_regret_tvd: 0, max_regret_tvd: 0.1,
+    mean_regret_tvd_topk: regret / 2, mean_regret_fidelity: 0.01, avoided_fraction: 0.976, circuits_avoided_fraction: 0.99,
+    rule_top1_accuracy: 0.25, rule_mean_regret_tvd: 0.03, random_top1_accuracy: 1 / 126, random_mean_regret_tvd: 0.2,
+  };
+}
+
+const VALIDATION: ValidationSummary = {
+  top_k: 3,
+  near: 0.01,
+  overall: block(0.5, 0.75, 0.012),
+  confident: { ...block(0.6, 0.8, 0.01), share: 0.5 },
+  by_qubits: { "3": block(0.5, 1, 0.01) },
+  by_family: { gaussian_mixture: block(0.4, 0.7, 0.02) },
+  grid: { rows: 3024, problems: 24, configs_per_problem: 126, seeds: [0], qubits: [3, 4, 5, 6] },
+};
+
 const REQUEST: AdvisorRequest = {
   problem_id: 3,
   engine: "v0",
@@ -118,7 +140,9 @@ describe("conseil : le quantique vaut-il le coup ?", () => {
   });
 
   it("rapport imprimable du conseil : requête rejouée, choix et explication", async () => {
-    const fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify(advice()), { status: 200 })));
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(new Response(JSON.stringify(url.endsWith("/validation") ? VALIDATION : advice()), { status: 200 })),
+    );
     vi.stubGlobal("fetch", fetchMock);
     const project: Project = { id: 1, name: "Démo", slug: "demo", description: "", share_results: false, created_by: 1, created_at: "", role: "viewer" };
     render(
@@ -132,8 +156,23 @@ describe("conseil : le quantique vaut-il le coup ?", () => {
     expect(screen.getByText(/Explication de test/)).toBeInTheDocument();
     expect(screen.getByText(/Préférence 0,25 \(compromis\)/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Imprimer" })).toBeInTheDocument();
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const [url, init] = fetchMock.mock.calls.find(([u]) => u.endsWith("/recommend")) as unknown as [string, RequestInit];
     expect(url).toContain("/projects/1/recommend");
     expect(JSON.parse(String(init.body))).toEqual(REQUEST);
+    expect(await screen.findByRole("heading", { name: "Validation" })).toBeInTheDocument();
+  });
+
+  it("validation : phrase, tableau et absence de synthèse", () => {
+    expect(validationSentence(VALIDATION)).toBe(
+      "Validation leave-one-out sur 24 distributions (gaussiennes et mélanges, 3 à 6 qubits) : la configuration recommandée est la meilleure dans 50 % des cas, " +
+        "la meilleure est parmi les 3 premières dans 75 % des cas, regret moyen 0,0120 en TVD, 98 % des entraînements évités.",
+    );
+    const { unmount } = render(<ValidationSection summary={VALIDATION} />);
+    expect(screen.getByRole("rowheader", { name: "Top-3" })).toBeInTheDocument();
+    expect(screen.getByRole("rowheader", { name: "Mélanges de gaussiennes" })).toBeInTheDocument();
+    expect(screen.getByText("25 %")).toBeInTheDocument();
+    unmount();
+    render(<ValidationSection summary={null} />);
+    expect(screen.getByText(/Validation non calculée/)).toBeInTheDocument();
   });
 });
