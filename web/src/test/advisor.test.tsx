@@ -164,8 +164,8 @@ describe("conseil : le quantique vaut-il le coup ?", () => {
 
   it("validation : phrase, tableau et absence de synthèse", () => {
     expect(validationSentence(VALIDATION)).toBe(
-      "Validation leave-one-out sur 24 distributions (gaussiennes et mélanges, 3 à 6 qubits) : la configuration recommandée est la meilleure dans 50 % des cas, " +
-        "la meilleure est parmi les 3 premières dans 75 % des cas, regret moyen 0,0120 en TVD, 98 % des entraînements évités.",
+      "Validation leave-one-out sur 24 distributions (1 famille, 3 à 6 qubits) : la configuration recommandée est la meilleure dans 50 % des cas, " +
+        "la meilleure est parmi les 3 premières dans 75 % des cas, regret moyen 0,0120 en TVD (règle fixe : 25 % et 0,0300), 98 % des entraînements évités.",
     );
     const { unmount } = render(<ValidationSection summary={VALIDATION} />);
     expect(screen.getByRole("rowheader", { name: "Top-3" })).toBeInTheDocument();

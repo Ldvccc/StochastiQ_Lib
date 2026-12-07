@@ -3,8 +3,10 @@
 1. ``build`` : vérité terrain. Chaque configuration de l'espace de recherche
    (7 ansatz × 1 à 3 couches × pertes KL et MMD × optimiseurs Adam, SPSA et
    COBYLA, soit 126 configurations) est entraînée en simulation exacte
-   (200 itérations, pas 0,1) sur les 24 problèmes de validation (gaussiennes
-   et mélanges de gaussiennes, 3 à 6 qubits), pour chaque graine. Les lignes
+   (200 itérations, pas 0,1) sur les problèmes de validation de 3 à 6 qubits
+   (``--suite`` : « gaussian », 24 gaussiennes et mélanges ; « diverse », 26
+   log-normales, Ising, bits indépendants, distributions creuses et
+   Bars-and-Stripes ; « all », les 50, par défaut), pour chaque graine. Les lignes
    sont ajoutées au fil de l'eau à ``data/validation/grid.csv`` : on peut
    interrompre et relancer, les configurations faites sont sautées.
    Avant le calcul, la durée est estimée (quelques configurations par nombre
@@ -71,8 +73,8 @@ def append(path: Path, rows: list[dict]) -> None:
 
 
 def estimate(tasks, done: pd.DataFrame, workers: int) -> tuple[float, dict]:
-    """Durée estimée (s) : moyenne mesurée par nombre de qubits × tâches restantes / processus."""
-    per_qubits = done.groupby("n_qubits")["wall_time_s"].mean().to_dict() if len(done) else {}
+    """Durée estimée (s) : médiane mesurée par nombre de qubits (robuste aux mises en veille) × tâches restantes / processus."""
+    per_qubits = done.groupby("n_qubits")["wall_time_s"].median().to_dict() if len(done) else {}
     counts: dict[int, int] = {}
     for problem, _, _ in tasks:
         counts[problem["n_qubits"]] = counts.get(problem["n_qubits"], 0) + 1
@@ -89,7 +91,7 @@ def build(args) -> int:
     grid = Path(args.grid)
     done = pd.read_csv(grid) if grid.exists() else pd.DataFrame(columns=COLUMNS)
     finished = {task_key(r["problem"], r, r["seed"]) for _, r in done.iterrows()}
-    problems = validation_problems(args.qubits)
+    problems = validation_problems(args.qubits, args.suite)
     space = config_space(layers=args.layers)
     tasks = [(p, c, s) for p in problems for c in space for s in args.seeds if task_key(p["name"], c, s) not in finished]
     print(f"{len(problems)} problèmes × {len(space)} configurations × {len(args.seeds)} graine(s) : {len(tasks)} entraînement(s) restant(s).")
@@ -145,7 +147,14 @@ def evaluate(args) -> int:
     if not grid.exists():
         print(f"{grid} absent : lancez d'abord « build ».")
         return 1
+    from stochastiq_api.ml.validation import validation_problems
+
     frame = pd.read_csv(grid)
+    names = {p["name"] for p in validation_problems(suite=args.suite)}
+    frame = frame[frame["problem"].isin(names)]
+    if frame.empty:
+        print(f"Aucune ligne du jeu « {args.suite} » dans {grid} : lancez « build --suite {args.suite} ».")
+        return 1
     complete = frame.groupby("problem").size()
     out = Path(args.out)
     (out / "figures").mkdir(parents=True, exist_ok=True)
@@ -169,6 +178,7 @@ def evaluate(args) -> int:
             "curve": curve,
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "library_version": stochastiq.__version__,
+            "suite": args.suite,
             "grid": {
                 "rows": int(len(frame)),
                 "problems": int(frame["problem"].nunique()),
@@ -233,7 +243,11 @@ def markdown_table(summary: dict) -> str:
     for n, b in summary["by_qubits"].items():
         lines.append(f"| {n} | {b['n_problems']} | {pct(b['top1_accuracy'])} | {pct(b['topk_accuracy'])} | {num(b['mean_regret_tvd'])} | {num(b['rule_mean_regret_tvd'])} |")
     lines += ["", "| Famille | Problèmes | Top-1 | Top-" + str(k) + " | Regret moyen V0 |", "|---|---|---|---|---|"]
-    names = {"gaussian": "gaussiennes", "gaussian_mixture": "mélanges de gaussiennes"}
+    names = {
+        "gaussian": "gaussiennes", "gaussian_mixture": "mélanges de gaussiennes", "lognormal": "log-normales",
+        "ising_boltzmann": "Ising", "independent_bits": "bits indépendants", "sparse_random": "creuses aléatoires",
+        "bars_and_stripes": "Bars-and-Stripes",
+    }
     for f, b in summary["by_family"].items():
         lines.append(f"| {names.get(f, f)} | {b['n_problems']} | {pct(b['top1_accuracy'])} | {pct(b['topk_accuracy'])} | {num(b['mean_regret_tvd'])} |")
     return "\n".join(lines) + "\n"
@@ -331,6 +345,7 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     b = sub.add_parser("build", help="grille exhaustive (vérité terrain)")
     b.add_argument("--grid", default=str(OUT / "grid.csv"))
+    b.add_argument("--suite", choices=["gaussian", "diverse", "all"], default="all")
     b.add_argument("--qubits", type=int, nargs="+", default=[3, 4, 5, 6])
     b.add_argument("--layers", type=int, nargs="+", default=[1, 2, 3])
     b.add_argument("--seeds", type=int, nargs="+", default=[0])
@@ -340,6 +355,7 @@ def main(argv=None) -> int:
     b.add_argument("--yes", action="store_true", help="lancer même au-delà de 2 h (accord de l'auteur)")
     e = sub.add_parser("evaluate", help="leave-one-out, tableau et figures")
     e.add_argument("--grid", default=str(OUT / "grid.csv"))
+    e.add_argument("--suite", choices=["gaussian", "diverse", "all"], default="all")
     e.add_argument("--out", default=str(OUT))
     e.add_argument("--k", type=int, default=3)
     e.add_argument("--neighbors", type=int, default=5)

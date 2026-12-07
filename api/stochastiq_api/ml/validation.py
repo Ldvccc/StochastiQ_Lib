@@ -1,9 +1,15 @@
 """Validation du recommandeur V0 : vérité terrain par recherche exhaustive et leave-one-out.
 
-Jeu de validation (``validation_problems``) : 6 distributions par nombre de
-qubits, de 3 à 6 qubits : trois gaussiennes (centrée, étroite décentrée,
-large) et trois mélanges de gaussiennes (2 composantes, 3 composantes,
-2 composantes asymétriques).
+Jeux de validation (``validation_problems``), de 3 à 6 qubits :
+
+- « gaussian » : 6 distributions par nombre de qubits, trois gaussiennes
+  (centrée, étroite décentrée, large) et trois mélanges de gaussiennes
+  (2 composantes, 3 composantes, 2 composantes asymétriques) ;
+- « diverse » : log-normales (deux asymétries), Ising (faiblement et
+  fortement corrélé), bits indépendants, distribution creuse aléatoire
+  (Dirichlet), et Bars-and-Stripes à 4 et 6 qubits ; des formes où la
+  meilleure configuration n'est pas forcément la même ;
+- « all » : les deux.
 
 Vérité terrain : pour chaque problème, toutes les configurations de
 l'espace de recherche (``config_space`` : ansatz × couches × perte ×
@@ -39,7 +45,7 @@ from collections.abc import Callable, Iterable
 
 import numpy as np
 import pandas as pd
-from stochastiq import gaussian, gaussian_mixture, list_ansatz
+from stochastiq import bars_and_stripes, gaussian, gaussian_mixture, ising_boltzmann, list_ansatz, lognormal
 
 from .recommender import CONFIG, DESCRIPTORS, Constraints, KnnRecommender, problem_key
 
@@ -51,8 +57,47 @@ TRAINING = {"max_iter": 200, "learning_rate": 0.1, "shots": None}
 TIE = 1e-3
 
 
-def validation_problems(qubits: Iterable[int] = VALIDATION_QUBITS) -> list[dict]:
-    """Problèmes de validation : nom, famille, qubits et distribution cible."""
+SUITES = ("gaussian", "diverse", "all")
+
+
+def independent_bits(n_qubits: int, seed: int) -> np.ndarray:
+    """Bits indépendants de probabilités tirées entre 0,1 et 0,9 (distribution produit, sans corrélation)."""
+    p = np.random.default_rng(seed).uniform(0.1, 0.9, n_qubits)
+    probs = np.ones(1)
+    for q in p:  # qubit 0 = bit de poids fort, comme dans distributions.py
+        probs = np.kron(probs, [1 - q, q])
+    return probs / probs.sum()
+
+
+def sparse_random(n_qubits: int, seed: int, alpha: float = 0.3) -> np.ndarray:
+    """Distribution aléatoire creuse : tirage de Dirichlet de paramètre ``alpha`` (quelques états dominent)."""
+    probs = np.random.default_rng(seed).dirichlet(np.full(2**n_qubits, alpha))
+    return probs / probs.sum()
+
+
+def _diverse(n: int) -> list[tuple[str, str, np.ndarray]]:
+    specs = [
+        ("log-normale", "lognormal", lognormal(n, sigma=0.5)),
+        ("log-normale très asymétrique", "lognormal", lognormal(n, sigma=1.0)),
+        ("Ising faiblement corrélé", "ising_boltzmann", ising_boltzmann(n, beta=0.5, seed=n)),
+        ("Ising fortement corrélé", "ising_boltzmann", ising_boltzmann(n, beta=2.0, seed=n + 10)),
+        ("bits indépendants", "independent_bits", independent_bits(n, seed=n)),
+        ("distribution creuse aléatoire", "sparse_random", sparse_random(n, seed=n)),
+    ]
+    if n in (4, 6):
+        specs.append(("Bars-and-Stripes", "bars_and_stripes", bars_and_stripes(n)))
+    return specs
+
+
+def validation_problems(qubits: Iterable[int] = VALIDATION_QUBITS, suite: str = "gaussian") -> list[dict]:
+    """Problèmes de validation : nom, famille, qubits et distribution cible.
+
+    ``suite`` : « gaussian » (24 gaussiennes et mélanges), « diverse » (26
+    distributions d'autres formes : log-normales, Ising, bits indépendants,
+    creuses aléatoires, Bars-and-Stripes) ou « all » (les 50).
+    """
+    if suite not in SUITES:
+        raise ValueError(f"Jeu inconnu : {suite!r} ({', '.join(SUITES)}).")
     problems = []
     for n in qubits:
         size = 2**n
@@ -68,6 +113,10 @@ def validation_problems(qubits: Iterable[int] = VALIDATION_QUBITS) -> list[dict]
                 gaussian_mixture(n, k=2, means=[size / 4, 2 * size / 3], stds=[size / 12, size / 6], weights=[0.7, 0.3]),
             ),
         ]
+        if suite == "diverse":
+            specs = []
+        if suite in ("diverse", "all"):
+            specs = specs + _diverse(n)
         problems += [{"name": f"{label} ({n} qubits)", "family": family, "n_qubits": n, "target": probs.tolist()} for label, family, probs in specs]
     return problems
 
@@ -216,8 +265,10 @@ def leave_one_out(
             exhaustive = sum(circuits_of(c, n) for c in measured)
             used = sum(circuits_of(c, n) for c in top)
             record.update({"circuits_exhaustive": exhaustive, "circuits_recommended": used, "circuits_avoided_fraction": 1 - used / exhaustive})
+            record["recommended_circuits"] = circuits_of(top1, n)
             if rule in measured:
                 record["rule_circuits_avoided_fraction"] = 1 - circuits_of(rule, n) / exhaustive
+                record["rule_circuits"] = circuits_of(rule, n)
         records.append(record)
     return pd.DataFrame(records)
 
@@ -244,6 +295,8 @@ def summarize(records: pd.DataFrame, top_k: int, near: float = 0.01, tie: float 
             "mean_rank": _mean(part["rank"]),
             "avoided_fraction": _mean(part["avoided_fraction"]),
             "circuits_avoided_fraction": _mean(part["circuits_avoided_fraction"]) if "circuits_avoided_fraction" in part else None,
+            "mean_circuits_recommended": _mean(part["recommended_circuits"]) if "recommended_circuits" in part else None,
+            "mean_circuits_rule": _mean(part["rule_circuits"]) if "rule_circuits" in part else None,
             "rule_top1_accuracy": _mean(part["rule_top1"]),
             "rule_mean_regret_tvd": _mean(part["rule_regret_tvd"]),
             "random_top1_accuracy": _mean(part["random_top1"]),

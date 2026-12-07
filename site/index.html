@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StochastiQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{display:grid;gap:28px clamp(24px,4vw,64px);grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end}
+.hero .figs{align-self:end}
+.instrument{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden;margin-top:32px}
+.instrument .plot{padding:20px 12px 8px 8px;border-right:1px solid var(--line)}
+.instrument .side{padding:24px;display:flex;flex-direction:column;gap:18px}
+.instrument .fig{min-height:300px}
+.verdict{border-radius:14px;background:var(--ice);padding:16px}
+.verdict strong{display:block;font:600 20px/1.2 "Space Grotesk",Inter,sans-serif;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:#ff2e7e;height:44px;margin:0}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.kv dt{color:var(--soft)}
+.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.step{display:grid;gap:14px}
+.step svg{width:100%;height:120px;border-radius:14px;background:var(--ice)}
+.who{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:8px 32px;padding:18px 0;border-top:1px solid var(--line)}
+.who:last-child{border-bottom:1px solid var(--line)}
+form.contact{display:grid;gap:14px}
+form.contact label{display:grid;gap:6px;font-size:15px}
+form.contact input,form.contact textarea{font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.instrument{grid-template-columns:minmax(0,1fr)}.instrument .plot{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){.who{grid-template-columns:minmax(0,1fr)}.instrument .fig{min-height:260px}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Navigation principale"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 20l7 7" stroke="#ff2e7e" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="15" r="3.2" fill="#ff2e7e"/></svg>StochastiQ</a>
+  <a class="l" href="index.html" aria-current="page">Accueil</a>
+  <a class="l" href="blog.html">Blog</a>
+  <a class="l" href="equipe.html">Équipe</a>
+  <a class="btn" href="#contact">Demander une démo</a>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Le quantique vaut-il le coup pour vos données ?</h1>
+      <p class="lead" style="margin-top:18px">StochastiQ compare votre distribution à une base de benchmarks, puis vous dit quel ansatz et quelle machine choisir, ou s'il vaut mieux rester en classique. Avant de dépenser une minute de temps machine.</p>
+      <div class="row" style="margin-top:24px"><a class="btn" href="#contact">Demander une démo</a><a class="btn ghost" href="#validation">Voir la validation</a></div>
+    </div>
+    <div class="figs" aria-label="Chiffres de la validation">
+      <div><span class="num" data-v="pool">6 300</span><p class="soft small">entraînements de référence : 50 distributions, 126 configurations</p></div>
+      <div><span class="num" data-v="top6">84 %</span><p class="soft small">des cas : l'optimum est dans les 6 premières propositions</p></div>
+      <div><span class="num" data-v="saved">75 %</span><p class="soft small">des circuits évités par rapport à l'essai de tout</p></div>
+    </div>
+  </div>
+
+  <div class="instrument" aria-label="Exemple du panneau de conseil">
+    <div class="plot">
+      <div class="fig" id="front"><svg role="img" aria-label="Front de Pareto qualité contre coût"></svg></div>
+    </div>
+    <div class="side">
+      <label for="pref" style="display:grid;gap:4px"><span style="font-weight:600">Préférence : <span id="prefLabel">compromis</span></span>
+        <input id="pref" type="range" min="0" max="1" step="0.01" value="0.5">
+        <span class="ends"><span>Performance</span><span>Économie</span></span>
+      </label>
+      <dl class="kv" id="picked"></dl>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <p class="small soft">Exemple illustratif : configurations et coûts fictifs, règle de décision réelle.</p>
+    </div>
+  </div>
+</div></header>
+
+<section class="band ice" aria-labelledby="comment"><div class="wrap">
+  <h2 id="comment">Trois étapes, une réponse argumentée</h2>
+  <div class="grid g3" style="margin-top:32px">
+    <div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" id="s1"></svg><h3>Décrivez votre distribution</h3><p class="soft">Importez des échantillons ou une loi. Nous calculons ses descripteurs : entropie, corrélations entre bits, concentration.</p></div>
+    <div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" id="s2"></svg><h3>Recevez une recommandation chiffrée</h3><p class="soft">Ansatz, couches, fonction de coût, optimiseur, machine : avec la qualité attendue, son incertitude, et un refus clair quand les données manquent.</p></div>
+    <div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" id="s3"></svg><h3>Arbitrez qualité et coût</h3><p class="soft">Front de Pareto entre qualité et temps machine, curseur performance ou économie, et verdict explicite si le classique ou le simulateur suffit.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="validation" aria-labelledby="valid"><div class="wrap grid g2" style="align-items:start">
+  <div>
+    <h2 id="valid">Une recommandation dont on a mesuré la fiabilité</h2>
+    <p class="lead" style="margin-top:14px" id="validText">Nous avons entraîné toutes les configurations possibles sur des distributions de référence, puis demandé au recommandeur de deviner la meilleure pour chacune, sans la voir.</p>
+    <p class="note small" style="margin-top:20px" id="validNote"></p>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:6px">L'optimum est-il parmi les k premières propositions ?</h3>
+    <p class="soft small" style="margin-bottom:18px">Part des distributions, en validation croisée (leave-one-out)</p>
+    <div class="bars" id="topk"></div>
+    <p class="soft small" style="margin-top:16px" id="topkFoot"></p>
+  </div>
+</div></section>
+
+<section class="band ice" aria-labelledby="pourqui"><div class="wrap">
+  <h2 id="pourqui">Pour qui</h2>
+  <div style="margin-top:28px" id="who"></div>
+</div></section>
+
+<section class="band" id="contact" aria-labelledby="cta"><div class="wrap grid g2" style="align-items:start">
+  <div>
+    <h2 id="cta">Testez votre distribution</h2>
+    <p class="lead" style="margin-top:14px">Nous lançons des pilotes avec des équipes R&amp;D, des laboratoires et des fabricants de machines quantiques. Décrivez votre cas : nous revenons vers vous avec un premier verdict.</p>
+    <p class="small soft" style="margin-top:18px">Écrivez-nous : contact@stochastiq.example (adresse d'exemple, à remplacer).</p>
+  </div>
+  <form class="contact card" id="form" novalidate>
+    <label for="f-name">Nom<input id="f-name" name="name" autocomplete="name" required></label>
+    <label for="f-mail">E-mail professionnel<input id="f-mail" name="email" type="email" autocomplete="email" required></label>
+    <label for="f-case">Votre distribution en une phrase<textarea id="f-case" name="case" rows="3" placeholder="Rendements d'un portefeuille, 6 variables binaires…"></textarea></label>
+    <button class="btn" type="submit">Préparer ma demande</button>
+    <p class="small soft" id="formOut" aria-live="polite">Ce site de démonstration n'envoie rien : le bouton prépare le texte à copier dans un e-mail.</p>
+  </form>
+</div></section>
+
+<footer class="band"><div class="wrap small soft">
+  <span>StochastiQ, prototype issu d'un projet universitaire. Machines simulées d'après des fiches génériques.</span>
+  <span><a href="index.html">Accueil</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Équipe</a></span>
+</div></footer>
+
+<script>
+{
+  // ---- Chiffres de la validation (data/validation/summary.json) ----
+  const V = {
+    topk: [[1, 48], [3, 66], [6, 84], [10, 94]],
+    rule: 56,
+    note: "Nous le publions tel quel : en premier choix, le recommandeur ne fait pas mieux qu'une règle fixe (48 % contre 56 %, à erreur moyenne égale). Son intérêt est son classement : en entraînant ses 6 premières propositions au lieu de 126, on trouve la meilleure configuration dans 84 % des cas, avec 75 % des circuits évités.",
+    foot: "50 distributions de 7 familles (gaussiennes, mélanges, log-normales, Ising, bits indépendants, creuses, Bars-and-Stripes), de 3 à 6 qubits, 126 configurations chacune, en simulation exacte.",
+  };
+  document.getElementById("topk").innerHTML =
+    V.topk.map(([k, v], i) => `<div class="bar${k === 6 ? " hi" : ""}"><span>Top-${k}</span><span class="t"><i style="width:${v}%"></i></span><b>${v} %</b></div>`).join("") +
+    `<div class="bar"><span>Règle fixe</span><span class="t"><i style="width:${V.rule}%;opacity:.45"></i></span><b>${V.rule} %</b></div>`;
+  document.getElementById("validNote").textContent = V.note;
+  document.getElementById("topkFoot").textContent = V.foot;
+
+  // ---- Pour qui ----
+  const who = [
+    ["Équipes R&D", "Savoir en une heure si un modèle génératif quantique peut battre vos méthodes classiques, avant d'engager un budget de temps machine."],
+    ["Fabricants de machines", "Un benchmark neutre, à protocole égal entre fabricants, avec répétitions dans le temps et limites de comparabilité écrites."],
+    ["Laboratoires", "Une base de résultats reproductible : chaque configuration, chaque graine, chaque calibration, exportable."],
+    ["Enseignement", "Un parcours en quatre étapes pour comprendre ansatz, bruit, plateau stérile et coût, sur des exemples concrets."],
+  ];
+  document.getElementById("who").innerHTML = who.map(([t, d]) => `<div class="who"><h3>${t}</h3><p class="soft">${d}</p></div>`).join("");
+
+  // ---- Petits dessins des étapes ----
+  const bars = [3, 7, 12, 17, 14, 9, 13, 18, 11, 6, 3, 2].map((h, i) => `<rect x="${30 + i * 20}" y="${100 - h * 4.6}" width="14" height="${h * 4.6}" rx="3" fill="var(--ink)" opacity="${0.35 + h / 30}"/>`).join("");
+  document.getElementById("s1").innerHTML = bars + `<line x1="24" y1="101" x2="276" y2="101" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const wires = [30, 55, 80].map((y) => `<line x1="30" y1="${y}" x2="270" y2="${y}" stroke="var(--ink)" stroke-width="1.5" opacity=".5"/>`).join("");
+  const gates = [[60, 30], [60, 55], [60, 80], [140, 30], [140, 80], [220, 55]].map(([x, y]) => `<rect x="${x - 12}" y="${y - 10}" width="24" height="20" rx="5" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`).join("");
+  document.getElementById("s2").innerHTML = wires + `<line x1="100" y1="30" x2="100" y2="55" stroke="var(--ink)" stroke-width="2"/><circle cx="100" cy="30" r="4" fill="var(--ink)"/><circle cx="100" cy="55" r="7" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="180" y1="55" x2="180" y2="80" stroke="var(--ink)" stroke-width="2"/><circle cx="180" cy="55" r="4" fill="var(--ink)"/><circle cx="180" cy="80" r="7" fill="none" stroke="var(--ink)" stroke-width="2"/>` + gates + `<circle cx="252" cy="96" r="9" fill="#ff2e7e"/><path d="M247 96l4 4 6-8" stroke="#fff" stroke-width="2" fill="none"/>`;
+  const pts = [[40, 24], [70, 34], [110, 52], [160, 70], [230, 88]];
+  document.getElementById("s3").innerHTML = `<path d="M${pts.map((p) => p.join(" ")).join("L")}" fill="none" stroke="var(--ink)" stroke-width="2"/>` +
+    pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === 2 ? 8 : 5}" fill="${i === 2 ? "#ff2e7e" : "var(--ink)"}"/>`).join("") +
+    [[90, 80], [150, 96], [200, 104], [60, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="var(--ink)" stroke-width="1.5" opacity=".5"/>`).join("");
+
+  // ---- Instrument : front de Pareto illustratif, curseur et verdict ----
+  // Coût d'un entraînement (€) et TVD prédite ; logique de tolérance de StochastiQ (gain relatif sous 10 % : simulateur).
+  const front = [
+    { label: "SE, 3 couches", machine: "Machine A", tvd: 0.031, cost: 940 },
+    { label: "HEA, 3 couches", machine: "Machine A", tvd: 0.038, cost: 610 },
+    { label: "HEA, 2 couches", machine: "Machine B", tvd: 0.052, cost: 330 },
+    { label: "Brick wall, 2 couches", machine: "Machine B", tvd: 0.071, cost: 190 },
+    { label: "Rotations, 1 couche", machine: "Machine B", tvd: 0.118, cost: 70 },
+  ];
+  const dominated = [[0.06, 720], [0.083, 520], [0.095, 860], [0.13, 300], [0.07, 450], [0.11, 640]];
+  const simulator = 0.024, classical = 0.061, tol = 0.1;
+  const svg = document.querySelector("#front svg");
+  const box = document.getElementById("front");
+  const range = document.getElementById("pref");
+  const choose = (p) => {
+    const t = front.map((f) => f.tvd), c = front.map((f) => f.cost);
+    const n = (v, a) => (v - Math.min(...a)) / (Math.max(...a) - Math.min(...a));
+    let best = 0, score = Infinity;
+    front.forEach((f, i) => { const s = (1 - p) * n(f.tvd, t) + p * n(f.cost, c); if (s < score - 1e-12) { score = s; best = i; } });
+    return best;
+  };
+  const fr = (v, d) => v.toFixed(d).replace(".", ",");
+  const draw = () => {
+    const W = box.clientWidth, H = box.clientHeight, m = { l: 56, r: 18, t: 14, b: 44 };
+    const x = (v) => m.l + (v / 1000) * (W - m.l - m.r);
+    const y = (v) => m.t + ((v - 0.01) / (0.14 - 0.01)) * (H - m.t - m.b);
+    const pick = choose(+range.value);
+    const narrow = W < 520;
+    const xt = (narrow ? [0, 500, 1000] : [0, 250, 500, 750, 1000]).map((v) => `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><text x="${x(v)}" y="${H - m.b + 20}" text-anchor="middle">${v} €</text>`).join("");
+    const yt = [0.02, 0.06, 0.1, 0.14].map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${fr(v, 2)}</text>`).join("");
+    const path = front.slice().sort((a, b) => a.cost - b.cost).map((f, i) => `${i ? "L" : "M"}${x(f.cost)} ${y(f.tvd)}`).join("");
+    const sim = `<line x1="${m.l}" x2="${W - m.r}" y1="${y(simulator)}" y2="${y(simulator)}" stroke="#ff2e7e" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${W - m.r}" y="${y(simulator) - 8}" text-anchor="end">simulateur, 0 €</text>`;
+    const f = front[pick];
+    svg.innerHTML = yt + xt + sim +
+      `<text x="${m.l}" y="${H - 6}" >${narrow ? "coût d'un entraînement" : "Coût d'un entraînement →"}</text>` +
+      `<text transform="translate(14 ${m.t + 40}) rotate(-90)" text-anchor="end">TVD ↓ meilleur</text>` +
+      dominated.map(([t, c]) => `<circle cx="${x(c)}" cy="${y(t)}" r="5" fill="none" stroke="var(--soft)" stroke-width="1.5"/>`).join("") +
+      `<path d="${path}" fill="none" stroke="var(--front)" stroke-width="2"/>` +
+      front.map((p, i) => `<circle cx="${x(p.cost)}" cy="${y(p.tvd)}" r="${i === pick ? 0 : 6}" fill="var(--front)"/>`).join("") +
+      `<circle class="move" cx="${x(f.cost)}" cy="${y(f.tvd)}" r="10" fill="#ff2e7e" stroke="var(--card)" stroke-width="3"/>`;
+  };
+  const verdict = () => {
+    const p = +range.value, f = front[choose(p)];
+    document.getElementById("prefLabel").textContent = p <= 0.2 ? "priorité à la performance" : p >= 0.8 ? "priorité à l'économie" : "compromis";
+    const gainClassical = (classical - simulator) / classical;
+    document.getElementById("picked").innerHTML = `<dt>Point retenu</dt><dd>${f.label}</dd><dt>Machine</dt><dd>${f.machine}</dd><dt>TVD prédite</dt><dd>${fr(f.tvd, 3)}</dd><dt>Coût d'un entraînement</dt><dd>${f.cost} €</dd>`;
+    document.getElementById("verdict").innerHTML = `<strong>Recommandation : QCBM sur simulateur</strong><span class="small">Le QCBM bat la meilleure méthode classique de ${Math.round(gainClassical * 100)} %. Mais sur ${f.machine}, sa TVD (${fr(f.tvd, 3)}) est moins bonne que sur simulateur (${fr(simulator, 3)}), alors que votre tolérance exige ${tol * 100} % de mieux. Inutile de payer ${f.cost} € de temps machine.</span>`;
+  };
+  const update = () => { draw(); verdict(); };
+  range.addEventListener("input", update);
+  const ro = new ResizeObserver(draw);
+  ro.observe(box);
+  verdict();
+
+  // ---- Formulaire : rien n'est envoyé ----
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("f-name").value.trim(), mail = document.getElementById("f-mail").value.trim();
+    const out = document.getElementById("formOut");
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { out.textContent = "Indiquez un nom et une adresse e-mail valide."; return; }
+    const text = `Demande de démo StochastiQ\nNom : ${name}\nE-mail : ${mail}\nCas : ${document.getElementById("f-case").value.trim()}`;
+    navigator.clipboard?.writeText(text).then(() => { out.textContent = "Demande copiée : collez-la dans un e-mail à l'adresse ci-contre."; }, () => { out.textContent = text; });
+    if (!navigator.clipboard) out.textContent = text;
+  });
+}
+</script>
+</body>
+</html>
