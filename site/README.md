@@ -14,7 +14,7 @@ $env:CORS_ORIGIN = "http://localhost:5173,http://localhost:5176"
 .venv\Scripts\python -m http.server 5176 --directory site
 ```
 
-Ouvrir http://localhost:5176. Le bouton « Get in touch » mène à la démo du produit, l'application web, attendue sur http://localhost:5175 (`cd web; $env:VITE_API_URL="http://localhost:8000"; npx vite --port 5175`) ; changer l'adresse dans les liens `localhost:5175` des trois pages si elle tourne ailleurs. Le conseiller cherche l'API sur `http://localhost:8002` puis `http://localhost:8000` ; une autre adresse se passe en paramètre : `http://localhost:5176/?api=http://localhost:9000`.
+Ouvrir http://localhost:5176. Le bouton « Get in touch » mène à la démo du produit, l'application web, attendue sur http://localhost:5178 (`cd web; $env:VITE_API_URL="http://localhost:8000"; $env:VITE_SITE_URL="http://localhost:5176/"; npx vite --port 5178`) ; changer l'adresse dans les liens `localhost:5178` des trois pages si elle tourne ailleurs. Dans l'application, le bouton « Back to site » ramène au site (adresse donnée par `VITE_SITE_URL`). Le conseiller cherche l'API sur `http://localhost:8002` puis `http://localhost:8000` ; une autre adresse se passe en paramètre : `http://localhost:5176/?api=http://localhost:9000`.
 
 ## Le conseiller
 

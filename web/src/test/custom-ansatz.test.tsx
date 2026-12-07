@@ -43,6 +43,6 @@ describe("ansatz du client", () => {
     );
     expect(screen.getByRole("img")).toHaveAccessibleName("QASM: 3 qubits, 1 rotation, 0 CNOT and 2 other gates");
     expect(container.querySelectorAll('[data-gate="CZ"] rect')).toHaveLength(2);
-    expect(container.querySelector('[data-gate="H"] rect')).toHaveAttribute("fill", "#14163f");
+    expect(container.querySelector('[data-gate="H"] rect')).toHaveAttribute("fill", "#9ca3af");
   });
 });

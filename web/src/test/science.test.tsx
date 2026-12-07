@@ -19,7 +19,7 @@ describe("graphiques sur données synthétiques", () => {
       <FidelityHistogram width={600} histogram={{ edges: [0, 0.25, 0.5, 0.75, 1], circuit: [0.4, 0.3, 0.2, 0.1], haar: [0.5, 0.3, 0.15, 0.05] }} />,
     );
     expect(container.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(4);
-    expect(container.querySelector(".recharts-line-curve")).toHaveAttribute("stroke", "#d42a45");
+    expect(container.querySelector(".recharts-line-curve")).toHaveAttribute("stroke", "#e24d8b");
     expect(screen.getByText("Haar reference")).toBeInTheDocument();
   });
 

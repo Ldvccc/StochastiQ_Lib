@@ -62,6 +62,7 @@ describe("mode local", () => {
     for (const label of ["1. Problem", "2. Ansatz", "3. Training", "4. Recommendation", "Advanced tools"]) {
       expect(within(nav).getByText(label)).toBeInTheDocument();
     }
+    expect(within(nav).getByRole("link", { name: /Back to site/ })).toHaveAttribute("href", "http://localhost:5176/");
     expect(within(nav).queryByText("Team")).not.toBeInTheDocument();
     expect(within(nav).queryByText("All projects")).not.toBeInTheDocument();
     expect(within(nav).queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();

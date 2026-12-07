@@ -22,13 +22,18 @@ import {
 import { formatNumber, formatMetric } from "../lib/format";
 import { ansatzLabel, logTickLabel, logTicks, type CompareRow } from "../lib/reading";
 
+// Thème sombre du site : séries validées sur fond #0d1117 (scripts/validate_palette.js du skill dataviz) :
+// ambre, bleu, magenta, violet dans cet ordre ; gris pour ce qui recule ; textes en encres neutres.
 export const COLORS = {
-  violet: "#5b4bff",
-  violetSoft: "#ece9ff",
-  ink: "#14163f",
-  inkMuted: "#585b7a",
-  coral: "#d42a45",
-  line: "#e1dfee",
+  violet: "#d28e05", // série principale (accent ambre)
+  violetSoft: "#374151", // points en retrait (dominés, autres)
+  ink: "#338ced", // deuxième série
+  inkMuted: "#9ca3af", // axes et libellés
+  coral: "#e24d8b", // référence et point retenu
+  line: "#1f2937", // grille
+  text: "#e5e7eb",
+  surface: "#0b0d10",
+  fourth: "#9887ef",
 };
 
 const AXIS = { stroke: COLORS.inkMuted, fontSize: 12 };
@@ -159,7 +164,7 @@ export function ParetoScatter({ rows, width }: { rows: CompareRow[]; width?: num
           <Scatter key={s.name} name={s.name} data={s.data} fill={s.fill} stroke={COLORS.violet} isAnimationActive={false}>
             {withStd && <ErrorBar dataKey="errorY" direction="y" stroke={COLORS.inkMuted} />}
             {withStd && <ErrorBar dataKey="errorX" direction="x" stroke={COLORS.inkMuted} />}
-            <LabelList dataKey="label" position="right" fill={COLORS.ink} fontSize={11} />
+            <LabelList dataKey="label" position="right" fill={COLORS.text} fontSize={11} />
           </Scatter>
         ))}
       </ScatterChart>
@@ -216,14 +221,14 @@ export const SERIES_STYLES: { color: string; marker: Marker }[] = [
   { color: COLORS.violet, marker: "circle" },
   { color: COLORS.ink, marker: "square" },
   { color: COLORS.coral, marker: "triangle" },
-  { color: COLORS.inkMuted, marker: "diamond" },
+  { color: COLORS.fourth, marker: "diamond" },
 ];
 
 const DASHES: Record<Dash, string | undefined> = { solid: undefined, dashed: "6 4", dashdot: "9 3 2 3" };
 
 function MarkerShape({ cx, cy, marker, color, hollow }: { cx?: number; cy?: number; marker: Marker; color: string; hollow: boolean }) {
   if (cx === undefined || cy === undefined) return null;
-  const fill = hollow ? "#ffffff" : color;
+  const fill = hollow ? COLORS.surface : color;
   const props = { fill, stroke: color, strokeWidth: 1.5 };
   if (marker === "square") return <rect x={cx - 4.5} y={cy - 4.5} width={9} height={9} {...props} />;
   if (marker === "triangle") return <polygon points={`${cx},${cy - 6} ${cx - 5.5},${cy + 4} ${cx + 5.5},${cy + 4}`} {...props} />;

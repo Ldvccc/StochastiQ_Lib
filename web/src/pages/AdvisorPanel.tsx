@@ -548,7 +548,7 @@ export function AdvisorPanel() {
           </label>
           <label style={{ minWidth: 140 }}>
             Uncertainty threshold (TVD)
-            <input type="number" min={0.001} max={1} step={0.01} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} aria-invalid={thresholdInvalid} />
+            <input type="number" min={0.001} max={1} step="any" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} aria-invalid={thresholdInvalid} />
             {thresholdInvalid && <span className="field-error">Threshold: from 0 (excluded) to 1.</span>}
           </label>
         </div>

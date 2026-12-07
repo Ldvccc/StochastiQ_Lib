@@ -322,7 +322,7 @@ export function HardwarePage() {
           <NumberField label="Simulated drift (%)" value={form.driftPercent} min={0} max={50} onChange={set("driftPercent")} error={errors.drift} />
           <label style={{ minWidth: 120 }}>
             Instability threshold (TVD σ)
-            <input type="number" step="0.005" min={0.001} max={1} value={form.threshold} onChange={(e) => setForm({ ...form, threshold: Number(e.target.value) })} aria-invalid={Boolean(errors.threshold)} />
+            <input type="number" step="any" min={0.001} max={1} value={form.threshold} onChange={(e) => setForm({ ...form, threshold: Number(e.target.value) })} aria-invalid={Boolean(errors.threshold)} />
             {errors.threshold && <span className="field-error">{errors.threshold}</span>}
           </label>
           <NumberField label="Seed" value={form.seed} min={0} max={1_000_000} onChange={set("seed")} error={errors.seed} />

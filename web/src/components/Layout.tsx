@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useParams } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext";
-import { Logo } from "./common";
+import { BackToSite, Logo } from "./common";
 import { ProjectProvider, useProject } from "./ProjectContext";
 
 const PROJECT_NAV = [
@@ -67,6 +67,7 @@ function Sidebar({ projectNav }: { projectNav: boolean }) {
     return (
       <nav className="sidebar" aria-label="Main navigation">
         <Logo to={`/projects/${localProjectId}`} />
+        <BackToSite />
         <LocalLinks projectId={localProjectId} />
         <div className="spacer" />
       </nav>
@@ -75,6 +76,7 @@ function Sidebar({ projectNav }: { projectNav: boolean }) {
   return (
     <nav className="sidebar" aria-label="Main navigation">
       <Logo />
+      <BackToSite />
       <NavLink to="/projects" end className="nav">
         All projects
       </NavLink>

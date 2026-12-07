@@ -45,7 +45,7 @@
   <a class="l" href="blog.html">Blog</a>
   <a class="l" href="equipe.html">Team</a>
   <a class="btn sm line" href="#conseiller">Talk to the advisor</a>
-  <a class="btn sm cta" href="http://localhost:5175/">Get in touch</a>
+  <a class="btn sm cta" href="http://localhost:5178/">Get in touch</a>
 </div></nav>
 
 <header class="hero">
@@ -126,12 +126,12 @@
 <section class="sec" aria-labelledby="cta" style="border-top:1px solid var(--line)"><div class="wrap center" style="display:grid;gap:28px;justify-items:center">
   <h2 id="cta">Does your distribution deserve a quantum machine?</h2>
   <p class="lead">Ask the advisor: the answer takes ten seconds.</p>
-  <div class="row" style="justify-content:center"><a class="btn" href="#conseiller">Talk to the advisor</a><a class="btn line" href="http://localhost:5175/">See the demo</a></div>
+  <div class="row" style="justify-content:center"><a class="btn" href="#conseiller">Talk to the advisor</a><a class="btn line" href="http://localhost:5178/">See the demo</a></div>
 </div></section>
 
 <footer><div class="wrap">
   <span>StochastiQ, a prototype born from a university project. Machines simulated from generic spec sheets.</span>
-  <span><a href="index.html">Home</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Team</a> · <a href="http://localhost:5175/">Demo</a></span>
+  <span><a href="index.html">Home</a> · <a href="blog.html">Blog</a> · <a href="equipe.html">Team</a> · <a href="http://localhost:5178/">Demo</a></span>
 </div></footer>
 
 <script>
@@ -149,7 +149,7 @@
   const services = [
     ["chat", "Advice", "New", "A plain-English recommendation: model, machine, cost, and an explicit verdict when classical methods or a simulator are enough.", "#conseiller", true],
     ["base", "Benchmarks", "", "A reproducible results database: configuration, seed, calibration, quality and machine time of every training run.", "#validation", false],
-    ["chip", "Hardware comparison", "", "Same shots and same seeds on every machine, repeated over time, instability flagged, limits written down.", "http://localhost:5175/", false],
+    ["chip", "Hardware comparison", "", "Same shots and same seeds on every machine, repeated over time, instability flagged, limits written down.", "http://localhost:5178/", false],
     ["check", "Validation", "", "Every version of the engine is checked against an exhaustive search, and the results are published as they are.", "#validation", false],
   ];
   document.getElementById("services").innerHTML = services.map(([i, t, tag, d, href, hot]) => `<a class="card${hot ? " hot" : ""}" href="${href}"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg></span>${tag ? `<span class="tag">${tag}</span>` : ""}<h3>${t}</h3><p class="soft">${d}</p></a>`).join("");
