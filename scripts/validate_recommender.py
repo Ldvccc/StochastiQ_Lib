@@ -158,7 +158,7 @@ def evaluate(args) -> int:
     complete = frame.groupby("problem").size()
     out = Path(args.out)
     (out / "figures").mkdir(parents=True, exist_ok=True)
-    options = {"neighbors": args.neighbors, "near": args.near, "uncertainty_threshold": args.uncertainty_threshold, "tie": args.tie}
+    options = {"neighbors": args.neighbors, "near": args.near, "uncertainty_threshold": args.uncertainty_threshold, "tie": args.tie, "ranking": args.ranking}
     records = leave_one_out(frame, top_k=args.k, circuits_of=circuits, **options)
     summary = summarize(records, args.k, args.near, args.tie)
     curve = []
@@ -171,6 +171,8 @@ def evaluate(args) -> int:
                 "mean_regret_tvd_topk": float(part["regret_tvd_topk"].mean()),
                 "avoided_fraction": float(part["avoided_fraction"].mean()),
                 "circuits_avoided_fraction": float(part["circuits_avoided_fraction"].mean()),
+                "rule_topk_accuracy": float(part["rule_topk_hit"].mean()),
+                "rule_mean_regret_tvd_topk": float(part["rule_regret_tvd_topk"].mean()),
             }
         )
     summary.update(
@@ -216,17 +218,17 @@ def num(value, digits: int = 4) -> str:
 def markdown_table(summary: dict) -> str:
     k = summary["top_k"]
     lines = [
-        f"| Indicateur | Recommandeur V0 | Règle fixe | Hasard |",
+        f"| Indicateur | Recommandeur V0 (ordre « {summary['options']['ranking']} ») | Règle fixe | Hasard |",
         "|---|---|---|---|",
     ]
     o = summary["overall"]
     lines += [
         f"| Top-1 (configuration optimale, à {num(summary['tie'], 3)} près) | {pct(o['top1_accuracy'])} | {pct(o['rule_top1_accuracy'])} | {pct(o['random_top1_accuracy'])} |",
-        f"| Top-{k} | {pct(o['topk_accuracy'])} | | |",
+        f"| Top-{k} | {pct(o['topk_accuracy'])} | {pct(o['rule_topk_accuracy'])} | |",
         f"| Quasi optimal (regret ≤ {num(summary['near'], 2)}) | {pct(o['near_optimal_rate'])} | | |",
         f"| Regret moyen en TVD (top-1) | {num(o['mean_regret_tvd'])} | {num(o['rule_mean_regret_tvd'])} | {num(o['random_mean_regret_tvd'])} |",
         f"| Regret médian / maximal en TVD | {num(o['median_regret_tvd'])} / {num(o['max_regret_tvd'])} | | |",
-        f"| Regret moyen en TVD (meilleure des {k}) | {num(o['mean_regret_tvd_topk'])} | | |",
+        f"| Regret moyen en TVD (meilleure des {k}) | {num(o['mean_regret_tvd_topk'])} | {num(o['rule_mean_regret_tvd_topk'])} | |",
         f"| Regret moyen en fidélité | {num(o['mean_regret_fidelity'])} | | |",
         f"| Entraînements évités (top-{k} au lieu de l'exhaustif) | {pct(o['avoided_fraction'])} | | |",
         f"| Circuits évalués évités | {pct(o['circuits_avoided_fraction'])} | | |",
@@ -294,7 +296,7 @@ def figures(records: pd.DataFrame, summary: dict, folder: Path) -> None:
         for k in curve["k"]
     ]
     ax.plot(curve["k"], chance, color=GREY, linewidth=1.5, linestyle="--", label="Hasard (espérance)")
-    ax.plot([1], [summary["overall"]["rule_top1_accuracy"]], color=CORAL, marker="s", markersize=8, linestyle="none", label="Règle fixe (top-1)")
+    ax.plot(curve["k"], curve["rule_topk_accuracy"], color=CORAL, linewidth=1.5, marker="s", markersize=6, label="Règle fixe (classement par rang moyen)")
     last = curve.iloc[-1]
     ax.annotate(f"{100 * last['topk_accuracy']:.0f} %", (last["k"], last["topk_accuracy"]), textcoords="offset points", xytext=(6, 0), va="center", color=INK, fontsize=9)
     _axes(ax, "Meilleure configuration trouvée parmi les k premières (leave-one-out)", "k (configurations entraînées)", "Problèmes")
@@ -362,6 +364,7 @@ def main(argv=None) -> int:
     e.add_argument("--near", type=float, default=0.01)
     e.add_argument("--uncertainty-threshold", type=float, default=0.05)
     e.add_argument("--tie", type=float, default=1e-3, help="écart de TVD sous lequel deux configurations sont ex aequo")
+    e.add_argument("--ranking", choices=["hybrid", "knn"], default="hybrid", help="ordre des propositions de V0 (knn : V0 d'origine)")
     args = parser.parse_args(argv)
     return build(args) if args.command == "build" else evaluate(args)
 

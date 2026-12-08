@@ -23,6 +23,22 @@ V0, plus proches voisins (``KnnRecommender``) :
   ``max_distance`` (unités d'écart-type) ou si l'incertitude du premier
   dépasse ``uncertainty_threshold``.
 
+Ordre des propositions de V0 (``ranking``, « hybrid » par défaut depuis la
+validation de décembre 2026, voir docs/VALIDATION.md) :
+
+- « hybrid » : en tête, la configuration de meilleur rang moyen sur tous les
+  problèmes de la base (rang rapporté au nombre de configurations mesurées
+  sur chaque problème ; configurations mesurées sur au moins la moitié des
+  problèmes) ; ensuite, en alternance, la meilleure sur les problèmes de même
+  taille (regret normalisé moyen : (TVD - meilleure) / (médiane - meilleure))
+  et la suivante au rang moyen. En leave-one-out sur 50 problèmes, le rang
+  moyen bat les plus proches voisins en premier choix (56 % contre 48 %) et
+  l'alternance avec la taille réduit le regret de la meilleure des trois ;
+- « knn » : ordre de la TVD moyenne pondérée des voisins (V0 d'origine).
+
+Dans les deux cas, TVD prédite, incertitude et « données insuffisantes »
+restent celles des plus proches voisins.
+
 V1, modèle de substitution (``SurrogateRecommender``) : le modèle de
 prédiction v0.3 (gradient boosting, intervalle conforme CQR) prédit la TVD
 de chaque ansatz du catalogue pour 1 à ``max_layers`` couches, avec la perte
@@ -134,7 +150,7 @@ class Recommender(ABC):
         constraints = constraints or Constraints()
         descriptors = describe(distribution)
         items, details = self.candidates(descriptors, constraints, exclude)
-        items = sorted(items, key=lambda c: (c["tvd"], c["uncertainty"]))
+        items = sorted(items, key=sort_key)
         justification = list(details.get("notes", []))
         if not items:
             return Recommendation(self.engine, "insufficient_data", None, {}, None, justification + ["No comparable configuration in the database."],
@@ -196,14 +212,66 @@ def problem_key(frame: pd.DataFrame) -> pd.Series:
     )
 
 
+def sort_key(item: dict) -> tuple:
+    """Ordre des propositions : rang imposé (``order``) s'il existe, sinon TVD prédite puis incertitude."""
+    return (item.get("order", 0), item["tvd"], item["uncertainty"])
+
+
+def interleave(**orders: list) -> list[tuple]:
+    """Alterne plusieurs classements sans doublon (a1, b1, a2, b2…) ; renvoie (élément, nom du classement)."""
+    seen, out = set(), []
+    for position in range(max((len(o) for o in orders.values()), default=0)):
+        for name, order in orders.items():
+            if position < len(order) and order[position] not in seen:
+                seen.add(order[position])
+                out.append((order[position], name))
+    return out
+
+
+def hybrid_order(rows: pd.DataFrame, n_qubits: int) -> tuple[list[tuple], dict]:
+    """Classement hybride : rang moyen sur toute la base, en alternance avec le regret normalisé à même taille.
+
+    Renvoie la liste des configurations (tuples ``CONFIG``) et, pour chacune, l'origine de sa place
+    (« average rank » ou « same size »).
+    """
+    table = rows.groupby(["problem_key", *CONFIG], dropna=False)["tvd"].mean().unstack(CONFIG)
+    if table.empty:
+        return [], {}
+    n_problems = len(table)
+    # Rang rapporté au nombre de configurations mesurées sur chaque problème (0 = meilleure).
+    ranks = table.rank(axis=1, method="min").sub(1).div(table.notna().sum(axis=1).clip(lower=1), axis=0)
+    covered = table.notna().sum() >= MIN_COVERAGE * n_problems
+    mean_rank = ranks.mean()[covered]
+    global_order = sorted(mean_rank.index, key=lambda c: (mean_rank[c], tuple(str(v) for v in c)))
+    sizes = rows.groupby("problem_key")["n_qubits"].first().astype(int)
+    if len(sizes):
+        nearest_size = sizes.iloc[(sizes - n_qubits).abs().argsort()].iloc[0]
+        same = table.loc[sizes[sizes == nearest_size].index]
+    else:
+        same = table.iloc[0:0]
+    best = same.min(axis=1)
+    spread = (same.median(axis=1) - best).clip(lower=1e-9)
+    regret = same.sub(best, axis=0).div(spread, axis=0).mean()
+    regret = regret[regret.index.isin(mean_rank.index) & regret.notna()]
+    size_order = sorted(regret.index, key=lambda c: (regret[c], mean_rank[c], tuple(str(v) for v in c)))
+    merged = interleave(**{"average rank": global_order, "same size": size_order})
+    return [config for config, _ in merged], {config: name for config, name in merged}
+
+
+RANKINGS = ("hybrid", "knn")
+
+
 class KnnRecommender(Recommender):
     engine = "v0"
 
-    def __init__(self, frame: pd.DataFrame):
+    def __init__(self, frame: pd.DataFrame, ranking: str = "hybrid"):
+        if ranking not in RANKINGS:
+            raise ValueError(f"Unknown ranking: {ranking!r} ({', '.join(RANKINGS)}).")
         frame = frame[frame["tvd"].notna() & frame["problem_entropy"].notna()].copy()
         frame["problem_max_mi"] = frame["problem_max_mi"].fillna(frame["problem_mean_mi"])
         frame["problem_key"] = problem_key(frame) if len(frame) else pd.Series(dtype=str)
         self.frame = frame
+        self.ranking = ranking
 
     def _rows(self, constraints: Constraints) -> tuple[pd.DataFrame, list[str]]:
         rows = self.frame[self.frame["backend"] == constraints.backend]
@@ -274,7 +342,19 @@ class KnnRecommender(Recommender):
                 {"config": cfg, "tvd": tvd, "fidelity": fidelity, "uncertainty": uncertainty, "cost": cost,
                  "support": {"neighbors": int(len(group)), "coverage": coverage, "runs": int(group["n"].sum())}}
             )
-        details = {"notes": notes, "neighbors": neighbors, "nearest_distance": float(nearest.iloc[0])}
+        details = {"notes": notes, "neighbors": neighbors, "nearest_distance": float(nearest.iloc[0]), "ranking": self.ranking}
+        if self.ranking == "hybrid" and items:
+            order, origin = hybrid_order(rows, int(query["n_qubits"]))
+            position = {config: i for i, config in enumerate(order)}
+            for item in items:
+                key = tuple(item["config"][c] for c in CONFIG)
+                item["order"] = position.get(key, len(order))
+                item["support"]["source"] = origin.get(key, "nearest neighbours")
+            notes.append(
+                f"Order: first the configuration with the best average rank over the {rows['problem_key'].nunique()} problem(s) "
+                "in the database, then alternately the best on problems of the same size and the next by average rank. "
+                "Predicted TVD and uncertainty come from the nearest neighbours."
+            )
         return items, details
 
     def _insufficient(self, best: dict, details: dict, constraints: Constraints) -> list[str]:

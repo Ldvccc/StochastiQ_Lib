@@ -148,7 +148,7 @@
 
   function answer(res) {
     const rec = res.recommendation, t = res.tradeoff, d = t.decision;
-    step(`${res.base_rows ?? "?"} benchmarks compared · V0 engine (nearest neighbours)`);
+    step(`${res.base_rows ?? "?"} benchmarks compared · V0 engine (best average rank, then same size)`);
     const verdict = el("div", "verdict");
     verdict.append(el("strong", "", d ? CHOICES[d.choice] : "No verdict"), el("p", "", d ? d.explanation : "The database holds no comparable configuration."));
     const parts = [verdict];

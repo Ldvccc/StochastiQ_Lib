@@ -30,15 +30,21 @@ describe("entraînement", () => {
     const s = trainingSentence(result(0.01, 0.05), null);
     expect(s).toBe(
       "After 200 iterations (KL loss, Adam), the ansatz reaches a TVD of 0.0100 with 8 parameters. " +
-        "It beats both classical baselines by more than 10%; the best one (Chow-Liu tree, 3 parameters) reaches 0.0500. " +
+        "It beats every classical baseline with at most 8 parameters by more than 10%; the best one (Chow-Liu tree, 3 parameters) reaches 0.0500. " +
         "A single initialisation, in exact noiseless simulation.",
     );
   });
 
   it("phrase : une référence classique fait mieux", () => {
     const s = trainingSentence(result(0.2, 0.05), 1000);
-    expect(s).toContain('The classical baseline "Chow-Liu tree" does better: TVD of 0.0500 with 3 parameters.');
+    expect(s).toContain('The classical baseline "Chow-Liu tree" does better: TVD of 0.0500 with 3 parameters, vs 8 for the ansatz.');
     expect(s).toContain("1000 shots per evaluation");
+  });
+
+  it("phrase : références fortes, libellé et budget", () => {
+    const r = result(0.05, 0.2);
+    r.baselines.rbm = { probabilities: [], metrics: { kl: 0, tvd: 0.01, hellinger: 0 }, n_parameters: 7 };
+    expect(trainingSentence(r, null)).toContain('The classical baseline "restricted Boltzmann machine" does better: TVD of 0.0100 with 7 parameters, vs 8 for the ansatz.');
   });
 
   it("phrase : équivalence sous 10 % d'écart, dont le cas réel 0,0585 contre 0,0588", () => {

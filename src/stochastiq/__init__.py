@@ -1,5 +1,14 @@
 from .ansatz import ansatz_structure, build_ansatz, list_ansatz
-from .baselines import chow_liu_baseline, classical_baselines, independent_baseline
+from .baselines import (
+    autoregressive_baseline,
+    best_baseline,
+    chow_liu_baseline,
+    classical_baselines,
+    exact_table_baseline,
+    independent_baseline,
+    mps_baseline,
+    rbm_baseline,
+)
 from .compare import compare, pareto_front
 from .custom_ansatz import build_from_spec, circuit_structure, load_qasm, spec_qubits, validate_ansatz, validate_spec
 from .distributions import (
@@ -68,6 +77,11 @@ __all__ = [
     "independent_baseline",
     "chow_liu_baseline",
     "classical_baselines",
+    "autoregressive_baseline",
+    "mps_baseline",
+    "rbm_baseline",
+    "exact_table_baseline",
+    "best_baseline",
     "NOISE_PROFILES",
     "noisy_probabilities",
     "noisy_tvd",

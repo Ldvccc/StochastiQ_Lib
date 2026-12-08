@@ -376,7 +376,7 @@ export function VerdictCard({ result }: { result: AdvisorResult }) {
       ) : (
         recommendation.config && (
           <p>
-            Recommended configuration ({recommendation.engine === "v0" ? "nearest neighbours" : "prediction model"}): <strong>{recommendation.config.ansatz}</strong>,{" "}
+            Recommended configuration ({recommendation.engine === "v0" ? "benchmark database" : "prediction model"}): <strong>{recommendation.config.ansatz}</strong>,{" "}
             {recommendation.config.layers} layer(s), {recommendation.config.loss?.toUpperCase()} loss, {recommendation.config.optimizer} optimizer, predicted TVD{" "}
             {formatMetric(recommendation.predicted.tvd)} ± {formatMetric(recommendation.uncertainty)}.
           </p>
@@ -503,7 +503,7 @@ export function AdvisorPanel() {
           <label>
             Engine
             <select value={engine} onChange={(e) => setEngine(e.target.value as "v0" | "v1")}>
-              <option value="v0">V0: nearest neighbours in the database</option>
+              <option value="v0">V0: benchmark database (best average rank, then same size)</option>
               <option value="v1">V1: prediction model</option>
             </select>
           </label>
@@ -606,7 +606,7 @@ export function AdvisorReport({ request }: { request: AdvisorRequest }) {
       <section className="card" aria-labelledby="conseil-cadre">
         <h2 id="conseil-cadre">Setup</h2>
         <ul>
-          <li>Engine: {result.recommendation.engine === "v0" ? "V0, nearest neighbours in the benchmark database" : "V1, prediction model with uncertainty"}.</li>
+          <li>Engine: {result.recommendation.engine === "v0" ? "V0, benchmark database: best average rank first, then alternately the best at the same size; predicted TVD from the nearest neighbours" : "V1, prediction model with uncertainty"}.</li>
           <li>Database: {result.base_rows ?? "n/a"} usable benchmark(s).</li>
           <li>Target hardware: {machines.length ? machines.map((m) => backendLabel(m)).join(", ") : "ideal simulator only"}.</li>
           <li>

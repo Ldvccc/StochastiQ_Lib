@@ -85,7 +85,9 @@ function RunReport() {
         <h2 id="rapport-classement">Ranking</h2>
         <RankingTable result={result} />
         <p className="muted">
-          Best classical baseline: TVD {formatMetric(result.classical.best_tvd)}, computed exactly on the problem's distribution.
+          Best classical baseline: TVD {formatMetric(result.classical.best_tvd)}, fitted on the problem's distribution with at most{" "}
+          {result.classical.max_parameters ?? "as many"} parameters, as many as the first-ranked ansatz (independent marginals, Chow-Liu tree,
+          autoregressive model, tensor network, restricted Boltzmann machine or exact probability table).
         </p>
       </section>
       <section className="card" aria-labelledby="rapport-methode">

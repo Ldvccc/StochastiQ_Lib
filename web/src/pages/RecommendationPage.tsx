@@ -126,7 +126,7 @@ export function RankingTable({ result }: { result: RecommendationResult }) {
           {Object.entries(result.classical.baselines).map(([name, b]) => (
             <tr key={name}>
               <td />
-              <th scope="row">Classical baseline: {BASELINE_LABELS[name]}</th>
+              <th scope="row">Classical baseline: {BASELINE_LABELS[name] ?? name}</th>
               <td className="num">{formatMetric(b.tvd)}</td>
               <td>exact computation</td>
               <td>Classical baseline</td>

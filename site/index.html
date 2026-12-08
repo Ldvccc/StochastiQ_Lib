@@ -127,7 +127,7 @@
     <p class="lead">We trained all 126 possible configurations on 50 distributions, then asked the engine to guess the best one for each, without seeing it.</p>
     <div class="figs">
       <div><span class="big">6,300</span><p class="soft small">reference training runs</p></div>
-      <div><span class="big amber">84%</span><p class="soft small">of the time, the optimum is among its first 6 suggestions</p></div>
+      <div><span class="big amber">88%</span><p class="soft small">of the time, the optimum is among its first 6 suggestions</p></div>
       <div><span class="big">75%</span><p class="soft small">of circuits avoided</p></div>
     </div>
   </div>
@@ -136,7 +136,7 @@
     <div style="padding:26px;display:grid;gap:18px">
       <p class="mono small dim">▸ Is the optimum among the first k suggestions?</p>
       <div class="bars" id="topk"></div>
-      <p class="note small">As a first pick, the engine does no better than a fixed rule (48% vs 56%, with equal error). Its value is the ranking: 6 trials instead of 126.</p>
+      <p class="note small">Our first engine picked worse than a simple fixed rule (48% vs 56%). We published it, tested a dozen alternatives, and now start from the data-driven default: 56%, no better than the rule. The value is the shortlist: 6 trials instead of 126.</p>
       <p class="small"><a class="amber" href="validation.html">Full methodology, results by size and raw data →</a></p>
     </div>
   </div>
@@ -188,7 +188,7 @@
   ];
   document.getElementById("who").innerHTML = who.map(([t, d]) => `<div class="card"><h3>${t}</h3><p class="soft">${d}</p></div>`).join("");
 
-  const topk = [["Top-1", 48, ""], ["Top-3", 66, ""], ["Top-6", 84, "hi"], ["Top-10", 94, ""], ["Fixed rule", 56, "mute"]];
+  const topk = [["Top-1", 56, ""], ["Top-3", 72, ""], ["Top-6", 88, "hi"], ["Top-10", 94, ""], ["Fixed rule, top-1", 56, "mute"]];
   document.getElementById("topk").innerHTML = topk.map(([l, v, c]) => `<div class="bar ${c}"><span>${l}</span><span class="t"><i style="width:${v}%"></i></span><b>${v}%</b></div>`).join("");
 
   // Hero particle field: amber dots linked when they are close.

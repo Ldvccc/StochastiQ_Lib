@@ -59,7 +59,7 @@ def test_espace_de_recherche():
 
 
 def test_leave_one_out_erreur_mesuree():
-    records = leave_one_out(frame(), top_k=2, neighbors=2, circuits_of=lambda c, n: 10 if c[3] == "adam" else 1).set_index("problem")
+    records = leave_one_out(frame(), top_k=2, neighbors=2, ranking="knn", circuits_of=lambda c, n: 10 if c[3] == "adam" else 1).set_index("problem")
     p5 = records.loc["p5"]
     assert p5["recommended"].startswith("a,") and p5["best"].startswith("b,")
     assert p5["top1_hit"] == 0 and p5["near_optimal"] == 0
@@ -76,13 +76,13 @@ def test_leave_one_out_erreur_mesuree():
     assert p5["random_regret_tvd"] == pytest.approx((0.05 + 0.01 + 0.10) / 3 - 0.01)
     assert p5["random_top1"] == pytest.approx(1 / 3)
     assert not math.isnan(p5["rule_regret_tvd"])
-    with_three = leave_one_out(frame(), top_k=3, neighbors=2).set_index("problem")
+    with_three = leave_one_out(frame(), top_k=3, neighbors=2, ranking="knn").set_index("problem")
     assert with_three.loc["p5", "topk_hit"] == 1 and with_three.loc["p5", "regret_tvd_topk"] == pytest.approx(0.0)
     assert with_three.loc["p5", "avoided"] == 0
 
 
 def test_leave_one_out_exclut_le_probleme():
-    records = leave_one_out(frame(), top_k=1, neighbors=2).set_index("problem")
+    records = leave_one_out(frame(), top_k=1, neighbors=2, ranking="knn").set_index("problem")
     # p3 et p4 se recommandent l'un l'autre : configuration b, la bonne.
     assert records.loc["p3", "top1_hit"] == 1 and records.loc["p4", "top1_hit"] == 1
     assert records.loc["p3", "regret_tvd"] == pytest.approx(0.0)
@@ -95,6 +95,17 @@ def test_leave_one_out_exclut_le_probleme():
 def test_un_seul_voisin_donne_une_incertitude_infinie():
     records = leave_one_out(frame(), top_k=1, neighbors=1)
     assert records["insufficient"].all()
+
+
+def test_leave_one_out_hybride_et_regle_en_top_k():
+    records = leave_one_out(frame(), top_k=2, neighbors=2).set_index("problem")
+    # p3 sans lui-même : rangs moyens a 1,75 ; b 2 ; c 2,25. La règle et l'ordre hybride mettent « a » en tête.
+    assert records.loc["p3", "recommended"].startswith("a,") and records.loc["p3", "rule"].startswith("a,")
+    assert records.loc["p3", "top1_hit"] == 0 and records.loc["p3", "rule_top1"] == 0
+    # En top-2, la règle suit son classement (a puis b) et trouve l'optimum de p3.
+    assert records.loc["p3", "rule_topk_hit"] == 1 and records.loc["p3", "rule_regret_tvd_topk"] == pytest.approx(0.0)
+    summary = summarize(leave_one_out(frame(), top_k=2, neighbors=2), top_k=2)["overall"]
+    assert summary["rule_top1_accuracy"] <= summary["rule_topk_accuracy"] <= 1
 
 
 def test_regle_fixe_et_verite_terrain():

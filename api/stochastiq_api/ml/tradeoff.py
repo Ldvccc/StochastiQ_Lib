@@ -20,6 +20,7 @@ avec la même configuration en simulation idéale (``ml/pareto.py``).
 """
 
 import math
+from functools import lru_cache
 
 from stochastiq import classical_baselines
 from stochastiq.backends import COMPARABILITY_WARNING
@@ -30,7 +31,14 @@ from .recommender import Constraints, Recommender, config_label, fmt
 
 TOP_PER_BACKEND = 5
 TRAINING_ITERATIONS = 200
-BASELINE_NAMES = {"independent": "independent marginals", "chow_liu": "Chow-Liu tree"}
+BASELINE_NAMES = {
+    "independent": "independent marginals",
+    "chow_liu": "Chow-Liu tree",
+    "autoregressive": "autoregressive model",
+    "mps": "tensor network (MPS)",
+    "rbm": "restricted Boltzmann machine",
+    "exact_table": "exact probability table",
+}
 
 
 def training_cost(config: dict, n_qubits: int, shots: int, iterations: int = TRAINING_ITERATIONS) -> dict:
@@ -85,10 +93,22 @@ def backend_label(backend: str) -> str:
     return f"{level} noise ({topology})"
 
 
-def best_classical(probabilities) -> tuple[str, float]:
-    baselines = classical_baselines(probabilities)
-    name = min(baselines, key=lambda b: baselines[b]["metrics"]["tvd"])
+@lru_cache(maxsize=256)
+def _best_classical(probabilities: tuple, max_parameters: int | None) -> tuple[str, float]:
+    baselines = classical_baselines(list(probabilities), max_parameters=max_parameters)
+    name = min(baselines, key=lambda b: (baselines[b]["metrics"]["tvd"], b))
     return BASELINE_NAMES.get(name, name), float(baselines[name]["metrics"]["tvd"])
+
+
+def best_classical(probabilities, max_parameters: int | None = None) -> tuple[str, float]:
+    """Meilleure référence classique d'au plus ``max_parameters`` paramètres (mise en cache : quelques secondes de calcul)."""
+    return _best_classical(tuple(round(float(x), 12) for x in probabilities), max_parameters)
+
+
+def config_parameters(config: dict, n_qubits: int) -> int:
+    from ..runner import make_circuit
+
+    return make_circuit(config["ansatz"], n_qubits, config["layers"]).num_parameters
 
 
 def tradeoff(
@@ -136,7 +156,10 @@ def tradeoff(
         p["on_front"] = id(p) in front_ids
     chosen = choose(front, preference)
     simulator_tvd = ideal_by_config.get(_config_id(chosen["config"]), min(ideal_by_config.values(), default=chosen["tvd"]))
-    classical_name, classical_tvd = best_classical(probabilities)
+    # Le quantique est comparé au meilleur modèle classique d'au plus autant de paramètres que le circuit retenu.
+    budget = config_parameters(chosen["config"], n_qubits)
+    classical_name, classical_tvd = best_classical(probabilities, budget)
+    classical_name = f"{classical_name}, at most {budget} parameters like the circuit"
     decision = tolerance_decision(chosen, simulator_tvd, classical_tvd, classical_name, tolerance)
     if any(not p["cost"]["known"] for p in front):
         notes.append("Noise profiles without a hardware sheet: machine time and cost unknown, only shots count.")

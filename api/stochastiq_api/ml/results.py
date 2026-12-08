@@ -84,8 +84,8 @@ def training_rows(base: dict, circuit, params: dict, result: dict, evaluations: 
                 "learning_rate": params["learning_rate"],
                 "shots": params["shots"],
                 "seed": params["seed"],
-                "baseline_independent_tvd": baselines["independent"],
-                "baseline_chow_liu_tvd": baselines["chow_liu"],
+                "baseline_independent_tvd": baselines.get("independent"),
+                "baseline_chow_liu_tvd": baselines.get("chow_liu"),
                 "best_baseline_tvd": min(baselines.values()),
             },
         }

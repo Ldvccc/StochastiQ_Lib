@@ -94,6 +94,10 @@ def choose(front: list[dict], preference: float) -> dict:
     return {**front[best], "score": scores[best], "cost_key": key}
 
 
+# TVD sous laquelle une référence classique est tenue pour exacte (table complète, MPS ou RBM assez grands).
+EXACT_TVD = 1e-4
+
+
 def relative_gain(reference: float, candidate: float) -> float:
     return (reference - candidate) / max(reference, GAIN_FLOOR)
 
@@ -114,7 +118,14 @@ def tolerance_decision(chosen: dict, simulator_tvd: float, classical_tvd: float,
     on_hardware = chosen["config"]["backend"] != "simulateur_ideal"
     machine = chosen.get("backend_label") or chosen["config"]["backend"]
     gain_simulator = relative_gain(simulator_tvd, chosen["tvd"]) if on_hardware else None
-    if gain_classical < tolerance:
+    if gain_classical < tolerance and classical_tvd <= EXACT_TVD:
+        explanation = (
+            f"Recommendation: the classical method ({classical_name}). It reproduces the distribution exactly "
+            f"(TVD {chosen_tvd(classical_tvd)}), while the best QCBM, even simulated without noise, reaches TVD {chosen_tvd(simulator_tvd)}: "
+            "quantum is not worth it here. A QCBM only makes sense with far fewer parameters than the classical models that fit the data."
+        )
+        choice = "classical"
+    elif gain_classical < tolerance:
         explanation = (
             f"Recommendation: the classical method ({classical_name}). The best QCBM, even simulated without noise "
             f"(TVD {chosen_tvd(simulator_tvd)}), is "

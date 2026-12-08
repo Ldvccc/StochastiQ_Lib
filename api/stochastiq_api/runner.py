@@ -170,7 +170,8 @@ def _training(p: dict) -> dict:
         timing["noise_s"] = time.perf_counter() - start
     return {
         **result,
-        "baselines": classical_baselines(p["target"]),
+        # Références classiques à budget de paramètres égal (au plus autant que le circuit entraîné).
+        "baselines": classical_baselines(p["target"], max_parameters=ansatz.num_parameters),
         "problem_features": problem_features(p["target"]),
         "noise": noise,
         "timing": timing,

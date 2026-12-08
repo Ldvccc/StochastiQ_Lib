@@ -40,6 +40,23 @@
 - Jeu de validation varié (`--suite diverse`, 26 problèmes : log-normales, Ising, bits indépendants, distributions creuses aléatoires, Bars-and-Stripes) et jeu complet de 50 problèmes (`--suite all`, par défaut, 6 300 entraînements) : V0 n'y bat pas la règle fixe en premier choix (48 % contre 56 %, regret égal), son classement trouve l'optimum en 6 essais dans 84 % des cas. Estimation de durée par la médiane (robuste aux mises en veille), coût en circuits de la configuration recommandée et de la règle.
 
 
+### Ordre des propositions du recommandeur (v0.4, en cours)
+- V0 propose d'abord la configuration de meilleur rang moyen sur la base de benchmarks, puis, en alternance, la meilleure à même taille et la suivante au rang moyen (`ranking="hybrid"`, par défaut). La TVD prédite, l'incertitude et « données insuffisantes » restent celles des plus proches voisins ; `ranking="knn"` rétablit l'ordre d'origine.
+- Validation (50 problèmes) : premier choix optimal dans 56 % des cas au lieu de 48 %, à égalité avec la règle fixe ; optimum parmi les 6 premières propositions dans 88 % des cas au lieu de 84 %. La règle fixe est désormais évaluée en top-k, en suivant son classement.
+- `scripts/explore_rankings.py` (une douzaine d'ordres, réglages par leave-one-out imbriqué) et `scripts/evaluate_v1_recommender.py` (V1 face à la règle) : aucun ne bat la règle de façon significative. `evaluate --ranking knn` reproduit les chiffres d'origine (`data/validation/v0-knn/`).
+- Web, site et conseiller : V0 est décrit comme « benchmark database (best average rank, then same size) » ; pages Validation, Accueil, Investisseurs et Étude de cas mises à jour.
+
+### Exploration des régimes (v0.4, en cours)
+- `scripts/explore_regimes.py` : QCBM contre références fortes à budget égal, de 4 à 12 qubits et avec N = 100 à 10 000 échantillons ; résultats dans `data/exploration/regimes/`. Voir `docs/REGIMES.md`.
+- Le classique gagne sur toutes les distributions classiques, sans que l'écart se resserre avec n ; le QCBM n'est devant que sur une distribution produite par un circuit (témoin) ; pas d'avantage avec peu de données.
+- `docs/PISTES.md` : pistes d'entreprise tirées de ces mesures.
+
+### Références classiques fortes (v0.4, en cours)
+- Bibliothèque : `autoregressive_baseline` (régressions logistiques), `mps_baseline` (réseau de tenseurs en machine de Born), `rbm_baseline` (machine de Boltzmann restreinte, vraisemblance exacte), `exact_table_baseline` et `best_baseline`. `classical_baselines(target, max_parameters=…)` dimensionne MPS et RBM pour tenir dans le budget et ne donne la table exacte que si elle y tient. Dépendance explicite à `scipy`.
+- API : chaque comparaison au classique se fait à budget de paramètres égal à celui du circuit : entraînement, verdict de la recommandation (budget propre à chaque ansatz), compromis qualité / coût (mis en cache) et comparaison de matériels. Explication sans pourcentage quand la méthode classique reproduit la cible.
+- Validation (`scripts/compare_classical.py`, `data/validation/classical/`) : la meilleure QCBM perd sur 49 problèmes sur 50 face aux références fortes de même taille, contre 46 victoires face aux références simples. Le « 44 sur 50 » publié auparavant était une erreur de décompte.
+- Web : libellés des nouvelles références, phrases qui citent le budget ; site : étude de cas réécrite avec les sorties réelles (verdict classique), section « Quantum vs classical » de la page Validation et page Investisseurs.
+
 ### Site vitrine et conseiller en ligne (v0.4, en cours)
 - `site/` : site statique (accueil, blog, équipe) au style sombre, sans dépendance ni police externe. Voir `site/README.md`.
 - Conseiller en chat sur l'accueil (`site/chat.js`) : l'entreprise décrit son problème en français, le conseiller en déduit la forme de la distribution, le nombre de variables, les machines visées, la priorité qualité ou coût et la tolérance, pose une question s'il manque une information, puis interroge l'API locale (`POST /local/session`, création du problème, `POST /recommend`) et rend le verdict. Analyse par règles, pas de modèle de langue ; réponse générique si l'API ne répond pas.

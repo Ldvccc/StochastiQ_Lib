@@ -47,7 +47,7 @@ import numpy as np
 import pandas as pd
 from stochastiq import bars_and_stripes, gaussian, gaussian_mixture, ising_boltzmann, list_ansatz, lognormal
 
-from .recommender import CONFIG, DESCRIPTORS, Constraints, KnnRecommender, problem_key
+from .recommender import CONFIG, DESCRIPTORS, Constraints, KnnRecommender, problem_key, sort_key
 
 VALIDATION_QUBITS = (3, 4, 5, 6)
 LAYERS = (1, 2, 3)
@@ -176,16 +176,21 @@ def _ranks(truth: pd.DataFrame) -> pd.DataFrame:
     return truth
 
 
-def fixed_rule(truth: pd.DataFrame, excluded: str) -> tuple | None:
-    """Configuration de meilleur rang moyen sur les problèmes autres que ``excluded`` (mesurée sur tous)."""
+def rule_ranking(truth: pd.DataFrame, excluded: str) -> list[tuple]:
+    """Configurations par rang moyen croissant sur les problèmes autres que ``excluded`` (mesurées sur tous)."""
     others = _ranks(truth[truth["problem"] != excluded])
     if others.empty:
-        return None
+        return []
     n_problems = others["problem"].nunique()
     stats = others.groupby(CONFIG).agg(rank=("rank", "mean"), n=("rank", "size")).reset_index()
     stats = stats[stats["n"] == n_problems] if (stats["n"] == n_problems).any() else stats
-    best = stats.sort_values(["rank", *CONFIG]).iloc[0]
-    return config_tuple(best)
+    return [config_tuple(row) for _, row in stats.sort_values(["rank", *CONFIG]).iterrows()]
+
+
+def fixed_rule(truth: pd.DataFrame, excluded: str) -> tuple | None:
+    """Configuration de meilleur rang moyen sur les problèmes autres que ``excluded`` (mesurée sur tous)."""
+    ranking = rule_ranking(truth, excluded)
+    return ranking[0] if ranking else None
 
 
 def leave_one_out(
@@ -197,13 +202,18 @@ def leave_one_out(
     max_distance: float = 2.0,
     circuits_of: Callable[[tuple, int], int] | None = None,
     tie: float = TIE,
+    ranking: str = "hybrid",
 ) -> pd.DataFrame:
-    """Une ligne par problème : recommandation V0 sans ce problème, comparée à sa vérité terrain."""
+    """Une ligne par problème : recommandation V0 sans ce problème, comparée à sa vérité terrain.
+
+    ``ranking`` : ordre des propositions de V0 (« hybrid » ou « knn », voir ``recommender``). La règle
+    fixe est aussi évaluée en top-k, en suivant son classement complet par rang moyen.
+    """
     if top_k < 1:
         raise ValueError("top_k must be at least 1.")
     frame = frame[frame["tvd"].notna()].copy()
     frame["problem_key"] = problem_key(frame)
-    recommender = KnnRecommender(frame)
+    recommender = KnnRecommender(frame, ranking=ranking)
     truth = truth_table(frame)
     constraints = Constraints(k=neighbors, uncertainty_threshold=uncertainty_threshold, max_distance=max_distance)
     records = []
@@ -212,8 +222,8 @@ def leave_one_out(
         descriptors = {col: float(first[col]) for col in DESCRIPTORS}
         items, details = recommender.candidates(descriptors, constraints, exclude=first["problem_key"])
         measured = {config_tuple(r): (float(r["tvd"]), float(r["fidelity"]) if pd.notna(r["fidelity"]) else math.nan) for _, r in rows.iterrows()}
-        ranking = [config_tuple(i["config"]) for i in sorted(items, key=lambda i: (i["tvd"], i["uncertainty"]))]
-        ranking = [c for c in ranking if c in measured]
+        order = [config_tuple(i["config"]) for i in sorted(items, key=sort_key)]
+        order = [c for c in order if c in measured]
         tvds = np.array([v[0] for v in measured.values()])
         best_tvd = float(tvds.min())
         best = min(measured, key=lambda c: (measured[c][0], c))
@@ -230,16 +240,19 @@ def leave_one_out(
             "n_optimal": int((tvds <= best_tvd + tie).sum()),
             "nearest_distance": details.get("nearest_distance", math.nan),
         }
-        rule = fixed_rule(truth, problem)
+        rule_order = [c for c in rule_ranking(truth, problem) if c in measured]
+        rule = rule_order[0] if rule_order else None
         record["rule"] = label(rule) if rule else None
         record["rule_regret_tvd"] = measured[rule][0] - best_tvd if rule in measured else math.nan
         record["rule_top1"] = float(rule in measured and measured[rule][0] <= best_tvd + tie)
-        if not ranking:
+        record["rule_topk_hit"] = float(bool(rule_order) and min(measured[c][0] for c in rule_order[:top_k]) <= best_tvd + tie)
+        record["rule_regret_tvd_topk"] = min(measured[c][0] for c in rule_order[:top_k]) - best_tvd if rule_order else math.nan
+        if not order:
             records.append({**record, "recommended": None, "top1_hit": math.nan, "topk_hit": math.nan, "near_optimal": math.nan,
                             "regret_tvd": math.nan, "regret_tvd_topk": math.nan, "regret_fidelity": math.nan, "rank": math.nan,
                             "uncertainty": math.nan, "insufficient": True, "trainings": 0, "avoided": len(measured), "avoided_fraction": 1.0})
             continue
-        top1, top = ranking[0], ranking[:top_k]
+        top1, top = order[0], order[:top_k]
         uncertainty = next(i["uncertainty"] for i in items if config_tuple(i["config"]) == top1)
         regret = measured[top1][0] - best_tvd
         record.update(
@@ -298,6 +311,8 @@ def summarize(records: pd.DataFrame, top_k: int, near: float = 0.01, tie: float 
             "mean_circuits_recommended": _mean(part["recommended_circuits"]) if "recommended_circuits" in part else None,
             "mean_circuits_rule": _mean(part["rule_circuits"]) if "rule_circuits" in part else None,
             "rule_top1_accuracy": _mean(part["rule_top1"]),
+            "rule_topk_accuracy": _mean(part["rule_topk_hit"]),
+            "rule_mean_regret_tvd_topk": _mean(part["rule_regret_tvd_topk"]),
             "rule_mean_regret_tvd": _mean(part["rule_regret_tvd"]),
             "random_top1_accuracy": _mean(part["random_top1"]),
             "random_mean_regret_tvd": _mean(part["random_regret_tvd"]),

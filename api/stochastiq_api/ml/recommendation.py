@@ -69,7 +69,7 @@ def verdict_for(best: dict, classical_tvd: float) -> str:
     return "undetermined"
 
 
-def decide(candidates: list[dict], classical_tvd: float, budget: int) -> dict:
+def decide(candidates: list[dict], classical_tvd: float | dict, budget: int) -> dict:
     """Classement et verdict.
 
     ``candidates`` : dicts avec ``key``, ``value``, ``evidence`` (« measured »,
@@ -80,7 +80,11 @@ def decide(candidates: list[dict], classical_tvd: float, budget: int) -> dict:
     recoupent le premier), ``verdict``, ``open`` (ansatz encore ouverts, dans
     l'ordre), ``to_train`` (les premiers, dans la limite du budget) et
     ``n_trainings``.
+
+    ``classical_tvd`` : meilleure TVD classique, commune, ou par clé d'ansatz (références à budget
+    de paramètres égal à celui de chaque ansatz).
     """
+    per_key = classical_tvd if isinstance(classical_tvd, dict) else {c["key"]: classical_tvd for c in candidates}
     if len(candidates) < 2:
         raise ValueError("At least two ansätze are needed.")
     items = []
@@ -91,11 +95,11 @@ def decide(candidates: list[dict], classical_tvd: float, budget: int) -> dict:
     best = items[0]
     indistinguishable = [c["key"] for c in items[1:] if overlaps(best, c)]
     n_trainings = max(1, budget // ITERATIONS_PER_TRAINING)
-    verdict = verdict_for(best, classical_tvd)
+    verdict = verdict_for(best, per_key[best["key"]])
     open_keys: list[str] = []
     if verdict == "undetermined":
         open_keys = [
-            c["key"] for c in items if not c.get("trained", False) and c["low"] <= classical_tvd <= c["high"]
+            c["key"] for c in items if not c.get("trained", False) and c["low"] <= per_key[c["key"]] <= c["high"]
         ]
     to_train = open_keys[:n_trainings]
     return {
@@ -221,9 +225,16 @@ def run_recommendation(p: dict, models_dir: str | None) -> dict:
     if bundle is None:
         raise RuntimeError(NO_MODEL)
     features = problem_features(p["target"])
-    baselines = classical_baselines(p["target"])
-    tvds = {name: b["metrics"]["tvd"] for name, b in baselines.items()}
-    best = min(tvds, key=tvds.get)
+    by_budget: dict[int, dict] = {}  # références classiques par budget de paramètres
+
+    def classical(n_parameters: int) -> dict:
+        if n_parameters not in by_budget:
+            by_budget[n_parameters] = classical_baselines(p["target"], max_parameters=n_parameters)
+        return by_budget[n_parameters]
+
+    def best_of(baselines: dict) -> tuple[str, float]:
+        name = min(baselines, key=lambda b: (baselines[b]["metrics"]["tvd"], b))
+        return name, baselines[name]["metrics"]["tvd"]
     profile = p.get("noise_profile")
     noisy = profile is not None
     items, keys = [], set()
@@ -234,6 +245,7 @@ def run_recommendation(p: dict, models_dir: str | None) -> dict:
         keys.add(key)
         circuit = make_circuit(ref, p["n_qubits"], p["layers"])
         stats = circuit_stats(circuit)
+        classical_name, classical_tvd = best_of(classical(stats["n_parameters"]))
         gradient = gradient_variance_details(circuit, n_samples=p["n_samples"], seed=p["seed"])
         predicted = prediction(
             bundle, ref, p["n_qubits"], p["layers"], features, p.get("problem_family"), profile, p["topology"]
@@ -251,13 +263,19 @@ def run_recommendation(p: dict, models_dir: str | None) -> dict:
                 },
                 "prediction": predicted,
                 "measured": measured,
-                **_compared(predicted, measured, noisy, tvds[best]),
+                "classical": {"best": classical_name, "best_tvd": classical_tvd, "max_parameters": stats["n_parameters"]},
+                **_compared(predicted, measured, noisy, classical_tvd),
             }
         )
     candidates = [
         {**{key: i[key] for key in ("key", "value", "low", "high", "margin", "evidence")}, "trained": i["measured"] is not None}
         for i in items
     ]
+    decision = decide(candidates, {i["key"]: i["classical"]["best_tvd"] for i in items}, p["budget"])
+    # Références affichées : celles du budget de l'ansatz classé premier.
+    first = next(i for i in items if i["key"] == decision["best"])
+    baselines = classical(first["diagnostic"]["n_parameters"])
+    best, best_tvd = best_of(baselines)
     return {
         "n_qubits": p["n_qubits"],
         "layers": p["layers"],
@@ -267,9 +285,10 @@ def run_recommendation(p: dict, models_dir: str | None) -> dict:
         "problem_features": features,
         "classical": {
             "best": best,
-            "best_tvd": tvds[best],
-            "baselines": {name: {"tvd": tvds[name], "n_parameters": b["n_parameters"]} for name, b in baselines.items()},
+            "best_tvd": best_tvd,
+            "max_parameters": first["diagnostic"]["n_parameters"],
+            "baselines": {name: {"tvd": b["metrics"]["tvd"], "n_parameters": b["n_parameters"]} for name, b in baselines.items()},
         },
         "items": items,
-        "decision": decide(candidates, tvds[best], p["budget"]),
+        "decision": decision,
     }

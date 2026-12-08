@@ -29,15 +29,22 @@ recommender.recommend(distribution, Constraints(...)) -> Recommendation
 
 `propose_next(distribution, contraintes, n)` donne les prochaines configurations à exécuter (apprentissage actif).
 
-## V0 : règles et plus proches voisins
+## V0 : base de benchmarks (rang moyen, même taille, plus proches voisins)
 
 1. **Descripteurs** : chaque problème de la base est décrit par le nombre de qubits, l'entropie normalisée, l'information mutuelle moyenne et maximale entre bits, la part du support et la probabilité maximale. Ces descripteurs sont centrés-réduits sur la base.
 2. **Voisins** : le moteur retient les `k` problèmes les plus proches (distance euclidienne) parmi les benchmarks du matériel visé. Si ce matériel n'a aucun benchmark, il prend tous ceux du même mode (idéal ou bruité), et la justification le signale.
-3. **Classement des configurations** (ansatz, couches, perte, optimiseur) :
+3. **Prédiction pour chaque configuration** (ansatz, couches, perte, optimiseur) :
    - la TVD moyenne de chaque voisin est pondérée par 1 / (distance + 0,05) ;
-   - seules les configurations mesurées sur au moins la moitié du poids des voisins sont classées.
-4. **Incertitude** : écart-type pondéré de la TVD de la configuration entre voisins. Il faut au moins deux voisins mesurés, sinon l'incertitude est infinie.
-5. **Données insuffisantes** dans deux cas : le voisin le plus proche est à plus de `max_distance` écarts-types (2 par défaut), ou l'incertitude de la première configuration dépasse `uncertainty_threshold` (0,05 par défaut).
+   - seules les configurations mesurées sur au moins la moitié du poids des voisins sont retenues.
+4. **Ordre des propositions** (`ranking`, « hybrid » par défaut depuis décembre 2026) :
+   - en tête, la configuration de meilleur rang moyen sur tous les problèmes de la base. Le rang est rapporté au nombre de configurations mesurées sur chaque problème, et seules comptent les configurations mesurées sur au moins la moitié des problèmes ;
+   - ensuite, en alternance, la meilleure sur les problèmes de même taille (regret normalisé moyen : (TVD − meilleure) / (médiane − meilleure) ; à défaut, la taille la plus proche) et la suivante au rang moyen ;
+   - `ranking="knn"` rétablit l'ordre d'origine, par TVD prédite croissante.
+
+
+   Pourquoi : en validation, l'ordre des voisins perdait contre la règle fixe en premier choix (48 % contre 56 %), et aucune variante testée ne battait la règle. Le premier choix est donc la règle apprise sur la base (voir `docs/VALIDATION.md`, « Ordre des propositions »). Chaque proposition porte son origine (`support.source` : « average rank », « same size »).
+5. **Incertitude** : écart-type pondéré de la TVD de la configuration entre voisins. Il faut au moins deux voisins mesurés, sinon l'incertitude est infinie.
+6. **Données insuffisantes** dans deux cas : le voisin le plus proche est à plus de `max_distance` écarts-types (2 par défaut), ou l'incertitude de la première configuration dépasse `uncertainty_threshold` (0,05 par défaut).
 
 ## V1 : modèle de substitution
 
@@ -91,7 +98,7 @@ Réponse à « le quantique vaut-il le coup ? » (`ml/tradeoff.py`, `ml/pareto.p
 2. **Front de Pareto.** On écarte une configuration si une autre est au moins aussi bonne en TVD, fidélité, temps machine, coût, tirages et évaluations, et strictement meilleure sur l'un d'eux. Quand une machine est visée, le simulateur idéal reste hors du front : comme il ne coûte rien, il serait toujours retenu. Il sert alors de référence pour la tolérance.
 3. **Curseur.** Le point retenu minimise (1 − p) × TVD normalisée + p × coût normalisé. Les deux grandeurs sont ramenées entre 0 et 1 sur le front (min-max). Le coût est pris en euros, à défaut le temps machine, puis les tirages, puis les évaluations. *Supposition : la somme pondérée est un choix de modélisation, à valider.*
 4. **Tolérance.** Le gain relatif vaut (TVD de la référence − TVD du candidat) / max(TVD de la référence ; 0,001). La décision suit trois cas :
-   - si le QCBM simulé (même configuration, sans bruit) ne gagne pas au moins la tolérance sur la meilleure méthode classique (marginales indépendantes ou arbre de Chow-Liu), la recommandation est **la méthode classique** ;
+   - si le QCBM simulé (même configuration, sans bruit) ne gagne pas au moins la tolérance sur la meilleure méthode classique d'au plus autant de paramètres que le circuit retenu (marginales, Chow-Liu, modèle autorégressif, MPS, RBM ou table exacte, voir `docs/METRIQUES.md`), la recommandation est **la méthode classique**. Quand cette méthode reproduit la cible (TVD ≤ 0,0001, en pratique la table exacte), l'explication le dit sans pourcentage ;
    - sinon, si le point retenu est une machine et qu'elle ne gagne pas au moins la tolérance sur le simulateur, la recommandation est **le simulateur** ;
    - sinon, la recommandation est **le point retenu**.
 

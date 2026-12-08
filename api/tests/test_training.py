@@ -31,7 +31,10 @@ def test_cycle_de_vie_d_un_entrainement(client, setup):
     result = run["result"]
     assert len(result["history"]) == 30
     assert set(result["metrics"]) == {"kl", "tvd", "hellinger"}
-    assert set(result["baselines"]) == {"independent", "chow_liu"}
+    # Budget de 8 paramètres (celui du circuit) : toutes les références y tiennent, table exacte comprise.
+    assert set(result["baselines"]) == {"independent", "chow_liu", "autoregressive", "mps", "rbm", "exact_table"}
+    assert all(b["n_parameters"] <= 8 for b in result["baselines"].values())
+    assert result["baselines"]["exact_table"]["metrics"]["tvd"] == pytest.approx(0)
     assert result["baselines"]["independent"]["metrics"]["tvd"] == pytest.approx(0.3)
     assert result["baselines"]["chow_liu"]["n_parameters"] == 3
     assert result["n_parameters"] == 8

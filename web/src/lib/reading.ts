@@ -172,13 +172,18 @@ export interface TrainingResult {
   loss: string;
   optimizer: string;
   probabilities: number[];
-  baselines: Record<"independent" | "chow_liu", { probabilities: number[]; metrics: DistributionMetrics; n_parameters: number }>;
+  // Références classiques d'au plus autant de paramètres que le circuit (les deux simples sont toujours là).
+  baselines: Record<string, { probabilities: number[]; metrics: DistributionMetrics; n_parameters: number }>;
   noise?: NoiseEvaluationResult | null;
 }
 
 export const BASELINE_LABELS: Record<string, string> = {
   independent: "independent marginals",
   chow_liu: "Chow-Liu tree",
+  autoregressive: "autoregressive model",
+  mps: "tensor network (MPS)",
+  rbm: "restricted Boltzmann machine",
+  exact_table: "exact probability table",
 };
 
 export const LOSS_LABELS: Record<string, string> = { kl: "KL", mmd: "MMD", tvd: "TVD" };
@@ -195,13 +200,13 @@ export const RELATIVE_MARGIN = 0.1;
 export function trainingSentence(result: TrainingResult, shots: number | null): string {
   const tvd = result.metrics.tvd;
   const [bestName, best] = Object.entries(result.baselines).sort(([, a], [, b]) => a.metrics.tvd - b.metrics.tvd)[0];
-  const bestLabel = BASELINE_LABELS[bestName];
+  const bestLabel = BASELINE_LABELS[bestName] ?? bestName;
   const opening = `After ${result.n_iterations} iterations (${LOSS_LABELS[result.loss]} loss, ${OPTIMIZER_LABELS[result.optimizer]}), the ansatz reaches a TVD of ${formatMetric(tvd)} with ${result.n_parameters} parameters.`;
   let comparison: string;
   if (tvd < (1 - RELATIVE_MARGIN) * best.metrics.tvd) {
-    comparison = `It beats both classical baselines by more than 10%; the best one (${bestLabel}, ${best.n_parameters} parameters) reaches ${formatMetric(best.metrics.tvd)}.`;
+    comparison = `It beats every classical baseline with at most ${result.n_parameters} parameters by more than 10%; the best one (${bestLabel}, ${best.n_parameters} parameters) reaches ${formatMetric(best.metrics.tvd)}.`;
   } else if (tvd > (1 + RELATIVE_MARGIN) * best.metrics.tvd) {
-    comparison = `The classical baseline "${bestLabel}" does better: TVD of ${formatMetric(best.metrics.tvd)} with ${best.n_parameters} parameters.`;
+    comparison = `The classical baseline "${bestLabel}" does better: TVD of ${formatMetric(best.metrics.tvd)} with ${best.n_parameters} parameters, vs ${result.n_parameters} for the ansatz.`;
   } else {
     comparison = `Equivalent to the best classical baseline (gap below 10%): "${bestLabel}" reaches ${formatMetric(best.metrics.tvd)} with ${best.n_parameters} parameters, vs ${result.n_parameters} for the ansatz.`;
   }
@@ -343,7 +348,7 @@ export interface RecommendationResult {
   noise_profile: NoiseRates | null;
   topology: NoiseTopology;
   budget: number;
-  classical: { best: "independent" | "chow_liu"; best_tvd: number; baselines: Record<"independent" | "chow_liu", { tvd: number; n_parameters: number }> };
+  classical: { best: string; best_tvd: number; max_parameters?: number; baselines: Record<string, { tvd: number; n_parameters: number }> };
   items: RecommendationItem[];
   decision: {
     ranking: string[];
@@ -381,7 +386,7 @@ export function recommendationSentences(result: RecommendationResult): string[] 
   const name = `"${label(decision.best)}"`;
   const quantity = result.noise_profile ? "noisy TVD" : "TVD";
   const classicalParams = classical.baselines[classical.best].n_parameters;
-  const classicalText = `${formatMetric(classical.best_tvd)}, ${BASELINE_LABELS[classical.best]}`;
+  const classicalText = `${formatMetric(classical.best_tvd)}, ${BASELINE_LABELS[classical.best] ?? classical.best}`;
   const sentences: string[] = [];
   if (decision.indistinguishable.length > 0) {
     const names = [decision.best, ...decision.indistinguishable].map(label);
@@ -406,7 +411,7 @@ export function recommendationSentences(result: RecommendationResult): string[] 
       break;
     case "equivalent":
       sentences.push(
-        `Equivalent to classical (gap below 10%): quantum brings nothing on this problem. ${name} reaches a measured ${quantity} of ${formatMetric(best.value)} with ${best.diagnostic.n_parameters} parameters, the best classical baseline (${BASELINE_LABELS[classical.best]}) ${formatMetric(classical.best_tvd)} with ${classicalParams} parameters.`,
+        `Equivalent to classical (gap below 10%): quantum brings nothing on this problem. ${name} reaches a measured ${quantity} of ${formatMetric(best.value)} with ${best.diagnostic.n_parameters} parameters, the best classical baseline (${BASELINE_LABELS[classical.best] ?? classical.best}) ${formatMetric(classical.best_tvd)} with ${classicalParams} parameters.`,
       );
       break;
     case "probably_justified":

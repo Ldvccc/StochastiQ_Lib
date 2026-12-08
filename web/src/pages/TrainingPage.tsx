@@ -69,7 +69,7 @@ function ResultTable({ result }: { result: TrainingResult }) {
     ...(result.noise
       ? [{ label: `Trained ansatz, under ${profileLabel(result.noise.profile)} noise`, metrics: result.noise.metrics, params: result.n_parameters }]
       : []),
-    ...Object.entries(result.baselines).map(([name, b]) => ({ label: `Baseline: ${BASELINE_LABELS[name]}`, metrics: b.metrics, params: b.n_parameters })),
+    ...Object.entries(result.baselines).map(([name, b]) => ({ label: `Baseline: ${BASELINE_LABELS[name] ?? name}`, metrics: b.metrics, params: b.n_parameters })),
   ];
   return (
     <div className="table-wrap">

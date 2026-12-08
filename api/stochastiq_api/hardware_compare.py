@@ -136,7 +136,7 @@ def run_hardware_compare(p: dict) -> dict:
     learned = trained["params"]
     settings = {**p, "n_iterations": trained["n_iterations"]}
     machines = [evaluate_profile(circuit, learned, p["target"], profile_id, settings) for profile_id in p["profiles"]]
-    baselines = classical_baselines(p["target"])
+    baselines = classical_baselines(p["target"], max_parameters=circuit.num_parameters)
     return {
         "ideal": {
             "metrics": {**trained["metrics"], "fidelity": classical_fidelity(p["target"], trained["probabilities"])},

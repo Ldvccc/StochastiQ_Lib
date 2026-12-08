@@ -119,7 +119,7 @@ Autres fonctions :
 - `ansatz_structure` : dessin d'un circuit ;
 - `reference_distribution`, `from_samples`, `from_probabilities`, `problem_features` : distributions cibles ;
 - `build_from_spec`, `load_qasm`, `validate_ansatz` : ansatz personnalisés ;
-- `train_qcbm`, `classical_baselines` : entraînement et références classiques ;
+- `train_qcbm`, `classical_baselines` : entraînement et références classiques (marginales, Chow-Liu, modèle autorégressif, MPS, RBM, table exacte), à budget de paramètres égal avec `max_parameters` ;
 - `noisy_probabilities`, `noisy_tvd` : bruit simulé (option `noise`).
 
 ```python
@@ -162,7 +162,8 @@ Définis d'après le rapport QCBM Lab, section 2.4 (détails dans la docstring d
   - aucun lien n'est démontré entre ces métriques et la qualité d'apprentissage.
 - **Entraînement** : une seule initialisation par entraînement, en simulation (au plus 8 qubits).
 - **IA de prédiction** : entraînée sur une grille de 756 configurations ; les intervalles ne sont affichés que pour les cas où leur couverture a été vérifiée, ce qui exclut aujourd'hui les problèmes importés en CSV (famille jamais vue). Voir [`docs/PREDICTION.md`](docs/PREDICTION.md).
-- **Recommandeur (v0.4)** : en validation leave-one-out sur 50 distributions de 7 familles, la configuration recommandée est optimale dans 48 % des cas, contre 56 % pour une règle fixe, à regret moyen égal ; son classement trouve l'optimum parmi ses 6 premières propositions dans 84 % des cas. Machines simulées d'après des fiches génériques, coûts en ordres de grandeur. Voir [`docs/VALIDATION.md`](docs/VALIDATION.md).
+- **Quantique contre classique (v0.4)** : face à des modèles classiques d'au plus autant de paramètres (modèle autorégressif, réseau de tenseurs, machine de Boltzmann restreinte, table exacte), la meilleure configuration QCBM perd sur 49 des 50 problèmes de validation (3 à 6 qubits, distribution exacte). Sur 33 d'entre eux, elle a autant de paramètres que la table complète des probabilités. Voir [`docs/VALIDATION.md`](docs/VALIDATION.md), « Quantique contre classique ».
+- **Recommandeur (v0.4)** : en validation leave-one-out sur 50 distributions de 7 familles, aucun moteur testé (plus proches voisins, une douzaine de variantes, modèle de prédiction V1) ne bat une règle fixe en premier choix. V0 propose donc d'abord la configuration de meilleur rang moyen sur la base : optimale dans 56 % des cas, comme la règle. Son classement trouve l'optimum parmi ses 6 premières propositions dans 88 % des cas, autant que celui de la règle. Machines simulées d'après des fiches génériques, coûts en ordres de grandeur. Voir [`docs/VALIDATION.md`](docs/VALIDATION.md).
 - **Dashboard Streamlit** : il n'est pas étendu en v0.3 ; les phrases de lecture des nouvelles fonctions n'existent que dans l'application web.
 - **Ansatz** : les 7 ansatz sont reconstruits d'après le rapport du projet. Ils sont vérifiés contre PennyLane si l'option `verify` est installée, mais pas contre le code d'origine de QCBM Lab.
 
