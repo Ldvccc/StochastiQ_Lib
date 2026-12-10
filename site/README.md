@@ -8,7 +8,7 @@ Site statique en anglais, sans dépendance ni police externe :
 | `validation.html` | méthode et résultats de la validation du recommandeur, données dans `data/validation/` |
 | `case-study.html` | étude de cas (log-normale à 6 qubits) avec les sorties réelles de l'API |
 | `investors.html` | page investisseurs, imprimable en une page A4 (bouton « Download the one-pager ») |
-| `blog.html` | retours des trois événements de Shanghai, avec dates et liens |
+| `blog.html` | retours des trois événements de Shanghai, avec dates, liens et photos (`images/blog/`, une par article, nommée comme son identifiant) |
 | `equipe.html` | équipe (tableau `TEAM` en bas de page : rôle, parcours, LinkedIn et photo facultatifs) et principes |
 | `contact.html` | formulaire qui ouvre la messagerie du visiteur |
 | `legal.html` | mentions légales et confidentialité (deux encadrés à compléter avant la mise en ligne) |
