@@ -198,6 +198,6 @@ chiffrement actuel n'est cassé.*
 
 - [ ] Le PDF ouvert hors ligne, sur les pages 1, 3 et 4, et une copie sur clé USB avec le `.pptx`.
 - [ ] Les crochets complétés dans les diapositives 1 et 8 et dans les notes.
-- [ ] Les QR codes de la diapositive 8 : celui du site pointe vers https://stochastiq.quantum.fr (vérifier que le site répond) ; celui de LinkedIn pointe provisoirement vers https://www.linkedin.com/ et doit être remplacé par le QR code de la page StochastiQ (clic droit › Modifier l'image).
+- [ ] Les QR codes de la diapositive 8 (images aussi dans `docs/qr/`) : le site, https://ldvccc.github.io/StochastiQ_Lib/ (vérifier qu'il répond une fois Pages activé), et LinkedIn, https://www.linkedin.com/company/147031830/. Les scanner avec un téléphone avant le pitch.
 - [ ] Le pitch chronométré deux fois à voix haute : viser 4:45.
 - [ ] Ne pas lancer le script en direct ; dire « produced in under a minute ».
