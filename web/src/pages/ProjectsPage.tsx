@@ -30,12 +30,12 @@ export function ProjectsPage() {
 
   return (
     <>
-      <h1>Projets</h1>
+      <h1>Projects</h1>
       <section className="card" aria-labelledby="nouveau-projet">
-        <h2 id="nouveau-projet">Nouveau projet</h2>
+        <h2 id="nouveau-projet">New project</h2>
         <form onSubmit={create} className="row">
           <label style={{ flex: "1 1 220px" }}>
-            Nom
+            Name
             <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label style={{ flex: "2 1 320px" }}>
@@ -43,27 +43,27 @@ export function ProjectsPage() {
             <input maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
           </label>
           <button type="submit" disabled={busy || !name.trim()}>
-            Créer le projet
+            Create the project
           </button>
         </form>
         {error && <ErrorState message={error} />}
       </section>
       <section className="card" aria-labelledby="mes-projets">
-        <h2 id="mes-projets">Mes projets</h2>
+        <h2 id="mes-projets">My projects</h2>
         {projects.loading ? (
           <Loading />
         ) : projects.error ? (
           <ErrorState message={projects.error} onRetry={projects.reload} />
         ) : projects.data!.length === 0 ? (
-          <Empty>Vous n'êtes membre d'aucun projet. Créez-en un ou acceptez une invitation.</Empty>
+          <Empty>You are not a member of any project. Create one or accept an invitation.</Empty>
         ) : (
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Projet</th>
+                  <th scope="col">Project</th>
                   <th scope="col">Description</th>
-                  <th scope="col">Votre rôle</th>
+                  <th scope="col">Your role</th>
                 </tr>
               </thead>
               <tbody>
@@ -72,7 +72,7 @@ export function ProjectsPage() {
                     <td>
                       <Link to={`/projects/${project.id}`}>{project.name}</Link>
                     </td>
-                    <td className="muted">{project.description || "Sans description"}</td>
+                    <td className="muted">{project.description || "No description"}</td>
                     <td>{ROLE_LABELS[project.role]}</td>
                   </tr>
                 ))}

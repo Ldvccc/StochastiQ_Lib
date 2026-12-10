@@ -20,10 +20,10 @@ export const LIMITS: Record<string, Bounds> = {
 
 const FIELD_LABELS: Record<string, string> = {
   n_qubits: "Qubits",
-  layers: "Couches",
-  n_samples: "Échantillons",
-  n_seeds: "Nombre de graines",
-  seed: "Graine",
+  layers: "Layers",
+  n_samples: "Samples",
+  n_seeds: "Number of seeds",
+  seed: "Seed",
 };
 
 /** Erreurs de bornes des champs numériques (mêmes limites que l'API). */
@@ -33,7 +33,7 @@ export function boundErrors(values: Record<string, number>): Record<string, stri
     const bounds = LIMITS[field];
     if (!bounds) continue;
     if (!Number.isInteger(value) || value < bounds.min || value > bounds.max) {
-      errors[field] = `${FIELD_LABELS[field]} : entier de ${bounds.min} à ${bounds.max.toLocaleString("fr-FR")}.`;
+      errors[field] = `${FIELD_LABELS[field]}: integer from ${bounds.min} to ${bounds.max.toLocaleString("en-US")}.`;
     }
   }
   return errors;

@@ -18,7 +18,7 @@ from ..problem_import import MAX_CSV_BYTES, parse_probabilities, parse_samples
 from ..roles import MIN_ROLE
 from ..schemas import Input, Name
 
-router = APIRouter(tags=["problèmes"])
+router = APIRouter(tags=["problems"])
 
 DistributionName = Literal[tuple(list_distributions())]
 Qubits = Annotated[int, Field(ge=2, le=8)]
@@ -47,7 +47,7 @@ class ProblemCsvIn(Input):
     @model_validator(mode="after")
     def _samples_options(self) -> "ProblemCsvIn":
         if self.format == "samples" and (self.n_qubits is None or self.ranges is None):
-            raise ValueError("Le format « samples » demande n_qubits et un intervalle par variable (ranges).")
+            raise ValueError("The \"samples\" format needs n_qubits and one interval per variable (ranges).")
         return self
 
 
@@ -117,12 +117,12 @@ def _invalid(error: ValueError) -> HTTPException:
 def distributions() -> list[dict]:
     """Distributions de référence proposées pour créer un problème (route publique)."""
     labels = {
-        "gaussian": "Gaussienne discrétisée",
-        "bimodal": "Mélange bimodal",
-        "lognormal": "Log-normale (finance)",
-        "uniform": "Uniforme",
-        "bars_and_stripes": "Bars-and-Stripes (4 ou 6 qubits)",
-        "ising_boltzmann": "Boltzmann d'un modèle d'Ising aléatoire",
+        "gaussian": "Discretised Gaussian",
+        "bimodal": "Bimodal mixture",
+        "lognormal": "Log-normal (finance)",
+        "uniform": "Uniform",
+        "bars_and_stripes": "Bars-and-Stripes (4 or 6 qubits)",
+        "ising_boltzmann": "Boltzmann distribution of a random Ising model",
     }
     return [
         {
@@ -190,7 +190,7 @@ def create_from_csv(
 def _get(db: Session, project_id: int, problem_id: int) -> Problem:
     problem = db.get(Problem, problem_id)
     if problem is None or problem.project_id != project_id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Problème introuvable.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Problem not found.")
     return problem
 
 

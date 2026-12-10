@@ -18,7 +18,7 @@ from ..models import CustomAnsatz
 from ..roles import MIN_ROLE
 from ..schemas import Input, Name
 
-router = APIRouter(tags=["ansatz personnalisés"])
+router = APIRouter(tags=["custom ansätze"])
 
 # Couches utilisées pour valider une spec à l'enregistrement.
 VALIDATION_LAYERS = 1
@@ -33,9 +33,9 @@ class CustomAnsatzIn(Input):
     @model_validator(mode="after")
     def _one_content(self) -> "CustomAnsatzIn":
         if self.format == "spec" and (self.spec is None or self.qasm is not None):
-            raise ValueError("Le format « spec » demande le champ spec (et pas qasm).")
+            raise ValueError("The \"spec\" format needs the spec field (and not qasm).")
         if self.format == "qasm" and (self.qasm is None or self.spec is not None):
-            raise ValueError("Le format « qasm » demande le champ qasm (et pas spec).")
+            raise ValueError("The \"qasm\" format needs the qasm field (and not spec).")
         return self
 
 
@@ -89,7 +89,7 @@ def _out(ansatz: CustomAnsatz) -> CustomAnsatzOut:
 def get_custom(db: Session, project_id: int, ansatz_id: int) -> CustomAnsatz:
     ansatz = db.get(CustomAnsatz, ansatz_id)
     if ansatz is None or ansatz.project_id != project_id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Ansatz personnalisé introuvable.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Custom ansatz not found.")
     return ansatz
 
 

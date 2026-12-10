@@ -21,14 +21,14 @@ SUM_TOLERANCE = 1e-6
 
 def _check_qubits(n_qubits: int) -> int:
     if not isinstance(n_qubits, (int, np.integer)) or not MIN_QUBITS <= n_qubits <= MAX_QUBITS:
-        raise ValueError(f"Le nombre de qubits doit être un entier de {MIN_QUBITS} à {MAX_QUBITS}.")
+        raise ValueError(f"The number of qubits must be an integer from {MIN_QUBITS} to {MAX_QUBITS}.")
     return int(n_qubits)
 
 
 def _normalize(weights: np.ndarray) -> np.ndarray:
     total = weights.sum()
     if not np.isfinite(total) or total <= 0:
-        raise ValueError("La distribution est nulle ou non définie.")
+        raise ValueError("The distribution is zero or undefined.")
     return weights / total
 
 
@@ -47,7 +47,7 @@ def gaussian(n_qubits: int, mean: float | None = None, std: float | None = None)
     mean = (size - 1) / 2 if mean is None else mean
     std = size / 6 if std is None else std
     if std <= 0:
-        raise ValueError("L'écart-type doit être strictement positif.")
+        raise ValueError("The standard deviation must be strictly positive.")
     x = _grid(n_qubits)
     return _normalize(np.exp(-((x - mean) ** 2) / (2 * std**2)))
 
@@ -67,11 +67,43 @@ def bimodal(
     means = (size / 4, 3 * size / 4) if means is None else tuple(means)
     std = size / 10 if std is None else std
     if len(means) != 2 or len(weights) != 2:
-        raise ValueError("Un mélange bimodal demande deux moyennes et deux poids.")
+        raise ValueError("A bimodal mixture needs two means and two weights.")
     if std <= 0 or min(weights) < 0 or sum(weights) <= 0:
-        raise ValueError("Écart-type strictement positif et poids positifs requis.")
+        raise ValueError("Strictly positive standard deviation and non-negative weights required.")
     x = _grid(n_qubits)
     mixture = sum(w * np.exp(-((x - m) ** 2) / (2 * std**2)) for m, w in zip(means, weights))
+    return _normalize(mixture)
+
+
+def gaussian_mixture(
+    n_qubits: int,
+    k: int = 2,
+    means: Sequence[float] | None = None,
+    stds: Sequence[float] | float | None = None,
+    weights: Sequence[float] | None = None,
+) -> np.ndarray:
+    """Mélange de ``k`` gaussiennes discrétisées sur les entiers 0..2^n-1.
+
+    Par défaut : modes régulièrement espacés, (i + 1/2)·2^n/k pour i = 0..k-1,
+    écart-type 2^n/(5k), poids égaux. ``stds`` accepte une valeur commune.
+    Hors des distributions de référence de la grille (``list_distributions``),
+    pour ne pas changer les données du modèle de prédiction.
+    """
+    n_qubits = _check_qubits(n_qubits)
+    if k < 1:
+        raise ValueError("A mixture needs at least one component.")
+    size = 2**n_qubits
+    means = tuple((i + 0.5) * size / k for i in range(k)) if means is None else tuple(means)
+    if stds is None:
+        stds = size / (5 * k)
+    stds = tuple(stds) if isinstance(stds, Sequence) else (float(stds),) * k
+    weights = (1.0,) * k if weights is None else tuple(weights)
+    if not len(means) == len(stds) == len(weights) == k:
+        raise ValueError(f"A {k}-component mixture needs {k} means, standard deviations and weights.")
+    if min(stds) <= 0 or min(weights) < 0 or sum(weights) <= 0:
+        raise ValueError("Strictly positive standard deviations and non-negative weights required.")
+    x = _grid(n_qubits)
+    mixture = sum(w * np.exp(-((x - m) ** 2) / (2 * sd**2)) for m, sd, w in zip(means, stds, weights))
     return _normalize(mixture)
 
 
@@ -83,7 +115,7 @@ def lognormal(n_qubits: int, mu: float = 0.0, sigma: float = 0.5) -> np.ndarray:
     """
     n_qubits = _check_qubits(n_qubits)
     if sigma <= 0:
-        raise ValueError("sigma doit être strictement positif.")
+        raise ValueError("sigma must be strictly positive.")
     size = 2**n_qubits
     upper = np.exp(mu + 3 * sigma)
     centers = (np.arange(size) + 0.5) * upper / size
@@ -108,7 +140,7 @@ def bars_and_stripes(n_qubits: int) -> np.ndarray:
     """
     n_qubits = _check_qubits(n_qubits)
     if n_qubits not in BAS_GRIDS:
-        raise ValueError("Bars-and-Stripes n'est défini que pour 4 qubits (grille 2×2) ou 6 qubits (grille 2×3).")
+        raise ValueError("Bars-and-Stripes is only defined for 4 qubits (2×2 grid) or 6 qubits (2×3 grid).")
     rows, cols = BAS_GRIDS[n_qubits]
     patterns = set()
     for row_bits in range(2**rows):  # barres : chaque ligne est constante
@@ -128,7 +160,7 @@ def ising_boltzmann(n_qubits: int, beta: float = 1.0, seed: int | None = None) -
     """
     n_qubits = _check_qubits(n_qubits)
     if beta < 0:
-        raise ValueError("beta doit être positif ou nul.")
+        raise ValueError("beta must be non-negative.")
     rng = np.random.default_rng(seed)
     couplings = np.triu(rng.normal(size=(n_qubits, n_qubits)), k=1)
     indices = np.arange(2**n_qubits)
@@ -160,7 +192,7 @@ def reference_distribution(name: str, n_qubits: int, seed: int | None = None) ->
     ``seed`` n'est transmis qu'aux distributions aléatoires.
     """
     if name not in REFERENCE_DISTRIBUTIONS:
-        raise ValueError(f"Distribution inconnue : {name!r}. Noms valides : {', '.join(list_distributions())}.")
+        raise ValueError(f"Unknown distribution: {name!r}. Valid names: {', '.join(list_distributions())}.")
     function, random = REFERENCE_DISTRIBUTIONS[name]
     return function(n_qubits, seed=seed) if random else function(n_qubits)
 
@@ -192,26 +224,26 @@ def from_samples(
     if data.ndim == 1:
         data = data[:, None]
     if data.ndim != 2 or data.shape[0] == 0:
-        raise ValueError("Les échantillons doivent former un tableau non vide (une colonne par variable).")
+        raise ValueError("The samples must form a non-empty array (one column per variable).")
     n_vars = data.shape[1]
     if len(ranges) != n_vars:
-        raise ValueError(f"{n_vars} variable(s) mais {len(ranges)} intervalle(s) fourni(s).")
+        raise ValueError(f"{n_vars} variable(s) but {len(ranges)} interval(s) provided.")
     if n_qubits % n_vars != 0:
-        raise ValueError(f"{n_qubits} qubits ne se répartissent pas également entre {n_vars} variables.")
+        raise ValueError(f"{n_qubits} qubits cannot be split evenly between {n_vars} variables.")
     if encoding not in ("binary", "gray"):
-        raise ValueError("Encodage inconnu : 'binary' ou 'gray' attendu.")
+        raise ValueError("Unknown encoding: 'binary' or 'gray' expected.")
     if not np.all(np.isfinite(data)):
-        raise ValueError("Les échantillons contiennent des valeurs non numériques ou infinies.")
+        raise ValueError("The samples contain non-numeric or infinite values.")
 
     bits = n_qubits // n_vars
     levels = 2**bits
     index = np.zeros(data.shape[0], dtype=np.int64)
     for v, (low, high) in enumerate(ranges):
         if not high > low:
-            raise ValueError(f"Intervalle vide pour la variable {v + 1} : [{low}, {high}].")
+            raise ValueError(f"Empty interval for variable {v + 1}: [{low}, {high}].")
         column = data[:, v]
         if column.min() < low or column.max() > high:
-            raise ValueError(f"Des échantillons de la variable {v + 1} sortent de l'intervalle [{low}, {high}].")
+            raise ValueError(f"Some samples of variable {v + 1} fall outside the interval [{low}, {high}].")
         classes = np.minimum(((column - low) / (high - low) * levels).astype(np.int64), levels - 1)
         if encoding == "gray":
             classes = _gray(classes)
@@ -229,22 +261,22 @@ def from_probabilities(mapping: Mapping[str, float]) -> np.ndarray:
     renormalisation silencieuse).
     """
     if not mapping:
-        raise ValueError("Aucune probabilité fournie.")
+        raise ValueError("No probability provided.")
     lengths = {len(key) for key in mapping}
     if len(lengths) != 1:
-        raise ValueError("Toutes les chaînes de bits doivent avoir la même longueur.")
+        raise ValueError("All bitstrings must have the same length.")
     n_qubits = _check_qubits(lengths.pop())
     probs = np.zeros(2**n_qubits)
     for bitstring, value in mapping.items():
         if set(bitstring) - {"0", "1"}:
-            raise ValueError(f"Chaîne de bits invalide : {bitstring!r}.")
+            raise ValueError(f"Invalid bitstring: {bitstring!r}.")
         value = float(value)
         if not np.isfinite(value) or value < 0:
-            raise ValueError(f"Probabilité négative ou non définie pour {bitstring!r}.")
+            raise ValueError(f"Negative or undefined probability for {bitstring!r}.")
         probs[int(bitstring, 2)] = value
     total = probs.sum()
     if abs(total - 1) > SUM_TOLERANCE:
-        raise ValueError(f"La somme des probabilités vaut {total:.8g}, et non 1 (tolérance 1e-6).")
+        raise ValueError(f"The probabilities sum to {total:.8g}, not 1 (tolerance 1e-6).")
     return probs
 
 
@@ -252,15 +284,15 @@ def check_probabilities(probs: Sequence[float] | np.ndarray) -> np.ndarray:
     """Valide un vecteur de 2^n probabilités (n de 2 à 8), positif, de somme 1 à 1e-6 près."""
     vector = np.asarray(probs, dtype=float)
     if vector.ndim != 1:
-        raise ValueError("Un vecteur de probabilités est attendu.")
+        raise ValueError("A probability vector is expected.")
     n_qubits = int(np.log2(vector.size)) if vector.size > 0 else 0
     if 2**n_qubits != vector.size:
-        raise ValueError("La longueur du vecteur doit être une puissance de 2.")
+        raise ValueError("The vector length must be a power of 2.")
     _check_qubits(n_qubits)
     if not np.all(np.isfinite(vector)) or vector.min() < 0:
-        raise ValueError("Les probabilités doivent être positives ou nulles.")
+        raise ValueError("Probabilities must be non-negative.")
     if abs(vector.sum() - 1) > SUM_TOLERANCE:
-        raise ValueError(f"La somme des probabilités vaut {vector.sum():.8g}, et non 1 (tolérance 1e-6).")
+        raise ValueError(f"The probabilities sum to {vector.sum():.8g}, not 1 (tolerance 1e-6).")
     return vector
 
 
@@ -281,7 +313,31 @@ def problem_features(probs: Sequence[float] | np.ndarray) -> dict:
     n_qubits = int(np.log2(vector.size))
     nonzero = vector[vector > 0]
     entropy = float(-(nonzero * np.log2(nonzero)).sum() / n_qubits)
+    informations = _pair_informations(vector, n_qubits)
+    return {
+        "n_qubits": n_qubits,
+        "entropy": entropy,
+        "support_fraction": float(nonzero.size / vector.size),
+        "max_probability": float(vector.max()),
+        "mean_mutual_information": float(np.mean(informations)) if informations else 0.0,
+    }
 
+
+def distribution_descriptors(probs: Sequence[float] | np.ndarray) -> dict:
+    """Descripteurs d'une distribution pour la base de benchmarks et la recommandation.
+
+    Ceux de ``problem_features``, plus ``max_mutual_information`` : information
+    mutuelle maximale entre deux bits (en bits), mesure de la corrélation la
+    plus forte, quand la moyenne peut masquer une seule paire très corrélée.
+    """
+    vector = check_probabilities(probs)
+    n_qubits = int(np.log2(vector.size))
+    informations = _pair_informations(vector, n_qubits)
+    return {**problem_features(vector), "max_mutual_information": float(max(informations)) if informations else 0.0}
+
+
+def _pair_informations(vector: np.ndarray, n_qubits: int) -> list[float]:
+    """Information mutuelle (en bits) de chaque paire de bits (a, b), a < b."""
     tensor = _bit_marginals(vector, n_qubits)
     informations = []
     for a in range(n_qubits):
@@ -293,13 +349,7 @@ def problem_features(probs: Sequence[float] | np.ndarray) -> dict:
             outer = np.outer(pb, pa)
             mask = joint > 0
             informations.append(float((joint[mask] * np.log2(joint[mask] / outer[mask])).sum()))
-    return {
-        "n_qubits": n_qubits,
-        "entropy": entropy,
-        "support_fraction": float(nonzero.size / vector.size),
-        "max_probability": float(vector.max()),
-        "mean_mutual_information": float(np.mean(informations)) if informations else 0.0,
-    }
+    return informations
 
 
 def bitstring(index: int, n_qubits: int) -> str:

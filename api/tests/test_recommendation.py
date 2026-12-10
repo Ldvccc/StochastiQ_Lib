@@ -111,7 +111,7 @@ def test_sous_bruit(model_client):
     "change, message",
     [
         ({"ansatz": ["hardware_efficient"]}, "at least 2"),
-        ({"ansatz": ["hardware_efficient"] * 2}, "qu'une fois"),
+        ({"ansatz": ["hardware_efficient"] * 2}, "only once"),
         ({"budget": 100}, "greater than or equal to 200"),
         ({"budget": 7001}, "less than or equal to 7000"),
         ({"topology": "heavy_hex"}, "'line', 'ring' or 'full'"),

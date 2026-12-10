@@ -4,7 +4,7 @@ from stochastiq import ansatz_structure, build_ansatz, circuit_stats
 
 from ..catalog import ANSATZ_NAMES, ansatz_catalog, topology_catalog
 
-router = APIRouter(tags=["catalogue"])
+router = APIRouter(tags=["catalog"])
 
 
 @router.get("/ansatz")
@@ -22,7 +22,7 @@ def structure(
     """Circuit en colonnes de portes (``stochastiq.ansatz_structure``), pour le dessin,
     et ses statistiques (``stochastiq.circuit_stats``) sous la clé ``stats``."""
     if name not in ANSATZ_NAMES:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Ansatz inconnu.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown ansatz.")
     return {
         **ansatz_structure(name, n_qubits, layers),
         "stats": circuit_stats(build_ansatz(name, n_qubits, layers)),
@@ -32,3 +32,11 @@ def structure(
 @router.get("/topologies")
 def list_topologies() -> list[dict]:
     return topology_catalog()
+
+
+@router.get("/hardware-profiles")
+def hardware_profiles() -> list[dict]:
+    """Fiches matériel génériques (ordres de grandeur, pas des calibrations réelles) et avertissement de comparabilité."""
+    from stochastiq.backends import COMPARABILITY_WARNING, PROFILES
+
+    return [{**profile.as_dict(), "warning": COMPARABILITY_WARNING} for profile in PROFILES.values()]

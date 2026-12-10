@@ -7,6 +7,7 @@ build/
 dist/
 .streamlit/secrets.toml
 .env
+deploy/.env
 *.db
 *.db-journal
 # Modèles de prédiction (scripts/train_predictor.py), régénérables.

@@ -15,6 +15,13 @@ export interface Token {
   expires_in: number;
 }
 
+/** Session du mode local (POST /local/session) : utilisateur et projet uniques. */
+export interface LocalSession {
+  access_token: string;
+  project_id: number;
+  user: User;
+}
+
 export interface Project {
   id: number;
   name: string;
@@ -83,7 +90,7 @@ export interface Page<T> {
   total: number;
 }
 
-export type RunKind = "diagnostic" | "compare" | "scaling" | "hardware" | "training" | "noise" | "recommendation";
+export type RunKind = "diagnostic" | "compare" | "scaling" | "hardware" | "training" | "noise" | "recommendation" | "hardware_compare";
 export type RunStatus = "pending" | "running" | "done" | "failed";
 
 export interface RunSummary {

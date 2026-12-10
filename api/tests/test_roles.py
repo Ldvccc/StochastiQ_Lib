@@ -69,7 +69,7 @@ def test_matrice_de_droits(client, team, action, role):
         assert response.status_code < 300, response.text
     else:
         assert response.status_code == 403, response.text
-        assert "Droit insuffisant" in response.json()["detail"]
+        assert "Insufficient permission" in response.json()["detail"]
 
 
 def test_chaque_role_a_au_moins_un_refus_et_une_autorisation():

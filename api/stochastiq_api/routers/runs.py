@@ -58,7 +58,7 @@ def launch_run(
     if active >= MAX_ACTIVE_RUNS_PER_USER:
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            f"{MAX_ACTIVE_RUNS_PER_USER} runs au maximum en cours par utilisateur : attendez la fin d'un run.",
+            f"At most {MAX_ACTIVE_RUNS_PER_USER} runs in progress per user: wait for a run to finish.",
         )
     if data.kind == "recommendation" and load_bundle(request.app.state.settings.models_dir) is None:
         raise HTTPException(status.HTTP_409_CONFLICT, NO_MODEL)
@@ -95,7 +95,7 @@ def list_runs(
 def _get_run(db: Session, project_id: int, run_id: int) -> Run:
     run = db.get(Run, run_id)
     if run is None or run.project_id != project_id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Run introuvable.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Run not found.")
     return run
 
 

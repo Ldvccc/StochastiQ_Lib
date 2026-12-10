@@ -36,9 +36,9 @@ describe("connexion", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
     renderAt("/login?next=%2Fprojects%2F7");
-    await userEvent.type(screen.getByLabelText("Adresse e-mail"), "a@example.test");
-    await userEvent.type(screen.getByLabelText("Mot de passe"), "motdepasse-solide");
-    await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+    await userEvent.type(screen.getByLabelText("Email address"), "a@example.test");
+    await userEvent.type(screen.getByLabelText("Password"), "motdepasse-solide");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByText("Projet 7")).toBeInTheDocument();
     const [, init] = fetchMock.mock.calls.find(([url]) => url.endsWith("/auth/login"))!;
     expect(JSON.parse(String(init?.body))).toEqual({ email: "a@example.test", password: "motdepasse-solide" });
@@ -46,12 +46,12 @@ describe("connexion", () => {
   });
 
   it("affiche l'erreur de l'API", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => json(401, { detail: "E-mail ou mot de passe incorrect." })));
+    vi.stubGlobal("fetch", vi.fn(() => json(401, { detail: "Incorrect email or password." })));
     renderAt("/login");
-    await userEvent.type(screen.getByLabelText("Adresse e-mail"), "a@example.test");
-    await userEvent.type(screen.getByLabelText("Mot de passe"), "mauvais");
-    await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("E-mail ou mot de passe incorrect.");
+    await userEvent.type(screen.getByLabelText("Email address"), "a@example.test");
+    await userEvent.type(screen.getByLabelText("Password"), "mauvais");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Incorrect email or password.");
   });
 
   it("refuse une redirection vers un autre site", async () => {
@@ -64,9 +64,9 @@ describe("connexion", () => {
       ),
     );
     renderAt("/login?next=%2F%2Fmalveillant.test");
-    await userEvent.type(screen.getByLabelText("Adresse e-mail"), "a@example.test");
-    await userEvent.type(screen.getByLabelText("Mot de passe"), "motdepasse-solide");
-    await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+    await userEvent.type(screen.getByLabelText("Email address"), "a@example.test");
+    await userEvent.type(screen.getByLabelText("Password"), "motdepasse-solide");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByText("Liste des projets")).toBeInTheDocument();
   });
 });
@@ -76,13 +76,13 @@ describe("inscription", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     renderAt("/register");
-    await userEvent.type(screen.getByLabelText("Nom"), "Ada");
-    await userEvent.type(screen.getByLabelText("Adresse e-mail"), "ada@example.test");
-    await userEvent.type(screen.getByLabelText(/^Mot de passe/), "court");
-    await userEvent.type(screen.getByLabelText("Confirmation du mot de passe"), "autre");
-    await userEvent.click(screen.getByRole("button", { name: "Créer le compte" }));
-    expect(screen.getByText("Le mot de passe doit compter au moins 10 caractères.")).toBeInTheDocument();
-    expect(screen.getByText("Les deux mots de passe ne correspondent pas.")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Name"), "Ada");
+    await userEvent.type(screen.getByLabelText("Email address"), "ada@example.test");
+    await userEvent.type(screen.getByLabelText(/^Password/), "court");
+    await userEvent.type(screen.getByLabelText("Confirm password"), "autre");
+    await userEvent.click(screen.getByRole("button", { name: "Create the account" }));
+    expect(screen.getByText("The password must be at least 10 characters long.")).toBeInTheDocument();
+    expect(screen.getByText("The two passwords do not match.")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -94,11 +94,11 @@ describe("inscription", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
     renderAt("/register");
-    await userEvent.type(screen.getByLabelText("Nom"), "Bob");
-    await userEvent.type(screen.getByLabelText("Adresse e-mail"), "b@example.test");
-    await userEvent.type(screen.getByLabelText(/^Mot de passe/), "motdepasse-solide");
-    await userEvent.type(screen.getByLabelText("Confirmation du mot de passe"), "motdepasse-solide");
-    await userEvent.click(screen.getByRole("button", { name: "Créer le compte" }));
+    await userEvent.type(screen.getByLabelText("Name"), "Bob");
+    await userEvent.type(screen.getByLabelText("Email address"), "b@example.test");
+    await userEvent.type(screen.getByLabelText(/^Password/), "motdepasse-solide");
+    await userEvent.type(screen.getByLabelText("Confirm password"), "motdepasse-solide");
+    await userEvent.click(screen.getByRole("button", { name: "Create the account" }));
     await waitFor(() => expect(screen.getByText("Liste des projets")).toBeInTheDocument());
   });
 

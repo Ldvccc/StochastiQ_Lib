@@ -4,6 +4,8 @@ StochastiQ est un prototype de diagnostic d'ansatz Qiskit pour les machines de B
 
 Depuis la version 0.3, un client apporte sa distribution de probabilités (le « problème ») et ses propres ansatz, les entraîne en simulation, avec ou sans bruit, et les compare à des méthodes classiques simples. Une IA, entraînée sur une base de résultats qui s'enrichit à chaque run, prédit la qualité atteignable et recommande un ansatz, ou dit quand le quantique ne se justifie pas.
 
+**Mode local par défaut (v0.4)** : l'application s'ouvre directement sur un espace de travail unique, sans compte ni équipe, avec un parcours en 4 étapes (Problème, Ansatz, Entraînement, Recommandation) et des outils avancés repliés. `LOCAL_MODE=false` rétablit les comptes, les projets, les rôles et les invitations (mode équipe) ; le mode local n'est permis qu'avec `ENV=dev`.
+
 **Prototype universitaire, pas une application de production** : il n'y a pas d'audit de sécurité, pas de réinitialisation de mot de passe, pas d'envoi d'e-mails, une base SQLite et pas de file de jobs externe. Voir « Limites du prototype ».
 
 ## Contenu du dépôt
@@ -14,9 +16,9 @@ Depuis la version 0.3, un client apporte sa distribution de probabilités (le «
 | API | `api/` | FastAPI, SQLAlchemy, SQLite, Alembic ; base de résultats et IA de prédiction dans `api/stochastiq_api/ml/` ; voir [`api/README.md`](api/README.md) |
 | Application web | `web/` | React, Vite, TypeScript ; voir [`web/README.md`](web/README.md) |
 | Dashboard Streamlit | `dashboard/` | **outil local, hors application web** ; voir [`dashboard/README.md`](dashboard/README.md) |
-| Scripts | `scripts/` | `seed_demo.py` (comptes, projet et runs fictifs), `build_results.py` (grille de référence), `train_predictor.py` (IA) |
+| Scripts | `scripts/` | `seed_demo.py` (comptes, projet et runs fictifs), `build_results.py` (grille de référence), `train_predictor.py` (IA), `build_study.py` (rapport d'étude Go / No-Go) |
 | Données | `data/results_grid.csv` | export de la grille de référence, qui sert à entraîner l'IA |
-| Documentation | `docs/` | [architecture](docs/ARCHITECTURE.md), [rôles](docs/ROLES.md), [API](docs/API.md), [métriques](docs/METRIQUES.md), [prédiction](docs/PREDICTION.md) |
+| Documentation | `docs/` | [architecture](docs/ARCHITECTURE.md), [rôles](docs/ROLES.md), [API](docs/API.md), [métriques](docs/METRIQUES.md), [prédiction](docs/PREDICTION.md), [base de benchmarks](docs/BENCHMARKS.md), [robustesse et matériels](docs/ROBUSTESSE.md), [recommandation et compromis](docs/RECOMMANDATION.md), [validation du recommandeur](docs/VALIDATION.md) |
 
 ## Lancement en local (PowerShell)
 
@@ -70,16 +72,33 @@ L'application web est servie sur http://localhost:5173 et l'API sur http://local
 docker compose exec api python /app/scripts/seed_demo.py
 ```
 
-## Comptes de démonstration
+Mise en ligne sur un domaine, en HTTPS (site, démo et API) : voir [deploy/DEPLOY.md](deploy/DEPLOY.md).
 
-`scripts/seed_demo.py` crée le projet « Démo universitaire », 4 runs de diagnostic réels de petite taille, des commentaires, deux circuits épinglés, une machine sans clé, un problème de référence (gaussienne, 4 qubits), un problème importé en CSV, un ansatz personnalisé, un entraînement évalué sous bruit et une recommandation. Il crée aussi 4 comptes fictifs, tous avec le mot de passe `demo-stochastiq-2026` (affiché dans la sortie du script) :
+## Étude « Go / No-Go quantique » (livrable exportable)
+
+`scripts/build_study.py` produit le livrable de la piste A ([docs/PISTES.md](docs/PISTES.md)) : un rapport d'étude en anglais pour un décideur non spécialiste (verdict chiffré, comparaison au meilleur modèle classique de même taille, coût sur machines, conditions d'un « go », méthode et limites), le meilleur modèle classique livré et les sorties brutes du moteur. Le script lance l'API en mémoire sur une base temporaire (la base de l'application n'est pas touchée) et n'a besoin ni du modèle de prédiction ni d'un serveur ; le PDF est imprimé par Chrome ou Edge sans interface, s'il en trouve un.
+
+```powershell
+python scripts\build_study.py --out studies\sample-lognormal-6          # étude d'exemple, environ 1 minute
+python scripts\build_study.py --csv probas.csv --title "Claim sizes" --client "ACME" --out studies\acme
+```
+
+Sorties : `report.pdf` (5 pages A4), `report.html`, `model.json` (table des probabilités et, pour une RBM, ses poids), `study.json`. L'étude d'exemple, sur la log-normale à 6 qubits de l'étude de cas du site, est dans [studies/sample-lognormal-6/](studies/sample-lognormal-6/).
+
+## Démonstration en mode local
+
+En mode local, `scripts/seed_demo.py` ajoute au projet unique deux runs de diagnostic, trois problèmes (dont l'étude de cas du site, « Case study: asset returns, log-normal (6 variables) », que l'accueil de l'application propose en visite guidée), un ansatz personnalisé, deux entraînements et deux recommandations, sans créer de compte. L'option `--team` crée la démonstration du mode équipe décrite ci-dessous (à consulter avec `LOCAL_MODE=false`).
+
+## Comptes de démonstration (mode équipe)
+
+`scripts/seed_demo.py` crée le projet « University demo », 4 runs de diagnostic réels de petite taille, des commentaires, deux circuits épinglés, une machine sans clé, un problème de référence (gaussienne, 4 qubits), un problème importé en CSV, un ansatz personnalisé, un entraînement évalué sous bruit et une recommandation. Il crée aussi 4 comptes fictifs, tous avec le mot de passe `demo-stochastiq-2026` (affiché dans la sortie du script) :
 
 | Compte | E-mail | Rôle | Titre |
 |---|---|---|---|
-| [Membre 1] | membre1@example.test | Propriétaire | CEO |
-| [Membre 2] | membre2@example.test | Gestionnaire des machines | CTO |
-| [Membre 3] | membre3@example.test | Éditeur | Chercheur |
-| [Membre 4] | membre4@example.test | Lecteur | Stagiaire |
+| [Member 1] | membre1@example.test | Propriétaire | CEO |
+| [Member 2] | membre2@example.test | Gestionnaire des machines | CTO |
+| [Member 3] | membre3@example.test | Éditeur | Researcher |
+| [Member 4] | membre4@example.test | Lecteur | Intern |
 
 ## Tests
 
@@ -111,7 +130,7 @@ Autres fonctions :
 - `ansatz_structure` : dessin d'un circuit ;
 - `reference_distribution`, `from_samples`, `from_probabilities`, `problem_features` : distributions cibles ;
 - `build_from_spec`, `load_qasm`, `validate_ansatz` : ansatz personnalisés ;
-- `train_qcbm`, `classical_baselines` : entraînement et références classiques ;
+- `train_qcbm`, `classical_baselines` : entraînement et références classiques (marginales, Chow-Liu, modèle autorégressif, MPS, RBM, table exacte), à budget de paramètres égal avec `max_parameters` ;
 - `noisy_probabilities`, `noisy_tvd` : bruit simulé (option `noise`).
 
 ```python
@@ -154,6 +173,8 @@ Définis d'après le rapport QCBM Lab, section 2.4 (détails dans la docstring d
   - aucun lien n'est démontré entre ces métriques et la qualité d'apprentissage.
 - **Entraînement** : une seule initialisation par entraînement, en simulation (au plus 8 qubits).
 - **IA de prédiction** : entraînée sur une grille de 756 configurations ; les intervalles ne sont affichés que pour les cas où leur couverture a été vérifiée, ce qui exclut aujourd'hui les problèmes importés en CSV (famille jamais vue). Voir [`docs/PREDICTION.md`](docs/PREDICTION.md).
+- **Quantique contre classique (v0.4)** : face à des modèles classiques d'au plus autant de paramètres (modèle autorégressif, réseau de tenseurs, machine de Boltzmann restreinte, table exacte), la meilleure configuration QCBM perd sur 49 des 50 problèmes de validation (3 à 6 qubits, distribution exacte). Sur 33 d'entre eux, elle a autant de paramètres que la table complète des probabilités. Voir [`docs/VALIDATION.md`](docs/VALIDATION.md), « Quantique contre classique ».
+- **Recommandeur (v0.4)** : en validation leave-one-out sur 50 distributions de 7 familles, aucun moteur testé (plus proches voisins, une douzaine de variantes, modèle de prédiction V1) ne bat une règle fixe en premier choix. V0 propose donc d'abord la configuration de meilleur rang moyen sur la base : optimale dans 56 % des cas, comme la règle. Son classement trouve l'optimum parmi ses 6 premières propositions dans 88 % des cas, autant que celui de la règle. Machines simulées d'après des fiches génériques, coûts en ordres de grandeur. Voir [`docs/VALIDATION.md`](docs/VALIDATION.md).
 - **Dashboard Streamlit** : il n'est pas étendu en v0.3 ; les phrases de lecture des nouvelles fonctions n'existent que dans l'application web.
 - **Ansatz** : les 7 ansatz sont reconstruits d'après le rapport du projet. Ils sont vérifiés contre PennyLane si l'option `verify` est installée, mais pas contre le code d'origine de QCBM Lab.
 

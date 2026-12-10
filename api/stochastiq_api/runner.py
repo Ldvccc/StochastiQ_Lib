@@ -6,6 +6,7 @@ résultat sérialisable en JSON standard (les ``NaN`` deviennent ``None``).
 
 import json
 import math
+import time
 
 import numpy as np
 
@@ -99,7 +100,7 @@ def _compare(p: dict) -> dict:
     for ref in p["ansatz"]:
         key = ansatz_key(ref)
         while key in circuits:  # un nom personnalisé peut répéter un nom du catalogue
-            key += " (personnalisé)"
+            key += " (custom)"
         circuits[key] = make_circuit(ref, p["n_qubits"], p["layers"])
     df = compare(circuits, n_samples=p["n_samples"], seed=p["seed"], n_seeds=p["n_seeds"])
     front = pareto_front(list(zip(df["expressibility"], df["gradient_variance_active"])))
@@ -149,6 +150,7 @@ def evaluate_under_noise(ansatz, learned, target, evaluation: dict, seed: int) -
 
 def _training(p: dict) -> dict:
     ansatz = make_circuit(p["ansatz"], p["n_qubits"], p["layers"])
+    start = time.perf_counter()
     result = train_qcbm(
         ansatz,
         p["target"],
@@ -159,14 +161,20 @@ def _training(p: dict) -> dict:
         shots=p["shots"],
         seed=p["seed"],
     )
+    # Durées réelles (secondes), pour la base de benchmarks.
+    timing = {"training_s": time.perf_counter() - start, "noise_s": None}
     noise = None
     if p.get("evaluate_noise") is not None:
+        start = time.perf_counter()
         noise = evaluate_under_noise(ansatz, result["params"], p["target"], p["evaluate_noise"], p["seed"])
+        timing["noise_s"] = time.perf_counter() - start
     return {
         **result,
-        "baselines": classical_baselines(p["target"]),
+        # Références classiques à budget de paramètres égal (au plus autant que le circuit entraîné).
+        "baselines": classical_baselines(p["target"], max_parameters=ansatz.num_parameters),
         "problem_features": problem_features(p["target"]),
         "noise": noise,
+        "timing": timing,
     }
 
 
@@ -191,4 +199,8 @@ def execute(kind: str, params: dict, models_dir: str | None = None) -> dict:
         from .ml.recommendation import run_recommendation
 
         return to_json(run_recommendation(params, models_dir))
+    if kind == "hardware_compare":
+        from .hardware_compare import run_hardware_compare
+
+        return to_json(run_hardware_compare(params))
     return to_json(KINDS[kind](params))

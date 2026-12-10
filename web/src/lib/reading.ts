@@ -1,7 +1,7 @@
 // Phrases de lecture : copie fidèle des règles du dashboard Streamlit (dashboard/ui.py).
 // Aucune valeur n'est inventée : tout vient des résultats de l'API.
 
-import { formatFr, formatMetric } from "./format";
+import { formatNumber, formatMetric } from "./format";
 
 export const ANSATZ_LABELS: Record<string, string> = {
   basic_entangler: "BasicEntangler",
@@ -21,14 +21,14 @@ export function ansatzLabel(name: string): string {
 export function refLabel(ref: unknown): string {
   if (typeof ref === "string") return ansatzLabel(ref);
   const custom = (ref as { custom?: { name?: string } } | null)?.custom;
-  if (custom?.name) return `${custom.name} (personnalisé)`;
+  if (custom?.name) return `${custom.name} (custom)`;
   const id = (ref as { custom_id?: number } | null)?.custom_id;
-  return id !== undefined ? `Ansatz personnalisé n° ${id}` : String(ref);
+  return id !== undefined ? `Custom ansatz #${id}` : String(ref);
 }
 
 export const LOW_SAMPLES_THRESHOLD = 1000;
 export const LOW_SAMPLES_WARNING =
-  "Avec moins de 1000 échantillons, l'expressibilité est surestimée. Comparez uniquement des résultats obtenus avec le même nombre d'échantillons.";
+  "With fewer than 1000 samples, expressibility is overestimated. Only compare results obtained with the same number of samples.";
 
 // ---- Comparateur ----
 
@@ -44,8 +44,8 @@ export interface CompareRow {
 }
 
 const METRIC_LABELS: Record<string, string> = {
-  expressibility: "Expressibilité",
-  entangling_capability: "Intrication",
+  expressibility: "Expressibility",
+  entangling_capability: "Entanglement",
 };
 
 function metricSentence(rows: CompareRow[], metric: "expressibility" | "entangling_capability", lowerIsBetter: boolean, winner: (n1: string, v1: string, n2: string, v2: string) => string): string {
@@ -61,10 +61,10 @@ function metricSentence(rows: CompareRow[], metric: "expressibility" | "entangli
   if (stdKey in first) {
     const noise = (first[stdKey] as number) + (second[stdKey] as number);
     if (gap <= noise) {
-      return `${label} : « ${name1} » et « ${name2} » sont indistinguables sur cette métrique (écart ${formatMetric(gap)}, inférieur à la somme des écarts-types ${formatMetric(noise)}).`;
+      return `${label}: "${name1}" and "${name2}" are indistinguishable on this metric (gap ${formatMetric(gap)}, below the sum of standard deviations ${formatMetric(noise)}).`;
     }
   } else if (gap <= 0.1 * Math.abs(v1)) {
-    return `${label} : les différences sont du même ordre que le bruit d'échantillonnage ; relancez avec plusieurs graines.`;
+    return `${label}: the differences are of the same order as the sampling noise; rerun with several seeds.`;
   }
   return winner(name1, formatMetric(v1), name2, formatMetric(v2));
 }
@@ -77,25 +77,25 @@ function metricSentence(rows: CompareRow[], metric: "expressibility" | "entangli
 export function compareSentence(rows: CompareRow[]): string {
   if (rows.length < 2) return "";
   const sentences = [
-    metricSentence(rows, "expressibility", true, (n1, v1, n2, v2) => `Le circuit le plus expressif est « ${n1} » (expressibilité ${v1}, contre ${v2} pour « ${n2} »).`),
-    metricSentence(rows, "entangling_capability", false, (n1, v1, n2, v2) => `La plus forte intrication est obtenue par « ${n1} » (${v1}, contre ${v2} pour « ${n2} »).`),
+    metricSentence(rows, "expressibility", true, (n1, v1, n2, v2) => `The most expressive circuit is "${n1}" (expressibility ${v1}, vs ${v2} for "${n2}").`),
+    metricSentence(rows, "entangling_capability", false, (n1, v1, n2, v2) => `The strongest entanglement is reached by "${n1}" (${v1}, vs ${v2} for "${n2}").`),
   ];
-  if ("expressibility_std" in rows[0]) sentences.push("Valeurs moyennes sur les graines.");
+  if ("expressibility_std" in rows[0]) sentences.push("Values averaged over seeds.");
   return sentences.join(" ");
 }
 
 export const PARETO_NOTE =
-  "Ordonnée : variance du gradient moyennée sur les seuls paramètres actifs, pour ne pas pénaliser un circuit dont beaucoup de paramètres sont sans effet sur l'observable Z0.";
+  "Y axis: gradient variance averaged over active parameters only, so as not to penalise a circuit with many parameters that have no effect on the Z0 observable.";
 
 /** Phrase du nuage de points : liste les ansatz du front de Pareto (indicateur calculé par l'API). */
 export function paretoSentence(rows: CompareRow[]): string {
   if (rows.length === 0) return "";
-  const quoted = rows.filter((r) => r.pareto).map((r) => `« ${ansatzLabel(r.ansatz)} »`);
+  const quoted = rows.filter((r) => r.pareto).map((r) => `"${ansatzLabel(r.ansatz)}"`);
   const first =
     quoted.length === 1
-      ? `Le front de Pareto ne contient que ${quoted[0]}.`
-      : `Le front de Pareto contient ${quoted.slice(0, -1).join(", ")} et ${quoted[quoted.length - 1]}.`;
-  return `${first} Un circuit du front n'est battu par aucun autre sur les deux critères (expressibilité plus basse et variance du gradient des paramètres actifs plus élevée).`;
+      ? `The Pareto front contains only ${quoted[0]}.`
+      : `The Pareto front contains ${quoted.slice(0, -1).join(", ")} and ${quoted[quoted.length - 1]}.`;
+  return `${first} A circuit on the front is beaten by no other on both criteria (lower expressibility and higher gradient variance of the active parameters).`;
 }
 
 // ---- Plateau stérile ----
@@ -110,50 +110,50 @@ export const BARREN_FACTOR = 0.8;
 export const BARREN_R2 = 0.9;
 export const DILUTION_GAP = 0.1;
 export const DILUTION_SENTENCE =
-  "Une partie de la baisse de la moyenne sur tous les paramètres vient de paramètres sans effet sur l'observable (dilution), pas d'une perte de signal.";
+  "Part of the drop in the average over all parameters comes from parameters with no effect on the observable (dilution), not from a loss of signal.";
 export const LOCAL_VS_GLOBAL_SENTENCE =
-  "Le circuit reste entraînable avec un coût local, mais pas avec un coût global ; l'entraînement d'un QCBM sur une distribution complète se rapproche du cas global.";
-export const PROPORTIONAL_LAYERS_NOTE = "En mode proportionnel, le nombre de couches est égal au nombre de qubits.";
+  "The circuit remains trainable with a local cost, but not with a global cost; training a QCBM on a full distribution is closer to the global case.";
+export const PROPORTIONAL_LAYERS_NOTE = "In proportional mode, the number of layers equals the number of qubits.";
 
 export function isNetDecay(fit: Fit): boolean {
   return fit.factor_per_qubit !== null && fit.r2 !== null && fit.factor_per_qubit < BARREN_FACTOR && fit.r2 > BARREN_R2;
 }
 
 export function layersLine(mode: "fixed" | "linear", layers: number): string {
-  return mode === "linear" ? "Couches : égales au nombre de qubits." : `Couches : ${layers} (fixe).`;
+  return mode === "linear" ? "Layers: equal to the number of qubits." : `Layers: ${layers} (fixed).`;
 }
 
 /** Phrase d'une étude, fondée sur les paramètres actifs, avec la mention de dilution. */
 export function scalingSentence(name: string, active: Fit, all: Fit): string {
-  const label = `« ${ansatzLabel(name)} »`;
+  const label = `"${ansatzLabel(name)}"`;
   if (active.factor_per_qubit === null || active.r2 === null) {
-    return `${label} : données insuffisantes pour un ajustement sur les paramètres actifs (${active.n_points} point(s) valide(s), 3 nécessaires).`;
+    return `${label}: insufficient data for a fit on the active parameters (${active.n_points} valid point(s), 3 needed).`;
   }
   const factor = active.factor_per_qubit;
-  let sentence = `${label}, paramètres actifs : la variance est multipliée par ${formatFr(factor, 2)} à chaque qubit ajouté (ajustement exponentiel, R² = ${formatFr(active.r2, 3)})`;
+  let sentence = `${label}, active parameters: the variance is multiplied by ${formatNumber(factor, 2)} for each added qubit (exponential fit, R² = ${formatNumber(active.r2, 3)})`;
   sentence += isNetDecay(active)
-    ? " ; décroissance exponentielle nette : plateau stérile sur cette plage de qubits, avec cette observable."
-    : " ; pas de décroissance exponentielle nette sur cette plage.";
+    ? "; clear exponential decay: barren plateau over this range of qubits, with this observable."
+    : "; no clear exponential decay over this range.";
   // La dilution ne peut qu'accélérer la baisse de la moyenne sur tous les paramètres.
   if (all.factor_per_qubit !== null && all.factor_per_qubit < factor - DILUTION_GAP) {
-    sentence += ` Sur tous les paramètres, le facteur est ${formatFr(all.factor_per_qubit, 2)}. ${DILUTION_SENTENCE}`;
+    sentence += ` Over all parameters, the factor is ${formatNumber(all.factor_per_qubit, 2)}. ${DILUTION_SENTENCE}`;
   }
   return sentence;
 }
 
 /** Phrase de la comparaison coût local / coût global, sur les paramètres actifs. */
 export function observablesSentence(name: string, local: Fit, global: Fit): string {
-  const label = `« ${ansatzLabel(name)} »`;
+  const label = `"${ansatzLabel(name)}"`;
   if (local.factor_per_qubit === null || global.factor_per_qubit === null || local.r2 === null || global.r2 === null) {
-    return `${label} : données insuffisantes pour comparer les coûts local et global (3 points valides nécessaires par série).`;
+    return `${label}: insufficient data to compare local and global costs (3 valid points needed per series).`;
   }
-  const sentence = `${label}, paramètres actifs : facteur par qubit ${formatFr(local.factor_per_qubit, 2)} en local (R² = ${formatFr(local.r2, 3)}) et ${formatFr(global.factor_per_qubit, 2)} en global (R² = ${formatFr(global.r2, 3)}).`;
+  const sentence = `${label}, active parameters: factor per qubit ${formatNumber(local.factor_per_qubit, 2)} with the local cost (R² = ${formatNumber(local.r2, 3)}) and ${formatNumber(global.factor_per_qubit, 2)} with the global cost (R² = ${formatNumber(global.r2, 3)}).`;
   const netLocal = isNetDecay(local);
   const netGlobal = isNetDecay(global);
   if (netGlobal && !netLocal) return `${sentence} ${LOCAL_VS_GLOBAL_SENTENCE}`;
-  if (netGlobal) return `${sentence} Décroissance exponentielle nette avec les deux coûts sur cette plage.`;
-  if (netLocal) return `${sentence} Décroissance exponentielle nette avec le coût local seulement sur cette plage.`;
-  return `${sentence} Pas de décroissance exponentielle nette sur cette plage, ni en local ni en global.`;
+  if (netGlobal) return `${sentence} Clear exponential decay with both costs over this range.`;
+  if (netLocal) return `${sentence} Clear exponential decay with the local cost only over this range.`;
+  return `${sentence} No clear exponential decay over this range, neither local nor global.`;
 }
 
 // ---- Entraînement (règle propre au web) ----
@@ -172,13 +172,18 @@ export interface TrainingResult {
   loss: string;
   optimizer: string;
   probabilities: number[];
-  baselines: Record<"independent" | "chow_liu", { probabilities: number[]; metrics: DistributionMetrics; n_parameters: number }>;
+  // Références classiques d'au plus autant de paramètres que le circuit (les deux simples sont toujours là).
+  baselines: Record<string, { probabilities: number[]; metrics: DistributionMetrics; n_parameters: number }>;
   noise?: NoiseEvaluationResult | null;
 }
 
 export const BASELINE_LABELS: Record<string, string> = {
-  independent: "marginales indépendantes",
-  chow_liu: "arbre de Chow-Liu",
+  independent: "independent marginals",
+  chow_liu: "Chow-Liu tree",
+  autoregressive: "autoregressive model",
+  mps: "tensor network (MPS)",
+  rbm: "restricted Boltzmann machine",
+  exact_table: "exact probability table",
 };
 
 export const LOSS_LABELS: Record<string, string> = { kl: "KL", mmd: "MMD", tvd: "TVD" };
@@ -195,19 +200,19 @@ export const RELATIVE_MARGIN = 0.1;
 export function trainingSentence(result: TrainingResult, shots: number | null): string {
   const tvd = result.metrics.tvd;
   const [bestName, best] = Object.entries(result.baselines).sort(([, a], [, b]) => a.metrics.tvd - b.metrics.tvd)[0];
-  const bestLabel = BASELINE_LABELS[bestName];
-  const opening = `Après ${result.n_iterations} itérations (perte ${LOSS_LABELS[result.loss]}, ${OPTIMIZER_LABELS[result.optimizer]}), l'ansatz atteint une TVD de ${formatMetric(tvd)} avec ${result.n_parameters} paramètres.`;
+  const bestLabel = BASELINE_LABELS[bestName] ?? bestName;
+  const opening = `After ${result.n_iterations} iterations (${LOSS_LABELS[result.loss]} loss, ${OPTIMIZER_LABELS[result.optimizer]}), the ansatz reaches a TVD of ${formatMetric(tvd)} with ${result.n_parameters} parameters.`;
   let comparison: string;
   if (tvd < (1 - RELATIVE_MARGIN) * best.metrics.tvd) {
-    comparison = `Il fait mieux que les deux références classiques, de plus de 10 % ; la meilleure (${bestLabel}, ${best.n_parameters} paramètres) atteint ${formatMetric(best.metrics.tvd)}.`;
+    comparison = `It beats every classical baseline with at most ${result.n_parameters} parameters by more than 10%; the best one (${bestLabel}, ${best.n_parameters} parameters) reaches ${formatMetric(best.metrics.tvd)}.`;
   } else if (tvd > (1 + RELATIVE_MARGIN) * best.metrics.tvd) {
-    comparison = `La référence classique « ${bestLabel} » fait mieux : TVD de ${formatMetric(best.metrics.tvd)} avec ${best.n_parameters} paramètres.`;
+    comparison = `The classical baseline "${bestLabel}" does better: TVD of ${formatMetric(best.metrics.tvd)} with ${best.n_parameters} parameters, vs ${result.n_parameters} for the ansatz.`;
   } else {
-    comparison = `Équivalent à la meilleure référence classique (écart inférieur à 10 %) : « ${bestLabel} » atteint ${formatMetric(best.metrics.tvd)} avec ${best.n_parameters} paramètres, contre ${result.n_parameters} pour l'ansatz.`;
+    comparison = `Equivalent to the best classical baseline (gap below 10%): "${bestLabel}" reaches ${formatMetric(best.metrics.tvd)} with ${best.n_parameters} parameters, vs ${result.n_parameters} for the ansatz.`;
   }
   const scope = shots
-    ? `Une seule initialisation, entraînée avec ${shots} tirages par évaluation ; TVD calculée sur les probabilités exactes.`
-    : "Une seule initialisation, en simulation exacte sans bruit.";
+    ? `A single initialisation, trained with ${shots} shots per evaluation; TVD computed on the exact probabilities.`
+    : "A single initialisation, in exact noiseless simulation.";
   return `${opening} ${comparison} ${scope}`;
 }
 
@@ -224,20 +229,22 @@ export const NOISE_PROFILES: Record<"faible" | "moyen" | "fort", NoiseRates> = {
   fort: { p1: 1e-2, p2: 2e-2, readout: 5e-2 },
 };
 
-export const NOISE_TOPOLOGY_LABELS: Record<NoiseTopology, string> = { line: "ligne", ring: "anneau", full: "complète" };
+export const NOISE_TOPOLOGY_LABELS: Record<NoiseTopology, string> = { line: "line", ring: "ring", full: "all-to-all" };
 
-export const NOISE_DISCLAIMER = "Les profils de bruit sont des ordres de grandeur, pas des calibrations de machines réelles.";
+export const NOISE_DISCLAIMER = "Noise profiles are orders of magnitude, not calibrations of real machines.";
 
 /** Écriture française d'un taux : « 0,001 », « 0,0005 ». */
 export function formatRate(value: number): string {
-  return String(value).replace(".", ",");
+  return String(value);
 }
 
 /** Libellé d'un profil : « fort » ou « personnalisé (p1 0,001 ; p2 0,01 ; lecture 0,02) ». */
 export function profileLabel(profile: NoiseProfile): string {
-  if (typeof profile === "string") return `« ${profile} »`;
-  return `personnalisé (p1 ${formatRate(profile.p1)} ; p2 ${formatRate(profile.p2)} ; lecture ${formatRate(profile.readout)})`;
+  if (typeof profile === "string") return `"${PROFILE_NAMES[profile] ?? profile}"`;
+  return `custom (p1 ${formatRate(profile.p1)}; p2 ${formatRate(profile.p2)}; readout ${formatRate(profile.readout)})`;
 }
+
+const PROFILE_NAMES: Record<string, string> = { faible: "low", moyen: "medium", fort: "high" };
 
 export interface NoiseEvaluationResult {
   profile: NoiseProfile;
@@ -250,8 +257,8 @@ export interface NoiseEvaluationResult {
 export function noiseEvaluationSentence(result: TrainingResult): string {
   const noise = result.noise!;
   return (
-    `Avec les mêmes paramètres appris, sous le bruit ${profileLabel(noise.profile)} (topologie ${NOISE_TOPOLOGY_LABELS[noise.topology]}), ` +
-    `la TVD passe de ${formatMetric(result.metrics.tvd)} à ${formatMetric(noise.metrics.tvd)}. ${NOISE_DISCLAIMER}`
+    `With the same learned parameters, under the ${profileLabel(noise.profile)} noise (${NOISE_TOPOLOGY_LABELS[noise.topology]} topology), ` +
+    `the TVD goes from ${formatMetric(result.metrics.tvd)} to ${formatMetric(noise.metrics.tvd)}. ${NOISE_DISCLAIMER}`
   );
 }
 
@@ -266,8 +273,8 @@ export interface NoiseTvdResult {
 /** Phrase de la carte « Dégradation sous bruit » : TVD moyenne idéal / bruité sur des paramètres aléatoires. */
 export function degradationSentence(noise: NoiseTvdResult, profile: NoiseProfile): string {
   return (
-    `Sous le bruit ${profileLabel(profile)} (topologie ${NOISE_TOPOLOGY_LABELS[noise.topology]}), la sortie s'écarte en moyenne de ` +
-    `${formatMetric(noise.mean_tvd)} en TVD de la sortie idéale (écart type ${formatMetric(noise.std_tvd)}, ${noise.tvds.length} jeux de paramètres aléatoires). ` +
+    `Under the ${profileLabel(profile)} noise (${NOISE_TOPOLOGY_LABELS[noise.topology]} topology), the output deviates on average by ` +
+    `${formatMetric(noise.mean_tvd)} in TVD from the ideal output (standard deviation ${formatMetric(noise.std_tvd)}, ${noise.tvds.length} random parameter sets). ` +
     NOISE_DISCLAIMER
   );
 }
@@ -280,8 +287,8 @@ export function degradationSentence(noise: NoiseTvdResult, profile: NoiseProfile
  * si une borne est négative ou nulle.
  */
 export function logTicks(vmin: number, vmax: number): number[] {
-  if (vmin <= 0 || vmax <= 0) throw new Error("logTicks attend des valeurs strictement positives.");
-  if (vmin > vmax) throw new Error("logTicks attend vmin <= vmax.");
+  if (vmin <= 0 || vmax <= 0) throw new Error("logTicks expects strictly positive values.");
+  if (vmin > vmax) throw new Error("logTicks expects vmin <= vmax.");
   const loLog = Math.log10(vmin);
   const hiLog = Math.log10(vmax);
   let lo = Math.ceil(loLog - 1e-9);
@@ -301,9 +308,9 @@ export function logTickLabel(value: number): string {
   const exponent = Math.floor(Math.log10(value) + 1e-9);
   if (value < 1e-4) {
     const mantissa = Number((value / 10 ** exponent).toPrecision(2));
-    return `${String(mantissa).replace(".", ",")}e${exponent}`;
+    return `${String(mantissa)}e${exponent}`;
   }
-  return formatFr(value, Math.max(0, -exponent));
+  return formatNumber(value, Math.max(0, -exponent));
 }
 
 // ---- Recommandation ----
@@ -341,7 +348,7 @@ export interface RecommendationResult {
   noise_profile: NoiseRates | null;
   topology: NoiseTopology;
   budget: number;
-  classical: { best: "independent" | "chow_liu"; best_tvd: number; baselines: Record<"independent" | "chow_liu", { tvd: number; n_parameters: number }> };
+  classical: { best: string; best_tvd: number; max_parameters?: number; baselines: Record<string, { tvd: number; n_parameters: number }> };
   items: RecommendationItem[];
   decision: {
     ranking: string[];
@@ -357,8 +364,8 @@ export interface RecommendationResult {
 
 /** Liste française entre guillemets : « A », « A » et « B », « A », « B » et « C ». */
 export function quotedList(names: string[]): string {
-  const quoted = names.map((n) => `« ${n} »`);
-  return quoted.length <= 1 ? quoted.join("") : `${quoted.slice(0, -1).join(", ")} et ${quoted[quoted.length - 1]}`;
+  const quoted = names.map((n) => `"${n}"`);
+  return quoted.length <= 1 ? quoted.join("") : `${quoted.slice(0, -1).join(", ")} and ${quoted[quoted.length - 1]}`;
 }
 
 /** Libellé d'un élément de la recommandation (nom du catalogue ou ansatz personnalisé). */
@@ -376,57 +383,57 @@ export function recommendationSentences(result: RecommendationResult): string[] 
   const label = (key: string) => itemLabel(byKey.get(key)!);
   const { decision, classical } = result;
   const best = byKey.get(decision.best)!;
-  const name = `« ${label(decision.best)} »`;
-  const quantity = result.noise_profile ? "TVD sous bruit" : "TVD";
+  const name = `"${label(decision.best)}"`;
+  const quantity = result.noise_profile ? "noisy TVD" : "TVD";
   const classicalParams = classical.baselines[classical.best].n_parameters;
-  const classicalText = `${formatMetric(classical.best_tvd)}, ${BASELINE_LABELS[classical.best]}`;
+  const classicalText = `${formatMetric(classical.best_tvd)}, ${BASELINE_LABELS[classical.best] ?? classical.best}`;
   const sentences: string[] = [];
   if (decision.indistinguishable.length > 0) {
     const names = [decision.best, ...decision.indistinguishable].map(label);
-    sentences.push(`${quotedList(names)} sont indistinguables : leurs intervalles se recouvrent.`);
+    sentences.push(`${quotedList(names)} are indistinguishable: their intervals overlap.`);
   }
-  const params = `${best.diagnostic.n_parameters} paramètres pour l'ansatz, ${classicalParams} pour la référence`;
+  const params = `${best.diagnostic.n_parameters} parameters for the ansatz, ${classicalParams} for the baseline`;
   const margin = best.margin ?? 0;
   switch (decision.verdict) {
     case "justified":
       sentences.push(
         decision.evidence === "measured"
-          ? `Le quantique se justifie sur ce problème : ${name} atteint une ${quantity} mesurée de ${formatMetric(best.value)}, plus de 10 % sous la meilleure TVD classique (${classicalText} ; ${params}).`
-          : `Le quantique se justifie sur ce problème : la borne haute de ${name} (${quantity} ${formatMetric(best.high)}) est sous la meilleure TVD classique (${classicalText}).`,
+          ? `Quantum is justified on this problem: ${name} reaches a measured ${quantity} of ${formatMetric(best.value)}, more than 10% below the best classical TVD (${classicalText}; ${params}).`
+          : `Quantum is justified on this problem: the upper bound of ${name} (${quantity} ${formatMetric(best.high)}) is below the best classical TVD (${classicalText}).`,
       );
       break;
     case "not_justified":
       sentences.push(
         decision.evidence === "measured"
-          ? `Le quantique ne se justifie pas : ${name} atteint une ${quantity} mesurée de ${formatMetric(best.value)}, plus de 10 % au-dessus de la meilleure TVD classique (${classicalText} ; ${params}).`
-          : `Le quantique ne se justifie pas : la borne basse de ${name} (${quantity} ${formatMetric(best.low)}) est au-dessus de la meilleure TVD classique (${classicalText}).`,
+          ? `Quantum is not justified: ${name} reaches a measured ${quantity} of ${formatMetric(best.value)}, more than 10% above the best classical TVD (${classicalText}; ${params}).`
+          : `Quantum is not justified: the lower bound of ${name} (${quantity} ${formatMetric(best.low)}) is above the best classical TVD (${classicalText}).`,
       );
       break;
     case "equivalent":
       sentences.push(
-        `Équivalent au classique (écart inférieur à 10 %) : le quantique n'apporte rien sur ce problème. ${name} atteint une ${quantity} mesurée de ${formatMetric(best.value)} avec ${best.diagnostic.n_parameters} paramètres, la meilleure référence classique (${BASELINE_LABELS[classical.best]}) ${formatMetric(classical.best_tvd)} avec ${classicalParams} paramètres.`,
+        `Equivalent to classical (gap below 10%): quantum brings nothing on this problem. ${name} reaches a measured ${quantity} of ${formatMetric(best.value)} with ${best.diagnostic.n_parameters} parameters, the best classical baseline (${BASELINE_LABELS[classical.best] ?? classical.best}) ${formatMetric(classical.best_tvd)} with ${classicalParams} parameters.`,
       );
       break;
     case "probably_justified":
       sentences.push(
-        `Le quantique se justifie probablement sur ce problème : la ${quantity} prédite de ${name} (${formatMetric(best.value)}), même augmentée de deux fois l'erreur moyenne de validation (${formatMetric(margin)}), reste sous la meilleure TVD classique (${classicalText}).`,
+        `Quantum is probably justified on this problem: the predicted ${quantity} of ${name} (${formatMetric(best.value)}), even increased by twice the mean validation error (${formatMetric(margin)}), stays below the best classical TVD (${classicalText}).`,
       );
       break;
     case "probably_not_justified":
       sentences.push(
-        `Le quantique ne se justifie probablement pas : la ${quantity} prédite de ${name} (${formatMetric(best.value)}), même diminuée de deux fois l'erreur moyenne de validation (${formatMetric(margin)}), reste au-dessus de la meilleure TVD classique (${classicalText}).`,
+        `Quantum is probably not justified: the predicted ${quantity} of ${name} (${formatMetric(best.value)}), even reduced by twice the mean validation error (${formatMetric(margin)}), stays above the best classical TVD (${classicalText}).`,
       );
       break;
     default:
       sentences.push(
         decision.to_train.length > 0
-          ? `Indéterminé : entraînez ${quotedList(decision.to_train.map(label))} pour trancher.`
-          : "Indéterminé : aucun entraînement supplémentaire ne permet de trancher.",
+          ? `Undetermined: train ${quotedList(decision.to_train.map(label))} to decide.`
+          : "Undetermined: no additional training can settle it.",
       );
       if (decision.open.length > decision.to_train.length) {
         const rest = decision.open.filter((key) => !decision.to_train.includes(key));
         sentences.push(
-          `${decision.open.length} ansatz non entraînés ont un intervalle qui contient la meilleure TVD classique ; le budget de ${result.budget} itérations permet ${decision.n_trainings} entraînement(s) de 200 itérations, donc seuls les ${decision.to_train.length} mieux classés sont proposés. ${quotedList(rest.map(label))} restent à départager.`,
+          `${decision.open.length} untrained ansätze have an interval that contains the best classical TVD; the budget of ${result.budget} iterations allows ${decision.n_trainings} training run(s) of 200 iterations, so only the ${decision.to_train.length} best ranked are suggested. ${quotedList(rest.map(label))} remain to be separated.`,
         );
       }
   }
@@ -434,8 +441,8 @@ export function recommendationSentences(result: RecommendationResult): string[] 
 }
 
 export const SOURCE_LABELS: Record<RecommendationItem["source"], string> = {
-  measured: "Entraînement mesuré",
-  measured_degradation_predicted: "TVD mesurée, dégradation prédite",
-  model: "Prédiction (modèle)",
-  reference: "Prédiction (référence)",
+  measured: "Measured training",
+  measured_degradation_predicted: "Measured TVD, predicted degradation",
+  model: "Prediction (model)",
+  reference: "Prediction (reference)",
 };

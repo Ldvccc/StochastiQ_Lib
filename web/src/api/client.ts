@@ -29,10 +29,10 @@ function detailMessage(body: unknown, status: number): string {
     // Erreurs de validation pydantic : premier message lisible.
     const first = detail[0] as { msg?: string; loc?: unknown[] };
     const field = Array.isArray(first.loc) ? first.loc[first.loc.length - 1] : undefined;
-    return field ? `${String(field)} : ${first.msg}` : (first.msg ?? "Requête invalide.");
+    return field ? `${String(field)}: ${first.msg}` : (first.msg ?? "Invalid request.");
   }
-  if (status >= 500) return "Erreur du serveur. Réessayez dans un instant.";
-  return `Requête refusée (${status}).`;
+  if (status >= 500) return "Server error. Try again in a moment.";
+  return `Request refused (${status}).`;
 }
 
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -47,7 +47,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, "API injoignable. Vérifiez qu'elle est démarrée.");
+    throw new ApiError(0, "API unreachable. Check that it is running.");
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base, utcnow
@@ -195,3 +195,63 @@ class Result(Base):
     quantities: Mapped[dict] = mapped_column(JSON)
     library_version: Mapped[str] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class BenchmarkRun(Base):
+    """Base de benchmarks : une exécution d'une configuration, en colonnes typées.
+
+    Une ligne par entraînement et par mode d'évaluation : ``ideal``
+    (simulateur exact ou par tirages), ``noisy`` (paramètres appris évalués
+    sous un bruit simulé) ou ``qpu`` (machine réelle, pas encore utilisée).
+    ``source`` : « run » (run d'un projet), « grid » (grille de référence) ou
+    « import » (``scripts/import_benchmarks.py``). ``key`` rend l'écriture
+    idempotente (voir ``ml/benchmarks.benchmark_key``). Jamais de
+    probabilités brutes, seulement des descripteurs de la distribution.
+    """
+
+    __tablename__ = "benchmark_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    key: Mapped[str] = mapped_column(String(120), unique=True)
+    source: Mapped[str] = mapped_column(String(10), index=True)
+    run_id: Mapped[int | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"), nullable=True, index=True)
+    project_id: Mapped[int | None] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    # Horodatage de l'exécution (UTC, sans fuseau).
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    # Configuration
+    ansatz: Mapped[str] = mapped_column(String(120))
+    ansatz_fingerprint: Mapped[str] = mapped_column(String(80), index=True)
+    loss: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    optimizer: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    layers: Mapped[int] = mapped_column(Integer)
+    n_qubits: Mapped[int] = mapped_column(Integer, index=True)
+    shots: Mapped[int | None] = mapped_column(Integer, nullable=True)  # None : probabilités exactes
+    seed: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    hyperparams: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Distribution cible (descripteurs seulement)
+    problem_family: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
+    problem_entropy: Mapped[float | None] = mapped_column(Float, nullable=True)
+    problem_mean_mi: Mapped[float | None] = mapped_column(Float, nullable=True)
+    problem_max_mi: Mapped[float | None] = mapped_column(Float, nullable=True)
+    problem_support: Mapped[float | None] = mapped_column(Float, nullable=True)
+    problem_max_probability: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Exécution
+    mode: Mapped[str] = mapped_column(String(10), index=True)
+    backend: Mapped[str] = mapped_column(String(80), index=True)
+    calibration: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    calibration_source: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    repetition_group: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    # Mesures
+    fidelity: Mapped[float | None] = mapped_column(Float, nullable=True)
+    tvd: Mapped[float] = mapped_column(Float)
+    kl: Mapped[float | None] = mapped_column(Float, nullable=True)
+    hellinger: Mapped[float | None] = mapped_column(Float, nullable=True)
+    best_classical_tvd: Mapped[float | None] = mapped_column(Float, nullable=True)
+    wall_time_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    qpu_time_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    n1q_transpiled: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    n2q_transpiled: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    depth_transpiled: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    library_version: Mapped[str] = mapped_column(String(20))

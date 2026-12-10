@@ -7,7 +7,7 @@ import { ActivityList } from "../components/ActivityList";
 import { GuardedButton } from "../components/common";
 import { MembersTable } from "../components/MembersTable";
 import { describeEvent } from "../lib/activity";
-import { formatFactor, formatFr, formatMetric, formatPercent } from "../lib/format";
+import { formatFactor, formatNumber, formatMetric, formatPercent } from "../lib/format";
 import { can, deniedReason, DEFAULT_PERMISSIONS } from "../lib/roles";
 import { PermissionMatrix } from "../pages/TeamPage";
 
@@ -36,25 +36,25 @@ describe("tableau des membres", () => {
     const rows = screen.getAllByRole("row");
     expect(rows).toHaveLength(3);
     expect(within(rows[1]).getByText("Ada")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("(vous)")).toBeInTheDocument();
-    expect(screen.getByLabelText("Rôle de Bob")).toHaveValue("viewer");
-    expect(screen.getByLabelText("Titre de Ada")).toHaveValue("CEO");
+    expect(within(rows[1]).getByText("(you)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Role of Bob")).toHaveValue("viewer");
+    expect(screen.getByLabelText("Title of Ada")).toHaveValue("CEO");
   });
 
   it("le propriétaire change un rôle", async () => {
     const { onChange } = table(true);
-    await userEvent.selectOptions(screen.getByLabelText("Rôle de Bob"), "editor");
+    await userEvent.selectOptions(screen.getByLabelText("Role of Bob"), "editor");
     expect(onChange).toHaveBeenCalledWith(2, { role: "editor" });
   });
 
   it("sans droit, les actions sont désactivées avec une explication, pas masquées", async () => {
     const { onRemove } = table(false);
-    const select = screen.getByLabelText("Rôle de Bob");
+    const select = screen.getByLabelText("Role of Bob");
     expect(select).toBeDisabled();
-    expect(select).toHaveAttribute("title", "Réservé au rôle « Propriétaire » ou supérieur.");
-    const remove = screen.getAllByRole("button", { name: "Retirer" })[1];
+    expect(select).toHaveAttribute("title", 'Reserved for the "Owner" role or higher.');
+    const remove = screen.getAllByRole("button", { name: "Remove" })[1];
     expect(remove).toBeDisabled();
-    expect(remove).toHaveAccessibleDescription("Réservé au rôle « Propriétaire » ou supérieur.");
+    expect(remove).toHaveAccessibleDescription('Reserved for the "Owner" role or higher.');
     await userEvent.click(remove);
     expect(onRemove).not.toHaveBeenCalled();
   });
@@ -87,13 +87,13 @@ describe("affichage selon le rôle", () => {
     );
     const button = screen.getByRole("button", { name: "Lancer" });
     expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription("Réservé au rôle « Éditeur » ou supérieur.");
+    expect(button).toHaveAccessibleDescription('Reserved for the "Editor" role or higher.');
   });
 
   it("tableau « ce que chaque rôle permet »", () => {
     render(<PermissionMatrix permissions={DEFAULT_PERMISSIONS} />);
-    const row = screen.getByRole("row", { name: /Lancer des runs/ });
-    expect(within(row).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["Non", "Oui", "Oui", "Oui"]);
+    const row = screen.getByRole("row", { name: /Launch runs/ });
+    expect(within(row).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["No", "Yes", "Yes", "Yes"]);
   });
 });
 
@@ -105,31 +105,31 @@ const EVENTS: ActivityEvent[] = [
 
 describe("fil d'activité", () => {
   it("décrit chaque événement en français", () => {
-    expect(describeEvent(EVENTS[0])).toBe("Le run de diagnostic n° 4 est terminé.");
-    expect(describeEvent(EVENTS[1])).toBe("Ada a changé le rôle de Bob : lecteur vers éditeur.");
-    expect(describeEvent(EVENTS[2])).toBe("Un ancien membre a invité c@example.test comme gestionnaire des machines.");
+    expect(describeEvent(EVENTS[0])).toBe("The diagnostic run #4 is done.");
+    expect(describeEvent(EVENTS[1])).toBe("Ada changed the role of Bob: viewer to editor.");
+    expect(describeEvent(EVENTS[2])).toBe("A former member invited c@example.test as machine manager.");
   });
 
   it("carte du fil d'activité", () => {
     render(<ActivityList events={EVENTS} />);
-    const items = within(screen.getByRole("list", { name: "Fil d'activité" })).getAllByRole("listitem");
+    const items = within(screen.getByRole("list", { name: "Activity feed" })).getAllByRole("listitem");
     expect(items).toHaveLength(3);
-    expect(items[0]).toHaveTextContent("Le run de diagnostic n° 4 est terminé.");
+    expect(items[0]).toHaveTextContent("The diagnostic run #4 is done.");
   });
 
   it("état vide", () => {
     render(<ActivityList events={[]} />);
-    expect(screen.getByText("Aucune activité pour l'instant.")).toBeInTheDocument();
+    expect(screen.getByText("No activity yet.")).toBeInTheDocument();
   });
 });
 
 describe("formatage français", () => {
   it("virgule décimale", () => {
-    expect(formatFr(0.14159, 4)).toBe("0,1416");
-    expect(formatMetric(0.000012)).toBe("0,0000");
+    expect(formatNumber(0.14159, 4)).toBe("0.1416");
+    expect(formatMetric(0.000012)).toBe("0.0000");
     expect(formatMetric(null)).toBe("n/a");
-    expect(formatFactor(3)).toBe("×3,00");
-    expect(formatPercent(1 / 3)).toBe("33,3 %");
-    expect(formatFr(-0.00001, 2)).toBe("0,00");
+    expect(formatFactor(3)).toBe("×3.00");
+    expect(formatPercent(1 / 3)).toBe("33.3%");
+    expect(formatNumber(-0.00001, 2)).toBe("0.00");
   });
 });

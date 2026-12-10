@@ -20,7 +20,7 @@ Samples = Annotated[int, Field(ge=50, le=5000)]
 Seed = Annotated[int, Field(ge=0, le=1_000_000)]
 Observable = Literal["Z0", "Zmean", "Zall"]
 
-RunKind = Literal["diagnostic", "compare", "scaling", "hardware", "training", "noise", "recommendation"]
+RunKind = Literal["diagnostic", "compare", "scaling", "hardware", "training", "noise", "recommendation", "hardware_compare"]
 RunStatus = Literal["pending", "running", "done", "failed"]
 
 
@@ -37,7 +37,7 @@ AnsatzRef = Union[AnsatzName, CustomRef]
 def _unique(refs: list) -> list:
     keys = [ref if isinstance(ref, str) else ("custom", ref.custom_id) for ref in refs]
     if len(set(keys)) != len(keys):
-        raise ValueError("Chaque ansatz ne doit figurer qu'une fois.")
+        raise ValueError("Each ansatz must appear only once.")
     return refs
 
 
@@ -102,7 +102,7 @@ class ScalingParams(Input):
     @model_validator(mode="after")
     def _range(self) -> "ScalingParams":
         if self.qubit_min > self.qubit_max:
-            raise ValueError("qubit_min doit être inférieur ou égal à qubit_max.")
+            raise ValueError("qubit_min must be less than or equal to qubit_max.")
         return self
 
 
@@ -133,7 +133,7 @@ class TrainingParams(Input):
     @model_validator(mode="after")
     def _tvd_not_with_adam(self) -> "TrainingParams":
         if self.loss == "tvd" and self.optimizer == "adam":
-            raise ValueError("La TVD n'est pas dérivable : avec la perte « tvd », choisissez SPSA ou COBYLA.")
+            raise ValueError("TVD is not differentiable: with the \"tvd\" loss, choose SPSA or COBYLA.")
         return self
 
 
@@ -164,6 +164,46 @@ class RecommendationParams(Input):
     seed: Seed = 0
 
     _ansatz = field_validator("ansatz")(_unique)
+
+
+class HardwareCompareParams(Input):
+    """Entraînement idéal puis évaluation sur 1 à 4 fiches matériel, avec répétitions (voir hardware_compare.py)."""
+
+    problem_id: Annotated[int, Field(ge=1)]
+    ansatz: AnsatzRef
+    layers: Layers
+    loss: Literal["kl", "mmd", "tvd"] = "kl"
+    optimizer: Literal["adam", "spsa", "cobyla"] = "adam"
+    max_iter: Annotated[int, Field(ge=10, le=1000)] = 200
+    learning_rate: Annotated[float, Field(gt=0, le=5)] = 0.1
+    shots: Annotated[int, Field(ge=100, le=100_000)] | None = None
+    seed: Seed = 0
+    profiles: Annotated[list[str], Field(min_length=1, max_length=4)]
+    # Tirages de chaque évaluation, mêmes pour toutes les machines (None : distribution exacte).
+    eval_shots: Annotated[int, Field(ge=100, le=100_000)] | None = 1000
+    repetitions: Annotated[int, Field(ge=1, le=10)] = 1
+    # Dérive simulée : écart relatif des taux d'erreur et des temps de cohérence entre répétitions.
+    drift: Annotated[float, Field(ge=0, le=0.5)] = 0.0
+    # Écart-type de la TVD au-delà duquel une machine est marquée instable.
+    instability_threshold: Annotated[float, Field(gt=0, le=1)] = 0.02
+
+    @field_validator("profiles")
+    @classmethod
+    def _known_profiles(cls, profiles: list[str]) -> list[str]:
+        from stochastiq.backends import list_profiles
+
+        unknown = [p for p in profiles if p not in list_profiles()]
+        if unknown:
+            raise ValueError(f"Unknown hardware sheet: {', '.join(unknown)}. Sheets: {', '.join(list_profiles())}.")
+        if len(set(profiles)) != len(profiles):
+            raise ValueError("Each sheet may appear only once.")
+        return profiles
+
+    @model_validator(mode="after")
+    def _tvd_not_with_adam(self) -> "HardwareCompareParams":
+        if self.loss == "tvd" and self.optimizer == "adam":
+            raise ValueError("TVD is not differentiable: with the \"tvd\" loss, choose SPSA or COBYLA.")
+        return self
 
 
 class DiagnosticRunIn(Input):
@@ -201,8 +241,15 @@ class RecommendationRunIn(Input):
     params: RecommendationParams
 
 
+class HardwareCompareRunIn(Input):
+    kind: Literal["hardware_compare"]
+    params: HardwareCompareParams
+
+
 RunIn = Annotated[
-    Union[DiagnosticRunIn, CompareRunIn, ScalingRunIn, HardwareRunIn, TrainingRunIn, NoiseRunIn, RecommendationRunIn],
+    Union[
+        DiagnosticRunIn, CompareRunIn, ScalingRunIn, HardwareRunIn, TrainingRunIn, NoiseRunIn, RecommendationRunIn, HardwareCompareRunIn
+    ],
     Field(discriminator="kind"),
 ]
 
@@ -291,8 +338,8 @@ class MachineIn(Input):
     def _no_secret(cls, data: Any) -> Any:
         if isinstance(data, dict) and any(field in data for field in SECRET_FIELDS):
             raise ValueError(
-                "Ce prototype ne stocke aucune clé ni aucun secret de machine : "
-                "seuls le fournisseur et le libellé sont acceptés."
+                "This prototype stores no machine key or secret: "
+                "only the provider and the label are accepted."
             )
         return data
 

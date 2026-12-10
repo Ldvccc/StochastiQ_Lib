@@ -10,7 +10,22 @@ from . import __version__
 from .config import Settings
 from .db import make_engine, make_sessionmaker, upgrade_database
 from .jobs import RunManager, mark_orphans_failed
-from .routers import auth, catalog, collaboration, custom_ansatz, invitations, meta, predict, problems, projects, runs
+from .ml.benchmarks import seed_benchmarks
+from .routers import (
+    auth,
+    benchmarks,
+    catalog,
+    collaboration,
+    custom_ansatz,
+    invitations,
+    local,
+    meta,
+    predict,
+    problems,
+    projects,
+    recommend,
+    runs,
+)
 from .security import MaskInvitationTokens
 
 
@@ -23,6 +38,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         upgrade_database(settings.database_url)
         mark_orphans_failed(app.state.sessionmaker)
+        if settings.local_mode:
+            app.state.local_workspace = local.ensure_local_workspace(app.state.sessionmaker)
+        if settings.benchmarks_seed_csv:
+            seed_benchmarks(app.state.sessionmaker, settings.benchmarks_seed_csv)
         app.state.runs = RunManager(app.state.sessionmaker, settings.run_timeout_seconds, settings.models_dir)
         yield
         app.state.runs.shutdown()
@@ -31,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="API StochastiQ",
         version=__version__,
-        description="Prototype universitaire : comptes, projets, rôles et diagnostics d'ansatz.",
+        description="University prototype: accounts, projects, roles and ansatz diagnostics.",
         lifespan=lifespan,
     )
     app.state.settings = settings
@@ -40,13 +59,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.cors_origin],
+        allow_origins=settings.cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
     for router in (
         meta.router,
+        local.router,
         auth.router,
         projects.router,
         invitations.router,
@@ -56,6 +76,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         problems.router,
         custom_ansatz.router,
         predict.router,
+        benchmarks.router,
+        recommend.router,
     ):
         app.include_router(router)
 

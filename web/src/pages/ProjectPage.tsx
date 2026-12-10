@@ -9,18 +9,20 @@ import { useProject } from "../components/ProjectContext";
 import { formatDateTime } from "../lib/format";
 import { ROLE_LABELS } from "../lib/roles";
 import { useAsync } from "../lib/useAsync";
+import { HomePage } from "./HomePage";
 
-const TABS = ["Activité", "Circuits épinglés", "Runs", "Membres"] as const;
+const TABS = ["Activity", "Pinned circuits", "Runs", "Members"] as const;
 type Tab = (typeof TABS)[number];
 
 export const KIND_LABELS: Record<string, string> = {
   diagnostic: "Diagnostic",
-  compare: "Comparaison",
-  scaling: "Plateau stérile",
-  hardware: "Coût matériel",
-  training: "Entraînement",
-  noise: "Bruit",
-  recommendation: "Recommandation",
+  compare: "Comparison",
+  scaling: "Barren plateau",
+  hardware: "Hardware cost",
+  training: "Training",
+  noise: "Noise",
+  recommendation: "Recommendation",
+  hardware_compare: "Hardware comparison",
 };
 
 const PAGE_SIZE = 20;
@@ -36,7 +38,7 @@ function ActivityTab({ projectId }: { projectId: number }) {
       {page.data!.total > page.data!.items.length && (
         <p>
           <button type="button" className="secondary" onClick={() => setLimit(limit + PAGE_SIZE)}>
-            Afficher plus
+            Show more
           </button>
         </p>
       )}
@@ -51,7 +53,7 @@ function PinsTab({ projectId }: { projectId: number }) {
   if (pins.loading) return <Loading />;
   if (pins.error) return <ErrorState message={pins.error} onRetry={pins.reload} />;
   if (pins.data!.length === 0) {
-    return <Empty>Aucun circuit épinglé. Épinglez un circuit depuis l'écran Diagnostic.</Empty>;
+    return <Empty>No pinned circuits. Pin a circuit from the Diagnostic screen.</Empty>;
   }
   async function unpin(pin: Pin) {
     try {
@@ -70,8 +72,8 @@ function PinsTab({ projectId }: { projectId: number }) {
             <tr>
               <th scope="col">Ansatz</th>
               <th scope="col">Qubits</th>
-              <th scope="col">Couches</th>
-              <th scope="col">Épinglé le</th>
+              <th scope="col">Layers</th>
+              <th scope="col">Pinned</th>
               <th scope="col">
                 <span className="visually-hidden">Actions</span>
               </th>
@@ -86,7 +88,7 @@ function PinsTab({ projectId }: { projectId: number }) {
                 <td className="num">{formatDateTime(pin.created_at)}</td>
                 <td>
                   <GuardedButton className="secondary" allowed={can("pin")} reason={reason("pin")} onClick={() => unpin(pin)}>
-                    Désépingler
+                    Unpin
                   </GuardedButton>
                 </td>
               </tr>
@@ -98,20 +100,20 @@ function PinsTab({ projectId }: { projectId: number }) {
   );
 }
 
-function RunsTab({ projectId }: { projectId: number }) {
+export function RunsTab({ projectId }: { projectId: number }) {
   const runs = useAsync(() => api.get<Page<RunSummary>>(`/projects/${projectId}/runs?limit=${PAGE_SIZE}`), [projectId]);
   if (runs.loading) return <Loading />;
   if (runs.error) return <ErrorState message={runs.error} onRetry={runs.reload} />;
-  if (runs.data!.items.length === 0) return <Empty>Aucun run. Lancez un diagnostic pour commencer.</Empty>;
+  if (runs.data!.items.length === 0) return <Empty>No runs. Launch a diagnostic to get started.</Empty>;
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
-            <th scope="col">N°</th>
+            <th scope="col">#</th>
             <th scope="col">Type</th>
-            <th scope="col">État</th>
-            <th scope="col">Lancé le</th>
+            <th scope="col">Status</th>
+            <th scope="col">Launched</th>
           </tr>
         </thead>
         <tbody>
@@ -131,7 +133,7 @@ function RunsTab({ projectId }: { projectId: number }) {
       </table>
       {runs.data!.total > runs.data!.items.length && (
         <p>
-          <Link to={`/projects/${projectId}/jobs`}>Voir tous les runs ({runs.data!.total})</Link>
+          <Link to={`/projects/${projectId}/jobs`}>See all runs ({runs.data!.total})</Link>
         </p>
       )}
     </div>
@@ -156,7 +158,7 @@ function MembersTab({ projectId }: { projectId: number }) {
         ))}
       </ul>
       <p>
-        <Link to={`/projects/${projectId}/equipe`}>Gérer l'équipe</Link>
+        <Link to={`/projects/${projectId}/equipe`}>Manage the team</Link>
       </p>
     </>
   );
@@ -184,10 +186,10 @@ export function ShareResultsCard() {
 
   return (
     <section className="card" aria-labelledby="partage-resultats">
-      <h2 id="partage-resultats">Partage des résultats avec l'IA</h2>
+      <h2 id="partage-resultats">Sharing results with the AI</h2>
       <p className="muted">
-        Activé, ce partage ajoute aux données d'entraînement de l'IA de prédiction les caractéristiques des circuits et des problèmes, et les grandeurs mesurées
-        par les runs réussis de ce projet. Les distributions de vos problèmes ne sont jamais enregistrées dans la base de résultats. Désactivé par défaut.
+        When enabled, this sharing adds to the prediction AI's training data the features of the circuits and problems, and the quantities measured
+        by this project's successful runs. Your problems' distributions are never stored in the results database. Disabled by default.
       </p>
       <label style={{ flexDirection: "row", alignItems: "center", minHeight: 44 }}>
         <input
@@ -197,7 +199,7 @@ export function ShareResultsCard() {
           onChange={(e) => toggle(e.target.checked)}
           style={{ minHeight: 0, width: 20, height: 20 }}
         />
-        Partager les résultats de ce projet avec l'IA
+        Share this project's results with the AI
       </label>
       {!allowed && <p className="muted">{reason("edit_project")}</p>}
       {error && <ErrorState message={error} />}
@@ -206,16 +208,17 @@ export function ShareResultsCard() {
 }
 
 export function ProjectPage() {
-  const { project } = useProject();
-  const [tab, setTab] = useState<Tab>("Activité");
+  const { project, local } = useProject();
+  const [tab, setTab] = useState<Tab>("Activity");
+  if (local) return <HomePage />;
   return (
     <>
       <h1>{project.name}</h1>
       <p className="muted">
-        {project.description || "Sans description"} · Votre rôle : {ROLE_LABELS[project.role]}
+        {project.description || "No description"} · Your role: {ROLE_LABELS[project.role]}
       </p>
       <div className="card">
-        <div className="tabs" role="tablist" aria-label="Sections du projet">
+        <div className="tabs" role="tablist" aria-label="Project sections">
           {TABS.map((name) => (
             <button
               key={name}
@@ -230,10 +233,10 @@ export function ProjectPage() {
           ))}
         </div>
         <div role="tabpanel" id={`panneau-${tab}`} aria-label={tab}>
-          {tab === "Activité" && <ActivityTab projectId={project.id} />}
-          {tab === "Circuits épinglés" && <PinsTab projectId={project.id} />}
+          {tab === "Activity" && <ActivityTab projectId={project.id} />}
+          {tab === "Pinned circuits" && <PinsTab projectId={project.id} />}
           {tab === "Runs" && <RunsTab projectId={project.id} />}
-          {tab === "Membres" && <MembersTab projectId={project.id} />}
+          {tab === "Members" && <MembersTab projectId={project.id} />}
         </div>
       </div>
       <ShareResultsCard />

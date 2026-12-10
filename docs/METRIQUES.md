@@ -141,12 +141,23 @@ Métriques finales (`distribution_metrics`) : KL(cible ‖ modèle), TVD et dist
 
 ## Références classiques
 
-`classical_baselines(cible)` donne deux modèles classiques simples, ajustés exactement :
+`classical_baselines(cible, max_parameters=m)` ajuste des modèles classiques au maximum de vraisemblance sur la cible. Deux références simples, toujours données :
 
 - **marginales indépendantes** : produit des lois de chaque bit (n paramètres) ;
 - **arbre de Chow-Liu** : arbre couvrant de poids maximal pour l'information mutuelle entre bits (algorithme de Prim depuis le qubit 0), puis lois conditionnelles le long de l'arbre (1 + 2(n − 1) paramètres).
 
-L'écran Entraînement compare l'ansatz à la meilleure des deux (TVD la plus basse), avec la règle des 10 % : l'ansatz fait mieux si sa TVD est sous 0,9 × la meilleure, moins bien au-delà de 1,1 ×, et lui est équivalent entre les deux.
+Quatre références fortes (décembre 2026), les modèles génératifs qu'un client utiliserait à la place d'une QCBM :
+
+- **modèle autorégressif** : chaque bit est une régression logistique des bits précédents (n(n + 1)/2 paramètres, problème convexe) ;
+- **réseau de tenseurs (MPS)** en machine de Born, p(x) = ψ(x)² / Z : le pendant classique exact d'une QCBM, de dimension de liaison χ (2·Σ χ_k χ_{k+1} paramètres) ;
+- **machine de Boltzmann restreinte (RBM)** à h unités cachées (n·h + n + h paramètres), vraisemblance exacte par énumération des 2^n états ;
+- **table exacte** des probabilités (2^n − 1 paramètres), qui reproduit toute cible.
+
+MPS et RBM, non convexes, sont ajustés par L-BFGS depuis 3 initialisations fixées par la graine. Un ajustement peut rester dans un minimum local : la TVD d'une référence forte est une borne haute de ce que ce modèle peut faire.
+
+**Budget de paramètres.** La table exacte reproduit toute cible : une QCBM ne se compare utilement qu'à des modèles classiques de même taille. Avec `max_parameters`, les références fortes de plus de `m` paramètres sont omises ; MPS et RBM prennent la plus grande taille qui tient ; la table n'est donnée que si 2^n − 1 ≤ m. L'API passe toujours le nombre de paramètres du circuit comparé : entraînement, verdict de la recommandation, compromis qualité / coût et comparaison de matériels.
+
+L'écran Entraînement compare l'ansatz à la meilleure référence (TVD la plus basse), avec la règle des 10 % : l'ansatz fait mieux si sa TVD est sous 0,9 × la meilleure, moins bien au-delà de 1,1 ×, et lui est équivalent entre les deux. Résultat sur les 50 problèmes de validation : `docs/VALIDATION.md`, « Quantique contre classique ».
 
 ## Bruit simulé
 

@@ -6,6 +6,9 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 ARG VITE_API_URL=http://localhost:8000
 ENV VITE_API_URL=$VITE_API_URL
+# Adresse du site vitrine (bouton « Back to site »).
+ARG VITE_SITE_URL=http://localhost:5176/
+ENV VITE_SITE_URL=$VITE_SITE_URL
 RUN npm run build
 
 FROM nginx:1.27-alpine

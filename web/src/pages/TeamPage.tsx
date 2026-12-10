@@ -15,7 +15,7 @@ export function PermissionMatrix({ permissions }: { permissions: Permission[] })
   return (
     <div className="table-wrap">
       <table>
-        <caption className="visually-hidden">Droits de chaque rôle</caption>
+        <caption className="visually-hidden">Permissions of each role</caption>
         <thead>
           <tr>
             <th scope="col">Action</th>
@@ -33,7 +33,7 @@ export function PermissionMatrix({ permissions }: { permissions: Permission[] })
                 {permission.label}
               </th>
               {ROLES.map((role) => (
-                <td key={role}>{hasRole(role, permission.min_role) ? "Oui" : "Non"}</td>
+                <td key={role}>{hasRole(role, permission.min_role) ? "Yes" : "No"}</td>
               ))}
             </tr>
           ))}
@@ -72,7 +72,7 @@ function InviteForm({ projectId, onCreated }: { projectId: number; onCreated: ()
       await navigator.clipboard.writeText(link);
       setCopied(true);
     } catch {
-      setError("Copie impossible : sélectionnez le lien et copiez-le à la main.");
+      setError("Copy failed: select the link and copy it by hand.");
     }
   }
 
@@ -80,11 +80,11 @@ function InviteForm({ projectId, onCreated }: { projectId: number; onCreated: ()
     <>
       <form className="row" onSubmit={submit}>
         <label style={{ flex: "1 1 240px" }}>
-          Adresse e-mail
+          Email address
           <input type="email" required value={email} disabled={!allowed} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label>
-          Rôle
+          Role
           <select value={role} disabled={!allowed} onChange={(e) => setRole(e.target.value as Role)}>
             {ROLES.map((r) => (
               <option key={r} value={r}>
@@ -94,19 +94,19 @@ function InviteForm({ projectId, onCreated }: { projectId: number; onCreated: ()
           </select>
         </label>
         <GuardedButton type="submit" allowed={allowed} reason={reason("invite")} disabled={!email}>
-          Créer le lien d'invitation
+          Create the invitation link
         </GuardedButton>
       </form>
-      <p className="muted">Aucun e-mail n'est envoyé : transmettez vous-même le lien à la personne invitée.</p>
+      <p className="muted">No email is sent: pass the link to the invited person yourself.</p>
       {error && <ErrorState message={error} />}
       {link && (
         <div className="info row" style={{ alignItems: "center" }}>
           <label style={{ flex: "1 1 320px" }}>
-            Lien d'invitation (valable 7 jours)
+            Invitation link (valid for 7 days)
             <input readOnly value={link} onFocus={(e) => e.target.select()} />
           </label>
           <button type="button" className="secondary" onClick={copy}>
-            {copied ? "Lien copié" : "Copier le lien"}
+            {copied ? "Link copied" : "Copy the link"}
           </button>
         </div>
       )}
@@ -119,7 +119,7 @@ function PendingInvitations({ projectId, version }: { projectId: number; version
   const [error, setError] = useState<string | null>(null);
   if (invitations.loading) return <Loading />;
   if (invitations.error) return <ErrorState message={invitations.error} onRetry={invitations.reload} />;
-  if (invitations.data!.length === 0) return <Empty>Aucune invitation en attente.</Empty>;
+  if (invitations.data!.length === 0) return <Empty>No pending invitations.</Empty>;
   async function revoke(id: number) {
     try {
       await api.delete(`/projects/${projectId}/invitations/${id}`);
@@ -135,9 +135,9 @@ function PendingInvitations({ projectId, version }: { projectId: number; version
         <table>
           <thead>
             <tr>
-              <th scope="col">E-mail</th>
-              <th scope="col">Rôle</th>
-              <th scope="col">Expire le</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col">Expires</th>
               <th scope="col">
                 <span className="visually-hidden">Actions</span>
               </th>
@@ -151,7 +151,7 @@ function PendingInvitations({ projectId, version }: { projectId: number; version
                 <td className="num">{formatDateTime(invitation.expires_at)}</td>
                 <td>
                   <button type="button" className="secondary" onClick={() => revoke(invitation.id)}>
-                    Révoquer
+                    Revoke
                   </button>
                 </td>
               </tr>
@@ -193,9 +193,9 @@ export function TeamPage() {
 
   return (
     <>
-      <h1>Équipe</h1>
+      <h1>Team</h1>
       <section className="card" aria-labelledby="membres">
-        <h2 id="membres">Membres</h2>
+        <h2 id="membres">Members</h2>
         {error && <ErrorState message={error} />}
         {members.loading ? (
           <Loading />
@@ -213,20 +213,20 @@ export function TeamPage() {
         )}
       </section>
       <section className="card" aria-labelledby="inviter">
-        <h2 id="inviter">Inviter un membre</h2>
+        <h2 id="inviter">Invite a member</h2>
         <InviteForm projectId={project.id} onCreated={() => setVersion((v) => v + 1)} />
       </section>
       <section className="card" aria-labelledby="en-attente">
-        <h2 id="en-attente">Invitations en attente</h2>
+        <h2 id="en-attente">Pending invitations</h2>
         {can("invite") ? (
           <PendingInvitations projectId={project.id} version={version} />
         ) : (
-          <Empty>{reason("invite")} Les invitations en attente sont visibles par le propriétaire.</Empty>
+          <Empty>{reason("invite")} Pending invitations are visible to the owner.</Empty>
         )}
       </section>
       <section className="card" aria-labelledby="droits">
-        <h2 id="droits">Ce que chaque rôle permet</h2>
-        <p className="muted">Le titre (CEO, CTO...) est une simple étiquette, sans effet sur les droits.</p>
+        <h2 id="droits">What each role allows</h2>
+        <p className="muted">The title (CEO, CTO...) is just a label, with no effect on permissions.</p>
         <PermissionMatrix permissions={permissions} />
       </section>
     </>

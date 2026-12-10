@@ -1,10 +1,21 @@
 from .ansatz import ansatz_structure, build_ansatz, list_ansatz
-from .baselines import chow_liu_baseline, classical_baselines, independent_baseline
+from .baselines import (
+    autoregressive_baseline,
+    best_baseline,
+    chow_liu_baseline,
+    classical_baselines,
+    exact_table_baseline,
+    independent_baseline,
+    mps_baseline,
+    rbm_baseline,
+)
 from .compare import compare, pareto_front
 from .custom_ansatz import build_from_spec, circuit_structure, load_qasm, spec_qubits, validate_ansatz, validate_spec
 from .distributions import (
     bars_and_stripes,
     bimodal,
+    gaussian_mixture,
+    distribution_descriptors,
     from_probabilities,
     from_samples,
     gaussian,
@@ -22,7 +33,7 @@ from .scaling import fit_decay, gradient_scaling
 from .noise import PROFILES as NOISE_PROFILES
 from .noise import gate_count_fidelity, noisy_probabilities, noisy_tvd, resolve_profile, transpiled_gate_counts
 from .stats import circuit_features, circuit_stats
-from .training import distribution_metrics, train_qcbm
+from .training import classical_fidelity, distribution_metrics, fidelity_from_hellinger, train_qcbm
 
 __all__ = [
     "expressibility",
@@ -42,6 +53,7 @@ __all__ = [
     "fit_decay",
     "gaussian",
     "bimodal",
+    "gaussian_mixture",
     "lognormal",
     "uniform",
     "bars_and_stripes",
@@ -51,6 +63,7 @@ __all__ = [
     "from_samples",
     "from_probabilities",
     "problem_features",
+    "distribution_descriptors",
     "build_from_spec",
     "validate_spec",
     "spec_qubits",
@@ -59,9 +72,16 @@ __all__ = [
     "circuit_structure",
     "train_qcbm",
     "distribution_metrics",
+    "classical_fidelity",
+    "fidelity_from_hellinger",
     "independent_baseline",
     "chow_liu_baseline",
     "classical_baselines",
+    "autoregressive_baseline",
+    "mps_baseline",
+    "rbm_baseline",
+    "exact_table_baseline",
+    "best_baseline",
     "NOISE_PROFILES",
     "noisy_probabilities",
     "noisy_tvd",

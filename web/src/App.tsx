@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import { AuthProvider } from "./auth/AuthContext";
+import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { Loading } from "./components/common";
 import { AppLayout, ProjectLayout } from "./components/Layout";
 import { LoginPage, RegisterPage, RequireAuth } from "./pages/AuthPages";
@@ -20,20 +20,29 @@ const DiagnosticPage = lazy(() => import("./pages/DiagnosticPage").then((m) => (
 const ComparePage = lazy(() => import("./pages/ComparePage").then((m) => ({ default: m.ComparePage })));
 const AnsatzPage = lazy(() => import("./pages/AnsatzPage").then((m) => ({ default: m.AnsatzPage })));
 const BarrenPage = lazy(() => import("./pages/BarrenPage").then((m) => ({ default: m.BarrenPage })));
+const HardwarePage = lazy(() => import("./pages/HardwarePage").then((m) => ({ default: m.HardwarePage })));
 const JobsPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m.JobsPage })));
 const RunDetailPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m.RunDetailPage })));
 
 function Screen({ children }: { children: ReactNode }) {
-  return <Suspense fallback={<Loading label="Chargement de l'écran" />}>{children}</Suspense>;
+  return <Suspense fallback={<Loading label="Loading screen" />}>{children}</Suspense>;
+}
+
+/** Mode local : les écrans d'équipe (connexion, projets, équipe, invitations) renvoient au projet unique. */
+function TeamOnly({ children }: { children: JSX.Element }) {
+  const { localProjectId, loading } = useAuth();
+  if (loading) return <Loading label="Checking session" />;
+  if (localProjectId !== null) return <Navigate to={`/projects/${localProjectId}`} replace />;
+  return children;
 }
 
 export function AppRoutes() {
   return (
-    <AuthProvider>
+    <AuthProvider tryLocal>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/invitations/:token" element={<InvitationPage />} />
+        <Route path="/login" element={<TeamOnly><LoginPage /></TeamOnly>} />
+        <Route path="/register" element={<TeamOnly><RegisterPage /></TeamOnly>} />
+        <Route path="/invitations/:token" element={<TeamOnly><InvitationPage /></TeamOnly>} />
         <Route
           element={
             <RequireAuth>
@@ -41,7 +50,7 @@ export function AppRoutes() {
             </RequireAuth>
           }
         >
-          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects" element={<TeamOnly><ProjectsPage /></TeamOnly>} />
         </Route>
         <Route
           path="/projects/:projectId"
@@ -52,7 +61,7 @@ export function AppRoutes() {
           }
         >
           <Route index element={<ProjectPage />} />
-          <Route path="equipe" element={<TeamPage />} />
+          <Route path="equipe" element={<TeamOnly><TeamPage /></TeamOnly>} />
           <Route path="problemes" element={<Screen><ProblemsPage /></Screen>} />
           <Route path="diagnostic" element={<Screen><DiagnosticPage /></Screen>} />
           <Route path="comparateur" element={<Screen><ComparePage /></Screen>} />
@@ -61,6 +70,7 @@ export function AppRoutes() {
           <Route path="entrainement" element={<Screen><TrainingPage /></Screen>} />
           <Route path="recommandation" element={<Screen><RecommendationPage /></Screen>} />
           <Route path="rapport" element={<Screen><ReportPage /></Screen>} />
+          <Route path="materiels" element={<Screen><HardwarePage /></Screen>} />
           <Route path="plateau-sterile" element={<Screen><BarrenPage /></Screen>} />
           <Route path="jobs" element={<Screen><JobsPage /></Screen>} />
           <Route path="jobs/:runId" element={<Screen><RunDetailPage /></Screen>} />

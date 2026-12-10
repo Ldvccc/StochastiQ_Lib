@@ -1,0 +1,1174 @@
+problem,budget,baseline,tvd,n_parameters
+Bars-and-Stripes (4 qubits),4,independent,0.625,4
+Bars-and-Stripes (4 qubits),4,chow_liu,0.5555555555555556,7
+Bars-and-Stripes (4 qubits),8,independent,0.625,4
+Bars-and-Stripes (4 qubits),8,chow_liu,0.5555555555555556,7
+Bars-and-Stripes (4 qubits),12,independent,0.625,4
+Bars-and-Stripes (4 qubits),12,chow_liu,0.5555555555555556,7
+Bars-and-Stripes (4 qubits),12,autoregressive,0.000255342058090389,10
+Bars-and-Stripes (4 qubits),12,rbm,0.5555555555644256,9
+Bars-and-Stripes (4 qubits),16,independent,0.625,4
+Bars-and-Stripes (4 qubits),16,chow_liu,0.5555555555555556,7
+Bars-and-Stripes (4 qubits),16,autoregressive,0.000255342058090389,10
+Bars-and-Stripes (4 qubits),16,rbm,0.33333340469822537,14
+Bars-and-Stripes (4 qubits),16,exact_table,0.0,15
+Bars-and-Stripes (4 qubits),24,independent,0.625,4
+Bars-and-Stripes (4 qubits),24,chow_liu,0.5555555555555556,7
+Bars-and-Stripes (4 qubits),24,autoregressive,0.000255342058090389,10
+Bars-and-Stripes (4 qubits),24,mps,0.16666673318408168,24
+Bars-and-Stripes (4 qubits),24,rbm,1.529152006488624e-06,24
+Bars-and-Stripes (4 qubits),24,exact_table,0.0,15
+Bars-and-Stripes (4 qubits),36,independent,0.625,4
+Bars-and-Stripes (4 qubits),36,chow_liu,0.5555555555555556,7
+Bars-and-Stripes (4 qubits),36,autoregressive,0.000255342058090389,10
+Bars-and-Stripes (4 qubits),36,mps,5.996092859150394e-07,32
+Bars-and-Stripes (4 qubits),36,rbm,8.151721067069818e-07,34
+Bars-and-Stripes (4 qubits),36,exact_table,0.0,15
+Bars-and-Stripes (6 qubits),6,independent,0.84375,6
+Bars-and-Stripes (6 qubits),6,chow_liu,0.48512,11
+Bars-and-Stripes (6 qubits),12,independent,0.84375,6
+Bars-and-Stripes (6 qubits),12,chow_liu,0.48512,11
+Bars-and-Stripes (6 qubits),18,independent,0.84375,6
+Bars-and-Stripes (6 qubits),18,chow_liu,0.48512,11
+Bars-and-Stripes (6 qubits),18,rbm,0.7897600316687452,13
+Bars-and-Stripes (6 qubits),24,independent,0.84375,6
+Bars-and-Stripes (6 qubits),24,chow_liu,0.48512,11
+Bars-and-Stripes (6 qubits),24,autoregressive,0.00047228128769486534,21
+Bars-and-Stripes (6 qubits),24,rbm,0.6686554602928778,20
+Bars-and-Stripes (6 qubits),36,independent,0.84375,6
+Bars-and-Stripes (6 qubits),36,chow_liu,0.48512,11
+Bars-and-Stripes (6 qubits),36,autoregressive,0.00047228128769486534,21
+Bars-and-Stripes (6 qubits),36,rbm,0.22592681090536798,34
+Bars-and-Stripes (6 qubits),54,independent,0.84375,6
+Bars-and-Stripes (6 qubits),54,chow_liu,0.48512,11
+Bars-and-Stripes (6 qubits),54,autoregressive,0.00047228128769486534,21
+Bars-and-Stripes (6 qubits),54,mps,0.6274811694690117,40
+Bars-and-Stripes (6 qubits),54,rbm,1.2951968334191993e-06,48
+Ising faiblement corrélé (3 qubits),3,independent,0.43085682722979657,3
+Ising faiblement corrélé (3 qubits),3,chow_liu,0.013242423658782901,5
+Ising faiblement corrélé (3 qubits),6,independent,0.43085682722979657,3
+Ising faiblement corrélé (3 qubits),6,chow_liu,0.013242423658782901,5
+Ising faiblement corrélé (3 qubits),6,autoregressive,2.5985876250150634e-05,6
+Ising faiblement corrélé (3 qubits),9,independent,0.43085682722979657,3
+Ising faiblement corrélé (3 qubits),9,chow_liu,0.013242423658782901,5
+Ising faiblement corrélé (3 qubits),9,autoregressive,2.5985876250150634e-05,6
+Ising faiblement corrélé (3 qubits),9,rbm,7.682369029902297e-08,7
+Ising faiblement corrélé (3 qubits),9,exact_table,0.0,7
+Ising faiblement corrélé (3 qubits),12,independent,0.43085682722979657,3
+Ising faiblement corrélé (3 qubits),12,chow_liu,0.013242423658782901,5
+Ising faiblement corrélé (3 qubits),12,autoregressive,2.5985876250150634e-05,6
+Ising faiblement corrélé (3 qubits),12,rbm,6.755614761089906e-08,11
+Ising faiblement corrélé (3 qubits),12,exact_table,0.0,7
+Ising faiblement corrélé (3 qubits),18,independent,0.43085682722979657,3
+Ising faiblement corrélé (3 qubits),18,chow_liu,0.013242423658782901,5
+Ising faiblement corrélé (3 qubits),18,autoregressive,2.5985876250150634e-05,6
+Ising faiblement corrélé (3 qubits),18,mps,1.361652505948649e-07,16
+Ising faiblement corrélé (3 qubits),18,rbm,4.205588362629631e-08,15
+Ising faiblement corrélé (3 qubits),18,exact_table,0.0,7
+Ising faiblement corrélé (3 qubits),27,independent,0.43085682722979657,3
+Ising faiblement corrélé (3 qubits),27,chow_liu,0.013242423658782901,5
+Ising faiblement corrélé (3 qubits),27,autoregressive,2.5985876250150634e-05,6
+Ising faiblement corrélé (3 qubits),27,mps,1.361652505948649e-07,16
+Ising faiblement corrélé (3 qubits),27,rbm,2.6608940860602115e-08,27
+Ising faiblement corrélé (3 qubits),27,exact_table,0.0,7
+Ising faiblement corrélé (4 qubits),4,independent,0.5524500778095797,4
+Ising faiblement corrélé (4 qubits),4,chow_liu,0.03635574329093774,7
+Ising faiblement corrélé (4 qubits),8,independent,0.5524500778095797,4
+Ising faiblement corrélé (4 qubits),8,chow_liu,0.03635574329093774,7
+Ising faiblement corrélé (4 qubits),12,independent,0.5524500778095797,4
+Ising faiblement corrélé (4 qubits),12,chow_liu,0.03635574329093774,7
+Ising faiblement corrélé (4 qubits),12,autoregressive,3.1966314482957496e-05,10
+Ising faiblement corrélé (4 qubits),12,rbm,0.019655269970758067,9
+Ising faiblement corrélé (4 qubits),16,independent,0.5524500778095797,4
+Ising faiblement corrélé (4 qubits),16,chow_liu,0.03635574329093774,7
+Ising faiblement corrélé (4 qubits),16,autoregressive,3.1966314482957496e-05,10
+Ising faiblement corrélé (4 qubits),16,rbm,3.9784785859338714e-06,14
+Ising faiblement corrélé (4 qubits),16,exact_table,0.0,15
+Ising faiblement corrélé (4 qubits),24,independent,0.5524500778095797,4
+Ising faiblement corrélé (4 qubits),24,chow_liu,0.03635574329093774,7
+Ising faiblement corrélé (4 qubits),24,autoregressive,3.1966314482957496e-05,10
+Ising faiblement corrélé (4 qubits),24,mps,0.018202343223113933,24
+Ising faiblement corrélé (4 qubits),24,rbm,9.748582707235724e-06,24
+Ising faiblement corrélé (4 qubits),24,exact_table,0.0,15
+Ising faiblement corrélé (4 qubits),36,independent,0.5524500778095797,4
+Ising faiblement corrélé (4 qubits),36,chow_liu,0.03635574329093774,7
+Ising faiblement corrélé (4 qubits),36,autoregressive,3.1966314482957496e-05,10
+Ising faiblement corrélé (4 qubits),36,mps,0.0027365875293027773,32
+Ising faiblement corrélé (4 qubits),36,rbm,7.032662560316639e-06,34
+Ising faiblement corrélé (4 qubits),36,exact_table,0.0,15
+Ising faiblement corrélé (5 qubits),5,independent,0.4145560659201766,5
+Ising faiblement corrélé (5 qubits),5,chow_liu,0.15864882546387882,9
+Ising faiblement corrélé (5 qubits),10,independent,0.4145560659201766,5
+Ising faiblement corrélé (5 qubits),10,chow_liu,0.15864882546387882,9
+Ising faiblement corrélé (5 qubits),15,independent,0.4145560659201766,5
+Ising faiblement corrélé (5 qubits),15,chow_liu,0.15864882546387882,9
+Ising faiblement corrélé (5 qubits),15,autoregressive,0.001787830798432315,15
+Ising faiblement corrélé (5 qubits),15,rbm,0.2532238162071699,11
+Ising faiblement corrélé (5 qubits),20,independent,0.4145560659201766,5
+Ising faiblement corrélé (5 qubits),20,chow_liu,0.15864882546387882,9
+Ising faiblement corrélé (5 qubits),20,autoregressive,0.001787830798432315,15
+Ising faiblement corrélé (5 qubits),20,rbm,0.15206947289860587,17
+Ising faiblement corrélé (5 qubits),30,independent,0.4145560659201766,5
+Ising faiblement corrélé (5 qubits),30,chow_liu,0.15864882546387882,9
+Ising faiblement corrélé (5 qubits),30,autoregressive,0.001787830798432315,15
+Ising faiblement corrélé (5 qubits),30,rbm,0.000274947417902472,29
+Ising faiblement corrélé (5 qubits),45,independent,0.4145560659201766,5
+Ising faiblement corrélé (5 qubits),45,chow_liu,0.15864882546387882,9
+Ising faiblement corrélé (5 qubits),45,autoregressive,0.001787830798432315,15
+Ising faiblement corrélé (5 qubits),45,mps,0.22579504012474472,32
+Ising faiblement corrélé (5 qubits),45,rbm,0.00021311890654491936,41
+Ising faiblement corrélé (5 qubits),45,exact_table,0.0,31
+Ising faiblement corrélé (6 qubits),6,independent,0.5314011814222317,6
+Ising faiblement corrélé (6 qubits),6,chow_liu,0.19975902711082164,11
+Ising faiblement corrélé (6 qubits),12,independent,0.5314011814222317,6
+Ising faiblement corrélé (6 qubits),12,chow_liu,0.19975902711082164,11
+Ising faiblement corrélé (6 qubits),18,independent,0.5314011814222317,6
+Ising faiblement corrélé (6 qubits),18,chow_liu,0.19975902711082164,11
+Ising faiblement corrélé (6 qubits),18,rbm,0.3155836598406532,13
+Ising faiblement corrélé (6 qubits),24,independent,0.5314011814222317,6
+Ising faiblement corrélé (6 qubits),24,chow_liu,0.19975902711082164,11
+Ising faiblement corrélé (6 qubits),24,autoregressive,0.0046348467377702075,21
+Ising faiblement corrélé (6 qubits),24,rbm,0.11161390078983952,20
+Ising faiblement corrélé (6 qubits),36,independent,0.5314011814222317,6
+Ising faiblement corrélé (6 qubits),36,chow_liu,0.19975902711082164,11
+Ising faiblement corrélé (6 qubits),36,autoregressive,0.0046348467377702075,21
+Ising faiblement corrélé (6 qubits),36,rbm,0.0012365681444147312,34
+Ising faiblement corrélé (6 qubits),54,independent,0.5314011814222317,6
+Ising faiblement corrélé (6 qubits),54,chow_liu,0.19975902711082164,11
+Ising faiblement corrélé (6 qubits),54,autoregressive,0.0046348467377702075,21
+Ising faiblement corrélé (6 qubits),54,mps,0.16680615541870727,40
+Ising faiblement corrélé (6 qubits),54,rbm,0.0005493469903219501,48
+Ising fortement corrélé (3 qubits),3,independent,0.6580062486833793,3
+Ising fortement corrélé (3 qubits),3,chow_liu,3.3477655535998393e-06,5
+Ising fortement corrélé (3 qubits),6,independent,0.6580062486833793,3
+Ising fortement corrélé (3 qubits),6,chow_liu,3.3477655535998393e-06,5
+Ising fortement corrélé (3 qubits),6,autoregressive,9.160120016406156e-05,6
+Ising fortement corrélé (3 qubits),9,independent,0.6580062486833793,3
+Ising fortement corrélé (3 qubits),9,chow_liu,3.3477655535998393e-06,5
+Ising fortement corrélé (3 qubits),9,autoregressive,9.160120016406156e-05,6
+Ising fortement corrélé (3 qubits),9,rbm,3.090008430353479e-06,7
+Ising fortement corrélé (3 qubits),9,exact_table,0.0,7
+Ising fortement corrélé (3 qubits),12,independent,0.6580062486833793,3
+Ising fortement corrélé (3 qubits),12,chow_liu,3.3477655535998393e-06,5
+Ising fortement corrélé (3 qubits),12,autoregressive,9.160120016406156e-05,6
+Ising fortement corrélé (3 qubits),12,rbm,3.696142541944373e-07,11
+Ising fortement corrélé (3 qubits),12,exact_table,0.0,7
+Ising fortement corrélé (3 qubits),18,independent,0.6580062486833793,3
+Ising fortement corrélé (3 qubits),18,chow_liu,3.3477655535998393e-06,5
+Ising fortement corrélé (3 qubits),18,autoregressive,9.160120016406156e-05,6
+Ising fortement corrélé (3 qubits),18,mps,2.0964519665600136e-08,16
+Ising fortement corrélé (3 qubits),18,rbm,5.47927498144923e-07,15
+Ising fortement corrélé (3 qubits),18,exact_table,0.0,7
+Ising fortement corrélé (3 qubits),27,independent,0.6580062486833793,3
+Ising fortement corrélé (3 qubits),27,chow_liu,3.3477655535998393e-06,5
+Ising fortement corrélé (3 qubits),27,autoregressive,9.160120016406156e-05,6
+Ising fortement corrélé (3 qubits),27,mps,2.0964519665600136e-08,16
+Ising fortement corrélé (3 qubits),27,rbm,4.371777560150414e-07,27
+Ising fortement corrélé (3 qubits),27,exact_table,0.0,7
+Ising fortement corrélé (4 qubits),4,independent,0.8215615566238146,4
+Ising fortement corrélé (4 qubits),4,chow_liu,7.244992867201593e-05,7
+Ising fortement corrélé (4 qubits),8,independent,0.8215615566238146,4
+Ising fortement corrélé (4 qubits),8,chow_liu,7.244992867201593e-05,7
+Ising fortement corrélé (4 qubits),12,independent,0.8215615566238146,4
+Ising fortement corrélé (4 qubits),12,chow_liu,7.244992867201593e-05,7
+Ising fortement corrélé (4 qubits),12,autoregressive,9.601777510273904e-05,10
+Ising fortement corrélé (4 qubits),12,rbm,7.468483240779974e-05,9
+Ising fortement corrélé (4 qubits),16,independent,0.8215615566238146,4
+Ising fortement corrélé (4 qubits),16,chow_liu,7.244992867201593e-05,7
+Ising fortement corrélé (4 qubits),16,autoregressive,9.601777510273904e-05,10
+Ising fortement corrélé (4 qubits),16,rbm,6.631645768963217e-05,14
+Ising fortement corrélé (4 qubits),16,exact_table,0.0,15
+Ising fortement corrélé (4 qubits),24,independent,0.8215615566238146,4
+Ising fortement corrélé (4 qubits),24,chow_liu,7.244992867201593e-05,7
+Ising fortement corrélé (4 qubits),24,autoregressive,9.601777510273904e-05,10
+Ising fortement corrélé (4 qubits),24,mps,7.452253084641467e-05,24
+Ising fortement corrélé (4 qubits),24,rbm,8.920177365599888e-06,24
+Ising fortement corrélé (4 qubits),24,exact_table,0.0,15
+Ising fortement corrélé (4 qubits),36,independent,0.8215615566238146,4
+Ising fortement corrélé (4 qubits),36,chow_liu,7.244992867201593e-05,7
+Ising fortement corrélé (4 qubits),36,autoregressive,9.601777510273904e-05,10
+Ising fortement corrélé (4 qubits),36,mps,5.6287596810974364e-05,32
+Ising fortement corrélé (4 qubits),36,rbm,3.533783570542258e-05,34
+Ising fortement corrélé (4 qubits),36,exact_table,0.0,15
+Ising fortement corrélé (5 qubits),5,independent,0.7939460759203567,5
+Ising fortement corrélé (5 qubits),5,chow_liu,0.009248719748512178,9
+Ising fortement corrélé (5 qubits),10,independent,0.7939460759203567,5
+Ising fortement corrélé (5 qubits),10,chow_liu,0.009248719748512178,9
+Ising fortement corrélé (5 qubits),15,independent,0.7939460759203567,5
+Ising fortement corrélé (5 qubits),15,chow_liu,0.009248719748512178,9
+Ising fortement corrélé (5 qubits),15,autoregressive,0.00016247972570022597,15
+Ising fortement corrélé (5 qubits),15,rbm,0.14986887858327796,11
+Ising fortement corrélé (5 qubits),20,independent,0.7939460759203567,5
+Ising fortement corrélé (5 qubits),20,chow_liu,0.009248719748512178,9
+Ising fortement corrélé (5 qubits),20,autoregressive,0.00016247972570022597,15
+Ising fortement corrélé (5 qubits),20,rbm,0.004076242975222128,17
+Ising fortement corrélé (5 qubits),30,independent,0.7939460759203567,5
+Ising fortement corrélé (5 qubits),30,chow_liu,0.009248719748512178,9
+Ising fortement corrélé (5 qubits),30,autoregressive,0.00016247972570022597,15
+Ising fortement corrélé (5 qubits),30,rbm,0.00010825665622487763,29
+Ising fortement corrélé (5 qubits),45,independent,0.7939460759203567,5
+Ising fortement corrélé (5 qubits),45,chow_liu,0.009248719748512178,9
+Ising fortement corrélé (5 qubits),45,autoregressive,0.00016247972570022597,15
+Ising fortement corrélé (5 qubits),45,mps,0.14981693961462755,32
+Ising fortement corrélé (5 qubits),45,rbm,8.603482613470124e-05,41
+Ising fortement corrélé (5 qubits),45,exact_table,0.0,31
+Ising fortement corrélé (6 qubits),6,independent,0.8795341074560612,6
+Ising fortement corrélé (6 qubits),6,chow_liu,0.017969358029196334,11
+Ising fortement corrélé (6 qubits),12,independent,0.8795341074560612,6
+Ising fortement corrélé (6 qubits),12,chow_liu,0.017969358029196334,11
+Ising fortement corrélé (6 qubits),18,independent,0.8795341074560612,6
+Ising fortement corrélé (6 qubits),18,chow_liu,0.017969358029196334,11
+Ising fortement corrélé (6 qubits),18,rbm,0.1551678672266193,13
+Ising fortement corrélé (6 qubits),24,independent,0.8795341074560612,6
+Ising fortement corrélé (6 qubits),24,chow_liu,0.017969358029196334,11
+Ising fortement corrélé (6 qubits),24,autoregressive,0.00018597026901117326,21
+Ising fortement corrélé (6 qubits),24,rbm,0.00313289640455353,20
+Ising fortement corrélé (6 qubits),36,independent,0.8795341074560612,6
+Ising fortement corrélé (6 qubits),36,chow_liu,0.017969358029196334,11
+Ising fortement corrélé (6 qubits),36,autoregressive,0.00018597026901117326,21
+Ising fortement corrélé (6 qubits),36,rbm,6.70226011744315e-05,34
+Ising fortement corrélé (6 qubits),54,independent,0.8795341074560612,6
+Ising fortement corrélé (6 qubits),54,chow_liu,0.017969358029196334,11
+Ising fortement corrélé (6 qubits),54,autoregressive,0.00018597026901117326,21
+Ising fortement corrélé (6 qubits),54,mps,0.12618372984806647,40
+Ising fortement corrélé (6 qubits),54,rbm,8.568144386826594e-05,48
+bits indépendants (3 qubits),3,independent,1.3010426069826053e-16,3
+bits indépendants (3 qubits),3,chow_liu,1.3010426069826053e-16,5
+bits indépendants (3 qubits),6,independent,1.3010426069826053e-16,3
+bits indépendants (3 qubits),6,chow_liu,1.3010426069826053e-16,5
+bits indépendants (3 qubits),6,autoregressive,5.446456633037902e-06,6
+bits indépendants (3 qubits),9,independent,1.3010426069826053e-16,3
+bits indépendants (3 qubits),9,chow_liu,1.3010426069826053e-16,5
+bits indépendants (3 qubits),9,autoregressive,5.446456633037902e-06,6
+bits indépendants (3 qubits),9,rbm,1.4423897033103567e-07,7
+bits indépendants (3 qubits),9,exact_table,0.0,7
+bits indépendants (3 qubits),12,independent,1.3010426069826053e-16,3
+bits indépendants (3 qubits),12,chow_liu,1.3010426069826053e-16,5
+bits indépendants (3 qubits),12,autoregressive,5.446456633037902e-06,6
+bits indépendants (3 qubits),12,rbm,4.661249739020684e-07,11
+bits indépendants (3 qubits),12,exact_table,0.0,7
+bits indépendants (3 qubits),18,independent,1.3010426069826053e-16,3
+bits indépendants (3 qubits),18,chow_liu,1.3010426069826053e-16,5
+bits indépendants (3 qubits),18,autoregressive,5.446456633037902e-06,6
+bits indépendants (3 qubits),18,mps,1.1894465599526088e-07,16
+bits indépendants (3 qubits),18,rbm,7.90585556769384e-07,15
+bits indépendants (3 qubits),18,exact_table,0.0,7
+bits indépendants (3 qubits),27,independent,1.3010426069826053e-16,3
+bits indépendants (3 qubits),27,chow_liu,1.3010426069826053e-16,5
+bits indépendants (3 qubits),27,autoregressive,5.446456633037902e-06,6
+bits indépendants (3 qubits),27,mps,1.1894465599526088e-07,16
+bits indépendants (3 qubits),27,rbm,2.987763019470825e-06,27
+bits indépendants (3 qubits),27,exact_table,0.0,7
+bits indépendants (4 qubits),4,independent,1.8843433757798067e-16,4
+bits indépendants (4 qubits),4,chow_liu,4.228388472693467e-17,7
+bits indépendants (4 qubits),8,independent,1.8843433757798067e-16,4
+bits indépendants (4 qubits),8,chow_liu,4.228388472693467e-17,7
+bits indépendants (4 qubits),12,independent,1.8843433757798067e-16,4
+bits indépendants (4 qubits),12,chow_liu,4.228388472693467e-17,7
+bits indépendants (4 qubits),12,autoregressive,8.543565498309274e-06,10
+bits indépendants (4 qubits),12,rbm,2.1766795206708527e-07,9
+bits indépendants (4 qubits),16,independent,1.8843433757798067e-16,4
+bits indépendants (4 qubits),16,chow_liu,4.228388472693467e-17,7
+bits indépendants (4 qubits),16,autoregressive,8.543565498309274e-06,10
+bits indépendants (4 qubits),16,rbm,1.777417412576895e-05,14
+bits indépendants (4 qubits),16,exact_table,0.0,15
+bits indépendants (4 qubits),24,independent,1.8843433757798067e-16,4
+bits indépendants (4 qubits),24,chow_liu,4.228388472693467e-17,7
+bits indépendants (4 qubits),24,autoregressive,8.543565498309274e-06,10
+bits indépendants (4 qubits),24,mps,4.456973846202802e-07,24
+bits indépendants (4 qubits),24,rbm,7.841832002526412e-06,24
+bits indépendants (4 qubits),24,exact_table,0.0,15
+bits indépendants (4 qubits),36,independent,1.8843433757798067e-16,4
+bits indépendants (4 qubits),36,chow_liu,4.228388472693467e-17,7
+bits indépendants (4 qubits),36,autoregressive,8.543565498309274e-06,10
+bits indépendants (4 qubits),36,mps,1.2370738092725656e-07,32
+bits indépendants (4 qubits),36,rbm,1.2693385773032478e-05,34
+bits indépendants (4 qubits),36,exact_table,0.0,15
+bits indépendants (5 qubits),5,independent,8.218252467440124e-17,5
+bits indépendants (5 qubits),5,chow_liu,1.126486057212439e-16,9
+bits indépendants (5 qubits),10,independent,8.218252467440124e-17,5
+bits indépendants (5 qubits),10,chow_liu,1.126486057212439e-16,9
+bits indépendants (5 qubits),15,independent,8.218252467440124e-17,5
+bits indépendants (5 qubits),15,chow_liu,1.126486057212439e-16,9
+bits indépendants (5 qubits),15,autoregressive,6.681618506761784e-06,15
+bits indépendants (5 qubits),15,rbm,4.7214934241676166e-05,11
+bits indépendants (5 qubits),20,independent,8.218252467440124e-17,5
+bits indépendants (5 qubits),20,chow_liu,1.126486057212439e-16,9
+bits indépendants (5 qubits),20,autoregressive,6.681618506761784e-06,15
+bits indépendants (5 qubits),20,rbm,5.3955628110656864e-05,17
+bits indépendants (5 qubits),30,independent,8.218252467440124e-17,5
+bits indépendants (5 qubits),30,chow_liu,1.126486057212439e-16,9
+bits indépendants (5 qubits),30,autoregressive,6.681618506761784e-06,15
+bits indépendants (5 qubits),30,rbm,4.997990281550033e-05,29
+bits indépendants (5 qubits),45,independent,8.218252467440124e-17,5
+bits indépendants (5 qubits),45,chow_liu,1.126486057212439e-16,9
+bits indépendants (5 qubits),45,autoregressive,6.681618506761784e-06,15
+bits indépendants (5 qubits),45,mps,3.2432221205933986e-07,32
+bits indépendants (5 qubits),45,rbm,3.029860290292821e-05,41
+bits indépendants (5 qubits),45,exact_table,0.0,31
+bits indépendants (6 qubits),6,independent,2.07407875596477e-16,6
+bits indépendants (6 qubits),6,chow_liu,9.82287168271867e-17,11
+bits indépendants (6 qubits),12,independent,2.07407875596477e-16,6
+bits indépendants (6 qubits),12,chow_liu,9.82287168271867e-17,11
+bits indépendants (6 qubits),18,independent,2.07407875596477e-16,6
+bits indépendants (6 qubits),18,chow_liu,9.82287168271867e-17,11
+bits indépendants (6 qubits),18,rbm,4.0359070557424714e-06,13
+bits indépendants (6 qubits),24,independent,2.07407875596477e-16,6
+bits indépendants (6 qubits),24,chow_liu,9.82287168271867e-17,11
+bits indépendants (6 qubits),24,autoregressive,5.527623582446059e-06,21
+bits indépendants (6 qubits),24,rbm,8.978680358492398e-06,20
+bits indépendants (6 qubits),36,independent,2.07407875596477e-16,6
+bits indépendants (6 qubits),36,chow_liu,9.82287168271867e-17,11
+bits indépendants (6 qubits),36,autoregressive,5.527623582446059e-06,21
+bits indépendants (6 qubits),36,rbm,7.061929619473514e-05,34
+bits indépendants (6 qubits),54,independent,2.07407875596477e-16,6
+bits indépendants (6 qubits),54,chow_liu,9.82287168271867e-17,11
+bits indépendants (6 qubits),54,autoregressive,5.527623582446059e-06,21
+bits indépendants (6 qubits),54,mps,6.878935503666379e-06,40
+bits indépendants (6 qubits),54,rbm,4.595818396475925e-05,48
+distribution creuse aléatoire (3 qubits),3,independent,0.542113410795083,3
+distribution creuse aléatoire (3 qubits),3,chow_liu,0.007603792448378782,5
+distribution creuse aléatoire (3 qubits),6,independent,0.542113410795083,3
+distribution creuse aléatoire (3 qubits),6,chow_liu,0.007603792448378782,5
+distribution creuse aléatoire (3 qubits),6,autoregressive,0.0006896426597125632,6
+distribution creuse aléatoire (3 qubits),9,independent,0.542113410795083,3
+distribution creuse aléatoire (3 qubits),9,chow_liu,0.007603792448378782,5
+distribution creuse aléatoire (3 qubits),9,autoregressive,0.0006896426597125632,6
+distribution creuse aléatoire (3 qubits),9,rbm,6.379724947096536e-08,7
+distribution creuse aléatoire (3 qubits),9,exact_table,0.0,7
+distribution creuse aléatoire (3 qubits),12,independent,0.542113410795083,3
+distribution creuse aléatoire (3 qubits),12,chow_liu,0.007603792448378782,5
+distribution creuse aléatoire (3 qubits),12,autoregressive,0.0006896426597125632,6
+distribution creuse aléatoire (3 qubits),12,rbm,8.786058624759663e-08,11
+distribution creuse aléatoire (3 qubits),12,exact_table,0.0,7
+distribution creuse aléatoire (3 qubits),18,independent,0.542113410795083,3
+distribution creuse aléatoire (3 qubits),18,chow_liu,0.007603792448378782,5
+distribution creuse aléatoire (3 qubits),18,autoregressive,0.0006896426597125632,6
+distribution creuse aléatoire (3 qubits),18,mps,8.203587067116954e-09,16
+distribution creuse aléatoire (3 qubits),18,rbm,7.431864939789947e-07,15
+distribution creuse aléatoire (3 qubits),18,exact_table,0.0,7
+distribution creuse aléatoire (3 qubits),27,independent,0.542113410795083,3
+distribution creuse aléatoire (3 qubits),27,chow_liu,0.007603792448378782,5
+distribution creuse aléatoire (3 qubits),27,autoregressive,0.0006896426597125632,6
+distribution creuse aléatoire (3 qubits),27,mps,8.203587067116954e-09,16
+distribution creuse aléatoire (3 qubits),27,rbm,7.370004531870788e-09,27
+distribution creuse aléatoire (3 qubits),27,exact_table,0.0,7
+distribution creuse aléatoire (4 qubits),4,independent,0.4116672093130384,4
+distribution creuse aléatoire (4 qubits),4,chow_liu,0.27142496710780195,7
+distribution creuse aléatoire (4 qubits),8,independent,0.4116672093130384,4
+distribution creuse aléatoire (4 qubits),8,chow_liu,0.27142496710780195,7
+distribution creuse aléatoire (4 qubits),12,independent,0.4116672093130384,4
+distribution creuse aléatoire (4 qubits),12,chow_liu,0.27142496710780195,7
+distribution creuse aléatoire (4 qubits),12,autoregressive,0.2570779516773649,10
+distribution creuse aléatoire (4 qubits),12,rbm,0.23022062319924166,9
+distribution creuse aléatoire (4 qubits),16,independent,0.4116672093130384,4
+distribution creuse aléatoire (4 qubits),16,chow_liu,0.27142496710780195,7
+distribution creuse aléatoire (4 qubits),16,autoregressive,0.2570779516773649,10
+distribution creuse aléatoire (4 qubits),16,rbm,0.09166308658113928,14
+distribution creuse aléatoire (4 qubits),16,exact_table,0.0,15
+distribution creuse aléatoire (4 qubits),24,independent,0.4116672093130384,4
+distribution creuse aléatoire (4 qubits),24,chow_liu,0.27142496710780195,7
+distribution creuse aléatoire (4 qubits),24,autoregressive,0.2570779516773649,10
+distribution creuse aléatoire (4 qubits),24,mps,0.1861491659937476,24
+distribution creuse aléatoire (4 qubits),24,rbm,4.376426471325187e-06,24
+distribution creuse aléatoire (4 qubits),24,exact_table,0.0,15
+distribution creuse aléatoire (4 qubits),36,independent,0.4116672093130384,4
+distribution creuse aléatoire (4 qubits),36,chow_liu,0.27142496710780195,7
+distribution creuse aléatoire (4 qubits),36,autoregressive,0.2570779516773649,10
+distribution creuse aléatoire (4 qubits),36,mps,0.012717102376533923,32
+distribution creuse aléatoire (4 qubits),36,rbm,1.2370990129879716e-05,34
+distribution creuse aléatoire (4 qubits),36,exact_table,0.0,15
+distribution creuse aléatoire (5 qubits),5,independent,0.4856012722488232,5
+distribution creuse aléatoire (5 qubits),5,chow_liu,0.3792974883040636,9
+distribution creuse aléatoire (5 qubits),10,independent,0.4856012722488232,5
+distribution creuse aléatoire (5 qubits),10,chow_liu,0.3792974883040636,9
+distribution creuse aléatoire (5 qubits),15,independent,0.4856012722488232,5
+distribution creuse aléatoire (5 qubits),15,chow_liu,0.3792974883040636,9
+distribution creuse aléatoire (5 qubits),15,autoregressive,0.3247635648313504,15
+distribution creuse aléatoire (5 qubits),15,rbm,0.41344698165879024,11
+distribution creuse aléatoire (5 qubits),20,independent,0.4856012722488232,5
+distribution creuse aléatoire (5 qubits),20,chow_liu,0.3792974883040636,9
+distribution creuse aléatoire (5 qubits),20,autoregressive,0.3247635648313504,15
+distribution creuse aléatoire (5 qubits),20,rbm,0.2848084036423232,17
+distribution creuse aléatoire (5 qubits),30,independent,0.4856012722488232,5
+distribution creuse aléatoire (5 qubits),30,chow_liu,0.3792974883040636,9
+distribution creuse aléatoire (5 qubits),30,autoregressive,0.3247635648313504,15
+distribution creuse aléatoire (5 qubits),30,rbm,0.08341590566713225,29
+distribution creuse aléatoire (5 qubits),45,independent,0.4856012722488232,5
+distribution creuse aléatoire (5 qubits),45,chow_liu,0.3792974883040636,9
+distribution creuse aléatoire (5 qubits),45,autoregressive,0.3247635648313504,15
+distribution creuse aléatoire (5 qubits),45,mps,0.254864513901919,32
+distribution creuse aléatoire (5 qubits),45,rbm,0.03340722717671717,41
+distribution creuse aléatoire (5 qubits),45,exact_table,0.0,31
+distribution creuse aléatoire (6 qubits),6,independent,0.5038712905817605,6
+distribution creuse aléatoire (6 qubits),6,chow_liu,0.4429593829388191,11
+distribution creuse aléatoire (6 qubits),12,independent,0.5038712905817605,6
+distribution creuse aléatoire (6 qubits),12,chow_liu,0.4429593829388191,11
+distribution creuse aléatoire (6 qubits),18,independent,0.5038712905817605,6
+distribution creuse aléatoire (6 qubits),18,chow_liu,0.4429593829388191,11
+distribution creuse aléatoire (6 qubits),18,rbm,0.4689777055040994,13
+distribution creuse aléatoire (6 qubits),24,independent,0.5038712905817605,6
+distribution creuse aléatoire (6 qubits),24,chow_liu,0.4429593829388191,11
+distribution creuse aléatoire (6 qubits),24,autoregressive,0.3922616609302169,21
+distribution creuse aléatoire (6 qubits),24,rbm,0.339648797950864,20
+distribution creuse aléatoire (6 qubits),36,independent,0.5038712905817605,6
+distribution creuse aléatoire (6 qubits),36,chow_liu,0.4429593829388191,11
+distribution creuse aléatoire (6 qubits),36,autoregressive,0.3922616609302169,21
+distribution creuse aléatoire (6 qubits),36,rbm,0.16800139450597407,34
+distribution creuse aléatoire (6 qubits),54,independent,0.5038712905817605,6
+distribution creuse aléatoire (6 qubits),54,chow_liu,0.4429593829388191,11
+distribution creuse aléatoire (6 qubits),54,autoregressive,0.3922616609302169,21
+distribution creuse aléatoire (6 qubits),54,mps,0.39712581528536267,40
+distribution creuse aléatoire (6 qubits),54,rbm,0.09532677959926117,48
+gaussienne centrée (3 qubits),3,independent,0.3774725088356505,3
+gaussienne centrée (3 qubits),3,chow_liu,0.04448182739985599,5
+gaussienne centrée (3 qubits),6,independent,0.3774725088356505,3
+gaussienne centrée (3 qubits),6,chow_liu,0.04448182739985599,5
+gaussienne centrée (3 qubits),6,autoregressive,2.736176955834939e-05,6
+gaussienne centrée (3 qubits),9,independent,0.3774725088356505,3
+gaussienne centrée (3 qubits),9,chow_liu,0.04448182739985599,5
+gaussienne centrée (3 qubits),9,autoregressive,2.736176955834939e-05,6
+gaussienne centrée (3 qubits),9,rbm,0.04448225414184893,7
+gaussienne centrée (3 qubits),9,exact_table,0.0,7
+gaussienne centrée (3 qubits),12,independent,0.3774725088356505,3
+gaussienne centrée (3 qubits),12,chow_liu,0.04448182739985599,5
+gaussienne centrée (3 qubits),12,autoregressive,2.736176955834939e-05,6
+gaussienne centrée (3 qubits),12,rbm,2.8660104507347017e-07,11
+gaussienne centrée (3 qubits),12,exact_table,0.0,7
+gaussienne centrée (3 qubits),18,independent,0.3774725088356505,3
+gaussienne centrée (3 qubits),18,chow_liu,0.04448182739985599,5
+gaussienne centrée (3 qubits),18,autoregressive,2.736176955834939e-05,6
+gaussienne centrée (3 qubits),18,mps,2.8159520424567847e-07,16
+gaussienne centrée (3 qubits),18,rbm,1.4788213912892562e-07,15
+gaussienne centrée (3 qubits),18,exact_table,0.0,7
+gaussienne centrée (3 qubits),27,independent,0.3774725088356505,3
+gaussienne centrée (3 qubits),27,chow_liu,0.04448182739985599,5
+gaussienne centrée (3 qubits),27,autoregressive,2.736176955834939e-05,6
+gaussienne centrée (3 qubits),27,mps,2.8159520424567847e-07,16
+gaussienne centrée (3 qubits),27,rbm,3.8345904990362556e-08,27
+gaussienne centrée (3 qubits),27,exact_table,0.0,7
+gaussienne centrée (4 qubits),4,independent,0.37088804372578577,4
+gaussienne centrée (4 qubits),4,chow_liu,0.05880011777446073,7
+gaussienne centrée (4 qubits),8,independent,0.37088804372578577,4
+gaussienne centrée (4 qubits),8,chow_liu,0.05880011777446073,7
+gaussienne centrée (4 qubits),12,independent,0.37088804372578577,4
+gaussienne centrée (4 qubits),12,chow_liu,0.05880011777446073,7
+gaussienne centrée (4 qubits),12,autoregressive,4.058410844839499e-05,10
+gaussienne centrée (4 qubits),12,rbm,0.058799757355803936,9
+gaussienne centrée (4 qubits),16,independent,0.37088804372578577,4
+gaussienne centrée (4 qubits),16,chow_liu,0.05880011777446073,7
+gaussienne centrée (4 qubits),16,autoregressive,4.058410844839499e-05,10
+gaussienne centrée (4 qubits),16,rbm,0.029956434397904425,14
+gaussienne centrée (4 qubits),16,exact_table,0.0,15
+gaussienne centrée (4 qubits),24,independent,0.37088804372578577,4
+gaussienne centrée (4 qubits),24,chow_liu,0.05880011777446073,7
+gaussienne centrée (4 qubits),24,autoregressive,4.058410844839499e-05,10
+gaussienne centrée (4 qubits),24,mps,0.014326771906354438,24
+gaussienne centrée (4 qubits),24,rbm,1.1069328415054753e-05,24
+gaussienne centrée (4 qubits),24,exact_table,0.0,15
+gaussienne centrée (4 qubits),36,independent,0.37088804372578577,4
+gaussienne centrée (4 qubits),36,chow_liu,0.05880011777446073,7
+gaussienne centrée (4 qubits),36,autoregressive,4.058410844839499e-05,10
+gaussienne centrée (4 qubits),36,mps,0.001293663592022991,32
+gaussienne centrée (4 qubits),36,rbm,9.878755930318181e-06,34
+gaussienne centrée (4 qubits),36,exact_table,0.0,15
+gaussienne centrée (5 qubits),5,independent,0.37596233185907124,5
+gaussienne centrée (5 qubits),5,chow_liu,0.0634398413854026,9
+gaussienne centrée (5 qubits),10,independent,0.37596233185907124,5
+gaussienne centrée (5 qubits),10,chow_liu,0.0634398413854026,9
+gaussienne centrée (5 qubits),15,independent,0.37596233185907124,5
+gaussienne centrée (5 qubits),15,chow_liu,0.0634398413854026,9
+gaussienne centrée (5 qubits),15,autoregressive,0.005782070352199287,15
+gaussienne centrée (5 qubits),15,rbm,0.06343971461405036,11
+gaussienne centrée (5 qubits),20,independent,0.37596233185907124,5
+gaussienne centrée (5 qubits),20,chow_liu,0.0634398413854026,9
+gaussienne centrée (5 qubits),20,autoregressive,0.005782070352199287,15
+gaussienne centrée (5 qubits),20,rbm,0.030111087481594488,17
+gaussienne centrée (5 qubits),30,independent,0.37596233185907124,5
+gaussienne centrée (5 qubits),30,chow_liu,0.0634398413854026,9
+gaussienne centrée (5 qubits),30,autoregressive,0.005782070352199287,15
+gaussienne centrée (5 qubits),30,rbm,0.00017974742560100784,29
+gaussienne centrée (5 qubits),45,independent,0.37596233185907124,5
+gaussienne centrée (5 qubits),45,chow_liu,0.0634398413854026,9
+gaussienne centrée (5 qubits),45,autoregressive,0.005782070352199287,15
+gaussienne centrée (5 qubits),45,mps,0.014526836923124339,32
+gaussienne centrée (5 qubits),45,rbm,0.00012494338135770082,41
+gaussienne centrée (5 qubits),45,exact_table,0.0,31
+gaussienne centrée (6 qubits),6,independent,0.375497659411671,6
+gaussienne centrée (6 qubits),6,chow_liu,0.0634256174728782,11
+gaussienne centrée (6 qubits),12,independent,0.375497659411671,6
+gaussienne centrée (6 qubits),12,chow_liu,0.0634256174728782,11
+gaussienne centrée (6 qubits),18,independent,0.375497659411671,6
+gaussienne centrée (6 qubits),18,chow_liu,0.0634256174728782,11
+gaussienne centrée (6 qubits),18,rbm,0.06342571838948823,13
+gaussienne centrée (6 qubits),24,independent,0.375497659411671,6
+gaussienne centrée (6 qubits),24,chow_liu,0.0634256174728782,11
+gaussienne centrée (6 qubits),24,autoregressive,0.005758157855235811,21
+gaussienne centrée (6 qubits),24,rbm,0.03104545342961941,20
+gaussienne centrée (6 qubits),36,independent,0.375497659411671,6
+gaussienne centrée (6 qubits),36,chow_liu,0.0634256174728782,11
+gaussienne centrée (6 qubits),36,autoregressive,0.005758157855235811,21
+gaussienne centrée (6 qubits),36,rbm,0.0024256172130354397,34
+gaussienne centrée (6 qubits),54,independent,0.375497659411671,6
+gaussienne centrée (6 qubits),54,chow_liu,0.0634256174728782,11
+gaussienne centrée (6 qubits),54,autoregressive,0.005758157855235811,21
+gaussienne centrée (6 qubits),54,mps,0.015135154773634526,40
+gaussienne centrée (6 qubits),54,rbm,0.0006087826496927935,48
+gaussienne large (3 qubits),3,independent,0.1324834319113501,3
+gaussienne large (3 qubits),3,chow_liu,0.03200039400745043,5
+gaussienne large (3 qubits),6,independent,0.1324834319113501,3
+gaussienne large (3 qubits),6,chow_liu,0.03200039400745043,5
+gaussienne large (3 qubits),6,autoregressive,6.164742166053783e-06,6
+gaussienne large (3 qubits),9,independent,0.1324834319113501,3
+gaussienne large (3 qubits),9,chow_liu,0.03200039400745043,5
+gaussienne large (3 qubits),9,autoregressive,6.164742166053783e-06,6
+gaussienne large (3 qubits),9,rbm,0.03200039669019588,7
+gaussienne large (3 qubits),9,exact_table,0.0,7
+gaussienne large (3 qubits),12,independent,0.1324834319113501,3
+gaussienne large (3 qubits),12,chow_liu,0.03200039400745043,5
+gaussienne large (3 qubits),12,autoregressive,6.164742166053783e-06,6
+gaussienne large (3 qubits),12,rbm,3.276155091241906e-07,11
+gaussienne large (3 qubits),12,exact_table,0.0,7
+gaussienne large (3 qubits),18,independent,0.1324834319113501,3
+gaussienne large (3 qubits),18,chow_liu,0.03200039400745043,5
+gaussienne large (3 qubits),18,autoregressive,6.164742166053783e-06,6
+gaussienne large (3 qubits),18,mps,1.7853298824033192e-07,16
+gaussienne large (3 qubits),18,rbm,3.361520662936712e-07,15
+gaussienne large (3 qubits),18,exact_table,0.0,7
+gaussienne large (3 qubits),27,independent,0.1324834319113501,3
+gaussienne large (3 qubits),27,chow_liu,0.03200039400745043,5
+gaussienne large (3 qubits),27,autoregressive,6.164742166053783e-06,6
+gaussienne large (3 qubits),27,mps,1.7853298824033192e-07,16
+gaussienne large (3 qubits),27,rbm,7.93195762266441e-08,27
+gaussienne large (3 qubits),27,exact_table,0.0,7
+gaussienne large (4 qubits),4,independent,0.13141513220099213,4
+gaussienne large (4 qubits),4,chow_liu,0.03177083467922348,7
+gaussienne large (4 qubits),8,independent,0.13141513220099213,4
+gaussienne large (4 qubits),8,chow_liu,0.03177083467922348,7
+gaussienne large (4 qubits),12,independent,0.13141513220099213,4
+gaussienne large (4 qubits),12,chow_liu,0.03177083467922348,7
+gaussienne large (4 qubits),12,autoregressive,7.31848476687863e-06,10
+gaussienne large (4 qubits),12,rbm,0.03177105698465307,9
+gaussienne large (4 qubits),16,independent,0.13141513220099213,4
+gaussienne large (4 qubits),16,chow_liu,0.03177083467922348,7
+gaussienne large (4 qubits),16,autoregressive,7.31848476687863e-06,10
+gaussienne large (4 qubits),16,rbm,0.00858270740114005,14
+gaussienne large (4 qubits),16,exact_table,0.0,15
+gaussienne large (4 qubits),24,independent,0.13141513220099213,4
+gaussienne large (4 qubits),24,chow_liu,0.03177083467922348,7
+gaussienne large (4 qubits),24,autoregressive,7.31848476687863e-06,10
+gaussienne large (4 qubits),24,mps,0.0022692133167962064,24
+gaussienne large (4 qubits),24,rbm,6.293313971804035e-05,24
+gaussienne large (4 qubits),24,exact_table,0.0,15
+gaussienne large (4 qubits),36,independent,0.13141513220099213,4
+gaussienne large (4 qubits),36,chow_liu,0.03177083467922348,7
+gaussienne large (4 qubits),36,autoregressive,7.31848476687863e-06,10
+gaussienne large (4 qubits),36,mps,2.9833121573601823e-05,32
+gaussienne large (4 qubits),36,rbm,2.235015411118299e-05,34
+gaussienne large (4 qubits),36,exact_table,0.0,15
+gaussienne large (5 qubits),5,independent,0.13149227611701753,5
+gaussienne large (5 qubits),5,chow_liu,0.03279222869957169,9
+gaussienne large (5 qubits),10,independent,0.13149227611701753,5
+gaussienne large (5 qubits),10,chow_liu,0.03279222869957169,9
+gaussienne large (5 qubits),15,independent,0.13149227611701753,5
+gaussienne large (5 qubits),15,chow_liu,0.03279222869957169,9
+gaussienne large (5 qubits),15,autoregressive,8.533164707333948e-05,15
+gaussienne large (5 qubits),15,rbm,0.032792043109301575,11
+gaussienne large (5 qubits),20,independent,0.13149227611701753,5
+gaussienne large (5 qubits),20,chow_liu,0.03279222869957169,9
+gaussienne large (5 qubits),20,autoregressive,8.533164707333948e-05,15
+gaussienne large (5 qubits),20,rbm,0.008564605826883152,17
+gaussienne large (5 qubits),30,independent,0.13149227611701753,5
+gaussienne large (5 qubits),30,chow_liu,0.03279222869957169,9
+gaussienne large (5 qubits),30,autoregressive,8.533164707333948e-05,15
+gaussienne large (5 qubits),30,rbm,0.00017259056954311257,29
+gaussienne large (5 qubits),45,independent,0.13149227611701753,5
+gaussienne large (5 qubits),45,chow_liu,0.03279222869957169,9
+gaussienne large (5 qubits),45,autoregressive,8.533164707333948e-05,15
+gaussienne large (5 qubits),45,mps,0.0022579266057940204,32
+gaussienne large (5 qubits),45,rbm,0.0002121652462726666,41
+gaussienne large (5 qubits),45,exact_table,0.0,31
+gaussienne large (6 qubits),6,independent,0.13184407991284297,6
+gaussienne large (6 qubits),6,chow_liu,0.03277705838003812,11
+gaussienne large (6 qubits),12,independent,0.13184407991284297,6
+gaussienne large (6 qubits),12,chow_liu,0.03277705838003812,11
+gaussienne large (6 qubits),18,independent,0.13184407991284297,6
+gaussienne large (6 qubits),18,chow_liu,0.03277705838003812,11
+gaussienne large (6 qubits),18,rbm,0.032776544272176106,13
+gaussienne large (6 qubits),24,independent,0.13184407991284297,6
+gaussienne large (6 qubits),24,chow_liu,0.03277705838003812,11
+gaussienne large (6 qubits),24,autoregressive,8.516512257078501e-05,21
+gaussienne large (6 qubits),24,rbm,0.008728074235043456,20
+gaussienne large (6 qubits),36,independent,0.13184407991284297,6
+gaussienne large (6 qubits),36,chow_liu,0.03277705838003812,11
+gaussienne large (6 qubits),36,autoregressive,8.516512257078501e-05,21
+gaussienne large (6 qubits),36,rbm,0.00096968014258206,34
+gaussienne large (6 qubits),54,independent,0.13184407991284297,6
+gaussienne large (6 qubits),54,chow_liu,0.03277705838003812,11
+gaussienne large (6 qubits),54,autoregressive,8.516512257078501e-05,21
+gaussienne large (6 qubits),54,mps,0.0023005167162160564,40
+gaussienne large (6 qubits),54,rbm,0.00023520636462582732,48
+gaussienne étroite décentrée (3 qubits),3,independent,0.1506569437567465,3
+gaussienne étroite décentrée (3 qubits),3,chow_liu,0.020573298979646965,5
+gaussienne étroite décentrée (3 qubits),6,independent,0.1506569437567465,3
+gaussienne étroite décentrée (3 qubits),6,chow_liu,0.020573298979646965,5
+gaussienne étroite décentrée (3 qubits),6,autoregressive,0.00010678416141838402,6
+gaussienne étroite décentrée (3 qubits),9,independent,0.1506569437567465,3
+gaussienne étroite décentrée (3 qubits),9,chow_liu,0.020573298979646965,5
+gaussienne étroite décentrée (3 qubits),9,autoregressive,0.00010678416141838402,6
+gaussienne étroite décentrée (3 qubits),9,rbm,0.020573384090692367,7
+gaussienne étroite décentrée (3 qubits),9,exact_table,0.0,7
+gaussienne étroite décentrée (3 qubits),12,independent,0.1506569437567465,3
+gaussienne étroite décentrée (3 qubits),12,chow_liu,0.020573298979646965,5
+gaussienne étroite décentrée (3 qubits),12,autoregressive,0.00010678416141838402,6
+gaussienne étroite décentrée (3 qubits),12,rbm,4.624930739233767e-06,11
+gaussienne étroite décentrée (3 qubits),12,exact_table,0.0,7
+gaussienne étroite décentrée (3 qubits),18,independent,0.1506569437567465,3
+gaussienne étroite décentrée (3 qubits),18,chow_liu,0.020573298979646965,5
+gaussienne étroite décentrée (3 qubits),18,autoregressive,0.00010678416141838402,6
+gaussienne étroite décentrée (3 qubits),18,mps,7.609577028211195e-08,16
+gaussienne étroite décentrée (3 qubits),18,rbm,1.759481607721391e-06,15
+gaussienne étroite décentrée (3 qubits),18,exact_table,0.0,7
+gaussienne étroite décentrée (3 qubits),27,independent,0.1506569437567465,3
+gaussienne étroite décentrée (3 qubits),27,chow_liu,0.020573298979646965,5
+gaussienne étroite décentrée (3 qubits),27,autoregressive,0.00010678416141838402,6
+gaussienne étroite décentrée (3 qubits),27,mps,7.609577028211195e-08,16
+gaussienne étroite décentrée (3 qubits),27,rbm,1.1831214379418565e-06,27
+gaussienne étroite décentrée (3 qubits),27,exact_table,0.0,7
+gaussienne étroite décentrée (4 qubits),4,independent,0.21846395335554475,4
+gaussienne étroite décentrée (4 qubits),4,chow_liu,0.1620099459806723,7
+gaussienne étroite décentrée (4 qubits),8,independent,0.21846395335554475,4
+gaussienne étroite décentrée (4 qubits),8,chow_liu,0.1620099459806723,7
+gaussienne étroite décentrée (4 qubits),12,independent,0.21846395335554475,4
+gaussienne étroite décentrée (4 qubits),12,chow_liu,0.1620099459806723,7
+gaussienne étroite décentrée (4 qubits),12,autoregressive,0.0976227362101933,10
+gaussienne étroite décentrée (4 qubits),12,rbm,0.18780771845592503,9
+gaussienne étroite décentrée (4 qubits),16,independent,0.21846395335554475,4
+gaussienne étroite décentrée (4 qubits),16,chow_liu,0.1620099459806723,7
+gaussienne étroite décentrée (4 qubits),16,autoregressive,0.0976227362101933,10
+gaussienne étroite décentrée (4 qubits),16,rbm,0.1190057079339598,14
+gaussienne étroite décentrée (4 qubits),16,exact_table,0.0,15
+gaussienne étroite décentrée (4 qubits),24,independent,0.21846395335554475,4
+gaussienne étroite décentrée (4 qubits),24,chow_liu,0.1620099459806723,7
+gaussienne étroite décentrée (4 qubits),24,autoregressive,0.0976227362101933,10
+gaussienne étroite décentrée (4 qubits),24,mps,0.03680247554860987,24
+gaussienne étroite décentrée (4 qubits),24,rbm,0.0001584083292937506,24
+gaussienne étroite décentrée (4 qubits),24,exact_table,0.0,15
+gaussienne étroite décentrée (4 qubits),36,independent,0.21846395335554475,4
+gaussienne étroite décentrée (4 qubits),36,chow_liu,0.1620099459806723,7
+gaussienne étroite décentrée (4 qubits),36,autoregressive,0.0976227362101933,10
+gaussienne étroite décentrée (4 qubits),36,mps,1.5724076914821121e-06,32
+gaussienne étroite décentrée (4 qubits),36,rbm,3.86040009918577e-06,34
+gaussienne étroite décentrée (4 qubits),36,exact_table,0.0,15
+gaussienne étroite décentrée (5 qubits),5,independent,0.21683465975018634,5
+gaussienne étroite décentrée (5 qubits),5,chow_liu,0.17137048331492247,9
+gaussienne étroite décentrée (5 qubits),10,independent,0.21683465975018634,5
+gaussienne étroite décentrée (5 qubits),10,chow_liu,0.17137048331492247,9
+gaussienne étroite décentrée (5 qubits),15,independent,0.21683465975018634,5
+gaussienne étroite décentrée (5 qubits),15,chow_liu,0.17137048331492247,9
+gaussienne étroite décentrée (5 qubits),15,autoregressive,0.08337423160353974,15
+gaussienne étroite décentrée (5 qubits),15,rbm,0.1677288647985095,11
+gaussienne étroite décentrée (5 qubits),20,independent,0.21683465975018634,5
+gaussienne étroite décentrée (5 qubits),20,chow_liu,0.17137048331492247,9
+gaussienne étroite décentrée (5 qubits),20,autoregressive,0.08337423160353974,15
+gaussienne étroite décentrée (5 qubits),20,rbm,0.08791222038472912,17
+gaussienne étroite décentrée (5 qubits),30,independent,0.21683465975018634,5
+gaussienne étroite décentrée (5 qubits),30,chow_liu,0.17137048331492247,9
+gaussienne étroite décentrée (5 qubits),30,autoregressive,0.08337423160353974,15
+gaussienne étroite décentrée (5 qubits),30,rbm,0.001629660657270146,29
+gaussienne étroite décentrée (5 qubits),45,independent,0.21683465975018634,5
+gaussienne étroite décentrée (5 qubits),45,chow_liu,0.17137048331492247,9
+gaussienne étroite décentrée (5 qubits),45,autoregressive,0.08337423160353974,15
+gaussienne étroite décentrée (5 qubits),45,mps,0.03343077089282406,32
+gaussienne étroite décentrée (5 qubits),45,rbm,0.0005933701114137813,41
+gaussienne étroite décentrée (5 qubits),45,exact_table,0.0,31
+gaussienne étroite décentrée (6 qubits),6,independent,0.2215581883046247,6
+gaussienne étroite décentrée (6 qubits),6,chow_liu,0.15622588580756286,11
+gaussienne étroite décentrée (6 qubits),12,independent,0.2215581883046247,6
+gaussienne étroite décentrée (6 qubits),12,chow_liu,0.15622588580756286,11
+gaussienne étroite décentrée (6 qubits),18,independent,0.2215581883046247,6
+gaussienne étroite décentrée (6 qubits),18,chow_liu,0.15622588580756286,11
+gaussienne étroite décentrée (6 qubits),18,rbm,0.156226879810609,13
+gaussienne étroite décentrée (6 qubits),24,independent,0.2215581883046247,6
+gaussienne étroite décentrée (6 qubits),24,chow_liu,0.15622588580756286,11
+gaussienne étroite décentrée (6 qubits),24,autoregressive,0.07808698186777285,21
+gaussienne étroite décentrée (6 qubits),24,rbm,0.10741223174894962,20
+gaussienne étroite décentrée (6 qubits),36,independent,0.2215581883046247,6
+gaussienne étroite décentrée (6 qubits),36,chow_liu,0.15622588580756286,11
+gaussienne étroite décentrée (6 qubits),36,autoregressive,0.07808698186777285,21
+gaussienne étroite décentrée (6 qubits),36,rbm,0.008552701548737742,34
+gaussienne étroite décentrée (6 qubits),54,independent,0.2215581883046247,6
+gaussienne étroite décentrée (6 qubits),54,chow_liu,0.15622588580756286,11
+gaussienne étroite décentrée (6 qubits),54,autoregressive,0.07808698186777285,21
+gaussienne étroite décentrée (6 qubits),54,mps,0.03234727522556422,40
+gaussienne étroite décentrée (6 qubits),54,rbm,0.0008941381245287378,48
+log-normale (3 qubits),3,independent,0.3011949843983518,3
+log-normale (3 qubits),3,chow_liu,0.04720464941850131,5
+log-normale (3 qubits),6,independent,0.3011949843983518,3
+log-normale (3 qubits),6,chow_liu,0.04720464941850131,5
+log-normale (3 qubits),6,autoregressive,0.0067195016598099976,6
+log-normale (3 qubits),9,independent,0.3011949843983518,3
+log-normale (3 qubits),9,chow_liu,0.04720464941850131,5
+log-normale (3 qubits),9,autoregressive,0.0067195016598099976,6
+log-normale (3 qubits),9,rbm,0.04720483569424734,7
+log-normale (3 qubits),9,exact_table,0.0,7
+log-normale (3 qubits),12,independent,0.3011949843983518,3
+log-normale (3 qubits),12,chow_liu,0.04720464941850131,5
+log-normale (3 qubits),12,autoregressive,0.0067195016598099976,6
+log-normale (3 qubits),12,rbm,2.787432990448589e-07,11
+log-normale (3 qubits),12,exact_table,0.0,7
+log-normale (3 qubits),18,independent,0.3011949843983518,3
+log-normale (3 qubits),18,chow_liu,0.04720464941850131,5
+log-normale (3 qubits),18,autoregressive,0.0067195016598099976,6
+log-normale (3 qubits),18,mps,5.6096477620503314e-08,16
+log-normale (3 qubits),18,rbm,7.881709840448954e-08,15
+log-normale (3 qubits),18,exact_table,0.0,7
+log-normale (3 qubits),27,independent,0.3011949843983518,3
+log-normale (3 qubits),27,chow_liu,0.04720464941850131,5
+log-normale (3 qubits),27,autoregressive,0.0067195016598099976,6
+log-normale (3 qubits),27,mps,5.6096477620503314e-08,16
+log-normale (3 qubits),27,rbm,2.738026857504027e-07,27
+log-normale (3 qubits),27,exact_table,0.0,7
+log-normale (4 qubits),4,independent,0.2574496409903611,4
+log-normale (4 qubits),4,chow_liu,0.12410191822325459,7
+log-normale (4 qubits),8,independent,0.2574496409903611,4
+log-normale (4 qubits),8,chow_liu,0.12410191822325459,7
+log-normale (4 qubits),12,independent,0.2574496409903611,4
+log-normale (4 qubits),12,chow_liu,0.12410191822325459,7
+log-normale (4 qubits),12,autoregressive,0.07817349712932511,10
+log-normale (4 qubits),12,rbm,0.1329607191610665,9
+log-normale (4 qubits),16,independent,0.2574496409903611,4
+log-normale (4 qubits),16,chow_liu,0.12410191822325459,7
+log-normale (4 qubits),16,autoregressive,0.07817349712932511,10
+log-normale (4 qubits),16,rbm,0.03491982060541981,14
+log-normale (4 qubits),16,exact_table,0.0,15
+log-normale (4 qubits),24,independent,0.2574496409903611,4
+log-normale (4 qubits),24,chow_liu,0.12410191822325459,7
+log-normale (4 qubits),24,autoregressive,0.07817349712932511,10
+log-normale (4 qubits),24,mps,0.0007054315692423428,24
+log-normale (4 qubits),24,rbm,4.552479255451249e-06,24
+log-normale (4 qubits),24,exact_table,0.0,15
+log-normale (4 qubits),36,independent,0.2574496409903611,4
+log-normale (4 qubits),36,chow_liu,0.12410191822325459,7
+log-normale (4 qubits),36,autoregressive,0.07817349712932511,10
+log-normale (4 qubits),36,mps,2.4731235470006887e-05,32
+log-normale (4 qubits),36,rbm,3.966216253299551e-06,34
+log-normale (4 qubits),36,exact_table,0.0,15
+log-normale (5 qubits),5,independent,0.2740398255741567,5
+log-normale (5 qubits),5,chow_liu,0.12220628543687774,9
+log-normale (5 qubits),10,independent,0.2740398255741567,5
+log-normale (5 qubits),10,chow_liu,0.12220628543687774,9
+log-normale (5 qubits),15,independent,0.2740398255741567,5
+log-normale (5 qubits),15,chow_liu,0.12220628543687774,9
+log-normale (5 qubits),15,autoregressive,0.07954903649736496,15
+log-normale (5 qubits),15,rbm,0.1155592949702118,11
+log-normale (5 qubits),20,independent,0.2740398255741567,5
+log-normale (5 qubits),20,chow_liu,0.12220628543687774,9
+log-normale (5 qubits),20,autoregressive,0.07954903649736496,15
+log-normale (5 qubits),20,rbm,0.04985731622315656,17
+log-normale (5 qubits),30,independent,0.2740398255741567,5
+log-normale (5 qubits),30,chow_liu,0.12220628543687774,9
+log-normale (5 qubits),30,autoregressive,0.07954903649736496,15
+log-normale (5 qubits),30,rbm,0.0023323369018766974,29
+log-normale (5 qubits),45,independent,0.2740398255741567,5
+log-normale (5 qubits),45,chow_liu,0.12220628543687774,9
+log-normale (5 qubits),45,autoregressive,0.07954903649736496,15
+log-normale (5 qubits),45,mps,0.018196348421432283,32
+log-normale (5 qubits),45,rbm,0.00015052328667818993,41
+log-normale (5 qubits),45,exact_table,0.0,31
+log-normale (6 qubits),6,independent,0.2724785803677533,6
+log-normale (6 qubits),6,chow_liu,0.12642878521890308,11
+log-normale (6 qubits),12,independent,0.2724785803677533,6
+log-normale (6 qubits),12,chow_liu,0.12642878521890308,11
+log-normale (6 qubits),18,independent,0.2724785803677533,6
+log-normale (6 qubits),18,chow_liu,0.12642878521890308,11
+log-normale (6 qubits),18,rbm,0.12023965722147885,13
+log-normale (6 qubits),24,independent,0.2724785803677533,6
+log-normale (6 qubits),24,chow_liu,0.12642878521890308,11
+log-normale (6 qubits),24,autoregressive,0.08212679216082135,21
+log-normale (6 qubits),24,rbm,0.05072561888517378,20
+log-normale (6 qubits),36,independent,0.2724785803677533,6
+log-normale (6 qubits),36,chow_liu,0.12642878521890308,11
+log-normale (6 qubits),36,autoregressive,0.08212679216082135,21
+log-normale (6 qubits),36,rbm,0.016286722968727504,34
+log-normale (6 qubits),54,independent,0.2724785803677533,6
+log-normale (6 qubits),54,chow_liu,0.12642878521890308,11
+log-normale (6 qubits),54,autoregressive,0.08212679216082135,21
+log-normale (6 qubits),54,mps,0.026284481509549325,40
+log-normale (6 qubits),54,rbm,0.008856927842259991,48
+log-normale très asymétrique (3 qubits),3,independent,0.01764041000206724,3
+log-normale très asymétrique (3 qubits),3,chow_liu,0.0034439075739369053,5
+log-normale très asymétrique (3 qubits),6,independent,0.01764041000206724,3
+log-normale très asymétrique (3 qubits),6,chow_liu,0.0034439075739369053,5
+log-normale très asymétrique (3 qubits),6,autoregressive,0.001181629400198193,6
+log-normale très asymétrique (3 qubits),9,independent,0.01764041000206724,3
+log-normale très asymétrique (3 qubits),9,chow_liu,0.0034439075739369053,5
+log-normale très asymétrique (3 qubits),9,autoregressive,0.001181629400198193,6
+log-normale très asymétrique (3 qubits),9,rbm,4.079207935580578e-08,7
+log-normale très asymétrique (3 qubits),9,exact_table,0.0,7
+log-normale très asymétrique (3 qubits),12,independent,0.01764041000206724,3
+log-normale très asymétrique (3 qubits),12,chow_liu,0.0034439075739369053,5
+log-normale très asymétrique (3 qubits),12,autoregressive,0.001181629400198193,6
+log-normale très asymétrique (3 qubits),12,rbm,4.070365734639954e-08,11
+log-normale très asymétrique (3 qubits),12,exact_table,0.0,7
+log-normale très asymétrique (3 qubits),18,independent,0.01764041000206724,3
+log-normale très asymétrique (3 qubits),18,chow_liu,0.0034439075739369053,5
+log-normale très asymétrique (3 qubits),18,autoregressive,0.001181629400198193,6
+log-normale très asymétrique (3 qubits),18,mps,4.190060260729619e-08,16
+log-normale très asymétrique (3 qubits),18,rbm,1.2917572012863168e-07,15
+log-normale très asymétrique (3 qubits),18,exact_table,0.0,7
+log-normale très asymétrique (3 qubits),27,independent,0.01764041000206724,3
+log-normale très asymétrique (3 qubits),27,chow_liu,0.0034439075739369053,5
+log-normale très asymétrique (3 qubits),27,autoregressive,0.001181629400198193,6
+log-normale très asymétrique (3 qubits),27,mps,4.190060260729619e-08,16
+log-normale très asymétrique (3 qubits),27,rbm,1.699654733828323e-08,27
+log-normale très asymétrique (3 qubits),27,exact_table,0.0,7
+log-normale très asymétrique (4 qubits),4,independent,0.03432881059218459,4
+log-normale très asymétrique (4 qubits),4,chow_liu,0.0116604395753561,7
+log-normale très asymétrique (4 qubits),8,independent,0.03432881059218459,4
+log-normale très asymétrique (4 qubits),8,chow_liu,0.0116604395753561,7
+log-normale très asymétrique (4 qubits),12,independent,0.03432881059218459,4
+log-normale très asymétrique (4 qubits),12,chow_liu,0.0116604395753561,7
+log-normale très asymétrique (4 qubits),12,autoregressive,0.0030169556781222857,10
+log-normale très asymétrique (4 qubits),12,rbm,0.0020453367160020814,9
+log-normale très asymétrique (4 qubits),16,independent,0.03432881059218459,4
+log-normale très asymétrique (4 qubits),16,chow_liu,0.0116604395753561,7
+log-normale très asymétrique (4 qubits),16,autoregressive,0.0030169556781222857,10
+log-normale très asymétrique (4 qubits),16,rbm,2.034620882118769e-05,14
+log-normale très asymétrique (4 qubits),16,exact_table,0.0,15
+log-normale très asymétrique (4 qubits),24,independent,0.03432881059218459,4
+log-normale très asymétrique (4 qubits),24,chow_liu,0.0116604395753561,7
+log-normale très asymétrique (4 qubits),24,autoregressive,0.0030169556781222857,10
+log-normale très asymétrique (4 qubits),24,mps,0.010087750626658504,24
+log-normale très asymétrique (4 qubits),24,rbm,1.3222960907613288e-05,24
+log-normale très asymétrique (4 qubits),24,exact_table,0.0,15
+log-normale très asymétrique (4 qubits),36,independent,0.03432881059218459,4
+log-normale très asymétrique (4 qubits),36,chow_liu,0.0116604395753561,7
+log-normale très asymétrique (4 qubits),36,autoregressive,0.0030169556781222857,10
+log-normale très asymétrique (4 qubits),36,mps,4.2940070391866346e-05,32
+log-normale très asymétrique (4 qubits),36,rbm,1.1293782250144057e-05,34
+log-normale très asymétrique (4 qubits),36,exact_table,0.0,15
+log-normale très asymétrique (5 qubits),5,independent,0.029338899300173242,5
+log-normale très asymétrique (5 qubits),5,chow_liu,0.01663942320526565,9
+log-normale très asymétrique (5 qubits),10,independent,0.029338899300173242,5
+log-normale très asymétrique (5 qubits),10,chow_liu,0.01663942320526565,9
+log-normale très asymétrique (5 qubits),15,independent,0.029338899300173242,5
+log-normale très asymétrique (5 qubits),15,chow_liu,0.01663942320526565,9
+log-normale très asymétrique (5 qubits),15,autoregressive,0.005600892107712056,15
+log-normale très asymétrique (5 qubits),15,rbm,0.011512748483642485,11
+log-normale très asymétrique (5 qubits),20,independent,0.029338899300173242,5
+log-normale très asymétrique (5 qubits),20,chow_liu,0.01663942320526565,9
+log-normale très asymétrique (5 qubits),20,autoregressive,0.005600892107712056,15
+log-normale très asymétrique (5 qubits),20,rbm,0.0011947450929104097,17
+log-normale très asymétrique (5 qubits),30,independent,0.029338899300173242,5
+log-normale très asymétrique (5 qubits),30,chow_liu,0.01663942320526565,9
+log-normale très asymétrique (5 qubits),30,autoregressive,0.005600892107712056,15
+log-normale très asymétrique (5 qubits),30,rbm,4.981950381829617e-05,29
+log-normale très asymétrique (5 qubits),45,independent,0.029338899300173242,5
+log-normale très asymétrique (5 qubits),45,chow_liu,0.01663942320526565,9
+log-normale très asymétrique (5 qubits),45,autoregressive,0.005600892107712056,15
+log-normale très asymétrique (5 qubits),45,mps,0.0044084094223043845,32
+log-normale très asymétrique (5 qubits),45,rbm,4.191752170117084e-05,41
+log-normale très asymétrique (5 qubits),45,exact_table,0.0,31
+log-normale très asymétrique (6 qubits),6,independent,0.07974689293449906,6
+log-normale très asymétrique (6 qubits),6,chow_liu,0.04908554782097237,11
+log-normale très asymétrique (6 qubits),12,independent,0.07974689293449906,6
+log-normale très asymétrique (6 qubits),12,chow_liu,0.04908554782097237,11
+log-normale très asymétrique (6 qubits),18,independent,0.07974689293449906,6
+log-normale très asymétrique (6 qubits),18,chow_liu,0.04908554782097237,11
+log-normale très asymétrique (6 qubits),18,rbm,0.06725106467037369,13
+log-normale très asymétrique (6 qubits),24,independent,0.07974689293449906,6
+log-normale très asymétrique (6 qubits),24,chow_liu,0.04908554782097237,11
+log-normale très asymétrique (6 qubits),24,autoregressive,0.041634871512221595,21
+log-normale très asymétrique (6 qubits),24,rbm,0.01783716652549853,20
+log-normale très asymétrique (6 qubits),36,independent,0.07974689293449906,6
+log-normale très asymétrique (6 qubits),36,chow_liu,0.04908554782097237,11
+log-normale très asymétrique (6 qubits),36,autoregressive,0.041634871512221595,21
+log-normale très asymétrique (6 qubits),36,rbm,0.0009251567869851822,34
+log-normale très asymétrique (6 qubits),54,independent,0.07974689293449906,6
+log-normale très asymétrique (6 qubits),54,chow_liu,0.04908554782097237,11
+log-normale très asymétrique (6 qubits),54,autoregressive,0.041634871512221595,21
+log-normale très asymétrique (6 qubits),54,mps,0.05009298714269809,40
+log-normale très asymétrique (6 qubits),54,rbm,0.00022870100993616828,48
+mélange asymétrique (3 qubits),3,independent,0.22689267013825343,3
+mélange asymétrique (3 qubits),3,chow_liu,0.06775547843857346,5
+mélange asymétrique (3 qubits),6,independent,0.22689267013825343,3
+mélange asymétrique (3 qubits),6,chow_liu,0.06775547843857346,5
+mélange asymétrique (3 qubits),6,autoregressive,0.08038614001987697,6
+mélange asymétrique (3 qubits),9,independent,0.22689267013825343,3
+mélange asymétrique (3 qubits),9,chow_liu,0.06775547843857346,5
+mélange asymétrique (3 qubits),9,autoregressive,0.08038614001987697,6
+mélange asymétrique (3 qubits),9,rbm,0.05396938785968993,7
+mélange asymétrique (3 qubits),9,exact_table,0.0,7
+mélange asymétrique (3 qubits),12,independent,0.22689267013825343,3
+mélange asymétrique (3 qubits),12,chow_liu,0.06775547843857346,5
+mélange asymétrique (3 qubits),12,autoregressive,0.08038614001987697,6
+mélange asymétrique (3 qubits),12,rbm,9.268979872740016e-08,11
+mélange asymétrique (3 qubits),12,exact_table,0.0,7
+mélange asymétrique (3 qubits),18,independent,0.22689267013825343,3
+mélange asymétrique (3 qubits),18,chow_liu,0.06775547843857346,5
+mélange asymétrique (3 qubits),18,autoregressive,0.08038614001987697,6
+mélange asymétrique (3 qubits),18,mps,8.455588434508679e-08,16
+mélange asymétrique (3 qubits),18,rbm,0.013780140409145537,15
+mélange asymétrique (3 qubits),18,exact_table,0.0,7
+mélange asymétrique (3 qubits),27,independent,0.22689267013825343,3
+mélange asymétrique (3 qubits),27,chow_liu,0.06775547843857346,5
+mélange asymétrique (3 qubits),27,autoregressive,0.08038614001987697,6
+mélange asymétrique (3 qubits),27,mps,8.455588434508679e-08,16
+mélange asymétrique (3 qubits),27,rbm,5.6167566515148357e-08,27
+mélange asymétrique (3 qubits),27,exact_table,0.0,7
+mélange asymétrique (4 qubits),4,independent,0.2519981443926657,4
+mélange asymétrique (4 qubits),4,chow_liu,0.09224116568453392,7
+mélange asymétrique (4 qubits),8,independent,0.2519981443926657,4
+mélange asymétrique (4 qubits),8,chow_liu,0.09224116568453392,7
+mélange asymétrique (4 qubits),12,independent,0.2519981443926657,4
+mélange asymétrique (4 qubits),12,chow_liu,0.09224116568453392,7
+mélange asymétrique (4 qubits),12,autoregressive,0.08837576195264096,10
+mélange asymétrique (4 qubits),12,rbm,0.09224132405724006,9
+mélange asymétrique (4 qubits),16,independent,0.2519981443926657,4
+mélange asymétrique (4 qubits),16,chow_liu,0.09224116568453392,7
+mélange asymétrique (4 qubits),16,autoregressive,0.08837576195264096,10
+mélange asymétrique (4 qubits),16,rbm,0.02846661602953142,14
+mélange asymétrique (4 qubits),16,exact_table,0.0,15
+mélange asymétrique (4 qubits),24,independent,0.2519981443926657,4
+mélange asymétrique (4 qubits),24,chow_liu,0.09224116568453392,7
+mélange asymétrique (4 qubits),24,autoregressive,0.08837576195264096,10
+mélange asymétrique (4 qubits),24,mps,0.01726088956232888,24
+mélange asymétrique (4 qubits),24,rbm,9.01562097279263e-06,24
+mélange asymétrique (4 qubits),24,exact_table,0.0,15
+mélange asymétrique (4 qubits),36,independent,0.2519981443926657,4
+mélange asymétrique (4 qubits),36,chow_liu,0.09224116568453392,7
+mélange asymétrique (4 qubits),36,autoregressive,0.08837576195264096,10
+mélange asymétrique (4 qubits),36,mps,0.005455147991347188,32
+mélange asymétrique (4 qubits),36,rbm,7.023203818842653e-06,34
+mélange asymétrique (4 qubits),36,exact_table,0.0,15
+mélange asymétrique (5 qubits),5,independent,0.2553726751852343,5
+mélange asymétrique (5 qubits),5,chow_liu,0.1038062731696523,9
+mélange asymétrique (5 qubits),10,independent,0.2553726751852343,5
+mélange asymétrique (5 qubits),10,chow_liu,0.1038062731696523,9
+mélange asymétrique (5 qubits),15,independent,0.2553726751852343,5
+mélange asymétrique (5 qubits),15,chow_liu,0.1038062731696523,9
+mélange asymétrique (5 qubits),15,autoregressive,0.09020053807672189,15
+mélange asymétrique (5 qubits),15,rbm,0.1038061951053034,11
+mélange asymétrique (5 qubits),20,independent,0.2553726751852343,5
+mélange asymétrique (5 qubits),20,chow_liu,0.1038062731696523,9
+mélange asymétrique (5 qubits),20,autoregressive,0.09020053807672189,15
+mélange asymétrique (5 qubits),20,rbm,0.036542405179992826,17
+mélange asymétrique (5 qubits),30,independent,0.2553726751852343,5
+mélange asymétrique (5 qubits),30,chow_liu,0.1038062731696523,9
+mélange asymétrique (5 qubits),30,autoregressive,0.09020053807672189,15
+mélange asymétrique (5 qubits),30,rbm,0.014633525008318783,29
+mélange asymétrique (5 qubits),45,independent,0.2553726751852343,5
+mélange asymétrique (5 qubits),45,chow_liu,0.1038062731696523,9
+mélange asymétrique (5 qubits),45,autoregressive,0.09020053807672189,15
+mélange asymétrique (5 qubits),45,mps,0.024868635403742952,32
+mélange asymétrique (5 qubits),45,rbm,0.0007564813328731585,41
+mélange asymétrique (5 qubits),45,exact_table,0.0,31
+mélange asymétrique (6 qubits),6,independent,0.25207933718091335,6
+mélange asymétrique (6 qubits),6,chow_liu,0.10435920226713657,11
+mélange asymétrique (6 qubits),12,independent,0.25207933718091335,6
+mélange asymétrique (6 qubits),12,chow_liu,0.10435920226713657,11
+mélange asymétrique (6 qubits),18,independent,0.25207933718091335,6
+mélange asymétrique (6 qubits),18,chow_liu,0.10435920226713657,11
+mélange asymétrique (6 qubits),18,rbm,0.10420711722245672,13
+mélange asymétrique (6 qubits),24,independent,0.25207933718091335,6
+mélange asymétrique (6 qubits),24,chow_liu,0.10435920226713657,11
+mélange asymétrique (6 qubits),24,autoregressive,0.08691794346547178,21
+mélange asymétrique (6 qubits),24,rbm,0.03973615662284934,20
+mélange asymétrique (6 qubits),36,independent,0.25207933718091335,6
+mélange asymétrique (6 qubits),36,chow_liu,0.10435920226713657,11
+mélange asymétrique (6 qubits),36,autoregressive,0.08691794346547178,21
+mélange asymétrique (6 qubits),36,rbm,0.02059281585204464,34
+mélange asymétrique (6 qubits),54,independent,0.25207933718091335,6
+mélange asymétrique (6 qubits),54,chow_liu,0.10435920226713657,11
+mélange asymétrique (6 qubits),54,autoregressive,0.08691794346547178,21
+mélange asymétrique (6 qubits),54,mps,0.028058289477371386,40
+mélange asymétrique (6 qubits),54,rbm,0.005986561293994236,48
+mélange à 2 composantes (3 qubits),3,independent,0.21784133566274783,3
+mélange à 2 composantes (3 qubits),3,chow_liu,0.009812981612474223,5
+mélange à 2 composantes (3 qubits),6,independent,0.21784133566274783,3
+mélange à 2 composantes (3 qubits),6,chow_liu,0.009812981612474223,5
+mélange à 2 composantes (3 qubits),6,autoregressive,0.016287216457233626,6
+mélange à 2 composantes (3 qubits),9,independent,0.21784133566274783,3
+mélange à 2 composantes (3 qubits),9,chow_liu,0.009812981612474223,5
+mélange à 2 composantes (3 qubits),9,autoregressive,0.016287216457233626,6
+mélange à 2 composantes (3 qubits),9,rbm,0.010338344038352487,7
+mélange à 2 composantes (3 qubits),9,exact_table,0.0,7
+mélange à 2 composantes (3 qubits),12,independent,0.21784133566274783,3
+mélange à 2 composantes (3 qubits),12,chow_liu,0.009812981612474223,5
+mélange à 2 composantes (3 qubits),12,autoregressive,0.016287216457233626,6
+mélange à 2 composantes (3 qubits),12,rbm,4.39126519122951e-08,11
+mélange à 2 composantes (3 qubits),12,exact_table,0.0,7
+mélange à 2 composantes (3 qubits),18,independent,0.21784133566274783,3
+mélange à 2 composantes (3 qubits),18,chow_liu,0.009812981612474223,5
+mélange à 2 composantes (3 qubits),18,autoregressive,0.016287216457233626,6
+mélange à 2 composantes (3 qubits),18,mps,5.038492845756137e-07,16
+mélange à 2 composantes (3 qubits),18,rbm,1.315944682198783e-07,15
+mélange à 2 composantes (3 qubits),18,exact_table,0.0,7
+mélange à 2 composantes (3 qubits),27,independent,0.21784133566274783,3
+mélange à 2 composantes (3 qubits),27,chow_liu,0.009812981612474223,5
+mélange à 2 composantes (3 qubits),27,autoregressive,0.016287216457233626,6
+mélange à 2 composantes (3 qubits),27,mps,5.038492845756137e-07,16
+mélange à 2 composantes (3 qubits),27,rbm,3.28238699538394e-07,27
+mélange à 2 composantes (3 qubits),27,exact_table,0.0,7
+mélange à 2 composantes (4 qubits),4,independent,0.2753510177934875,4
+mélange à 2 composantes (4 qubits),4,chow_liu,0.05020626671005752,7
+mélange à 2 composantes (4 qubits),8,independent,0.2753510177934875,4
+mélange à 2 composantes (4 qubits),8,chow_liu,0.05020626671005752,7
+mélange à 2 composantes (4 qubits),12,independent,0.2753510177934875,4
+mélange à 2 composantes (4 qubits),12,chow_liu,0.05020626671005752,7
+mélange à 2 composantes (4 qubits),12,autoregressive,0.012301470695705159,10
+mélange à 2 composantes (4 qubits),12,rbm,0.05020613816991476,9
+mélange à 2 composantes (4 qubits),16,independent,0.2753510177934875,4
+mélange à 2 composantes (4 qubits),16,chow_liu,0.05020626671005752,7
+mélange à 2 composantes (4 qubits),16,autoregressive,0.012301470695705159,10
+mélange à 2 composantes (4 qubits),16,rbm,0.007200852974860827,14
+mélange à 2 composantes (4 qubits),16,exact_table,0.0,15
+mélange à 2 composantes (4 qubits),24,independent,0.2753510177934875,4
+mélange à 2 composantes (4 qubits),24,chow_liu,0.05020626671005752,7
+mélange à 2 composantes (4 qubits),24,autoregressive,0.012301470695705159,10
+mélange à 2 composantes (4 qubits),24,mps,0.006210626221228083,24
+mélange à 2 composantes (4 qubits),24,rbm,1.0265133546026421e-05,24
+mélange à 2 composantes (4 qubits),24,exact_table,0.0,15
+mélange à 2 composantes (4 qubits),36,independent,0.2753510177934875,4
+mélange à 2 composantes (4 qubits),36,chow_liu,0.05020626671005752,7
+mélange à 2 composantes (4 qubits),36,autoregressive,0.012301470695705159,10
+mélange à 2 composantes (4 qubits),36,mps,0.0008243209794455545,32
+mélange à 2 composantes (4 qubits),36,rbm,3.7495046984314245e-06,34
+mélange à 2 composantes (4 qubits),36,exact_table,0.0,15
+mélange à 2 composantes (5 qubits),5,independent,0.2891637136351879,5
+mélange à 2 composantes (5 qubits),5,chow_liu,0.054038832413572664,9
+mélange à 2 composantes (5 qubits),10,independent,0.2891637136351879,5
+mélange à 2 composantes (5 qubits),10,chow_liu,0.054038832413572664,9
+mélange à 2 composantes (5 qubits),15,independent,0.2891637136351879,5
+mélange à 2 composantes (5 qubits),15,chow_liu,0.054038832413572664,9
+mélange à 2 composantes (5 qubits),15,autoregressive,0.009938218884336138,15
+mélange à 2 composantes (5 qubits),15,rbm,0.054038582946580815,11
+mélange à 2 composantes (5 qubits),20,independent,0.2891637136351879,5
+mélange à 2 composantes (5 qubits),20,chow_liu,0.054038832413572664,9
+mélange à 2 composantes (5 qubits),20,autoregressive,0.009938218884336138,15
+mélange à 2 composantes (5 qubits),20,rbm,0.022526440791609897,17
+mélange à 2 composantes (5 qubits),30,independent,0.2891637136351879,5
+mélange à 2 composantes (5 qubits),30,chow_liu,0.054038832413572664,9
+mélange à 2 composantes (5 qubits),30,autoregressive,0.009938218884336138,15
+mélange à 2 composantes (5 qubits),30,rbm,0.0010697197653385764,29
+mélange à 2 composantes (5 qubits),45,independent,0.2891637136351879,5
+mélange à 2 composantes (5 qubits),45,chow_liu,0.054038832413572664,9
+mélange à 2 composantes (5 qubits),45,autoregressive,0.009938218884336138,15
+mélange à 2 composantes (5 qubits),45,mps,0.014527712174416656,32
+mélange à 2 composantes (5 qubits),45,rbm,0.0012747955506251594,41
+mélange à 2 composantes (5 qubits),45,exact_table,0.0,31
+mélange à 2 composantes (6 qubits),6,independent,0.2929263866707701,6
+mélange à 2 composantes (6 qubits),6,chow_liu,0.05499604118165145,11
+mélange à 2 composantes (6 qubits),12,independent,0.2929263866707701,6
+mélange à 2 composantes (6 qubits),12,chow_liu,0.05499604118165145,11
+mélange à 2 composantes (6 qubits),18,independent,0.2929263866707701,6
+mélange à 2 composantes (6 qubits),18,chow_liu,0.05499604118165145,11
+mélange à 2 composantes (6 qubits),18,rbm,0.05499594515430911,13
+mélange à 2 composantes (6 qubits),24,independent,0.2929263866707701,6
+mélange à 2 composantes (6 qubits),24,chow_liu,0.05499604118165145,11
+mélange à 2 composantes (6 qubits),24,autoregressive,0.008606306608096938,21
+mélange à 2 composantes (6 qubits),24,rbm,0.022384022125691565,20
+mélange à 2 composantes (6 qubits),36,independent,0.2929263866707701,6
+mélange à 2 composantes (6 qubits),36,chow_liu,0.05499604118165145,11
+mélange à 2 composantes (6 qubits),36,autoregressive,0.008606306608096938,21
+mélange à 2 composantes (6 qubits),36,rbm,0.006275867184881518,34
+mélange à 2 composantes (6 qubits),54,independent,0.2929263866707701,6
+mélange à 2 composantes (6 qubits),54,chow_liu,0.05499604118165145,11
+mélange à 2 composantes (6 qubits),54,autoregressive,0.008606306608096938,21
+mélange à 2 composantes (6 qubits),54,mps,0.014855390107814153,40
+mélange à 2 composantes (6 qubits),54,rbm,0.0016063566786779994,48
+mélange à 3 composantes (3 qubits),3,independent,0.28256038775971354,3
+mélange à 3 composantes (3 qubits),3,chow_liu,0.2753472624452942,5
+mélange à 3 composantes (3 qubits),6,independent,0.28256038775971354,3
+mélange à 3 composantes (3 qubits),6,chow_liu,0.2753472624452942,5
+mélange à 3 composantes (3 qubits),6,autoregressive,0.26722724829742905,6
+mélange à 3 composantes (3 qubits),9,independent,0.28256038775971354,3
+mélange à 3 composantes (3 qubits),9,chow_liu,0.2753472624452942,5
+mélange à 3 composantes (3 qubits),9,autoregressive,0.26722724829742905,6
+mélange à 3 composantes (3 qubits),9,rbm,0.20296125198565793,7
+mélange à 3 composantes (3 qubits),9,exact_table,0.0,7
+mélange à 3 composantes (3 qubits),12,independent,0.28256038775971354,3
+mélange à 3 composantes (3 qubits),12,chow_liu,0.2753472624452942,5
+mélange à 3 composantes (3 qubits),12,autoregressive,0.26722724829742905,6
+mélange à 3 composantes (3 qubits),12,rbm,0.07740866389109488,11
+mélange à 3 composantes (3 qubits),12,exact_table,0.0,7
+mélange à 3 composantes (3 qubits),18,independent,0.28256038775971354,3
+mélange à 3 composantes (3 qubits),18,chow_liu,0.2753472624452942,5
+mélange à 3 composantes (3 qubits),18,autoregressive,0.26722724829742905,6
+mélange à 3 composantes (3 qubits),18,mps,1.204274031850472e-07,16
+mélange à 3 composantes (3 qubits),18,rbm,2.2342520390565557e-07,15
+mélange à 3 composantes (3 qubits),18,exact_table,0.0,7
+mélange à 3 composantes (3 qubits),27,independent,0.28256038775971354,3
+mélange à 3 composantes (3 qubits),27,chow_liu,0.2753472624452942,5
+mélange à 3 composantes (3 qubits),27,autoregressive,0.26722724829742905,6
+mélange à 3 composantes (3 qubits),27,mps,1.204274031850472e-07,16
+mélange à 3 composantes (3 qubits),27,rbm,2.703226635071554e-08,27
+mélange à 3 composantes (3 qubits),27,exact_table,0.0,7
+mélange à 3 composantes (4 qubits),4,independent,0.2902007428483906,4
+mélange à 3 composantes (4 qubits),4,chow_liu,0.18134122430231547,7
+mélange à 3 composantes (4 qubits),8,independent,0.2902007428483906,4
+mélange à 3 composantes (4 qubits),8,chow_liu,0.18134122430231547,7
+mélange à 3 composantes (4 qubits),12,independent,0.2902007428483906,4
+mélange à 3 composantes (4 qubits),12,chow_liu,0.18134122430231547,7
+mélange à 3 composantes (4 qubits),12,autoregressive,0.16766298560167675,10
+mélange à 3 composantes (4 qubits),12,rbm,0.18487090288925268,9
+mélange à 3 composantes (4 qubits),16,independent,0.2902007428483906,4
+mélange à 3 composantes (4 qubits),16,chow_liu,0.18134122430231547,7
+mélange à 3 composantes (4 qubits),16,autoregressive,0.16766298560167675,10
+mélange à 3 composantes (4 qubits),16,rbm,0.158091815395906,14
+mélange à 3 composantes (4 qubits),16,exact_table,0.0,15
+mélange à 3 composantes (4 qubits),24,independent,0.2902007428483906,4
+mélange à 3 composantes (4 qubits),24,chow_liu,0.18134122430231547,7
+mélange à 3 composantes (4 qubits),24,autoregressive,0.16766298560167675,10
+mélange à 3 composantes (4 qubits),24,mps,0.12545062264977763,24
+mélange à 3 composantes (4 qubits),24,rbm,0.000608216128954201,24
+mélange à 3 composantes (4 qubits),24,exact_table,0.0,15
+mélange à 3 composantes (4 qubits),36,independent,0.2902007428483906,4
+mélange à 3 composantes (4 qubits),36,chow_liu,0.18134122430231547,7
+mélange à 3 composantes (4 qubits),36,autoregressive,0.16766298560167675,10
+mélange à 3 composantes (4 qubits),36,mps,0.008994784527202437,32
+mélange à 3 composantes (4 qubits),36,rbm,5.953293649029953e-06,34
+mélange à 3 composantes (4 qubits),36,exact_table,0.0,15
+mélange à 3 composantes (5 qubits),5,independent,0.29192069362128187,5
+mélange à 3 composantes (5 qubits),5,chow_liu,0.17491533836055514,9
+mélange à 3 composantes (5 qubits),10,independent,0.29192069362128187,5
+mélange à 3 composantes (5 qubits),10,chow_liu,0.17491533836055514,9
+mélange à 3 composantes (5 qubits),15,independent,0.29192069362128187,5
+mélange à 3 composantes (5 qubits),15,chow_liu,0.17491533836055514,9
+mélange à 3 composantes (5 qubits),15,autoregressive,0.14934227692796403,15
+mélange à 3 composantes (5 qubits),15,rbm,0.17518469881719306,11
+mélange à 3 composantes (5 qubits),20,independent,0.29192069362128187,5
+mélange à 3 composantes (5 qubits),20,chow_liu,0.17491533836055514,9
+mélange à 3 composantes (5 qubits),20,autoregressive,0.14934227692796403,15
+mélange à 3 composantes (5 qubits),20,rbm,0.1366916256677244,17
+mélange à 3 composantes (5 qubits),30,independent,0.29192069362128187,5
+mélange à 3 composantes (5 qubits),30,chow_liu,0.17491533836055514,9
+mélange à 3 composantes (5 qubits),30,autoregressive,0.14934227692796403,15
+mélange à 3 composantes (5 qubits),30,rbm,0.041634166630130434,29
+mélange à 3 composantes (5 qubits),45,independent,0.29192069362128187,5
+mélange à 3 composantes (5 qubits),45,chow_liu,0.17491533836055514,9
+mélange à 3 composantes (5 qubits),45,autoregressive,0.14934227692796403,15
+mélange à 3 composantes (5 qubits),45,mps,0.14258913039798585,32
+mélange à 3 composantes (5 qubits),45,rbm,0.00011721455867807974,41
+mélange à 3 composantes (5 qubits),45,exact_table,0.0,31
+mélange à 3 composantes (6 qubits),6,independent,0.29307291236312305,6
+mélange à 3 composantes (6 qubits),6,chow_liu,0.1731366716873125,11
+mélange à 3 composantes (6 qubits),12,independent,0.29307291236312305,6
+mélange à 3 composantes (6 qubits),12,chow_liu,0.1731366716873125,11
+mélange à 3 composantes (6 qubits),18,independent,0.29307291236312305,6
+mélange à 3 composantes (6 qubits),18,chow_liu,0.1731366716873125,11
+mélange à 3 composantes (6 qubits),18,rbm,0.1740004653418958,13
+mélange à 3 composantes (6 qubits),24,independent,0.29307291236312305,6
+mélange à 3 composantes (6 qubits),24,chow_liu,0.1731366716873125,11
+mélange à 3 composantes (6 qubits),24,autoregressive,0.14192241664283406,21
+mélange à 3 composantes (6 qubits),24,rbm,0.130184096866162,20
+mélange à 3 composantes (6 qubits),36,independent,0.29307291236312305,6
+mélange à 3 composantes (6 qubits),36,chow_liu,0.1731366716873125,11
+mélange à 3 composantes (6 qubits),36,autoregressive,0.14192241664283406,21
+mélange à 3 composantes (6 qubits),36,rbm,0.01701982993051796,34
+mélange à 3 composantes (6 qubits),54,independent,0.29307291236312305,6
+mélange à 3 composantes (6 qubits),54,chow_liu,0.1731366716873125,11
+mélange à 3 composantes (6 qubits),54,autoregressive,0.14192241664283406,21
+mélange à 3 composantes (6 qubits),54,mps,0.15249375267056883,40
+mélange à 3 composantes (6 qubits),54,rbm,0.006738468666617304,48

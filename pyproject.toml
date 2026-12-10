@@ -14,6 +14,8 @@ dependencies = [
     # real_amplitudes (utilisée par les tests et le README) n'existe qu'à partir de Qiskit 1.3.
     "qiskit>=1.3",
     "pandas",
+    # Ajustement des références classiques fortes (baselines.py) ; déjà requis par Qiskit.
+    "scipy",
 ]
 
 [project.optional-dependencies]

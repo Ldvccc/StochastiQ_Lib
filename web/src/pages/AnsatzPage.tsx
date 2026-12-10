@@ -25,7 +25,7 @@ export function AnsatzPage() {
   const errors = boundErrors({ n_qubits: nQubits, layers });
   const valid = Object.keys(errors).length === 0;
   const structure = useAsync(
-    () => (valid ? api.get<StructureWithStats>(`/ansatz/${name}/structure?n_qubits=${nQubits}&layers=${layers}`) : Promise.reject(new Error("Paramètres invalides."))),
+    () => (valid ? api.get<StructureWithStats>(`/ansatz/${name}/structure?n_qubits=${nQubits}&layers=${layers}`) : Promise.reject(new Error("Invalid parameters."))),
     [name, nQubits, layers],
   );
   const info = catalog.data?.find((a) => a.name === name);
@@ -45,7 +45,7 @@ export function AnsatzPage() {
                 <tr>
                   <th scope="col">Ansatz</th>
                   <th scope="col">Description</th>
-                  <th scope="col">Paramètres</th>
+                  <th scope="col">Parameters</th>
                 </tr>
               </thead>
               <tbody>
@@ -69,36 +69,36 @@ export function AnsatzPage() {
         <h2 id="schema">{info?.label ?? name}</h2>
         <div className="row" style={{ marginBottom: 16 }}>
           <NumberField label="Qubits" value={nQubits} min={2} max={8} onChange={setNQubits} error={errors.n_qubits} />
-          <NumberField label="Couches" value={layers} min={1} max={8} onChange={setLayers} error={errors.layers} />
+          <NumberField label="Layers" value={layers} min={1} max={8} onChange={setLayers} error={errors.layers} />
         </div>
         {!valid ? null : structure.loading ? (
-          <Loading label="Construction du schéma" />
+          <Loading label="Building the diagram" />
         ) : structure.error ? (
           <ErrorState message={structure.error} onRetry={structure.reload} />
         ) : (
           <>
             <CircuitSvg structure={structure.data!} label={info?.label ?? name} />
-            <h3 style={{ marginTop: 20 }}>Caractéristiques</h3>
+            <h3 style={{ marginTop: 20 }}>Characteristics</h3>
             <div className="table-wrap">
               <table>
                 <tbody>
                   <tr>
-                    <th scope="row">Paramètres</th>
+                    <th scope="row">Parameters</th>
                     <td className="num">{structure.data!.stats.n_parameters}</td>
                   </tr>
                   <tr>
-                    <th scope="row">Profondeur</th>
+                    <th scope="row">Depth</th>
                     <td className="num">{structure.data!.stats.depth}</td>
                   </tr>
                   <tr>
-                    <th scope="row">Portes à 2 qubits</th>
+                    <th scope="row">2-qubit gates</th>
                     <td className="num">{structure.data!.stats.n_two_qubit_gates}</td>
                   </tr>
                   {Object.entries(structure.data!.stats.gate_counts)
                     .sort(([, a], [, b]) => b - a)
                     .map(([gate, count]) => (
                       <tr key={gate}>
-                        <th scope="row">Portes {gate.toUpperCase()}</th>
+                        <th scope="row">{gate.toUpperCase()} gates</th>
                         <td className="num">{count}</td>
                       </tr>
                     ))}

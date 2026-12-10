@@ -19,16 +19,21 @@ import {
   YAxis,
 } from "recharts";
 
-import { formatFr, formatMetric } from "../lib/format";
+import { formatNumber, formatMetric } from "../lib/format";
 import { ansatzLabel, logTickLabel, logTicks, type CompareRow } from "../lib/reading";
 
+// Thème sombre du site : séries validées sur fond #0d1117 (scripts/validate_palette.js du skill dataviz) :
+// ambre, bleu, magenta, violet dans cet ordre ; gris pour ce qui recule ; textes en encres neutres.
 export const COLORS = {
-  violet: "#5b4bff",
-  violetSoft: "#ece9ff",
-  ink: "#14163f",
-  inkMuted: "#585b7a",
-  coral: "#d42a45",
-  line: "#e1dfee",
+  violet: "#d28e05", // série principale (accent ambre)
+  violetSoft: "#374151", // points en retrait (dominés, autres)
+  ink: "#338ced", // deuxième série
+  inkMuted: "#9ca3af", // axes et libellés
+  coral: "#e24d8b", // référence et point retenu
+  line: "#1f2937", // grille
+  text: "#e5e7eb",
+  surface: "#0b0d10",
+  fourth: "#9887ef",
 };
 
 const AXIS = { stroke: COLORS.inkMuted, fontSize: 12 };
@@ -42,7 +47,7 @@ function Frame({ width, height, children }: { width?: number; height: number; ch
   );
 }
 
-const decimalTick = (value: number) => String(value).replace(".", ",");
+const decimalTick = (value: number) => String(value);
 
 // ---- Histogramme des fidélités ----
 
@@ -72,13 +77,13 @@ export function FidelityHistogram({ histogram, width }: { histogram: Histogram; 
           domain={[0, 1]}
           tickFormatter={decimalTick}
           tick={AXIS}
-          label={{ value: "Fidélité", position: "insideBottom", offset: -12, fill: COLORS.inkMuted }}
+          label={{ value: "Fidelity", position: "insideBottom", offset: -12, fill: COLORS.inkMuted }}
         />
         <YAxis tickFormatter={decimalTick} tick={AXIS} />
-        <Tooltip formatter={(value: number) => formatMetric(value)} labelFormatter={(v: number) => `Fidélité ${formatFr(v, 3)}`} />
+        <Tooltip formatter={(value: number) => formatMetric(value)} labelFormatter={(v: number) => `Fidelity ${formatNumber(v, 3)}`} />
         <Legend verticalAlign="top" />
         <Bar dataKey="circuit" name="Circuit" fill={COLORS.violet} isAnimationActive={false} />
-        <Line dataKey="haar" name="Référence de Haar" stroke={COLORS.coral} strokeWidth={2} dot={false} isAnimationActive={false} />
+        <Line dataKey="haar" name="Haar reference" stroke={COLORS.coral} strokeWidth={2} dot={false} isAnimationActive={false} />
       </ComposedChart>
     </Frame>
   );
@@ -103,12 +108,12 @@ export function DistributionChart({ probabilities, width, compare }: { probabili
           dataKey="state"
           tick={showTicks ? AXIS : false}
           interval={0}
-          label={{ value: showTicks ? "État (qubit n-1 à gauche)" : `${probabilities.length} états (qubit n-1 à gauche)`, position: "insideBottom", offset: -12, fill: COLORS.inkMuted }}
+          label={{ value: showTicks ? "State (qubit n-1 on the left)" : `${probabilities.length} states (qubit n-1 on the left)`, position: "insideBottom", offset: -12, fill: COLORS.inkMuted }}
         />
         <YAxis tickFormatter={decimalTick} tick={AXIS} />
-        <Tooltip formatter={(value: number) => formatMetric(value)} labelFormatter={(state: string) => `État ${state}`} />
+        <Tooltip formatter={(value: number) => formatMetric(value)} labelFormatter={(state: string) => `State ${state}`} />
         {compare && <Legend verticalAlign="top" />}
-        <Bar dataKey="probability" name={compare ? "Cible" : "Probabilité"} fill={COLORS.violet} isAnimationActive={false} />
+        <Bar dataKey="probability" name={compare ? "Target" : "Probability"} fill={COLORS.violet} isAnimationActive={false} />
         {compare && <Line dataKey="other" name={compare.label} stroke={COLORS.ink} strokeWidth={2} dot={false} isAnimationActive={false} />}
       </ComposedChart>
     </Frame>
@@ -130,8 +135,8 @@ export function ParetoScatter({ rows, width }: { rows: CompareRow[]; width?: num
       pareto: r.pareto,
     }));
   const series = [
-    { name: "Front de Pareto", data: points.filter((p) => p.pareto), fill: COLORS.violet },
-    { name: "Autres", data: points.filter((p) => !p.pareto), fill: COLORS.violetSoft },
+    { name: "Pareto front", data: points.filter((p) => p.pareto), fill: COLORS.violet },
+    { name: "Others", data: points.filter((p) => !p.pareto), fill: COLORS.violetSoft },
   ];
   return (
     <Frame width={width} height={340}>
@@ -140,18 +145,18 @@ export function ParetoScatter({ rows, width }: { rows: CompareRow[]; width?: num
         <XAxis
           dataKey="x"
           type="number"
-          name="Expressibilité"
+          name="Expressibility"
           tickFormatter={decimalTick}
           tick={AXIS}
-          label={{ value: "Expressibilité (plus bas = plus expressif)", position: "insideBottom", offset: -18, fill: COLORS.inkMuted }}
+          label={{ value: "Expressibility (lower = more expressive)", position: "insideBottom", offset: -18, fill: COLORS.inkMuted }}
         />
         <YAxis
           dataKey="y"
           type="number"
-          name="Variance active"
+          name="Active variance"
           tickFormatter={decimalTick}
           tick={AXIS}
-          label={{ value: "Variance du gradient (actifs)", angle: -90, position: "insideLeft", fill: COLORS.inkMuted }}
+          label={{ value: "Gradient variance (active)", angle: -90, position: "insideLeft", fill: COLORS.inkMuted }}
         />
         <Tooltip formatter={(value: number) => formatMetric(value)} />
         <Legend verticalAlign="top" />
@@ -159,7 +164,7 @@ export function ParetoScatter({ rows, width }: { rows: CompareRow[]; width?: num
           <Scatter key={s.name} name={s.name} data={s.data} fill={s.fill} stroke={COLORS.violet} isAnimationActive={false}>
             {withStd && <ErrorBar dataKey="errorY" direction="y" stroke={COLORS.inkMuted} />}
             {withStd && <ErrorBar dataKey="errorX" direction="x" stroke={COLORS.inkMuted} />}
-            <LabelList dataKey="label" position="right" fill={COLORS.ink} fontSize={11} />
+            <LabelList dataKey="label" position="right" fill={COLORS.text} fontSize={11} />
           </Scatter>
         ))}
       </ScatterChart>
@@ -187,11 +192,11 @@ export function LossChart({ history, width }: { history: number[]; width?: numbe
           domain={[1, Math.max(1, history.length)]}
           allowDecimals={false}
           tick={AXIS}
-          label={{ value: "Itération", position: "insideBottom", offset: -12, fill: COLORS.inkMuted }}
+          label={{ value: "Iteration", position: "insideBottom", offset: -12, fill: COLORS.inkMuted }}
         />
         <YAxis scale="log" domain={domain} ticks={ticks} allowDataOverflow tickFormatter={logTickLabel} tick={AXIS} width={64} />
-        <Tooltip formatter={(value: number) => formatMetric(value)} labelFormatter={(i: number) => `Itération ${i}`} />
-        <Line dataKey="loss" name="Perte" stroke={COLORS.violet} strokeWidth={1.8} dot={false} isAnimationActive={false} />
+        <Tooltip formatter={(value: number) => formatMetric(value)} labelFormatter={(i: number) => `Iteration ${i}`} />
+        <Line dataKey="loss" name="Loss" stroke={COLORS.violet} strokeWidth={1.8} dot={false} isAnimationActive={false} />
       </LineChart>
     </Frame>
   );
@@ -216,14 +221,14 @@ export const SERIES_STYLES: { color: string; marker: Marker }[] = [
   { color: COLORS.violet, marker: "circle" },
   { color: COLORS.ink, marker: "square" },
   { color: COLORS.coral, marker: "triangle" },
-  { color: COLORS.inkMuted, marker: "diamond" },
+  { color: COLORS.fourth, marker: "diamond" },
 ];
 
 const DASHES: Record<Dash, string | undefined> = { solid: undefined, dashed: "6 4", dashdot: "9 3 2 3" };
 
 function MarkerShape({ cx, cy, marker, color, hollow }: { cx?: number; cy?: number; marker: Marker; color: string; hollow: boolean }) {
   if (cx === undefined || cy === undefined) return null;
-  const fill = hollow ? "#ffffff" : color;
+  const fill = hollow ? COLORS.surface : color;
   const props = { fill, stroke: color, strokeWidth: 1.5 };
   if (marker === "square") return <rect x={cx - 4.5} y={cy - 4.5} width={9} height={9} {...props} />;
   if (marker === "triangle") return <polygon points={`${cx},${cy - 6} ${cx - 5.5},${cy + 4} ${cx + 5.5},${cy + 4}`} {...props} />;
@@ -254,7 +259,7 @@ export function ScalingChart({ lines, legend, width }: { lines: ScalingLine[]; l
           domain={[Math.min(...qubits), Math.max(...qubits)]}
           allowDecimals={false}
           tick={AXIS}
-          label={{ value: "Nombre de qubits", position: "insideBottom", offset: -12, fill: COLORS.inkMuted }}
+          label={{ value: "Number of qubits", position: "insideBottom", offset: -12, fill: COLORS.inkMuted }}
         />
         <YAxis scale="log" domain={domain} ticks={ticks} allowDataOverflow tickFormatter={logTickLabel} tick={AXIS} width={64} />
         <Tooltip formatter={(value: number) => formatMetric(value)} labelFormatter={(n: number) => `${n} qubits`} />
@@ -275,6 +280,53 @@ export function ScalingChart({ lines, legend, width }: { lines: ScalingLine[]; l
           />
         ))}
       </LineChart>
+    </Frame>
+  );
+}
+
+// ---- Compromis performance / coût (front de Pareto de la recommandation) ----
+
+export interface TradeoffPoint {
+  label: string;
+  backend: string;
+  tvd: number;
+  cost: number;
+  onFront: boolean;
+  chosen: boolean;
+}
+
+export function TradeoffScatter({ points, costLabel, width }: { points: TradeoffPoint[]; costLabel: string; width?: number }) {
+  const series = [
+    { name: "Chosen point", data: points.filter((p) => p.chosen), fill: COLORS.coral, stroke: COLORS.coral },
+    { name: "Pareto front", data: points.filter((p) => p.onFront && !p.chosen), fill: COLORS.violet, stroke: COLORS.violet },
+    { name: "Dominated", data: points.filter((p) => !p.onFront), fill: COLORS.violetSoft, stroke: COLORS.violet },
+  ];
+  return (
+    <Frame width={width} height={340}>
+      <ScatterChart width={width} height={340} margin={{ top: 10, right: 30, bottom: 30, left: 20 }}>
+        <CartesianGrid stroke={COLORS.line} />
+        <XAxis
+          dataKey="cost"
+          type="number"
+          name={costLabel}
+          tickFormatter={(v: number) => formatNumber(v, v < 10 ? 2 : 0)}
+          tick={AXIS}
+          label={{ value: costLabel, position: "insideBottom", offset: -18, fill: COLORS.inkMuted }}
+        />
+        <YAxis
+          dataKey="tvd"
+          type="number"
+          name="TVD"
+          tickFormatter={decimalTick}
+          tick={AXIS}
+          label={{ value: "Predicted TVD (lower = better)", angle: -90, position: "insideLeft", fill: COLORS.inkMuted }}
+        />
+        <Tooltip formatter={(value: number) => formatMetric(value)} />
+        <Legend verticalAlign="top" />
+        {series.map((s) => (
+          <Scatter key={s.name} name={s.name} data={s.data} fill={s.fill} stroke={s.stroke} isAnimationActive={false} />
+        ))}
+      </ScatterChart>
     </Frame>
   );
 }

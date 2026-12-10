@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StochastiQ: is quantum worth it for your data?</title>
+<meta name="description" content="StochastiQ tells R&amp;D teams whether a quantum generative model is worth it for their data, which configuration and machine to pick, or when to stay classical, before they spend any machine time.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="StochastiQ: is quantum worth it for your data?">
+<meta property="og:description" content="StochastiQ tells R&amp;D teams whether a quantum generative model is worth it for their data, which configuration and machine to pick, or when to stay classical, before they spend any machine time.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero h1 span{color:var(--amber2)}
+.hero .lead{margin-top:28px}
+.scroll-cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;color:rgba(255,255,255,.6);text-decoration:none}
+.chatgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,72px);align-items:stretch}
+.chatgrid .intro{display:flex;flex-direction:column;gap:22px;justify-content:center}
+.term.chat{display:flex;flex-direction:column;height:min(680px,82svh)}
+#chat-status{justify-self:end;color:#ef4444}
+#chat-status.on{color:#22c55e}
+#chat-status::before{content:"● "}
+#chat-log{flex:1;overflow-y:auto;padding:22px 22px 8px;display:flex;flex-direction:column;gap:14px;font-size:15px}
+.msg{max-width:88%;border-radius:18px;padding:12px 16px;line-height:1.55}
+.msg p+p{margin-top:8px}
+.msg.me{align-self:flex-end;background:#1f2937;color:#fff;border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:#d1d5db;border-bottom-left-radius:6px}
+.msg .dim{color:var(--dim);font-size:13px}
+.step{font:13px var(--mono);color:var(--dim);padding-left:4px}
+.verdict{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.1);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.verdict strong{display:block;color:#fff;font-weight:800;font-size:17px;margin-bottom:4px}
+#chat-chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 22px 12px}
+.chip{font:600 13px var(--sans);color:var(--amber3);background:transparent;border:1px solid rgba(251,191,36,.45);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:36px;text-align:left}
+.chip:hover{background:rgba(245,158,11,.15)}
+#chat-form{display:flex;gap:10px;padding:14px 16px;border-top:1px solid rgba(255,255,255,.08)}
+#chat-input{flex:1;resize:none;font:16px var(--sans);color:#fff;background:#000;border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:48px;max-height:120px}
+.how{display:grid;gap:14px;counter-reset:s;padding:0;margin:0}
+.how li{list-style:none;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;color:var(--soft)}
+.how li::before{counter-increment:s;content:counter(s);width:32px;height:32px;border-radius:10px;background:rgba(245,158,11,.15);color:var(--amber2);font:700 14px var(--mono);display:grid;place-items:center}
+.valgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.sr{position:absolute;left:-9999px}
+@media(max-width:900px){.chatgrid,.valgrid{grid-template-columns:minmax(0,1fr)}.term.chat{height:640px}}
+@media(max-width:600px){.msg{max-width:96%}#chat-log{padding:16px 14px 6px}#chat-chips{padding:8px 14px 10px}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
+  <a class="l" href="index.html" aria-current="page">Home</a>
+  <a class="l" href="validation.html">Validation</a>
+  <a class="l" href="case-study.html">Case study</a>
+  <a class="l" href="investors.html">Investors</a>
+  <a class="l" href="blog.html">Blog</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="hero">
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div style="max-width:980px">
+      <h1>Is quantum <span>worth it</span> for your data?</h1>
+      <p class="lead">StochastiQ compares your problem with thousands of reference training runs, then tells you which quantum model to pick, on which machine, or whether you are better off staying classical. Before you spend a single minute of machine time.</p>
+      <div class="row"><a class="btn" href="#conseiller">Describe my problem</a><a class="btn line" href="#validation">See the validation</a></div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#marquee" aria-label="Scroll to content"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+</header>
+
+<div class="marquee" id="marquee" aria-label="What the benchmark database covers">
+  <span class="label">In the benchmark</span>
+  <div class="track" id="track"></div>
+</div>
+
+<section class="seen" aria-labelledby="seen-title"><div class="wrap">
+  <h2 id="seen-title">Seen at</h2>
+  <ul>
+    <li><a href="blog.html#s-tron"><strong>S-Tron Shanghai</strong><span>September 2026</span></a></li>
+    <li><a href="blog.html#greenext"><strong>GREENEXT Shanghai</strong><span>October 2026</span></a></li>
+    <li><a href="blog.html#hongqiao-tech-week"><strong>Hongqiao Tech Week</strong><span>November 2026</span></a></li>
+  </ul>
+</div></section>
+
+<section class="sec grad" aria-labelledby="offre"><div class="wrap">
+  <div class="center" style="max-width:900px;margin-bottom:clamp(40px,6vw,80px)">
+    <h2 id="offre">Advise, measure, compare, validate</h2>
+  </div>
+  <div class="cards" id="services"></div>
+</div></section>
+
+<section class="sec" id="conseiller" aria-labelledby="chat-title" style="position:relative">
+  <div class="rule" style="position:absolute;top:0;left:0;right:0"></div>
+  <div class="wrap chatgrid">
+    <div class="intro">
+      <span class="tag">Live demo</span>
+      <h2 id="chat-title">Describe your problem, the advisor answers</h2>
+      <p class="lead">No form: explain in your own words what you are modelling. The advisor works out the shape of your data, its size and your priority, then queries the real recommendation engine.</p>
+      <ol class="how">
+        <li>It picks up the number of variables, the shape of the distribution, the machines and your priority, quality or cost.</li>
+        <li>It looks for the closest distributions in the benchmark database and ranks the configurations.</li>
+        <li>It gives you a clear verdict: classical, simulator or hardware, with the configuration and its cost.</li>
+      </ol>
+    </div>
+    <div class="term chat">
+      <div class="bar"><span><i></i><i></i><i></i></span><span>stochastiq · advisor</span><span id="chat-status">connecting…</span></div>
+      <div id="chat-log" role="log" aria-live="polite" aria-label="Conversation with the advisor"></div>
+      <div id="chat-chips" aria-label="Suggestions"></div>
+      <form id="chat-form" aria-label="Your message">
+        <label for="chat-input" class="sr">Your message</label>
+        <textarea id="chat-input" rows="1" placeholder="E.g. we model 5 correlated sensors, tight budget…"></textarea>
+        <button class="btn sm" type="submit" style="min-height:48px">Send</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="sec dots" id="validation" aria-labelledby="valid" style="border-top:1px solid var(--line)"><div class="wrap valgrid">
+  <div style="display:grid;gap:24px">
+    <h2 id="valid">An AI that publishes its own validation</h2>
+    <p class="lead">We trained all 126 possible configurations on 50 distributions, then asked the engine to guess the best one for each, without seeing it.</p>
+    <div class="figs">
+      <div><span class="big">6,300</span><p class="soft small">reference training runs</p></div>
+      <div><span class="big amber">88%</span><p class="soft small">of the time, the optimum is among its first 6 suggestions</p></div>
+      <div><span class="big">75%</span><p class="soft small">of circuits avoided</p></div>
+    </div>
+  </div>
+  <div class="term">
+    <div class="bar"><span><i></i><i></i><i></i></span><span>validation · leave-one-out</span><span></span></div>
+    <div style="padding:26px;display:grid;gap:18px">
+      <p class="mono small dim">▸ Is the optimum among the first k suggestions?</p>
+      <div class="bars" id="topk"></div>
+      <p class="note small">Our first engine picked worse than a simple fixed rule (48% vs 56%). We published it, tested a dozen alternatives, and now start from the data-driven default: 56%, no better than the rule. The value is the shortlist: 6 trials instead of 126.</p>
+      <p class="small"><a class="amber" href="validation.html">Full methodology, results by size and raw data →</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec grad" aria-labelledby="pourqui"><div class="wrap">
+  <h2 id="pourqui" style="margin-bottom:clamp(32px,5vw,64px)">Who it is for</h2>
+  <div class="cards" id="who"></div>
+</div></section>
+
+<section class="sec" aria-labelledby="cta" style="border-top:1px solid var(--line)"><div class="wrap center" style="display:grid;gap:28px;justify-items:center">
+  <h2 id="cta">Does your distribution deserve a quantum machine?</h2>
+  <p class="lead">Ask the advisor: the answer takes ten seconds.</p>
+  <div class="row" style="justify-content:center"><a class="btn" href="#conseiller">Talk to the advisor</a><a class="btn line" data-demo href="http://localhost:5178/">Try the demo</a><a class="btn line" href="case-study.html">Read the case study</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Demo</a></span></span>
+</div></footer>
+<script src="config.js"></script>
+<script src="chat.js"></script>
+
+<script>
+{
+  const words = ["7 ansätze", "KL loss", "MMD loss", "Adam", "SPSA", "COBYLA", "Gaussians", "Mixtures", "Log-normals", "Ising model", "Bars-and-Stripes", "Sparse distributions", "IBM Heron-like profile", "IonQ Aria-like profile", "IQM Garnet-like profile", "Rigetti Ankaa-like profile", "3 to 8 qubits"];
+  const track = document.getElementById("track");
+  for (let k = 0; k < 2; k++) words.forEach((w) => { const s = document.createElement("span"); s.textContent = w; if (k) s.setAttribute("aria-hidden", "true"); track.append(s); });
+
+  const icons = {
+    chat: '<path d="M4 6h16v10H9l-5 4z" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>',
+    base: '<ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="#fbbf24" stroke-width="2"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" fill="none" stroke="#fbbf24" stroke-width="2"/>',
+    chip: '<rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="#fbbf24" stroke-width="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#fbbf24" stroke-width="2"/>',
+    check: '<path d="M4 13l5 5L20 6" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  };
+  const services = [
+    ["chat", "Advice", "New", "A plain-English recommendation: model, machine, cost, and an explicit verdict when classical methods or a simulator are enough.", "#conseiller", true],
+    ["base", "Benchmarks", "", "A reproducible results database: configuration, seed, calibration, quality and machine time of every training run.", "#validation", false],
+    ["chip", "Hardware comparison", "", "Same shots and same seeds on every machine, repeated over time, instability flagged, limits written down.", "http://localhost:5178/", false],
+    ["check", "Validation", "", "Every version of the engine is checked against an exhaustive search, and the results are published as they are.", "#validation", false],
+  ];
+  document.getElementById("services").innerHTML = services.map(([i, t, tag, d, href, hot]) => `<a class="card${hot ? " hot" : ""}" href="${href}"${href.startsWith("http") ? " data-demo" : ""}><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg></span>${tag ? `<span class="tag">${tag}</span>` : ""}<h3>${t}</h3><p class="soft">${d}</p></a>`).join("");
+
+  const who = [
+    ["R&D teams", "Find out in an hour whether a quantum generative model can beat your methods, before committing a machine-time budget."],
+    ["Hardware vendors", "A neutral benchmark, with the same protocol for every vendor, repeated runs and written comparability limits."],
+    ["Research labs", "Reproducible, exportable results: every configuration, every seed, every calibration."],
+    ["Teaching", "A four-step path to understand ansätze, noise, barren plateaus and cost on concrete cases."],
+  ];
+  document.getElementById("who").innerHTML = who.map(([t, d]) => `<div class="card"><h3>${t}</h3><p class="soft">${d}</p></div>`).join("");
+
+  const topk = [["Top-1", 56, ""], ["Top-3", 72, ""], ["Top-6", 88, "hi"], ["Top-10", 94, ""], ["Fixed rule, top-1", 56, "mute"]];
+  document.getElementById("topk").innerHTML = topk.map(([l, v, c]) => `<div class="bar ${c}"><span>${l}</span><span class="t"><i style="width:${v}%"></i></span><b>${v}%</b></div>`).join("");
+
+  // Hero particle field: amber dots linked when they are close.
+  const cv = document.getElementById("particles"), ctx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let pts = [], W = 0, H = 0, raf = 0;
+  const seed = (n) => Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, r: Math.random() * 1.6 + 0.6 }));
+  const size = () => { const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); pts = seed(Math.round(Math.min(110, (W * H) / 14000))); };
+  const frame = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pts) { if (!still) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; } }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], dd = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dd < 120) { ctx.strokeStyle = `rgba(245,158,11,${0.18 * (1 - dd / 120)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    for (const p of pts) { ctx.fillStyle = "rgba(251,191,36,.75)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+    if (!still) raf = requestAnimationFrame(frame);
+  };
+  const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); size(); frame(); });
+  ro.observe(cv);
+}
+</script>
+</body>
+</html>

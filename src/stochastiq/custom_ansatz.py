@@ -50,24 +50,24 @@ FIXED_GATES = {
 def validate_spec(spec: Mapping) -> dict:
     """Valide une spec et la retourne sous forme normalisée (clés connues seulement)."""
     if not isinstance(spec, Mapping):
-        raise ValueError("Une spec doit être un objet JSON.")
+        raise ValueError("A spec must be a JSON object.")
     unknown = set(spec) - {"rotations", "entangler", "pairs"}
     if unknown:
-        raise ValueError(f"Clé(s) inconnue(s) dans la spec : {', '.join(sorted(unknown))}.")
+        raise ValueError(f"Unknown key(s) in the spec: {', '.join(sorted(unknown))}.")
     rotations = spec.get("rotations")
     if not isinstance(rotations, (list, tuple)) or not 1 <= len(rotations) <= MAX_ROTATIONS:
-        raise ValueError(f"« rotations » doit contenir de 1 à {MAX_ROTATIONS} rotations parmi rx, ry, rz.")
+        raise ValueError(f"\"rotations\" must contain 1 to {MAX_ROTATIONS} rotations among rx, ry, rz.")
     for rotation in rotations:
         if rotation not in ROTATIONS:
-            raise ValueError(f"Rotation inconnue : {rotation!r} (rx, ry ou rz attendu).")
+            raise ValueError(f"Unknown rotation: {rotation!r} (rx, ry or rz expected).")
     entangler = spec.get("entangler")
     if entangler not in (*ENTANGLERS, "custom"):
-        raise ValueError(f"Motif d'intrication inconnu : {entangler!r}. Motifs valides : {', '.join((*ENTANGLERS, 'custom'))}.")
+        raise ValueError(f"Unknown entangling pattern: {entangler!r}. Valid patterns: {', '.join((*ENTANGLERS, 'custom'))}.")
     normalized = {"rotations": list(rotations), "entangler": entangler}
     pairs = spec.get("pairs")
     if entangler == "custom":
         if not isinstance(pairs, (list, tuple)) or not 1 <= len(pairs) <= MAX_PAIRS:
-            raise ValueError(f"Le motif « custom » demande « pairs » : de 1 à {MAX_PAIRS} CNOT [contrôle, cible].")
+            raise ValueError(f"The \"custom\" pattern needs \"pairs\": 1 to {MAX_PAIRS} CNOTs [control, target].")
         clean = []
         for pair in pairs:
             if (
@@ -75,17 +75,17 @@ def validate_spec(spec: Mapping) -> dict:
                 or len(pair) != 2
                 or not all(isinstance(q, int) and not isinstance(q, bool) for q in pair)
             ):
-                raise ValueError(f"CNOT invalide : {pair!r} ([contrôle, cible] entiers attendu).")
+                raise ValueError(f"Invalid CNOT: {pair!r} ([control, target] integers expected).")
             control, target = pair
             if control < 0 or target < 0 or control == target:
-                raise ValueError(f"CNOT invalide : {pair!r} (indices positifs et distincts attendus).")
+                raise ValueError(f"Invalid CNOT: {pair!r} (distinct non-negative indices expected).")
             clean.append([control, target])
         n_fixed = max(max(p) for p in clean) + 1
         if not MIN_QUBITS <= n_fixed <= MAX_QUBITS:
-            raise ValueError(f"Les CNOT fixent {n_fixed} qubits : de {MIN_QUBITS} à {MAX_QUBITS} attendus.")
+            raise ValueError(f"The CNOTs fix {n_fixed} qubits: {MIN_QUBITS} to {MAX_QUBITS} expected.")
         normalized["pairs"] = clean
     elif pairs is not None:
-        raise ValueError("« pairs » n'est permis qu'avec le motif « custom ».")
+        raise ValueError("\"pairs\" is only allowed with the \"custom\" pattern.")
     return normalized
 
 
@@ -106,9 +106,9 @@ def build_from_spec(spec: Mapping, n_qubits: int, layers: int) -> QuantumCircuit
     spec = validate_spec(spec)
     fixed = spec_qubits(spec)
     if fixed is not None and n_qubits != fixed:
-        raise ValueError(f"Cet ansatz fixe {fixed} qubits : impossible de le construire sur {n_qubits}.")
+        raise ValueError(f"This ansatz fixes {fixed} qubits: it cannot be built on {n_qubits}.")
     if not MIN_QUBITS <= n_qubits <= MAX_QUBITS or layers < 1:
-        raise ValueError(f"Qubits de {MIN_QUBITS} à {MAX_QUBITS} et au moins une couche attendus.")
+        raise ValueError(f"Qubits from {MIN_QUBITS} to {MAX_QUBITS} and at least one layer expected.")
     rotations = spec["rotations"]
     k = len(rotations)
     theta = ParameterVector("θ", layers * n_qubits * k)
@@ -130,9 +130,9 @@ def load_qasm(text: str) -> QuantumCircuit:
     l'analyse échoue, ou si OpenQASM 3 est demandé sans l'option ``qasm3``.
     """
     if not isinstance(text, str) or not text.strip():
-        raise ValueError("Le texte OpenQASM est vide.")
+        raise ValueError("The OpenQASM text is empty.")
     if len(text) > MAX_QASM_CHARS:
-        raise ValueError(f"Le texte OpenQASM dépasse {MAX_QASM_CHARS} caractères.")
+        raise ValueError(f"The OpenQASM text exceeds {MAX_QASM_CHARS} characters.")
     header = text.lstrip().split(";", 1)[0].replace(" ", "")
     try:
         if header.upper().startswith("OPENQASM3"):
@@ -141,11 +141,11 @@ def load_qasm(text: str) -> QuantumCircuit:
             return qasm3.loads(text)
         return qasm2.loads(text)
     except ImportError as error:
-        raise ValueError("OpenQASM 3 demande l'option « qasm3 » (paquet qiskit_qasm3_import).") from error
+        raise ValueError("OpenQASM 3 needs the \"qasm3\" extra (qiskit_qasm3_import package).") from error
     except Exception as error:  # erreurs de syntaxe des parseurs de Qiskit
         if type(error).__name__ == "MissingOptionalLibraryError":
-            raise ValueError("OpenQASM 3 demande l'option « qasm3 » (paquet qiskit_qasm3_import).") from error
-        raise ValueError(f"Texte OpenQASM invalide : {error}") from error
+            raise ValueError("OpenQASM 3 needs the \"qasm3\" extra (qiskit_qasm3_import package).") from error
+        raise ValueError(f"Invalid OpenQASM text: {error}") from error
 
 
 def validate_ansatz(qc: QuantumCircuit) -> QuantumCircuit:
@@ -159,36 +159,36 @@ def validate_ansatz(qc: QuantumCircuit) -> QuantumCircuit:
     Lève ``ValueError`` avec un message qui nomme la porte fautive.
     """
     if not MIN_QUBITS <= qc.num_qubits <= MAX_QUBITS:
-        raise ValueError(f"L'ansatz a {qc.num_qubits} qubits : de {MIN_QUBITS} à {MAX_QUBITS} attendus.")
+        raise ValueError(f"The ansatz has {qc.num_qubits} qubits: {MIN_QUBITS} to {MAX_QUBITS} expected.")
     if qc.num_parameters == 0:
         raise ValueError(
-            "L'ansatz n'a aucun paramètre libre. OpenQASM 2 ne permet pas de paramètres : "
-            "utilisez OpenQASM 3 (input float[64] nom;) ou une spec."
+            "The ansatz has no free parameter. OpenQASM 2 does not allow parameters: "
+            "use OpenQASM 3 (input float[64] name;) or a spec."
         )
     if qc.num_parameters > MAX_PARAMETERS:
-        raise ValueError(f"L'ansatz a {qc.num_parameters} paramètres : {MAX_PARAMETERS} au plus.")
+        raise ValueError(f"The ansatz has {qc.num_parameters} parameters: at most {MAX_PARAMETERS}.")
     uses: Counter[Parameter] = Counter()
     for position, instruction in enumerate(qc.data, start=1):
         op = instruction.operation
         if op.name == "barrier":
             continue
-        where = f"porte n° {position} « {op.name} »"
+        where = f"gate #{position} \"{op.name}\""
         if op.is_parameterized():
             angle = op.params[0] if op.name in ROTATIONS and len(op.params) == 1 else None
             if not isinstance(angle, Parameter):
                 raise ValueError(
-                    f"La {where} n'est pas acceptée : une porte paramétrée doit être RX, RY ou RZ "
-                    "d'angle égal à un paramètre seul."
+                    f"The {where} is not accepted: a parameterised gate must be RX, RY or RZ "
+                    "with an angle equal to a single parameter."
                 )
             uses[angle] += 1
         elif op.name not in FIXED_GATES:
-            raise ValueError(f"La {where} n'est pas acceptée dans un ansatz.")
+            raise ValueError(f"The {where} is not accepted in an ansatz.")
     reused = sorted(p.name for p, count in uses.items() if count > 1)
     if reused:
-        raise ValueError(f"Paramètre(s) utilisé(s) plusieurs fois : {', '.join(reused)} (une seule porte par paramètre).")
+        raise ValueError(f"Parameter(s) used more than once: {', '.join(reused)} (a single gate per parameter).")
     depth = qc.depth()
     if depth > MAX_DEPTH:
-        raise ValueError(f"La profondeur de l'ansatz vaut {depth} : {MAX_DEPTH} au plus.")
+        raise ValueError(f"The ansatz depth is {depth}: at most {MAX_DEPTH}.")
     return qc
 
 

@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quantum Benchmark Study</title><style>
+@page { size: A4; margin: 12mm 15mm 12mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #eef0f4; color: #14213d; font: 10.5pt/1.45 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+.sheet { max-width: 210mm; margin: 0 auto; background: #fff; padding: 14mm 15mm; }
+@media screen { .sheet { margin: 24px auto; box-shadow: 0 2px 18px rgba(20,33,61,.12); } }
+@media print { body { background: #fff; } .sheet { padding: 0; max-width: none; } }
+.page { break-before: page; }
+.top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #14213d; padding-bottom: 6px; font-size: 9pt; color: #5b6475; }
+.top b { color: #14213d; font-size: 10.5pt; letter-spacing: .02em; }
+h1 { font-size: 21pt; line-height: 1.2; margin: 18px 0 8px; }
+h2 { font-size: 14pt; margin: 18px 0 6px; padding-top: 2px; }
+h2 .num { color: #6d3fd6; margin-right: 6px; }
+h3 { font-size: 11pt; margin: 14px 0 4px; }
+p { margin: 6px 0; }
+.muted { color: #5b6475; }
+.small { font-size: 9pt; }
+.sample { background: #fff6dd; border: 1px solid #f0d58a; border-radius: 6px; padding: 6px 10px; font-size: 9pt; margin-top: 12px; }
+.verdict { display: flex; gap: 16px; align-items: center; border-radius: 10px; padding: 14px 18px; margin: 14px 0; color: #fff; background: #14213d; }
+.verdict .tag { font-size: 24pt; font-weight: 800; letter-spacing: .03em; white-space: nowrap; padding-right: 16px; border-right: 1px solid rgba(255,255,255,.35); }
+.verdict .tag small { display: block; font-size: 10.5pt; font-weight: 600; letter-spacing: 0; color: #ffd27a; }
+.verdict.go .tag small { color: #8ff0c8; }
+.verdict p { margin: 0; font-size: 11pt; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+.kpi { border: 1px solid #dde1ea; border-radius: 8px; padding: 10px 12px; }
+.kpi b { display: block; font-size: 19pt; line-height: 1.15; color: #6d3fd6; }
+.kpi.c b { color: #0f8b8d; }
+.kpi span { font-size: 9pt; color: #5b6475; }
+.deliver { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 8px 0; }
+.deliver div { border-left: 3px solid #0f8b8d; padding: 2px 0 2px 10px; font-size: 9.5pt; }
+.deliver b { display: block; font-size: 10pt; }
+.box { background: #f5f6f9; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+figure { margin: 10px 0; break-inside: avoid; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 9pt; color: #5b6475; margin-top: 4px; }
+.legend { font-size: 9pt; color: #5b6475; display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 5px; }
+.legend i.sq { height: 10px; border: 0; }
+svg .ax { font-size: 10px; fill: #5b6475; }
+svg .lb { font-size: 12px; fill: #14213d; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; break-inside: avoid; }
+th { text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .04em; color: #5b6475; border-bottom: 1.5px solid #14213d; padding: 4px 6px; }
+td { border-bottom: 1px solid #e3e6ed; padding: 5px 6px; vertical-align: top; }
+td.r, th.r { text-align: right; white-space: nowrap; }
+tr.hl td { background: #eefaf9; font-weight: 600; }
+tr.q td { background: #f4f0fd; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+ol, ul { margin: 6px 0; padding-left: 20px; }
+li { margin: 3px 0; }
+pre { background: #14213d; color: #e8ecf5; border-radius: 6px; padding: 10px 12px; font: 8.8pt/1.45 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; }
+code { font: 9pt Consolas, "Cascadia Mono", monospace; background: #f0f2f6; padding: 0 3px; border-radius: 3px; }
+dl { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; font-size: 9.5pt; margin: 6px 0; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+</style></head><body><main class="sheet">
+<div class="top"><b>StochastiQ · Quantum Benchmark Study</b><span>SQ-20261210-lognormal-6 · 10 December 2026</span></div>
+<div class="sample"><b>Sample study.</b> It runs on a public reference distribution, not on client data. Every number comes from a real run of the StochastiQ engine.</div>
+<h1>Skewed returns (log-normal), 6 variables: should we go quantum?</h1>
+<p><b>The question.</b> A team needs to generate realistic scenarios for a quantity with 64 possible outcomes (6 binary variables). Should it train a <b>quantum generative model</b>, and on which quantum computer, or does a classical model do the job? Each attempt on real quantum hardware takes hours of machine time: this study answers first, from simulation and a database of benchmarks.</p>
+<div class="verdict"><div class="tag">NOT YET<small>Classical today, quantum to watch</small></div><p>On this problem, at this size, a classical model of the same size is still ahead (<b>21× more accurate</b>): it is the right tool today, and the quantum model is worth following. On today's machines, noise multiplies the quantum model's error by 4.7×: simulation is the place to develop it until hardware gets quieter.</p></div>
+<div class="kpis">
+<div class="kpi"><b>2.2% → 2.3%</b><span>quantum model error, predicted by the engine before training, then measured</span></div>
+<div class="kpi"><b>41 min+</b><span>of quantum machine time saved per training run (up to 62 h), by deciding in simulation first</span></div>
+<div class="kpi c"><b>46 s</b><span>to produce this study on a laptop, with 0 seconds of quantum machine time</span></div>
+</div>
+<h3>What this study delivers</h3><div class="deliver">
+<div><b>1. A quantified verdict</b>quantum against the best classical models, at equal size, with the measured reliability of the engine (sections 2 and 6).</div>
+<div><b>2. A ready-to-use model</b>Restricted Boltzmann machine, error 0.11%, delivered in <code>model.json</code> (section 5). Useful today, whatever the verdict.</div>
+<div><b>3. The hardware outlook</b>expected quality and machine time on each quantum computer considered (section 3).</div>
+<div><b>4. Where quantum is heading</b>where it already leads, what must change for a GO on this problem, and when to look again (section 4).</div>
+</div>
+<div class="box small"><b>How to read the numbers.</b> We measure a model by its <b>error</b>: the share of probability it puts on the wrong outcomes (total variation distance). 0% is a perfect copy of the data; 10% means one scenario in ten is drawn from the wrong place. Lower is better.</div>
+<div class="page"></div><div class="top"><b>StochastiQ · Quantum Benchmark Study</b><span>SQ-20261210-lognormal-6 · 10 December 2026</span></div>
+<h2><span class="num">1</span>The data</h2>
+<p>The quantity is split into 64 levels, encoded on 6 binary variables (one qubit each on a quantum computer). The grey bars show how often each level occurs; the lines show what each model learned.</p>
+<figure><div class="legend"><span><i class="sq" style="background:#c7ccd6"></i>Data (target)</span><span><i style="border-color:#6d3fd6"></i>Quantum model, error 2.3%</span><span><i style="border-color:#0f8b8d;border-top-style:dashed"></i>Restricted Boltzmann machine, error 0.11%</span></div><svg viewBox="0 0 700 230" role="img" aria-label="Target distribution and learned models"><line x1="46" x2="692" y1="196.0" y2="196.0" stroke="#e6e8ee"/><text x="40" y="200.0" text-anchor="end" class="ax">0%</text><line x1="46" x2="692" y1="142.4" y2="142.4" stroke="#e6e8ee"/><text x="40" y="146.4" text-anchor="end" class="ax">2%</text><line x1="46" x2="692" y1="88.7" y2="88.7" stroke="#e6e8ee"/><text x="40" y="92.7" text-anchor="end" class="ax">4%</text><line x1="46" x2="692" y1="35.1" y2="35.1" stroke="#e6e8ee"/><text x="40" y="39.1" text-anchor="end" class="ax">6%</text><rect x="46.6" y="196.0" width="8.9" height="0.0" fill="#c7ccd6"/><rect x="56.7" y="195.9" width="8.9" height="0.1" fill="#c7ccd6"/><rect x="66.8" y="194.0" width="8.9" height="2.0" fill="#c7ccd6"/><rect x="76.9" y="184.3" width="8.9" height="11.7" fill="#c7ccd6"/><rect x="87.0" y="162.9" width="8.9" height="33.1" fill="#c7ccd6"/><rect x="97.1" y="132.9" width="8.9" height="63.1" fill="#c7ccd6"/><rect x="107.2" y="100.5" width="8.9" height="95.5" fill="#c7ccd6"/><rect x="117.3" y="71.3" width="8.9" height="124.7" fill="#c7ccd6"/><rect x="127.3" y="48.8" width="8.9" height="147.2" fill="#c7ccd6"/><rect x="137.4" y="34.2" width="8.9" height="161.8" fill="#c7ccd6"/><rect x="147.5" y="27.1" width="8.9" height="168.9" fill="#c7ccd6"/><rect x="157.6" y="26.3" width="8.9" height="169.7" fill="#c7ccd6"/><rect x="167.7" y="30.5" width="8.9" height="165.5" fill="#c7ccd6"/><rect x="177.8" y="38.3" width="8.9" height="157.7" fill="#c7ccd6"/><rect x="187.9" y="48.3" width="8.9" height="147.7" fill="#c7ccd6"/><rect x="198.0" y="59.6" width="8.9" height="136.4" fill="#c7ccd6"/><rect x="208.1" y="71.4" width="8.9" height="124.6" fill="#c7ccd6"/><rect x="218.2" y="83.3" width="8.9" height="112.7" fill="#c7ccd6"/><rect x="228.3" y="94.7" width="8.9" height="101.3" fill="#c7ccd6"/><rect x="238.4" y="105.5" width="8.9" height="90.5" fill="#c7ccd6"/><rect x="248.5" y="115.5" width="8.9" height="80.5" fill="#c7ccd6"/><rect x="258.6" y="124.7" width="8.9" height="71.3" fill="#c7ccd6"/><rect x="268.7" y="133.0" width="8.9" height="63.0" fill="#c7ccd6"/><rect x="278.8" y="140.5" width="8.9" height="55.5" fill="#c7ccd6"/><rect x="288.9" y="147.2" width="8.9" height="48.8" fill="#c7ccd6"/><rect x="298.9" y="153.1" width="8.9" height="42.9" fill="#c7ccd6"/><rect x="309.0" y="158.4" width="8.9" height="37.6" fill="#c7ccd6"/><rect x="319.1" y="163.0" width="8.9" height="33.0" fill="#c7ccd6"/><rect x="329.2" y="167.1" width="8.9" height="28.9" fill="#c7ccd6"/><rect x="339.3" y="170.6" width="8.9" height="25.4" fill="#c7ccd6"/><rect x="349.4" y="173.8" width="8.9" height="22.2" fill="#c7ccd6"/><rect x="359.5" y="176.5" width="8.9" height="19.5" fill="#c7ccd6"/><rect x="369.6" y="178.9" width="8.9" height="17.1" fill="#c7ccd6"/><rect x="379.7" y="181.1" width="8.9" height="14.9" fill="#c7ccd6"/><rect x="389.8" y="182.9" width="8.9" height="13.1" fill="#c7ccd6"/><rect x="399.9" y="184.5" width="8.9" height="11.5" fill="#c7ccd6"/><rect x="410.0" y="185.9" width="8.9" height="10.1" fill="#c7ccd6"/><rect x="420.1" y="187.1" width="8.9" height="8.9" fill="#c7ccd6"/><rect x="430.2" y="188.2" width="8.9" height="7.8" fill="#c7ccd6"/><rect x="440.3" y="189.2" width="8.9" height="6.8" fill="#c7ccd6"/><rect x="450.4" y="190.0" width="8.9" height="6.0" fill="#c7ccd6"/><rect x="460.4" y="190.7" width="8.9" height="5.3" fill="#c7ccd6"/><rect x="470.5" y="191.3" width="8.9" height="4.7" fill="#c7ccd6"/><rect x="480.6" y="191.9" width="8.9" height="4.1" fill="#c7ccd6"/><rect x="490.7" y="192.4" width="8.9" height="3.6" fill="#c7ccd6"/><rect x="500.8" y="192.8" width="8.9" height="3.2" fill="#c7ccd6"/><rect x="510.9" y="193.2" width="8.9" height="2.8" fill="#c7ccd6"/><rect x="521.0" y="193.5" width="8.9" height="2.5" fill="#c7ccd6"/><rect x="531.1" y="193.8" width="8.9" height="2.2" fill="#c7ccd6"/><rect x="541.2" y="194.0" width="8.9" height="2.0" fill="#c7ccd6"/><rect x="551.3" y="194.3" width="8.9" height="1.7" fill="#c7ccd6"/><rect x="561.4" y="194.5" width="8.9" height="1.5" fill="#c7ccd6"/><rect x="571.5" y="194.6" width="8.9" height="1.4" fill="#c7ccd6"/><rect x="581.6" y="194.8" width="8.9" height="1.2" fill="#c7ccd6"/><rect x="591.7" y="194.9" width="8.9" height="1.1" fill="#c7ccd6"/><rect x="601.8" y="195.0" width="8.9" height="1.0" fill="#c7ccd6"/><rect x="611.9" y="195.1" width="8.9" height="0.9" fill="#c7ccd6"/><rect x="621.9" y="195.2" width="8.9" height="0.8" fill="#c7ccd6"/><rect x="632.0" y="195.3" width="8.9" height="0.7" fill="#c7ccd6"/><rect x="642.1" y="195.4" width="8.9" height="0.6" fill="#c7ccd6"/><rect x="652.2" y="195.5" width="8.9" height="0.5" fill="#c7ccd6"/><rect x="662.3" y="195.5" width="8.9" height="0.5" fill="#c7ccd6"/><rect x="672.4" y="195.6" width="8.9" height="0.4" fill="#c7ccd6"/><rect x="682.5" y="195.6" width="8.9" height="0.4" fill="#c7ccd6"/><polyline points="51.0,195.8 61.1,195.6 71.2,191.9 81.3,185.7 91.4,158.0 101.5,136.0 111.6,86.9 121.7,87.2 131.8,41.7 141.9,36.7 152.0,23.8 162.1,34.8 172.2,34.7 182.3,42.8 192.4,47.0 202.5,54.6 212.5,67.0 222.6,89.3 232.7,98.3 242.8,106.7 252.9,114.7 263.0,122.6 273.1,134.7 283.2,137.2 293.3,146.1 303.4,151.3 313.5,158.2 323.6,161.2 333.7,167.9 343.8,171.6 353.9,175.4 364.0,178.0 374.0,181.0 384.1,180.2 394.2,181.5 404.3,185.6 414.4,186.1 424.5,186.9 434.6,187.7 444.7,189.0 454.8,190.1 464.9,190.9 475.0,190.8 485.1,191.5 495.2,193.0 505.3,193.3 515.4,192.9 525.5,193.6 535.5,193.2 545.6,193.7 555.7,194.5 565.8,194.1 575.9,194.4 586.0,194.7 596.1,194.2 606.2,194.4 616.3,195.0 626.4,194.7 636.5,195.2 646.6,195.3 656.7,195.3 666.8,194.9 676.9,195.3 687.0,195.1" fill="none" stroke="#6d3fd6" stroke-width="2" stroke-dasharray="" stroke-linejoin="round"/><polyline points="51.0,196.0 61.1,195.9 71.2,194.0 81.3,184.3 91.4,162.8 101.5,133.0 111.6,100.6 121.7,71.2 131.8,49.1 141.9,33.8 152.0,26.5 162.1,26.9 172.2,30.6 182.3,38.3 192.4,48.1 202.5,59.7 212.5,71.6 222.6,83.1 232.7,94.6 242.8,105.6 252.9,115.4 263.0,124.8 273.1,133.2 283.2,140.4 293.3,147.2 303.4,153.1 313.5,158.6 323.6,162.7 333.7,167.1 343.8,170.6 353.9,173.9 364.0,176.4 374.0,179.1 384.1,181.0 394.2,183.0 404.3,184.4 414.4,185.8 424.5,187.2 434.6,188.2 444.7,189.2 454.8,189.9 464.9,190.8 475.0,191.3 485.1,191.9 495.2,192.3 505.3,192.8 515.4,193.2 525.5,193.5 535.5,193.8 545.6,194.1 555.7,194.2 565.8,194.5 575.9,194.6 586.0,194.8 596.1,194.9 606.2,195.0 616.3,195.1 626.4,195.2 636.5,195.3 646.6,195.4 656.7,195.5 666.8,195.5 676.9,195.6 687.0,195.6" fill="none" stroke="#0f8b8d" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"/><text x="51.0" y="212" text-anchor="middle" class="ax">0</text><text x="212.5" y="212" text-anchor="middle" class="ax">16</text><text x="374.0" y="212" text-anchor="middle" class="ax">32</text><text x="535.5" y="212" text-anchor="middle" class="ax">48</text><text x="687.0" y="212" text-anchor="middle" class="ax">63</text><text x="369.0" y="226" text-anchor="middle" class="ax">Outcome (0 to 63), from low to high values</text></svg>
+<figcaption>Both models follow the shape closely; the difference shows in the error, not by eye. That is why the study measures it.</figcaption></figure>
+<h3>Profile of the data</h3><dl>
+<dt>Spread</dt><dd>normalised entropy 0.81 (1 = all levels equally likely, 0 = a single level).</dd>
+<dt>Most likely level</dt><dd>6.3% of the time.</dd>
+<dt>Levels in use</dt><dd>64 of 64.</dd>
+<dt>Closest known cases</dt><dd>lognormal with 6 variables, lognormal with 5 variables, bimodal with 6 variables (distance 0.00 for the closest), out of 3,024 benchmark training runs in the StochastiQ database.</dd>
+</dl>
+<p class="small muted">A very close case exists in the database: a favourable situation for the engine. On unusual client data, it shows a wider uncertainty, or says it does not know and asks for a benchmark.</p>
+<h3>Glossary</h3><dl>
+<dt>Quantum model</dt><dd>a quantum circuit with adjustable rotation angles (a QCBM, quantum circuit Born machine); measuring it draws scenarios.</dd>
+<dt>Parameter</dt><dd>a number adjusted during training; the count measures a model's size.</dd>
+<dt>Simulator</dt><dd>an ordinary computer that computes a quantum circuit exactly; possible up to a few dozen qubits.</dd>
+<dt>Error</dt><dd>total variation distance: the share of probability placed on the wrong outcomes.</dd></dl>
+<div class="page"></div><div class="top"><b>StochastiQ · Quantum Benchmark Study</b><span>SQ-20261210-lognormal-6 · 10 December 2026</span></div>
+<h2><span class="num">2</span>Quantum vs classical, at equal size</h2>
+<p><b>Best quantum candidate.</b> From similar cases, the engine picked a data reuploading circuit, 4 layer(s), KL loss, Adam optimiser, and predicted an error of 2.2% ± 0.46%. We then trained it for real (200 iterations, 15 s on a laptop): measured error <b>2.3%</b>, inside the predicted range.</p>
+<p><b>The fair comparison.</b> The quantum circuit has 72 adjustable parameters. Every classical model below gets <b>at most 72 parameters</b>: the same budget. Comparing quantum to a weaker model would flatter it.</p>
+<figure><svg viewBox="0 0 700 188" role="img" aria-label="Error of each model"><text x="240" y="23.0" text-anchor="end" class="lb" font-weight="700">Restricted Boltzmann machine</text><rect x="250" y="10.0" width="2.5" height="18" rx="3" fill="#0f8b8d"/><text x="260.5" y="23.0" class="lb" font-weight="700">0.11%</text><text x="240" y="53.0" text-anchor="end" class="lb" font-weight="400">Tensor network (MPS)</text><rect x="250" y="40.0" width="24.8" height="18" rx="3" fill="#9fb8c9"/><text x="282.8" y="53.0" class="lb" font-weight="400">1.8%</text><text x="240" y="83.0" text-anchor="end" class="lb" font-weight="700">Quantum model (QCBM)</text><rect x="250" y="70.0" width="32.5" height="18" rx="3" fill="#6d3fd6"/><text x="290.5" y="83.0" class="lb" font-weight="700">2.3%</text><text x="240" y="113.0" text-anchor="end" class="lb" font-weight="400">Autoregressive model</text><rect x="250" y="100.0" width="114.5" height="18" rx="3" fill="#9fb8c9"/><text x="372.5" y="113.0" class="lb" font-weight="400">8.2%</text><text x="240" y="143.0" text-anchor="end" class="lb" font-weight="400">Chow-Liu tree</text><rect x="250" y="130.0" width="176.3" height="18" rx="3" fill="#9fb8c9"/><text x="434.3" y="143.0" class="lb" font-weight="400">12.6%</text><text x="240" y="173.0" text-anchor="end" class="lb" font-weight="400">Independent variables</text><rect x="250" y="160.0" width="380.0" height="18" rx="3" fill="#9fb8c9"/><text x="638.0" y="173.0" class="lb" font-weight="400">27.2%</text></svg><figcaption>Error of each model on the data (shorter is better).</figcaption></figure>
+<table><thead><tr><th>Model</th><th>What it is</th><th class="r">Parameters</th><th class="r">Error</th><th class="r">vs quantum</th></tr></thead><tbody>
+<tr><td>Exact probability table</td><td>stores every probability: exact, but learns nothing</td><td class="r">63</td><td class="r">0%</td><td class="r">exact</td></tr>
+<tr class="hl"><td>Restricted Boltzmann machine</td><td>a small neural network</td><td class="r">69</td><td class="r">0.11%</td><td class="r">21× better</td></tr>
+<tr><td>Tensor network (MPS)</td><td>the classical twin of a quantum circuit</td><td class="r">68</td><td class="r">1.8%</td><td class="r">1.3× better</td></tr>
+<tr class="q"><td>Quantum model (QCBM)</td><td>a parameterised quantum circuit, trained in simulation</td><td class="r">72</td><td class="r">2.3%</td><td class="r">reference</td></tr>
+<tr><td>Autoregressive model</td><td>predicts each variable from the previous ones</td><td class="r">21</td><td class="r">8.2%</td><td class="r">3.5× worse</td></tr>
+<tr><td>Chow-Liu tree</td><td>links variables two by two</td><td class="r">11</td><td class="r">12.6%</td><td class="r">5.4× worse</td></tr>
+<tr><td>Independent variables</td><td>treats every variable on its own</td><td class="r">6</td><td class="r">27.2%</td><td class="r">12× worse</td></tr>
+</tbody></table>
+<p class="small muted">Against a simple classical model (the Chow-Liu tree, 11 parameters), the quantum model looks 5.4× better. That is the comparison often seen in demos; it is not a fair one. The exact table fits within the same budget here: with so few variables, the data can simply be stored. </p>
+<div class="page"></div><div class="top"><b>StochastiQ · Quantum Benchmark Study</b><span>SQ-20261210-lognormal-6 · 10 December 2026</span></div>
+<h2><span class="num">3</span>Quantum hardware today</h2>
+<p>Real quantum computers are noisy: errors creep into every operation. For each machine considered, the engine predicts the error of the best circuits that fit the hardware, and the machine time of one complete training run (≈ 200 optimisation steps, thousands of circuit runs).</p>
+<table><thead><tr><th>Machine profile</th><th class="r">Best expected error</th><th class="r">Machine time per training run</th></tr></thead><tbody>
+<tr><td>Laptop simulation, no noise</td><td class="r">2.2%</td><td class="r">none</td></tr>
+<tr><td>IBM Heron-like</td><td class="r">10.3%</td><td class="r">41 min – 82 min</td></tr>
+<tr><td>IonQ Aria-like</td><td class="r">10.3%</td><td class="r">9 h – 62 h</td></tr>
+<tr class="hl"><td>Delivered classical model</td><td class="r">0.11%</td><td class="r">none</td></tr>
+</tbody></table>
+<p>On hardware, the best expected error is 10.3%: noise makes the quantum model 4.7× less accurate than in simulation. For now, noise outweighs what the hardware adds: the quantum model is best prepared in simulation, ready for quieter machines.</p>
+<p class="small muted">Machines are simulated from generic spec sheets (average error rates) with one common noise model; machine times are estimates. Comparisons across vendors are indicative only. A real study replaces the sheets by the provider's calibration data.</p>
+<h2><span class="num">4</span>Where quantum is heading</h2>
+<p>We repeated the comparison with more variables, up to 12 (4,096 outcomes), at equal parameter budget.</p>
+<figure><div class="legend"><span><i style="border-color:#6d3fd6"></i>Quantum model</span><span><i style="border-color:#0f8b8d"></i>Best classical model, same size</span></div><div class="two"><svg viewBox="0 0 330 200" role="img" aria-label="Data like yours (lognormal)"><text x="46" y="14" class="lb" font-weight="600">Data like yours (lognormal)</text><line x1="46" x2="320" y1="166.0" y2="166.0" stroke="#e6e8ee"/><text x="40" y="170.0" text-anchor="end" class="ax">1%</text><line x1="46" x2="320" y1="26.0" y2="26.0" stroke="#e6e8ee"/><text x="40" y="30.0" text-anchor="end" class="ax">10%</text><text x="46.0" y="182" text-anchor="middle" class="ax">6</text><text x="137.3" y="182" text-anchor="middle" class="ax">8</text><text x="228.7" y="182" text-anchor="middle" class="ax">10</text><text x="320.0" y="182" text-anchor="middle" class="ax">12</text><text x="183.0" y="197" text-anchor="middle" class="ax">Number of variables</text><polyline points="46.0,136.3 137.3,130.0 228.7,140.7 320.0,121.1" fill="none" stroke="#0f8b8d" stroke-width="2.2" stroke-dasharray=""/><circle cx="46.0" cy="136.3" r="3.2" fill="#0f8b8d"/><circle cx="137.3" cy="130.0" r="3.2" fill="#0f8b8d"/><circle cx="228.7" cy="140.7" r="3.2" fill="#0f8b8d"/><circle cx="320.0" cy="121.1" r="3.2" fill="#0f8b8d"/><polyline points="46.0,67.1 137.3,28.1 228.7,66.8 320.0,68.1" fill="none" stroke="#6d3fd6" stroke-width="2.2" stroke-dasharray=""/><circle cx="46.0" cy="67.1" r="3.2" fill="#6d3fd6"/><circle cx="137.3" cy="28.1" r="3.2" fill="#6d3fd6"/><circle cx="228.7" cy="66.8" r="3.2" fill="#6d3fd6"/><circle cx="320.0" cy="68.1" r="3.2" fill="#6d3fd6"/></svg><svg viewBox="0 0 330 200" role="img" aria-label="Data produced by a quantum system"><text x="46" y="14" class="lb" font-weight="600">Data produced by a quantum system</text><line x1="46" x2="320" y1="166.0" y2="166.0" stroke="#e6e8ee"/><text x="40" y="170.0" text-anchor="end" class="ax">1%</text><line x1="46" x2="320" y1="96.0" y2="96.0" stroke="#e6e8ee"/><text x="40" y="100.0" text-anchor="end" class="ax">10%</text><line x1="46" x2="320" y1="26.0" y2="26.0" stroke="#e6e8ee"/><text x="40" y="30.0" text-anchor="end" class="ax">100%</text><text x="46.0" y="182" text-anchor="middle" class="ax">6</text><text x="137.3" y="182" text-anchor="middle" class="ax">8</text><text x="228.7" y="182" text-anchor="middle" class="ax">10</text><text x="320.0" y="182" text-anchor="middle" class="ax">12</text><text x="183.0" y="197" text-anchor="middle" class="ax">Number of variables</text><polyline points="46.0,101.0 137.3,83.8 228.7,63.4 320.0,56.1" fill="none" stroke="#0f8b8d" stroke-width="2.2" stroke-dasharray=""/><circle cx="46.0" cy="101.0" r="3.2" fill="#0f8b8d"/><circle cx="137.3" cy="83.8" r="3.2" fill="#0f8b8d"/><circle cx="228.7" cy="63.4" r="3.2" fill="#0f8b8d"/><circle cx="320.0" cy="56.1" r="3.2" fill="#0f8b8d"/><polyline points="46.0,108.1 137.3,86.6 228.7,75.5 320.0,60.5" fill="none" stroke="#6d3fd6" stroke-width="2.2" stroke-dasharray=""/><circle cx="46.0" cy="108.1" r="3.2" fill="#6d3fd6"/><circle cx="137.3" cy="86.6" r="3.2" fill="#6d3fd6"/><circle cx="228.7" cy="75.5" r="3.2" fill="#6d3fd6"/><circle cx="320.0" cy="60.5" r="3.2" fill="#6d3fd6"/></svg></div>
+<figcaption>Error against the number of variables (log scale). Left: on data like yours, classical models keep the lead up to 12 variables. Right: on data produced by a quantum process, the quantum model already leads.</figcaption></figure>
+<h3>Conditions for a GO</h3><ol>
+<li><b>Data with a quantum origin</b>: measurements of a quantum device, quantum chemistry or physics simulations. In our tests, the quantum model already leads there, by 13 to 33%.</li>
+<li><b>Circuits that train better</b>: at equal size, the quantum model must get its error from 2.3% down to the classical 0.11%. Today, its limit is learning, not expressive power.</li>
+<li><b>Quieter machines</b>: hardware error must fall from 10.3% towards the simulator's 2.2%, roughly 4.7× less noise, before a machine is even as good as a laptop simulation.</li>
+<li><b>Larger problems where classical models break down</b>: beyond the sizes tested here (12 variables), to be checked case by case.</li></ol>
+<h3>When to run the study again</h3><ul>
+<li>a new generation of quantum hardware, or new calibration data from a provider;</li><li>the data change: new variables, a different shape, real samples instead of a fitted distribution;</li><li>new circuit families or training methods in the StochastiQ database.</li></ul>
+<p class="small">A re-evaluation is one command, with the same seeds: <code>python scripts/build_study.py --out studies/sample-lognormal-6</code></p>
+<h2><span class="num">5</span>The delivered model</h2>
+<p><b>Restricted Boltzmann machine</b> (a small neural network), 69 parameters, error <b>0.11%</b>. It is the most accurate classical model that learns from the data (the exact table only copies them, and would not generalise to new samples). It is delivered in <code>model.json</code>: the learned weights, and the probability of each of the 64 outcomes, ready to draw scenarios.</p>
+<pre>import json, numpy as np
+model = json.load(open("model.json"))
+p = np.array(model["probabilities"])
+scenarios = np.random.default_rng(0).choice(len(p), size=10_000, p=p)   # outcome indices
+bits = (scenarios[:, None] >> np.arange(6)) & 1                       # variable q = bit q</pre>
+<p class="small muted">Outcome index k encodes the variables as bits (variable q is bit q of k, the Qiskit convention). Levels are ordered from the lowest to the highest value of the quantity.</p>
+<h2><span class="num">6</span>Method, reliability and limits</h2>
+<h3>Why trust the engine</h3><ul>
+<li>Tested on 50 problems it had never seen, against an exhaustive search of 6,300 training runs: the best configuration is among its first 6 suggestions in 88% of cases, so it avoids about 98% of the trial runs.</li>
+<li>On the same 50 problems, at 3 to 6 qubits, a classical model of the same size is still ahead on 49. The engine's role is to find the cases where quantum leads, and to flag the moment it does.</li>
+<li>Here, the predicted error (2.2% ± 0.46%) was checked by a real training run (2.3%).</li>
+</ul><h3>Limits</h3><ul>
+<li>Sample study on a reference distribution, not client data; the distribution is known exactly (no sampling noise).</li>
+<li>One training run per configuration (one random start); the classical models use several starts.</li>
+<li>Quantum machines are simulated from generic spec sheets; machine times are estimates.</li>
+<li>Tested up to 12 binary variables; larger problems need a dedicated benchmark.</li></ul>
+<h3>Reproducibility</h3><dl>
+<dt>Engine</dt><dd>StochastiQ library 0.2.0, recommender V0 (hybrid ranking), 3,024 benchmark runs.</dd>
+<dt>Settings</dt><dd>tolerance 10%, priority 0.5 (0 quality, 1 cost), seed 0, 200 training iterations.</dd>
+<dt>Produced</dt><dd>2026-12-10T09:29:03+01:00 in 46 s.</dd>
+<dt>Files</dt><dd><code>report.pdf</code>, <code>report.html</code>, <code>model.json</code>, <code>study.json</code> (all raw engine outputs).</dd>
+<dt>Generated by</dt><dd><code>scripts/build_study.py</code>, StochastiQ university prototype, study SQ-20261210-lognormal-6.</dd></dl>
+</main></body></html>

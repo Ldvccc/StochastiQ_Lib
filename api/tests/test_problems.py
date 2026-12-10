@@ -82,12 +82,12 @@ def test_csv_probabilites(client, owner_project):
 @pytest.mark.parametrize(
     "content, message",
     [
-        ("00,0.5\n11,0.4\n", "somme"),
-        ("00,1.2\n11,-0.2\n", "négative"),
-        ("00,0.5\n00,0.5\n", "plusieurs fois"),
-        ("00,0.5\n2,0.5\n", "Ligne 2 invalide"),
+        ("00,0.5\n11,0.4\n", "sum to"),
+        ("00,1.2\n11,-0.2\n", "Negative"),
+        ("00,0.5\n00,0.5\n", "more than once"),
+        ("00,0.5\n2,0.5\n", "Invalid line 2"),
         ("", "String should have at least 1 character"),
-        ("bitstring,probabilite\n", "vide"),
+        ("bitstring,probabilite\n", "empty"),
     ],
 )
 def test_csv_probabilites_refuse(client, owner_project, content, message):
@@ -110,10 +110,10 @@ def test_csv_echantillons(client, owner_project):
 @pytest.mark.parametrize(
     "body, message",
     [
-        ({"content": "0.5\n"}, "demande n_qubits"),
-        ({"content": "0.5,1\n", "n_qubits": 3, "ranges": [[0, 1], [0, 1]]}, "ne se répartissent pas"),
-        ({"content": "1.5\n", "n_qubits": 2, "ranges": [[0, 1]]}, "sortent de l'intervalle"),
-        ({"content": "0.5\n0.2,0.3\n", "n_qubits": 2, "ranges": [[0, 1]]}, "Ligne 2 invalide"),
+        ({"content": "0.5\n"}, "needs n_qubits"),
+        ({"content": "0.5,1\n", "n_qubits": 3, "ranges": [[0, 1], [0, 1]]}, "cannot be split"),
+        ({"content": "1.5\n", "n_qubits": 2, "ranges": [[0, 1]]}, "fall outside the interval"),
+        ({"content": "0.5\n0.2,0.3\n", "n_qubits": 2, "ranges": [[0, 1]]}, "Invalid line 2"),
     ],
 )
 def test_csv_echantillons_refuse(client, owner_project, body, message):
@@ -128,7 +128,7 @@ def test_csv_tailles_maximales(client, owner_project):
     too_many = "0.5\n" * (MAX_CSV_ROWS + 1)
     response = _csv(client, owner, project_id, format="samples", content=too_many, n_qubits=2, ranges=[[0, 1]])
     assert response.status_code == 422
-    assert "100000 lignes" in response.text
+    assert "100000 rows" in response.text
     too_big = "0.123456789\n" * 90_000  # environ 1,08 Mo
     assert _csv(client, owner, project_id, format="samples", content=too_big, n_qubits=2, ranges=[[0, 1]]).status_code == 422
 

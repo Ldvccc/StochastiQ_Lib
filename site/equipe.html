@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StochastiQ Team</title>
+<meta name="description" content="The StochastiQ team: Ivann Vasic, Alissa Chahine, Ludovic Blondeau, Lucas Vigny and Rayssa Ghostine-Abi-Nassif, and the principles written into the product.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="StochastiQ Team">
+<meta property="og:description" content="The StochastiQ team: Ivann Vasic, Alissa Chahine, Ludovic Blondeau, Lucas Vigny and Rayssa Ghostine-Abi-Nassif, and the principles written into the product.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.people{display:grid;gap:clamp(14px,2vw,24px);grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.person{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.person .face{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font:900 30px var(--sans);letter-spacing:-.02em;color:#000;margin-bottom:8px;object-fit:cover}
+.person h3{font-size:clamp(18px,1.6vw,22px)}
+.person .role{color:var(--amber3);font-weight:600;font-size:15px}
+.person a.in{font-size:14px;color:var(--soft)}
+.principle{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start}
+.principle svg{width:44px;height:44px}
+.hero-team{display:grid;gap:28px clamp(24px,4vw,64px);grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+.hero-team h1{font-size:clamp(40px,5.6vw,76px)}
+@media(max-width:820px){.hero-team{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
+  <a class="l" href="index.html">Home</a>
+  <a class="l" href="validation.html">Validation</a>
+  <a class="l" href="case-study.html">Case study</a>
+  <a class="l" href="investors.html">Investors</a>
+  <a class="l" href="blog.html">Blog</a>
+  <a class="l" href="equipe.html" aria-current="page">Team</a>
+  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="band"><div class="wrap hero-team">
+  <div>
+    <h1>A team that would rather measure than promise</h1>
+    <p class="lead" style="margin-top:18px">StochastiQ grew out of a research project on quantum generative models (QCBMs). It carries on with one conviction: a recommendation is only worth something if its reliability has been measured.</p>
+  </div>
+  <figure style="margin:0;display:grid;gap:16px">
+    <svg viewBox="0 0 420 330" role="img" aria-label="Four overlapping skills around a single question" style="width:100%;height:auto">
+      <circle cx="160" cy="130" r="92" fill="#374151" opacity=".9"/>
+      <circle cx="262" cy="130" r="92" fill="#f59e0b" opacity=".75" style="mix-blend-mode:screen"/>
+      <circle cx="160" cy="208" r="92" fill="#6b7280" opacity=".7" style="mix-blend-mode:screen"/>
+      <circle cx="262" cy="208" r="92" fill="#b45309" opacity=".8" style="mix-blend-mode:screen"/>
+      <circle cx="211" cy="169" r="16" fill="#fff"/>
+      <text x="211" y="174" text-anchor="middle" style="font:800 15px var(--sans);fill:#000;stroke:none">?</text>
+      <text x="40" y="18" style="stroke:none">Quantum research</text>
+      <text x="380" y="18" text-anchor="end" style="stroke:none">Machine learning</text>
+      <text x="40" y="326" style="stroke:none">Product and software</text>
+      <text x="380" y="326" text-anchor="end" style="stroke:none">Hardware partnerships</text>
+    </svg>
+    <figcaption class="note small">Is quantum worth it for this problem, on this machine, at this price? Answering takes physics, machine learning, software and access to the machines.</figcaption>
+  </figure>
+</div></header>
+
+<section class="band ice" aria-labelledby="people-title"><div class="wrap">
+  <h2 id="people-title">The team</h2>
+  <p class="lead" style="margin:12px 0 32px">Five people building StochastiQ, from the research code to the pitch.</p>
+  <div class="people" id="team"></div>
+</div></section>
+
+<section class="band" aria-labelledby="principes"><div class="wrap grid g2">
+  <div>
+    <h2 id="principes">Our principles</h2>
+    <p class="lead" style="margin-top:12px">They are also product rules: they are written in the code and checked by the tests.</p>
+  </div>
+  <div class="grid" id="principles" style="gap:24px"></div>
+</div></section>
+
+<section class="band ice" aria-labelledby="rejoindre"><div class="wrap grid g2" style="align-items:center">
+  <div>
+    <h2 id="rejoindre">Work with us</h2>
+    <p class="lead" style="margin-top:12px">We are looking for quantum hardware vendors, research labs and R&amp;D teams ready to share benchmarks: every real measurement makes the recommendations more reliable for everyone.</p>
+  </div>
+  <div class="row" style="justify-content:flex-end"><a class="btn" href="contact.html">Get in touch</a><a class="btn line" href="investors.html">For investors</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Demo</a></span></span>
+</div></footer>
+<script src="config.js"></script>
+
+<script>
+{
+  // Équipe : nom obligatoire ; role, bio, linkedin (adresse complète) et photo (chemin d'image, ex. img/ivann.jpg)
+  // sont facultatifs et ne s'affichent que s'ils sont remplis. Ne jamais publier d'adresse e-mail ici.
+  const TEAM = [
+    { name: "Ivann Vasic", role: "", bio: "", linkedin: "", photo: "" },
+    { name: "Alissa Chahine", role: "", bio: "", linkedin: "", photo: "" },
+    { name: "Ludovic Blondeau", role: "", bio: "", linkedin: "", photo: "" },
+    { name: "Lucas Vigny", role: "", bio: "", linkedin: "", photo: "" },
+    { name: "Rayssa Ghostine-Abi-Nassif", role: "", bio: "", linkedin: "", photo: "" },
+  ];
+  const tones = ["#fbbf24", "#e5e7eb", "#f59e0b", "#9ca3af", "#fcd34d"];
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const initials = (name) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  document.getElementById("team").innerHTML = TEAM.map((p, i) => `
+    <article class="card person">
+      ${p.photo ? `<img class="face" src="${esc(p.photo)}" alt="" width="88" height="88">` : `<span class="face" style="background:${tones[i % tones.length]}" aria-hidden="true">${initials(p.name)}</span>`}
+      <h3>${esc(p.name)}</h3>
+      ${p.role ? `<span class="role">${esc(p.role)}</span>` : ""}
+      ${p.bio ? `<p class="soft">${esc(p.bio)}</p>` : ""}
+      ${p.linkedin ? `<a class="in" href="${esc(p.linkedin)}" rel="noopener">LinkedIn ↗</a>` : ""}
+    </article>`).join("");
+
+  const principles = [
+    ["Say when quantum is not worth it", "If the gain over the best classical method is below your tolerance, the recommendation is classical, and it says so plainly."],
+    ["Refuse rather than make things up", "Beyond an uncertainty threshold, the answer is: insufficient data, run a benchmark on your data."],
+    ["Publish our own validation", "Every version of the recommender is compared with an exhaustive search, including when a simple rule does just as well."],
+    ["Compare machines under the same protocol", "Same shots, same seeds, native compilation, repeated runs over time, and a warning when the comparison has limits."],
+  ];
+  const icon = (i) => `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="12" fill="var(--ice)"/><path d="M13 ${30 - i * 3}L20 ${22 + (i % 2) * 3}L26 ${25 - i}L32 14" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="3.6" fill="#f59e0b"/></svg>`;
+  document.getElementById("principles").innerHTML = principles.map(([t, d], i) => `<div class="principle">${icon(i)}<div><h3>${t}</h3><p class="soft" style="margin-top:6px">${d}</p></div></div>`).join("");
+}
+</script>
+</body>
+</html>

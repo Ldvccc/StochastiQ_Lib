@@ -60,8 +60,8 @@ def _probability_tensor(ansatz: QuantumCircuit, thetas: np.ndarray) -> np.ndarra
             angle = op.params[0] if op.name in _ROTATIONS else None
             if not isinstance(angle, Parameter):
                 raise ValueError(
-                    f"Porte {op.name!r} non supportée : la règle du décalage de paramètre "
-                    "suppose des rotations RX, RY ou RZ d'angle égal à un paramètre."
+                    f"Unsupported gate {op.name!r}: the parameter-shift rule "
+                    "assumes RX, RY or RZ rotations with an angle equal to a parameter."
                 )
             matrices = _rotation_matrices(op.name, thetas[:, index[angle]])
             states = _apply_batched_1q(states, matrices, n - qubits[0])
@@ -118,7 +118,7 @@ def _cost_terms(observable: str, n_qubits: int) -> tuple[list[int], bool]:
     if observable == "Zall":
         return list(range(n_qubits)), True
     raise ValueError(
-        f"Observable non supporté : {observable!r} (attendu : 'Z0', 'Zmean' ou 'Zall')."
+        f"Unsupported observable: {observable!r} (expected: 'Z0', 'Zmean' or 'Zall')."
     )
 
 
@@ -191,7 +191,7 @@ def gradient_variance_details(
     """
     n_params = ansatz.num_parameters
     if n_params == 0:
-        raise ValueError("Le circuit n'a aucun paramètre libre.")
+        raise ValueError("The circuit has no free parameter.")
     z_qubits, product = _cost_terms(observable, ansatz.num_qubits)
 
     rng = np.random.default_rng(seed)

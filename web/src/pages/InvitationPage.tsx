@@ -10,9 +10,9 @@ import { ROLE_LABELS } from "../lib/roles";
 import { useAsync } from "../lib/useAsync";
 
 const STATUS_MESSAGES: Record<string, string> = {
-  accepted: "Cette invitation a déjà été acceptée.",
-  revoked: "Cette invitation a été révoquée par le propriétaire du projet.",
-  expired: "Cette invitation a expiré. Demandez un nouveau lien au propriétaire du projet.",
+  accepted: "This invitation has already been accepted.",
+  revoked: "This invitation was revoked by the project owner.",
+  expired: "This invitation has expired. Ask the project owner for a new link.",
 };
 
 export function InvitationPage() {
@@ -39,35 +39,35 @@ export function InvitationPage() {
 
   let body;
   if (invitation.loading || authLoading) body = <Loading />;
-  else if (invitation.error || !invitation.data) body = <ErrorState message={invitation.error ?? "Invitation introuvable."} />;
+  else if (invitation.error || !invitation.data) body = <ErrorState message={invitation.error ?? "Invitation not found."} />;
   else {
     const data = invitation.data;
     body = (
       <>
         <p>
-          Vous êtes invité à rejoindre le projet <strong>{data.project_name}</strong> comme{" "}
-          <strong>{ROLE_LABELS[data.role].toLowerCase()}</strong>, avec l'adresse <strong>{data.email}</strong>.
+          You are invited to join the project <strong>{data.project_name}</strong> as{" "}
+          <strong>{ROLE_LABELS[data.role].toLowerCase()}</strong>, with the address <strong>{data.email}</strong>.
         </p>
-        <p className="muted">Valable jusqu'au {formatDateTime(data.expires_at)}.</p>
+        <p className="muted">Valid until {formatDateTime(data.expires_at)}.</p>
         {error && <ErrorState message={error} />}
         {data.status !== "pending" ? (
           <div className="info">{STATUS_MESSAGES[data.status]}</div>
         ) : !user ? (
           <p>
             <Link className="button" to={`/login?next=${here}`}>
-              Se connecter
+              Sign in
             </Link>{" "}
             <Link className="button secondary" to={`/register?next=${here}`}>
-              Créer un compte
+              Create an account
             </Link>
           </p>
         ) : user.email !== data.email ? (
           <div className="alert" role="alert">
-            Vous êtes connecté avec {user.email}. Connectez-vous avec {data.email} pour accepter cette invitation.
+            You are signed in as {user.email}. Sign in as {data.email} to accept this invitation.
           </div>
         ) : (
           <button type="button" onClick={accept} disabled={busy}>
-            {busy ? "Acceptation…" : "Accepter l'invitation"}
+            {busy ? "Accepting…" : "Accept the invitation"}
           </button>
         )}
       </>

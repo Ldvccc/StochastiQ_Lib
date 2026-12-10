@@ -3,7 +3,7 @@ from fastapi import APIRouter
 from .. import __version__
 from ..roles import PERMISSIONS, ROLE_LABELS, ROLES
 
-router = APIRouter(tags=["méta"])
+router = APIRouter(tags=["meta"])
 
 
 @router.get("/health")

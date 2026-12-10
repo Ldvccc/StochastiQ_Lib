@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .db import utcnow
 from .events import record
+from .ml.benchmarks import record_benchmarks
 from .ml.results import record_run
 from .models import Run
 from .runner import execute
@@ -32,7 +33,7 @@ MAX_WORKERS = 2
 # l'enfant n'a plus de threads, et un routage dans l'enfant se bloque (constaté sous Docker).
 MP_CONTEXT = multiprocessing.get_context("spawn")
 
-ORPHAN_MESSAGE = "Interrompu : l'API a redémarré avant la fin du calcul."
+ORPHAN_MESSAGE = "Interrupted: the API restarted before the computation finished."
 
 
 def mark_orphans_failed(sessions: sessionmaker[Session]) -> int:
@@ -52,8 +53,8 @@ def format_duration(seconds: float) -> str:
 
     Minutes à partir de 60 secondes ; pluriel à partir de 2 (règle française).
     """
-    value, unit = (seconds / 60, "minute") if seconds >= 60 else (seconds, "seconde")
-    return f"{value:g}".replace(".", ",") + f" {unit}" + ("s" if value >= 2 else "")
+    value, unit = (seconds / 60, "minute") if seconds >= 60 else (seconds, "second")
+    return f"{value:g} {unit}" + ("" if value == 1 else "s")
 
 
 def _kill(executor: ProcessPoolExecutor) -> None:
@@ -104,7 +105,13 @@ class RunManager:
             db.commit()
         except Exception as error:
             db.rollback()
-            logger.warning("Run %s : lignes de résultats non enregistrées (%s : %s)", run.id, type(error).__name__, error)
+            logger.warning("Run %s: result rows not recorded (%s: %s)", run.id, type(error).__name__, error)
+        try:
+            record_benchmarks(db, run)
+            db.commit()
+        except Exception as error:
+            db.rollback()
+            logger.warning("Run %s: benchmark rows not recorded (%s: %s)", run.id, type(error).__name__, error)
 
     def _run(self, run_id: int) -> None:
         with self._sessions() as db:
@@ -122,11 +129,11 @@ class RunManager:
             result = executor.submit(execute, kind, params, self._models_dir).result(timeout=self._timeout)
         except FutureTimeout:
             _kill(executor)
-            message = f"Durée maximale dépassée ({format_duration(self._timeout)})."
+            message = f"Maximum duration exceeded ({format_duration(self._timeout)})."
             self._finish(run_id, "failed", None, message)
         except Exception as error:  # échec du calcul : message court, sans trace
-            logger.warning("Run %s en échec : %s", run_id, type(error).__name__)
-            self._finish(run_id, "failed", None, f"{type(error).__name__} : {error}")
+            logger.warning("Run %s failed: %s", run_id, type(error).__name__)
+            self._finish(run_id, "failed", None, f"{type(error).__name__}: {error}")
         else:
             self._finish(run_id, "done", result, None)
         finally:

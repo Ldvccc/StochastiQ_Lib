@@ -102,7 +102,7 @@ def test_une_mesure_n_est_pas_a_refaire():
 
 
 def test_au_moins_deux_ansatz():
-    with pytest.raises(ValueError, match="deux ansatz"):
+    with pytest.raises(ValueError, match="two ansätze"):
         decide([measured("A", 0.1)], 0.1, 400)
 
 
@@ -116,8 +116,8 @@ def prediction(value, reliable, mae, low=None, high=None, message=None):
 
 def test_preuve_selon_le_cas():
     final_ok = prediction(0.10, True, 0.05, 0.05, 0.20)
-    final_ko = prediction(0.10, False, 0.07, message="Intervalle non fiable pour ce cas : couverture mesurée 52,4 %.")
-    degradation_ko = prediction(0.02, False, 0.02, message="Intervalle non fiable pour ce cas : couverture mesurée 66,8 %.")
+    final_ko = prediction(0.10, False, 0.07, message="Unreliable interval for this case: measured coverage 52.4%.")
+    degradation_ko = prediction(0.02, False, 0.02, message="Unreliable interval for this case: measured coverage 66.8%.")
     assert _compared({"final_tvd": final_ok, "degradation": None}, None, False, 0.1)["evidence"] == "interval"
     sans_intervalle = _compared({"final_tvd": final_ko, "degradation": None}, None, False, 0.1)
     assert sans_intervalle["evidence"] == "margin" and sans_intervalle["margin"] == pytest.approx(0.14)
@@ -131,7 +131,7 @@ def test_preuve_selon_le_cas():
 def test_mesure_et_degradation_predite_sans_intervalle():
     # Marge = 0,1 × meilleure TVD classique (une seule initialisation) + 2 × MAE de la dégradation.
     final_ko = prediction(0.10, False, 0.07)
-    degradation_ko = prediction(0.02, False, 0.02, message="Intervalle non fiable pour ce cas : couverture mesurée 66,8 %.")
+    degradation_ko = prediction(0.02, False, 0.02, message="Unreliable interval for this case: measured coverage 66.8%.")
     noisy = {"value": 0.12, "low": None, "high": None, "interval_reliable": False}
     mesure = {"run_id": 3, "tvd": 0.06, "noisy_tvd": None}
     partielle = _compared({"final_tvd": final_ko, "degradation": degradation_ko, "noisy_tvd": noisy}, mesure, True, 0.0588)

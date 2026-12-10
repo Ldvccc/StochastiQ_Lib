@@ -32,32 +32,32 @@ function rows(expr: number[], ent: number[], std?: number): CompareRow[] {
 describe("phrase du Comparateur", () => {
   it("une graine, écart net", () => {
     const s = compareSentence(rows([0.01, 0.05, 0.2], [0.5, 0.9, 0.6]));
-    expect(s).toContain("Le circuit le plus expressif est « c0 »");
-    expect(s).toContain("La plus forte intrication est obtenue par « c1 »");
-    expect(s).toContain("0,0100");
-    expect(s).not.toContain("bruit");
-    expect(s).not.toContain("graines");
+    expect(s).toContain('The most expressive circuit is "c0"');
+    expect(s).toContain('The strongest entanglement is reached by "c1"');
+    expect(s).toContain("0.0100");
+    expect(s).not.toContain("noise");
+    expect(s).not.toContain("seeds");
   });
 
   it("une graine, écart flou", () => {
     const s = compareSentence(rows([0.1, 0.105, 0.3], [0.8, 0.78, 0.5]));
-    expect(s).not.toContain("plus expressif");
-    expect(s).not.toContain("plus forte intrication");
-    expect(s.match(/du même ordre que le bruit d'échantillonnage/g)).toHaveLength(2);
-    expect(s).toContain("relancez avec plusieurs graines");
+    expect(s).not.toContain("most expressive");
+    expect(s).not.toContain("strongest entanglement");
+    expect(s.match(/of the same order as the sampling noise/g)).toHaveLength(2);
+    expect(s).toContain("rerun with several seeds");
   });
 
   it("plusieurs graines, gagnant net", () => {
     const s = compareSentence(rows([0.01, 0.05], [0.9, 0.6], 0.005));
-    expect(s).toContain("Le circuit le plus expressif est « c0 »");
-    expect(s).toContain("La plus forte intrication est obtenue par « c0 »");
-    expect(s).toContain("Valeurs moyennes sur les graines.");
+    expect(s).toContain('The most expressive circuit is "c0"');
+    expect(s).toContain('The strongest entanglement is reached by "c0"');
+    expect(s).toContain("Values averaged over seeds.");
   });
 
   it("plusieurs graines, égalité", () => {
     const s = compareSentence(rows([0.01, 0.02], [0.8, 0.79], 0.01));
-    expect(s).not.toContain("plus expressif");
-    expect(s.match(/indistinguables sur cette métrique/g)).toHaveLength(2);
+    expect(s).not.toContain("most expressive");
+    expect(s.match(/indistinguishable on this metric/g)).toHaveLength(2);
   });
 
   it("moins de deux circuits", () => {
@@ -70,14 +70,14 @@ describe("phrase du front de Pareto", () => {
   it("un seul ansatz", () => {
     const data = rows([0.01, 0.03], [0.5, 0.5]).map((r, i) => ({ ...r, ansatz: ["all_to_all", "brick_wall"][i], pareto: i === 0 }));
     const s = paretoSentence(data);
-    expect(s.startsWith("Le front de Pareto ne contient que « AllToAll ».")).toBe(true);
-    expect(s).toContain("Un circuit du front n'est battu par aucun autre sur les deux critères");
+    expect(s.startsWith('The Pareto front contains only "AllToAll".')).toBe(true);
+    expect(s).toContain("A circuit on the front is beaten by no other on both criteria");
   });
 
   it("plusieurs ansatz, sans aucune valeur chiffrée", () => {
     const names = ["all_to_all", "brick_wall", "rotation_only"];
     const s = paretoSentence(rows([0.01, 0.03, 0.7], [0.5, 0.5, 0.5]).map((r, i) => ({ ...r, ansatz: names[i], pareto: true })));
-    expect(s).toContain("« AllToAll », « BrickWall » et « RotationOnly »");
+    expect(s).toContain('"AllToAll", "BrickWall" and "RotationOnly"');
     expect(/\d/.test(s)).toBe(false);
   });
 });
@@ -87,9 +87,9 @@ const fit = (factor: number | null, r2: number | null): Fit => ({ factor_per_qub
 describe("phrase du plateau stérile", () => {
   it("décroissance nette", () => {
     const s = scalingSentence("data_reuploading", fit(0.5, 0.99), fit(0.45, 0.99));
-    expect(s).toContain("paramètres actifs : la variance est multipliée par 0,50 à chaque qubit ajouté");
-    expect(s).toContain("R² = 0,990");
-    expect(s).toContain("plateau stérile sur cette plage de qubits, avec cette observable");
+    expect(s).toContain("active parameters: the variance is multiplied by 0.50 for each added qubit");
+    expect(s).toContain("R² = 0.990");
+    expect(s).toContain("barren plateau over this range of qubits, with this observable");
     expect(s).not.toContain(DILUTION_SENTENCE);
   });
 
@@ -98,15 +98,15 @@ describe("phrase du plateau stérile", () => {
     [fit(0.5, 0.6), fit(0.5, 0.99)],
   ])("décroissance non nette", (active, all) => {
     const s = scalingSentence("data_reuploading", active, all);
-    expect(s).toContain("pas de décroissance exponentielle nette sur cette plage");
-    expect(s).not.toContain("plateau stérile");
+    expect(s).toContain("no clear exponential decay over this range");
+    expect(s).not.toContain("barren plateau");
   });
 
   it("dilution", () => {
     const s = scalingSentence("hardware_efficient", fit(0.95, 0.4), fit(0.72, 0.91));
-    expect(s).toContain("Sur tous les paramètres, le facteur est 0,72.");
+    expect(s).toContain("Over all parameters, the factor is 0.72.");
     expect(s.endsWith(DILUTION_SENTENCE)).toBe(true);
-    expect(s).not.toContain("plateau stérile");
+    expect(s).not.toContain("barren plateau");
   });
 
   it("pas de dilution si la moyenne globale décroît moins vite", () => {
@@ -114,26 +114,26 @@ describe("phrase du plateau stérile", () => {
   });
 
   it("données insuffisantes", () => {
-    expect(scalingSentence("brick_wall", fit(null, null), fit(null, null))).toContain("données insuffisantes");
+    expect(scalingSentence("brick_wall", fit(null, null), fit(null, null))).toContain("insufficient data");
   });
 
   it("rappel du mode de couches", () => {
-    expect(layersLine("fixed", 3)).toBe("Couches : 3 (fixe).");
-    expect(layersLine("linear", 3)).toBe("Couches : égales au nombre de qubits.");
+    expect(layersLine("fixed", 3)).toBe("Layers: 3 (fixed).");
+    expect(layersLine("linear", 3)).toBe("Layers: equal to the number of qubits.");
   });
 });
 
 describe("phrase local contre global", () => {
   it("hardware_efficient : plat en local, décroissant en global", () => {
     const s = observablesSentence("hardware_efficient", fit(0.904, 0.491), fit(0.531, 0.983));
-    expect(s.startsWith("« HardwareEfficient », paramètres actifs : facteur par qubit 0,90 en local")).toBe(true);
+    expect(s.startsWith('"HardwareEfficient", active parameters: factor per qubit 0.90 with the local cost')).toBe(true);
     expect(s.endsWith(LOCAL_VS_GLOBAL_SENTENCE)).toBe(true);
   });
 
   it.each([
-    [fit(0.6, 0.97), fit(0.5, 0.99), "nette avec les deux coûts"],
-    [fit(0.6, 0.97), fit(0.9, 0.99), "avec le coût local seulement"],
-    [fit(0.95, 0.5), fit(0.85, 0.99), "ni en local ni en global"],
+    [fit(0.6, 0.97), fit(0.5, 0.99), "decay with both costs"],
+    [fit(0.6, 0.97), fit(0.9, 0.99), "with the local cost only"],
+    [fit(0.95, 0.5), fit(0.85, 0.99), "neither local nor global"],
   ])("autres cas", (local, global, expected) => {
     const s = observablesSentence("data_reuploading", local, global);
     expect(s).toContain(expected);
@@ -141,7 +141,7 @@ describe("phrase local contre global", () => {
   });
 
   it("données insuffisantes", () => {
-    expect(observablesSentence("brick_wall", fit(null, null), fit(0.5, 0.99))).toContain("données insuffisantes");
+    expect(observablesSentence("brick_wall", fit(null, null), fit(0.5, 0.99))).toContain("insufficient data");
   });
 });
 
@@ -167,9 +167,9 @@ describe("axe logarithmique", () => {
   });
 
   it("étiquettes françaises", () => {
-    expect([1, 0.1, 0.01, 0.0001].map(logTickLabel)).toEqual(["1", "0,1", "0,01", "0,0001"]);
+    expect([1, 0.1, 0.01, 0.0001].map(logTickLabel)).toEqual(["1", "0.1", "0.01", "0.0001"]);
     expect(logTickLabel(1e-5)).toBe("1e-5");
-    expect(logTickLabel(1.5e-5)).toBe("1,5e-5");
+    expect(logTickLabel(1.5e-5)).toBe("1.5e-5");
   });
 });
 

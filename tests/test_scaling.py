@@ -83,9 +83,9 @@ def test_gradient_scaling_reproductible():
 
 
 def test_gradient_scaling_erreurs():
-    with pytest.raises(ValueError, match="Mode de couches"):
+    with pytest.raises(ValueError, match="Unknown layer mode"):
         gradient_scaling("hardware_efficient", range(2, 4), layers_mode="inconnu")
-    with pytest.raises(ValueError, match="vide"):
+    with pytest.raises(ValueError, match="empty"):
         gradient_scaling("hardware_efficient", range(2, 2))
 
 

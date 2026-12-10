@@ -9,7 +9,7 @@ L'API doit tourner sur http://localhost:8000 (voir `api/README.md`).
 ```powershell
 cd web
 npm install
-Copy-Item .env.example .env   # VITE_API_URL, si l'API n'est pas sur le port 8000
+Copy-Item .env.example .env   # VITE_API_URL (API, port 8000 par défaut), VITE_SITE_URL (site vitrine, port 5176 par défaut)
 npm run dev                   # http://localhost:5173
 ```
 

@@ -34,7 +34,7 @@ def test_vecteurs_de_probabilites(name, n_qubits):
 
 @pytest.mark.parametrize("n_qubits", [1, 9, 3.5])
 def test_nombre_de_qubits_borne(n_qubits):
-    with pytest.raises(ValueError, match="de 2 à 8"):
+    with pytest.raises(ValueError, match="from 2 to 8"):
         uniform(n_qubits)
 
 
@@ -83,16 +83,16 @@ def test_ordre_des_bits_little_endian_comme_qiskit():
 
 def test_from_probabilities_strict():
     assert from_probabilities({"00": 0.25, "11": 0.75}) == pytest.approx([0.25, 0, 0, 0.75])
-    with pytest.raises(ValueError, match="négative"):
+    with pytest.raises(ValueError, match="Negative"):
         from_probabilities({"00": 1.1, "11": -0.1})
-    with pytest.raises(ValueError, match="somme"):
+    with pytest.raises(ValueError, match="sum to"):
         from_probabilities({"00": 0.5, "11": 0.49})
     from_probabilities({"00": 0.5, "11": 0.5 + 5e-7})  # dans la tolérance de 1e-6
-    with pytest.raises(ValueError, match="même longueur"):
+    with pytest.raises(ValueError, match="same length"):
         from_probabilities({"00": 0.5, "111": 0.5})
-    with pytest.raises(ValueError, match="invalide"):
+    with pytest.raises(ValueError, match="Invalid"):
         from_probabilities({"0a": 1.0})
-    with pytest.raises(ValueError, match="de 2 à 8"):
+    with pytest.raises(ValueError, match="from 2 to 8"):
         from_probabilities({"0": 1.0})
 
 
@@ -114,15 +114,15 @@ def test_from_samples_deux_variables_et_gray():
 
 
 def test_from_samples_refus():
-    with pytest.raises(ValueError, match="ne se répartissent pas"):
+    with pytest.raises(ValueError, match="cannot be split"):
         from_samples([[0, 0]], n_qubits=3, ranges=[(0, 1), (0, 1)])
-    with pytest.raises(ValueError, match="sortent de l'intervalle"):
+    with pytest.raises(ValueError, match="fall outside the interval"):
         from_samples([1.5], n_qubits=2, ranges=[(0, 1)])
-    with pytest.raises(ValueError, match="Intervalle vide"):
+    with pytest.raises(ValueError, match="Empty interval"):
         from_samples([0.0], n_qubits=2, ranges=[(1, 1)])
-    with pytest.raises(ValueError, match="intervalle"):
+    with pytest.raises(ValueError, match="interval"):
         from_samples([[0, 0]], n_qubits=2, ranges=[(0, 1)])
-    with pytest.raises(ValueError, match="Encodage"):
+    with pytest.raises(ValueError, match="Unknown encoding"):
         from_samples([0.5], n_qubits=2, ranges=[(0, 1)], encoding="unaire")
 
 
@@ -152,7 +152,33 @@ def test_information_mutuelle_paire_asymetrique():
 
 
 def test_check_probabilities():
-    with pytest.raises(ValueError, match="puissance de 2"):
+    with pytest.raises(ValueError, match="power of 2"):
         check_probabilities([0.5, 0.25, 0.25])
-    with pytest.raises(ValueError, match="somme"):
+    with pytest.raises(ValueError, match="sum to"):
         check_probabilities([0.5, 0.5, 0.5, 0.5])
+
+
+# ---- Mélange de gaussiennes (validation du recommandeur, v0.4) ----
+
+
+def test_melange_de_gaussiennes():
+    import numpy as np
+    import pytest
+
+    from stochastiq import bimodal, gaussian, gaussian_mixture, list_distributions
+
+    p = gaussian_mixture(5, k=3)
+    assert p.shape == (32,) and abs(p.sum() - 1) < 1e-12 and (p >= 0).all()
+    # Trois modes régulièrement espacés : maxima locaux près de 32/6, 32/2 et 5·32/6.
+    peaks = [i for i in range(1, 31) if p[i] >= p[i - 1] and p[i] >= p[i + 1]]
+    assert len(peaks) == 3
+    # Une composante : la gaussienne ; deux composantes avec les réglages de bimodal : bimodal.
+    assert np.allclose(gaussian_mixture(4, k=1, means=[7.5], stds=16 / 6), gaussian(4))
+    assert np.allclose(gaussian_mixture(4, k=2, means=[4, 12], stds=1.6, weights=[0.5, 0.5]), bimodal(4))
+    assert "gaussian_mixture" not in list_distributions()
+    with pytest.raises(ValueError):
+        gaussian_mixture(4, k=2, means=[1, 2, 3])
+    with pytest.raises(ValueError):
+        gaussian_mixture(4, k=0)
+    with pytest.raises(ValueError):
+        gaussian_mixture(4, k=2, stds=[1, -1])

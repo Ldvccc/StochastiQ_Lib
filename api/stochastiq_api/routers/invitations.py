@@ -26,7 +26,7 @@ def _refresh_status(invitation: Invitation) -> None:
 
 
 def _out(invitation: Invitation, request: Request) -> InvitationOut:
-    base = request.app.state.settings.cors_origin.rstrip("/")
+    base = request.app.state.settings.cors_origins[0]
     return InvitationOut(
         id=invitation.id,
         project_id=invitation.project_id,
@@ -58,7 +58,7 @@ def create_invitation(
         .where(Membership.project_id == project_id, User.email == data.email)
     )
     if member is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Cette personne est déjà membre du projet.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "This person is already a member of the project.")
     pending = db.scalars(
         select(Invitation).where(
             Invitation.project_id == project_id,
@@ -69,7 +69,7 @@ def create_invitation(
     for invitation in pending:
         _refresh_status(invitation)
     if any(invitation.status == "pending" for invitation in pending):
-        raise HTTPException(status.HTTP_409_CONFLICT, "Une invitation est déjà en attente pour cet e-mail.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "An invitation is already pending for this email.")
     invitation = Invitation(
         project_id=project_id,
         email=data.email,
@@ -112,7 +112,7 @@ def revoke_invitation(
 ) -> Response:
     invitation = db.get(Invitation, invitation_id)
     if invitation is None or invitation.project_id != access.project.id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Invitation introuvable.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Invitation not found.")
     if invitation.status == "pending":
         invitation.status = "revoked"
         db.commit()
@@ -122,7 +122,7 @@ def revoke_invitation(
 def _by_token(db: Session, token: str) -> Invitation:
     invitation = db.scalar(select(Invitation).where(Invitation.token == token))
     if invitation is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Invitation introuvable.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Invitation not found.")
     return invitation
 
 
@@ -150,15 +150,15 @@ def accept_invitation(
     _refresh_status(invitation)
     if invitation.status == "expired":
         db.commit()
-        raise HTTPException(status.HTTP_410_GONE, "Cette invitation a expiré.")
+        raise HTTPException(status.HTTP_410_GONE, "This invitation has expired.")
     if invitation.status != "pending":
-        raise HTTPException(status.HTTP_409_CONFLICT, "Cette invitation n'est plus valable.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "This invitation is no longer valid.")
     if invitation.email != user.email:
         raise HTTPException(
-            status.HTTP_403_FORBIDDEN, "Cette invitation est destinée à une autre adresse e-mail."
+            status.HTTP_403_FORBIDDEN, "This invitation is meant for another email address."
         )
     if db.get(Membership, (invitation.project_id, user.id)) is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Vous êtes déjà membre de ce projet.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "You are already a member of this project.")
     db.add(Membership(project_id=invitation.project_id, user_id=user.id, role=invitation.role))
     invitation.status = "accepted"
     record(db, invitation.project_id, user.id, "member_joined", {"name": user.name, "role": invitation.role})

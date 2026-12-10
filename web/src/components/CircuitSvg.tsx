@@ -21,8 +21,8 @@ function count(n: number, word: string): string {
   return `${n} ${word}${n >= 2 ? "s" : ""}`;
 }
 
-const INK = "#14163f";
-const VIOLET = "#5b4bff";
+const INK = "#9ca3af"; // fils et portes fixes (thème sombre du site)
+const VIOLET = "#f59e0b"; // rotations paramétrées : accent ambre
 const WIRE_GAP = 48;
 const COLUMN = 56;
 const LEFT = 44;
@@ -37,21 +37,21 @@ export function CircuitSvg({ structure, label }: { structure: Structure; label: 
   const rotations = gates.filter((g) => ROTATIONS.has(g.type)).length;
   const cnots = gates.filter((g) => g.type === "CNOT").length;
   const others = gates.length - rotations - cnots;
-  const layersText = structure.layers ? `, ${count(structure.layers, "couche")}` : "";
-  const othersText = others === 0 ? "" : others === 1 ? " et 1 autre porte" : ` et ${others} autres portes`;
+  const layersText = structure.layers ? `, ${count(structure.layers, "layer")}` : "";
+  const othersText = others === 0 ? "" : others === 1 ? " and 1 other gate" : ` and ${others} other gates`;
   return (
     <div className="table-wrap">
       <svg
         role="img"
-        aria-label={`${label} : ${structure.n_qubits} qubits${layersText}, ${count(rotations, "rotation")}, ${cnots} CNOT${othersText}`}
+        aria-label={`${label}: ${structure.n_qubits} qubits${layersText}, ${count(rotations, "rotation")}, ${cnots} CNOT${othersText}`}
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        style={{ display: "block", background: "#ffffff" }}
+        style={{ display: "block", background: "#0d1117", borderRadius: 12 }}
       >
         {Array.from({ length: structure.n_qubits }, (_, q) => (
           <g key={`fil-${q}`}>
-            <text x={8} y={y(q) + 4} fontSize={13} fill={INK} fontFamily="JetBrains Mono, monospace">
+            <text x={8} y={y(q) + 4} fontSize={13} fill={INK} fontFamily="ui-monospace, Consolas, monospace">
               q{q}
             </text>
             <line x1={LEFT - 8} x2={width - 8} y1={y(q)} y2={y(q)} stroke={INK} strokeWidth={1.2} />
@@ -66,8 +66,8 @@ export function CircuitSvg({ structure, label }: { structure: Structure; label: 
                   <line x1={x(c)} x2={x(c)} y1={y(control)} y2={y(target)} stroke={INK} strokeWidth={1.5} />
                   <circle cx={x(c)} cy={y(control)} r={5} fill={INK} />
                   <circle cx={x(c)} cy={y(target)} r={11} fill={INK} />
-                  <line x1={x(c) - 6} x2={x(c) + 6} y1={y(target)} y2={y(target)} stroke="#ffffff" strokeWidth={2} />
-                  <line x1={x(c)} x2={x(c)} y1={y(target) - 6} y2={y(target) + 6} stroke="#ffffff" strokeWidth={2} />
+                  <line x1={x(c) - 6} x2={x(c) + 6} y1={y(target)} y2={y(target)} stroke="#000000" strokeWidth={2} />
+                  <line x1={x(c)} x2={x(c)} y1={y(target) - 6} y2={y(target) + 6} stroke="#000000" strokeWidth={2} />
                 </g>
               );
             }
@@ -83,7 +83,7 @@ export function CircuitSvg({ structure, label }: { structure: Structure; label: 
                 {gate.qubits.map((q) => (
                   <g key={q}>
                     <rect x={x(c) - 20} y={y(q) - 14} width={40} height={28} rx={6} fill={fill} />
-                    <text x={x(c)} y={y(q) + 5} textAnchor="middle" fontSize={12} fontWeight={600} fill="#ffffff">
+                    <text x={x(c)} y={y(q) + 5} textAnchor="middle" fontSize={12} fontWeight={700} fill="#000000">
                       {label}
                     </text>
                   </g>

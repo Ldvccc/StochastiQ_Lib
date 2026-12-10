@@ -8,14 +8,14 @@ from ..models import User
 from ..schemas import LoginIn, RegisterIn, TokenOut, UserOut
 from ..security import create_token, hash_password, verify_password
 
-router = APIRouter(tags=["comptes"])
+router = APIRouter(tags=["accounts"])
 
 
 @router.post("/auth/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(data: RegisterIn, db: Session = Depends(get_db)) -> User:
     """Crée un compte (e-mail unique, mot de passe d'au moins 10 caractères)."""
     if db.scalar(select(User).where(User.email == data.email)) is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Un compte existe déjà avec cet e-mail.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "An account already exists with this email.")
     user = User(email=data.email, name=data.name, password_hash=hash_password(data.password))
     db.add(user)
     db.commit()
@@ -27,7 +27,7 @@ def login(data: LoginIn, request: Request, db: Session = Depends(get_db)) -> Tok
     """Retourne un JWT valable ``JWT_EXPIRE_HOURS`` heures (12 par défaut)."""
     user = db.scalar(select(User).where(User.email == data.email))
     if user is None or not verify_password(user.password_hash, data.password):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "E-mail ou mot de passe incorrect.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Incorrect email or password.")
     settings = request.app.state.settings
     token = create_token(user.id, settings.secret_key, settings.jwt_expire_hours)
     return TokenOut(access_token=token, expires_in=settings.jwt_expire_hours * 3600)

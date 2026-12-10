@@ -62,10 +62,10 @@ RANDOM_FOLDS = 5
 MODEL_FILE = "predictor.joblib"
 
 VALIDATIONS = {
-    "ansatz_laisse_de_cote": "Ansatz laissé de côté",
-    "famille_laissee_de_cote": "Famille laissée de côté",
-    "qubits_2_5_vers_6": "Entraînement sur 2 à 5 qubits, test sur 6",
-    "aleatoire": "Découpage aléatoire en 5 plis",
+    "ansatz_laisse_de_cote": "Ansatz left out",
+    "famille_laissee_de_cote": "Family left out",
+    "qubits_2_5_vers_6": "Training on 2 to 5 qubits, test on 6",
+    "aleatoire": "Random 5-fold split",
 }
 
 CIRCUIT_FEATURES = [
@@ -83,9 +83,9 @@ PROBLEM_FEATURES = ["problem_entropy", "problem_support_fraction", "problem_max_
 NOISE_FEATURES = ["noise_p1", "noise_p2", "noise_readout", "q_n1", "q_n2"]
 
 TARGETS = {
-    "final_tvd": {"label": "TVD finale après entraînement exact", "features": CIRCUIT_FEATURES + PROBLEM_FEATURES, "column": "q_tvd"},
+    "final_tvd": {"label": "Final TVD after exact training", "features": CIRCUIT_FEATURES + PROBLEM_FEATURES, "column": "q_tvd"},
     "degradation": {
-        "label": "Dégradation sous bruit (TVD bruitée moins TVD exacte)",
+        "label": "Degradation under noise (noisy TVD minus exact TVD)",
         "features": CIRCUIT_FEATURES + PROBLEM_FEATURES + NOISE_FEATURES,
         "column": "q_degradation",
     },
@@ -263,7 +263,7 @@ def train_predictor(frame: pd.DataFrame, library_version: str) -> dict:
     for target, spec in TARGETS.items():
         rows = target_rows(frame, target)
         if len(rows) < 50:
-            raise ValueError(f"{spec['label']} : {len(rows)} lignes seulement, 50 au moins sont nécessaires.")
+            raise ValueError(f"{spec['label']}: only {len(rows)} rows, at least 50 are needed.")
         report = validate(rows, target)
         bundle["targets"][target] = {
             "label": spec["label"],
@@ -327,7 +327,7 @@ def matching_validation(spec: dict, features: dict) -> tuple[str, list[str]]:
 
 
 def format_percent(value: float) -> str:
-    return f"{100 * value:.1f} %".replace(".", ",")
+    return f"{100 * value:.1f}%"
 
 
 def predict(bundle: dict, target: str, features: dict) -> dict:
@@ -356,11 +356,11 @@ def predict(bundle: dict, target: str, features: dict) -> dict:
         "interval_reliable": reliable,
         "interval_message": None
         if reliable
-        else "Intervalle non affiché : la référence sert de prédiction pour ce cas."
+        else "Interval not shown: the reference serves as the prediction for this case."
         if source == "reference"
-        else f"Intervalle non fiable pour ce cas : couverture mesurée {format_percent(validation['coverage'])}.",
+        else f"Unreliable interval for this case: measured coverage {format_percent(validation['coverage'])}.",
         "validation": validation_name,
-        "validation_label": validation["label"],
+        "validation_label": VALIDATIONS.get(validation_name, validation["label"]),
         "situations": situations,
         "coverage": validation["coverage"],
         "gain": validation["gain"],

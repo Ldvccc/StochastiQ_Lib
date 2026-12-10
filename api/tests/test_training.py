@@ -31,7 +31,10 @@ def test_cycle_de_vie_d_un_entrainement(client, setup):
     result = run["result"]
     assert len(result["history"]) == 30
     assert set(result["metrics"]) == {"kl", "tvd", "hellinger"}
-    assert set(result["baselines"]) == {"independent", "chow_liu"}
+    # Budget de 8 paramètres (celui du circuit) : toutes les références y tiennent, table exacte comprise.
+    assert set(result["baselines"]) == {"independent", "chow_liu", "autoregressive", "mps", "rbm", "exact_table"}
+    assert all(b["n_parameters"] <= 8 for b in result["baselines"].values())
+    assert result["baselines"]["exact_table"]["metrics"]["tvd"] == pytest.approx(0)
     assert result["baselines"]["independent"]["metrics"]["tvd"] == pytest.approx(0.3)
     assert result["baselines"]["chow_liu"]["n_parameters"] == 3
     assert result["n_parameters"] == 8
@@ -50,7 +53,7 @@ def test_entrainement_avec_tirages_et_spsa(client, setup):
 @pytest.mark.parametrize(
     "change, message",
     [
-        ({"loss": "tvd", "optimizer": "adam"}, "SPSA ou COBYLA"),
+        ({"loss": "tvd", "optimizer": "adam"}, "SPSA or COBYLA"),
         ({"max_iter": 9}, "greater than or equal to 10"),
         ({"max_iter": 1001}, "less than or equal to 1000"),
         ({"shots": 50}, "greater than or equal to 100"),
@@ -72,7 +75,7 @@ def test_probleme_d_un_autre_projet(client, setup):
     foreign = client.post(f"/projects/{other_project}/problems/csv", json=PROBLEM, headers=other).json()
     response = launch(client, owner, project_id, "training", _params(foreign["id"]))
     assert response.status_code == 422
-    assert "introuvable dans ce projet" in response.text
+    assert "not found in this project" in response.text
     assert launch(client, owner, project_id, "training", _params(9999)).status_code == 422
 
 
@@ -82,7 +85,7 @@ def test_ansatz_personnalise_de_taille_incompatible(client, setup):
     custom = client.post(f"/projects/{project_id}/custom-ansatz", json={"name": "3 qubits", "format": "spec", "spec": spec}, headers=owner).json()
     response = launch(client, owner, project_id, "training", _params(problem["id"], ansatz={"custom_id": custom["id"]}))
     assert response.status_code == 422
-    assert "fixe 3 qubits, mais le run en demande 2" in response.text
+    assert "fixes 3 qubits, but the run asks for 2" in response.text
 
 
 def test_lecteur_ne_lance_pas_d_entrainement(client, team):

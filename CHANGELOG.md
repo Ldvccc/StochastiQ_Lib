@@ -2,6 +2,83 @@
 
 ## Non publié
 
+### Site sur GitHub Pages et pitch (v0.4, en cours)
+- `.github/workflows/pages.yml` : publication du dossier `site/` seul sur GitHub Pages (push sur `main` ou à la demande).
+- Site : mode « site seul » (`SITE_ONLY` dans `config.js`, toujours actif sur une adresse en `.github.io`) qui masque les liens vers la démo et fait renvoyer le conseiller vers la page Contact ; le conseiller hors ligne cite 88 % (validation actuelle) au lieu de 84 %.
+- `docs/PITCH.md` et `docs/StochastiQ_investor_pitch.pptx` : pitch investisseurs de 5 minutes (8 diapositives, notes de l'orateur), positionné sur le benchmark neutre des modèles quantiques.
+
+### Rapport d'étude Go / No-Go (v0.4, en cours)
+- `scripts/build_study.py` : livrable exportable de la piste A. Recommandation V0 sur simulateur et sur les fiches matériel demandées, entraînement réel de la configuration conseillée, références classiques à budget égal, lecture de la validation et des régimes ; rapport HTML autonome en anglais (graphiques SVG, mise en page A4), PDF par Chrome ou Edge sans interface, `model.json` (meilleur modèle classique qui apprend, hors table exacte) et `study.json`. Option `--csv` pour une distribution du client (format « chaîne de bits,probabilité »).
+- Étude d'exemple dans `studies/sample-lognormal-6/` (log-normale à 6 qubits, verdict « NOT YET », classique aujourd'hui et quantique à suivre : la RBM de 69 paramètres est 21 fois plus précise que le QCBM de 72 paramètres). Le rapport ne donne aucun montant en euros : il parle de temps machine et de qualité.
+- Bibliothèque : `rbm_baseline` renvoie ses poids (`weights`), pour livrer le modèle.
+
+### Prototype simple (v0.4, en cours)
+- **Mode local par défaut** (`LOCAL_MODE`, vrai par défaut, `ENV=dev` seulement) : utilisateur et projet uniques créés au démarrage, session sans mot de passe (`POST /local/session`, 404 hors mode local). Le projet local partage ses résultats avec l'IA.
+- **Web** : plus d'écrans de connexion, de projets, d'équipe ni d'invitations en mode local ; menu en 4 étapes (Problème, Ansatz, Entraînement, Recommandation) et outils avancés repliés (Diagnostic, Comparateur, Catalogue des ansatz, Plateau stérile, Historique des calculs) ; page d'accueil qui explique le parcours ; commentaires, circuits épinglés et machines masqués.
+- **Mode équipe conservé** : `LOCAL_MODE=false` rétablit l'interface v0.3 à l'identique ; les tests de l'API et les tests de bout en bout s'exécutent dans ce mode.
+- `scripts/seed_demo.py` : démonstration dans le projet local, option `--team` pour le mode équipe.
+
+### Base de benchmarks (v0.4, en cours)
+- Table `benchmark_runs` (migration 0006) en colonnes typées : configuration (ansatz, perte, optimiseur, couches, qubits, tirages, graine, hyperparamètres), descripteurs de la distribution (famille, entropie, information mutuelle moyenne et maximale), mode (idéal, bruité, QPU), backend, snapshot de calibration, fidélité, TVD, KL, durée, temps QPU, portes à 2 qubits et profondeur après transpilation. Voir `docs/BENCHMARKS.md`.
+- Chaque run d'entraînement réussi y ajoute ses lignes ; le résultat d'un entraînement porte désormais sa durée (`timing`).
+- `scripts/import_benchmarks.py` : import idempotent de la base de résultats, d'un export CSV ou d'un run en JSON ; export CSV ou Parquet.
+- Routes `GET /projects/{id}/benchmarks` et `/benchmarks/summary`.
+- Bibliothèque : `distribution_descriptors` (ajoute l'information mutuelle maximale), `classical_fidelity` et `fidelity_from_hellinger`.
+
+### Robustesse du benchmark (v0.4, en cours)
+- Bibliothèque `stochastiq.backends` : fiches matériel génériques (types IBM Heron, IonQ Aria, IQM Garnet, Rigetti Ankaa ; ordres de grandeur, pas des calibrations réelles), compilation vers les portes natives, simulateur bruité commun paramétré par la fiche (relaxation thermique et dépolarisation, lecture), dérive simulée, temps machine et coût estimés. Voir `docs/ROBUSTESSE.md`.
+- Run `hardware_compare` : entraînement idéal puis évaluation sur 1 à 4 machines, mêmes tirages et mêmes graines, répétitions (moyenne ± écart-type), instabilité au-delà d'un seuil réglable ; chaque répétition est enregistrée dans la base de benchmarks avec son snapshot de calibration. Route `GET /hardware-profiles`.
+- `scripts/repeat_benchmark.py` : répétitions espacées dans le temps d'une configuration, horodatées, avec verdict de stabilité.
+- Web : écran « Comparaison de matériels » (outils avancés), avec l'avertissement sur les limites de comparabilité entre fabricants, export CSV et impression.
+
+### Moteur de recommandation (v0.4, en cours)
+- Interface commune `Recommender.recommend(distribution, contraintes)` : configuration (ansatz, couches, perte, optimiseur, matériel), TVD prédite, incertitude, justification, alternatives ; « Données insuffisantes, lancez un benchmark sur vos données. » au-delà du seuil d'incertitude. Voir `docs/RECOMMANDATION.md`.
+- V0 : plus proches voisins sur les descripteurs des distributions de la base de benchmarks. V1 : modèle de prédiction v0.3 avec l'intervalle CQR comme incertitude, fiches matériel approchées par un profil de bruit.
+- Apprentissage actif : prochaines configurations à exécuter par incertitude / coût décroissant. Pas d'apprentissage par renforcement.
+- Route `POST /projects/{id}/recommend` ; la base de benchmarks est amorcée au démarrage avec la grille de référence (`BENCHMARKS_SEED_CSV`).
+
+### Compromis qualité / coût (v0.4, en cours)
+- Front de Pareto qualité (TVD, fidélité) / coût (temps machine, euros estimés, tirages, évaluations de circuits) entre les configurations conseillées sur un ou plusieurs matériels ; curseur performance ↔ économie (somme pondérée normalisée) qui choisit le point du front.
+- Tolérance : si le gain du QCBM sur la meilleure méthode classique, ou d'une machine sur le simulateur, est sous la tolérance, la recommandation est le classique ou le simulateur, et l'explication le dit.
+- Web : panneau « Le quantique vaut-il le coup ? » en tête de l'écran Recommandation, nuage du front, rapport imprimable du conseil (`rapport?conseil=…`) avec l'avertissement de comparabilité quand des fiches matériel sont utilisées.
+
+### Validation du recommandeur (v0.4, en cours)
+- Bibliothèque : `gaussian_mixture` (mélange de k gaussiennes), hors des distributions de la grille du modèle de prédiction.
+- `ml/validation.py` : 24 distributions de validation (gaussiennes et mélanges, 3 à 6 qubits), espace de recherche exhaustif (7 ansatz × 1 à 3 couches × KL/MMD × Adam/SPSA/COBYLA), leave-one-out du recommandeur V0 : top-1, top-k, regret en TVD et en fidélité, entraînements et circuits évités, comparés à une règle fixe et au hasard.
+- `scripts/validate_recommender.py` : `build` (grille exhaustive avec reprise, estimation de durée et arrêt au-delà de 2 h sans `--yes`), `evaluate` (CSV par problème, `summary.json`, tableau Markdown, trois figures). Voir `docs/VALIDATION.md`.
+- Route `GET /projects/{id}/recommend/validation` ; section « Validation » dans le rapport imprimable du conseil et rappel de la fiabilité mesurée sous le verdict.
+- Jeu de validation varié (`--suite diverse`, 26 problèmes : log-normales, Ising, bits indépendants, distributions creuses aléatoires, Bars-and-Stripes) et jeu complet de 50 problèmes (`--suite all`, par défaut, 6 300 entraînements) : V0 n'y bat pas la règle fixe en premier choix (48 % contre 56 %, regret égal), son classement trouve l'optimum en 6 essais dans 84 % des cas. Estimation de durée par la médiane (robuste aux mises en veille), coût en circuits de la configuration recommandée et de la règle.
+
+
+### Ordre des propositions du recommandeur (v0.4, en cours)
+- V0 propose d'abord la configuration de meilleur rang moyen sur la base de benchmarks, puis, en alternance, la meilleure à même taille et la suivante au rang moyen (`ranking="hybrid"`, par défaut). La TVD prédite, l'incertitude et « données insuffisantes » restent celles des plus proches voisins ; `ranking="knn"` rétablit l'ordre d'origine.
+- Validation (50 problèmes) : premier choix optimal dans 56 % des cas au lieu de 48 %, à égalité avec la règle fixe ; optimum parmi les 6 premières propositions dans 88 % des cas au lieu de 84 %. La règle fixe est désormais évaluée en top-k, en suivant son classement.
+- `scripts/explore_rankings.py` (une douzaine d'ordres, réglages par leave-one-out imbriqué) et `scripts/evaluate_v1_recommender.py` (V1 face à la règle) : aucun ne bat la règle de façon significative. `evaluate --ranking knn` reproduit les chiffres d'origine (`data/validation/v0-knn/`).
+- Web, site et conseiller : V0 est décrit comme « benchmark database (best average rank, then same size) » ; pages Validation, Accueil, Investisseurs et Étude de cas mises à jour.
+
+### Exploration des régimes (v0.4, en cours)
+- `scripts/explore_regimes.py` : QCBM contre références fortes à budget égal, de 4 à 12 qubits et avec N = 100 à 10 000 échantillons ; résultats dans `data/exploration/regimes/`. Voir `docs/REGIMES.md`.
+- Le classique gagne sur toutes les distributions classiques, sans que l'écart se resserre avec n ; le QCBM n'est devant que sur une distribution produite par un circuit (témoin) ; pas d'avantage avec peu de données.
+- `docs/PISTES.md` : pistes d'entreprise tirées de ces mesures.
+
+### Références classiques fortes (v0.4, en cours)
+- Bibliothèque : `autoregressive_baseline` (régressions logistiques), `mps_baseline` (réseau de tenseurs en machine de Born), `rbm_baseline` (machine de Boltzmann restreinte, vraisemblance exacte), `exact_table_baseline` et `best_baseline`. `classical_baselines(target, max_parameters=…)` dimensionne MPS et RBM pour tenir dans le budget et ne donne la table exacte que si elle y tient. Dépendance explicite à `scipy`.
+- API : chaque comparaison au classique se fait à budget de paramètres égal à celui du circuit : entraînement, verdict de la recommandation (budget propre à chaque ansatz), compromis qualité / coût (mis en cache) et comparaison de matériels. Explication sans pourcentage quand la méthode classique reproduit la cible.
+- Validation (`scripts/compare_classical.py`, `data/validation/classical/`) : la meilleure QCBM perd sur 49 problèmes sur 50 face aux références fortes de même taille, contre 46 victoires face aux références simples. Le « 44 sur 50 » publié auparavant était une erreur de décompte.
+- Web : libellés des nouvelles références, phrases qui citent le budget ; site : étude de cas réécrite avec les sorties réelles (verdict classique), section « Quantum vs classical » de la page Validation et page Investisseurs.
+
+### Site vitrine et conseiller en ligne (v0.4, en cours)
+- `site/` : site statique (accueil, blog, équipe) au style sombre, sans dépendance ni police externe. Voir `site/README.md`.
+- Conseiller en chat sur l'accueil (`site/chat.js`) : l'entreprise décrit son problème en français, le conseiller en déduit la forme de la distribution, le nombre de variables, les machines visées, la priorité qualité ou coût et la tolérance, pose une question s'il manque une information, puis interroge l'API locale (`POST /local/session`, création du problème, `POST /recommend`) et rend le verdict. Analyse par règles, pas de modèle de langue ; réponse générique si l'API ne répond pas.
+- Bouton « Get in touch » en haut à droite de chaque page, vers la démo (application web) ; blog réécrit en anglais avec trois retours d'événements à Shanghai (Hongqiao Tech Week, S-Tron, GREENEXT).
+- **Prototype au design du site** : thème sombre (noir, accent ambre, cartes bordées, boutons en pilule, titres en sans système 900, polices système à la place de Google Fonts), graphiques et schémas de circuits aux mêmes couleurs (palette validée pour la vision des couleurs sur fond sombre), bouton « Back to site » en haut de la barre latérale (`VITE_SITE_URL`). Corrigé : les seuils d'incertitude (conseil) et d'instabilité (comparaison de matériels) refusaient leur valeur par défaut à la soumission (`step` incompatible avec `min`).
+- **Interface en anglais** : site (accueil, blog, équipe, conseiller en chat, qui comprend aussi le français), application web (tous les écrans, nombres au point décimal), messages de l'API (erreurs, explications de la recommandation et du compromis, libellés des rôles, des droits, des topologies, des distributions et des fiches matériel) et de la bibliothèque `stochastiq`. Restent en français : commentaires du code, noms de routes (`/problemes`, `/entrainement`…), valeurs techniques de l'API (`faible`/`moyen`/`fort`, `simulateur_ideal`, `fiche:`), noms des problèmes de validation, tableau de bord Streamlit, scripts et documentation.
+- API : `CORS_ORIGIN` accepte plusieurs origines séparées par des virgules ; la première reste l'adresse des liens d'invitation.
+- **Site prêt pour des investisseurs** : nouvelles pages Validation (méthode, résultats par taille et par famille, limites, données à télécharger dans `site/data/validation/`, graphique top-k généré depuis `summary.json`), Case study (log-normale à 6 qubits, sorties réelles de l'API : recommandation, entraînement de contrôle, coûts matériel), Investors (imprimable en une page A4), Contact (formulaire qui ouvre la messagerie du visiteur, adresse dans `site/config.js`) et Legal & privacy ; page Team avec les cinq membres (rôles, parcours, photos et LinkedIn facultatifs) ; bandeau « Seen at » ; dates et liens des trois événements sur le blog, articles du plus récent au plus ancien ; « StochastiQ » partout (l'article S-Tron disait « QReady ») ; perspectives de l'article Hongqiao présentées comme feuille de route. Favicon, image de partage (`og.png`), descriptions et balises Open Graph sur chaque page ; navigation commune avec « Try the demo » et « Get in touch » (vers la page Contact).
+- `site/config.js` : adresses de la démo et de l'API (ports locaux, ou sous-domaines `demo.` et `api.` du domaine en production) et adresse de contact, au même endroit pour toutes les pages. Le conseiller supprime le problème temporaire qu'il crée dès qu'il a répondu.
+- **Mise en ligne** (`deploy/`) : `docker-compose.prod.yml` avec Caddy (HTTPS automatique) pour le site, la démo (`demo.`) et l'API (`api.`), `Caddyfile`, `.env.prod.example` et guide `DEPLOY.md`. API : option `PUBLIC_DEMO` (faux par défaut) qui autorise le mode local hors `ENV=dev` pour une démo publique assumée, avec un `SECRET_KEY` fort toujours exigé. Image web : argument de build `VITE_SITE_URL`.
+- Démonstration : `seed_demo.py` crée en plus l'étude de cas du site (problème, entraînement de la configuration conseillée, recommandation) ; noms visibles en anglais. Application : visite guidée de cet exemple sur l'accueil quand il est présent, favicon et description.
+
 ### Corrigé
 - Recommandation : un ansatz déjà entraîné dans le projet, dont seule la dégradation sous bruit est prédite, pouvait encore être proposé à l'entraînement ; il ne l'est plus.
 - Recommandation et rapport : quand le budget ne permet pas d'entraîner tous les ansatz encore ouverts, la phrase le dit (nombre d'ansatz ouverts, nombre d'entraînements permis, ansatz restant à départager).

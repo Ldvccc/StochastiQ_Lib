@@ -6,7 +6,7 @@ from ..runner import make_circuit
 from .predictor import predict
 from .results import fingerprint
 
-NO_MODEL = "Aucun modèle entraîné : lancez scripts/train_predictor.py."
+NO_MODEL = "No trained model: run scripts/train_predictor.py."
 
 
 def feature_row(

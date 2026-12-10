@@ -42,7 +42,7 @@ def predict_route(
     bundle = get_bundle(request)
     problem = db.get(Problem, data.problem_id)
     if problem is None or problem.project_id != access.project.id:
-        raise HTTPException(422, f"Problème n° {data.problem_id} introuvable dans ce projet.")
+        raise HTTPException(422, f"Problem #{data.problem_id} not found in this project.")
     params = resolve_params(
         db, access.project.id, "predict", {"ansatz": data.model_dump()["ansatz"], "n_qubits": problem.n_qubits, "layers": data.layers}
     )

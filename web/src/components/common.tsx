@@ -3,15 +3,32 @@ import { Link } from "react-router-dom";
 
 import type { RunStatus } from "../api/types";
 
+/** Adresse du site vitrine (bouton « Back to site »), réglable par VITE_SITE_URL. */
+export const SITE_URL = import.meta.env.VITE_SITE_URL ?? "http://localhost:5176/";
+
 export function Logo({ to = "/projects" }: { to?: string }) {
   return (
-    <Link to={to} className="logo" aria-label="StochastiQ, accueil">
-      Stochasti<span>Q</span>
+    <Link to={to} className="logo" aria-label="StochastiQ, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="15" cy="15" r="11" fill="none" stroke="#fff" strokeWidth="3.2" />
+        <path d="M20 20l7 7" stroke="#f59e0b" strokeWidth="3.6" strokeLinecap="round" />
+        <circle cx="15" cy="15" r="3.4" fill="#f59e0b" />
+      </svg>
+      StochastiQ
     </Link>
   );
 }
 
-export function Loading({ label = "Chargement" }: { label?: string }) {
+/** Retour au site vitrine, en haut de la barre latérale. */
+export function BackToSite() {
+  return (
+    <a className="back-site" href={SITE_URL}>
+      <span aria-hidden="true">←</span> Back to site
+    </a>
+  );
+}
+
+export function Loading({ label = "Loading" }: { label?: string }) {
   return (
     <div className="state" role="status" aria-live="polite">
       {label}…
@@ -25,7 +42,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       <p style={{ margin: "0 0 8px" }}>{message}</p>
       {onRetry && (
         <button type="button" className="secondary" onClick={onRetry}>
-          Réessayer
+          Retry
         </button>
       )}
     </div>
@@ -37,10 +54,10 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 const STATUS_LABELS: Record<RunStatus, string> = {
-  pending: "En attente",
-  running: "En cours",
-  done: "Terminé",
-  failed: "Échec",
+  pending: "Pending",
+  running: "Running",
+  done: "Done",
+  failed: "Failed",
 };
 
 export function StatusPill({ status }: { status: RunStatus }) {

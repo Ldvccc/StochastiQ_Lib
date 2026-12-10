@@ -12,7 +12,7 @@ from .security import decode_token
 
 _bearer = HTTPBearer(auto_error=False)
 
-NOT_FOUND = "Projet introuvable."
+NOT_FOUND = "Project not found."
 
 
 def get_current_user(
@@ -28,7 +28,7 @@ def get_current_user(
     if user is None:
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED,
-            "Authentification requise ou jeton invalide.",
+            "Authentication required or invalid token.",
             headers={"WWW-Authenticate": "Bearer"},
         )
     return user
@@ -61,7 +61,7 @@ def require_role(min_role: str) -> Callable[..., ProjectAccess]:
         if not has_role(membership.role, min_role):
             raise HTTPException(
                 status.HTTP_403_FORBIDDEN,
-                f"Droit insuffisant : rôle « {ROLE_LABELS[min_role]} » au minimum requis.",
+                f"Insufficient permission: at least the \"{ROLE_LABELS[min_role]}\" role is required.",
             )
         return ProjectAccess(project=membership.project, user=user, membership=membership)
 
