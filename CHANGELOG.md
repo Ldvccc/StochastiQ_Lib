@@ -2,6 +2,16 @@
 
 ## Non publié
 
+### Site sur GitHub Pages et pitch (v0.4, en cours)
+- `.github/workflows/pages.yml` : publication du dossier `site/` seul sur GitHub Pages (push sur `main` ou à la demande).
+- Site : mode « site seul » (`SITE_ONLY` dans `config.js`, toujours actif sur une adresse en `.github.io`) qui masque les liens vers la démo et fait renvoyer le conseiller vers la page Contact ; le conseiller hors ligne cite 88 % (validation actuelle) au lieu de 84 %.
+- `docs/PITCH.md` et `docs/StochastiQ_investor_pitch.pptx` : pitch investisseurs de 5 minutes (8 diapositives, notes de l'orateur), positionné sur le benchmark neutre des modèles quantiques.
+
+### Rapport d'étude Go / No-Go (v0.4, en cours)
+- `scripts/build_study.py` : livrable exportable de la piste A. Recommandation V0 sur simulateur et sur les fiches matériel demandées, entraînement réel de la configuration conseillée, références classiques à budget égal, lecture de la validation et des régimes ; rapport HTML autonome en anglais (graphiques SVG, mise en page A4), PDF par Chrome ou Edge sans interface, `model.json` (meilleur modèle classique qui apprend, hors table exacte) et `study.json`. Option `--csv` pour une distribution du client (format « chaîne de bits,probabilité »).
+- Étude d'exemple dans `studies/sample-lognormal-6/` (log-normale à 6 qubits, verdict « NOT YET », classique aujourd'hui et quantique à suivre : la RBM de 69 paramètres est 21 fois plus précise que le QCBM de 72 paramètres). Le rapport ne donne aucun montant en euros : il parle de temps machine et de qualité.
+- Bibliothèque : `rbm_baseline` renvoie ses poids (`weights`), pour livrer le modèle.
+
 ### Prototype simple (v0.4, en cours)
 - **Mode local par défaut** (`LOCAL_MODE`, vrai par défaut, `ENV=dev` seulement) : utilisateur et projet uniques créés au démarrage, session sans mot de passe (`POST /local/session`, 404 hors mode local). Le projet local partage ses résultats avec l'IA.
 - **Web** : plus d'écrans de connexion, de projets, d'équipe ni d'invitations en mode local ; menu en 4 étapes (Problème, Ansatz, Entraînement, Recommandation) et outils avancés repliés (Diagnostic, Comparateur, Catalogue des ansatz, Plateau stérile, Historique des calculs) ; page d'accueil qui explique le parcours ; commentaires, circuits épinglés et machines masqués.

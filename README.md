@@ -16,7 +16,7 @@ Depuis la version 0.3, un client apporte sa distribution de probabilités (le «
 | API | `api/` | FastAPI, SQLAlchemy, SQLite, Alembic ; base de résultats et IA de prédiction dans `api/stochastiq_api/ml/` ; voir [`api/README.md`](api/README.md) |
 | Application web | `web/` | React, Vite, TypeScript ; voir [`web/README.md`](web/README.md) |
 | Dashboard Streamlit | `dashboard/` | **outil local, hors application web** ; voir [`dashboard/README.md`](dashboard/README.md) |
-| Scripts | `scripts/` | `seed_demo.py` (comptes, projet et runs fictifs), `build_results.py` (grille de référence), `train_predictor.py` (IA) |
+| Scripts | `scripts/` | `seed_demo.py` (comptes, projet et runs fictifs), `build_results.py` (grille de référence), `train_predictor.py` (IA), `build_study.py` (rapport d'étude Go / No-Go) |
 | Données | `data/results_grid.csv` | export de la grille de référence, qui sert à entraîner l'IA |
 | Documentation | `docs/` | [architecture](docs/ARCHITECTURE.md), [rôles](docs/ROLES.md), [API](docs/API.md), [métriques](docs/METRIQUES.md), [prédiction](docs/PREDICTION.md), [base de benchmarks](docs/BENCHMARKS.md), [robustesse et matériels](docs/ROBUSTESSE.md), [recommandation et compromis](docs/RECOMMANDATION.md), [validation du recommandeur](docs/VALIDATION.md) |
 
@@ -73,6 +73,17 @@ docker compose exec api python /app/scripts/seed_demo.py
 ```
 
 Mise en ligne sur un domaine, en HTTPS (site, démo et API) : voir [deploy/DEPLOY.md](deploy/DEPLOY.md).
+
+## Étude « Go / No-Go quantique » (livrable exportable)
+
+`scripts/build_study.py` produit le livrable de la piste A ([docs/PISTES.md](docs/PISTES.md)) : un rapport d'étude en anglais pour un décideur non spécialiste (verdict chiffré, comparaison au meilleur modèle classique de même taille, coût sur machines, conditions d'un « go », méthode et limites), le meilleur modèle classique livré et les sorties brutes du moteur. Le script lance l'API en mémoire sur une base temporaire (la base de l'application n'est pas touchée) et n'a besoin ni du modèle de prédiction ni d'un serveur ; le PDF est imprimé par Chrome ou Edge sans interface, s'il en trouve un.
+
+```powershell
+python scripts\build_study.py --out studies\sample-lognormal-6          # étude d'exemple, environ 1 minute
+python scripts\build_study.py --csv probas.csv --title "Claim sizes" --client "ACME" --out studies\acme
+```
+
+Sorties : `report.pdf` (5 pages A4), `report.html`, `model.json` (table des probabilités et, pour une RBM, ses poids), `study.json`. L'étude d'exemple, sur la log-normale à 6 qubits de l'étude de cas du site, est dans [studies/sample-lognormal-6/](studies/sample-lognormal-6/).
 
 ## Démonstration en mode local
 

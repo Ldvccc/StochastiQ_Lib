@@ -31,7 +31,15 @@ $env:CORS_ORIGIN = "http://localhost:5178,http://localhost:5176"
 
 Ouvrir http://localhost:5176. « Try the demo » mène à l'application web, attendue sur http://localhost:5178 (`cd web; $env:VITE_API_URL="http://localhost:8000"; $env:VITE_SITE_URL="http://localhost:5176/"; npx vite --port 5178`) ; « Get in touch » mène à la page Contact. Dans l'application, « Back to site » ramène au site (`VITE_SITE_URL`). Le conseiller cherche l'API sur `http://localhost:8002` puis `http://localhost:8000` ; une autre adresse se passe en paramètre : `http://localhost:5176/?api=http://localhost:9000`.
 
-Mise en ligne : [../deploy/DEPLOY.md](../deploy/DEPLOY.md).
+Mise en ligne avec la démo et l'API (serveur, Caddy) : [../deploy/DEPLOY.md](../deploy/DEPLOY.md), avec `SITE_ONLY = false` dans `config.js`.
+
+## Mise en ligne du site seul (GitHub Pages)
+
+Le workflow [`../.github/workflows/pages.yml`](../.github/workflows/pages.yml) publie le dossier `site/` (et lui seul) sur GitHub Pages à chaque push sur `main` qui le modifie, ou à la demande depuis l'onglet Actions. Réglage à faire une fois : Settings › Pages › Source : « GitHub Actions ». Adresse : `https://<compte>.github.io/<dépôt>/`.
+
+Mode « site seul » (`SITE_ONLY = true` dans `config.js`, et toujours sur une adresse en `.github.io`) : aucune démo ni API en ligne. Les liens marqués `data-demo` (et les blocs `data-demo-only` qui les entourent) sont masqués par la classe `no-demo`, et le conseiller donne la règle générale de la validation avec un renvoi vers la page Contact. En local (`localhost`), rien ne change.
+
+Domaine personnalisé (par exemple `stochastiq.quantum.fr`) : le déclarer dans Settings › Pages › Custom domain, puis créer chez le gestionnaire du domaine un enregistrement `CNAME` vers `<compte>.github.io`. Il faut contrôler le domaine parent (`quantum.fr`) ou obtenir ce sous-domaine de son propriétaire.
 
 ## Le conseiller
 

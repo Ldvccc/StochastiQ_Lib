@@ -178,6 +178,17 @@ def test_mps_et_rbm_assez_grands_reproduisent_toute_cible():
     assert mps_baseline(target, bond_dim=2, seed=1)["probabilities"] == pytest.approx(mps_baseline(target, bond_dim=2, seed=1)["probabilities"])
 
 
+def test_poids_rbm_redonnent_ses_probabilites():
+    target = _random_target(4, seed=2)
+    rbm = rbm_baseline(target, n_hidden=3)
+    w = rbm["weights"]
+    a, c, weights = np.array(w["visible_bias"]), np.array(w["hidden_bias"]), np.array(w["w"])
+    assert weights.shape == (3, 4) and rbm["n_parameters"] == a.size + c.size + weights.size
+    v = ((np.arange(16)[:, None] >> np.arange(4)) & 1).astype(float)
+    logu = v @ a + np.logaddexp(0.0, v @ weights.T + c).sum(axis=1)
+    np.testing.assert_allclose(np.exp(logu - np.logaddexp.reduce(logu)), rbm["probabilities"], atol=1e-12)
+
+
 def test_budget_de_parametres():
     target = _random_target(4, seed=1)
     # Sans budget : tailles par défaut, pas de table exacte.

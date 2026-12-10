@@ -50,7 +50,7 @@ Ces cabinets peuvent aussi devenir des partenaires qui revendent l'outil.
 
 **Ce qu'il manque dans le produit** :
 - importer des données réelles (échantillons, pas seulement une distribution exacte) ;
-- un rapport d'étude exportable ;
+- ~~un rapport d'étude exportable~~ : fait, `scripts/build_study.py` (10 décembre 2026) ;
 - la réévaluation planifiée.
 
 ### B. Les benchmarks neutres

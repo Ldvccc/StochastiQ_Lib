@@ -104,3 +104,6 @@ svg text{font:13px var(--sans);fill:var(--soft);paint-order:stroke;stroke:#000;s
 .seen span{font-size:13px;color:var(--soft)}
 .seen a:hover strong{color:var(--amber2)}
 button.btn:disabled{cursor:not-allowed}
+
+/* Site seul (config.js) : pas de démo en ligne. */
+.no-demo [data-demo],.no-demo [data-demo-only]{display:none!important}

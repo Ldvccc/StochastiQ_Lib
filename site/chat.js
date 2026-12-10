@@ -175,12 +175,20 @@
   }
 
   function offline() {
+    // Site seul (config.js, GitHub Pages) : pas de moteur en ligne, la règle générale et un renvoi vers Contact.
+    const siteOnly = Boolean(window.STOCHASTIQ && window.STOCHASTIQ.siteOnly);
     bot(
-      "The engine is not responding: here is the general rule from our validation (6,300 training runs, 50 distributions).",
-      `At ${state.n} variables, an exact simulation on a laptop is enough: a noisy machine would do worse, at a real cost. Starting configuration: data_reuploading ansatz, 3 layers, KL loss, Adam optimizer; by trying the 6 configurations the engine suggests, you find the best one in 84% of cases.`,
-      el("p", "dim", window.STOCHASTIQ && !window.STOCHASTIQ.local ? "The online demo engine is temporarily unavailable: please try again in a few minutes." : "For a quantified answer on your case, start the engine: uvicorn stochastiq_api.main:app --port 8002 (from the api folder)."),
+      siteOnly
+        ? "Here is the general rule from our validation (6,300 training runs, 50 distributions)."
+        : "The engine is not responding: here is the general rule from our validation (6,300 training runs, 50 distributions).",
+      `At ${state.n} variables, an exact simulation on a laptop is enough: a noisy machine would do worse, at a real cost. Starting configuration: data_reuploading ansatz, 3 layers, KL loss, Adam optimizer; by trying the 6 configurations the engine suggests, you find the best one in 88% of cases.`,
+      el("p", "dim", siteOnly
+        ? "For a benchmark on your own data, get in touch: we run the engine on your case."
+        : window.STOCHASTIQ && !window.STOCHASTIQ.local ? "The online demo engine is temporarily unavailable: please try again in a few minutes." : "For a quantified answer on your case, start the engine: uvicorn stochastiq_api.main:app --port 8002 (from the api folder)."),
     );
-    setChips([["Retry", () => { api = null; analyse(); }], ["New problem", reset]]);
+    setChips(siteOnly
+      ? [["Get in touch", () => { location.href = "contact.html"; }], ["New problem", reset]]
+      : [["Retry", () => { api = null; analyse(); }], ["New problem", reset]]);
   }
 
   function reset() {

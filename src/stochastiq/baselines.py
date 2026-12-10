@@ -290,6 +290,9 @@ def rbm_baseline(target, n_hidden: int | None = None, seed: int = 0, restarts: i
     probs = np.exp(logu - np.logaddexp.reduce(logu))
     result = _result("rbm", target, probs, size)
     result["n_hidden"] = h
+    # Poids appris, pour livrer le modèle (rapport d'étude, scripts/build_study.py).
+    a, c, w = unpack(best.x)
+    result["weights"] = {"visible_bias": a.tolist(), "hidden_bias": c.tolist(), "w": w.tolist()}
     return result
 
 
