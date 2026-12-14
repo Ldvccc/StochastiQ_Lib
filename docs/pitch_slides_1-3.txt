@@ -1,0 +1,65 @@
+StochastiQ - investor pitch - slides 1 to 3 (about 2 minutes)
+
+--------------------------------------------------------------
+SLIDE 1 - Hook (0:00 - 0:35)
+--------------------------------------------------------------
+
+Good morning everyone.
+
+Over the past few years, banks, insurers and large industrial groups
+have all launched quantum programmes. They have ideas, they have
+partners, and sometimes a dedicated team.
+
+But when we talk to them, one thing is always missing: a neutral
+benchmark. A way to measure, on their own problems, where quantum
+really stands against the best classical methods, and to decide what
+to do next.
+
+That is what we build. We are StochastiQ: the neutral benchmark for
+quantum models.
+
+[pause]
+
+--------------------------------------------------------------
+SLIDE 2 - Why quantum matters now (0:35 - 1:10)
+--------------------------------------------------------------
+
+Why does this matter now? Three signals from the last few weeks.
+
+On November 30, Anthropic published a new theoretical quantum
+algorithm, found with the help of its AI model, Claude. No immediate
+threat, but a clear sign that AI is now speeding up quantum research.
+
+On December 3, Amazon, Apple, Google, Microsoft, OpenAI, Anthropic and
+others urged organisations to move to quantum-safe encryption as soon
+as possible.
+
+And McKinsey counts more than 300 companies with dedicated quantum
+efforts, some already moving from pilots to real workflows.
+
+So the question is no longer "if" quantum will matter, but "where",
+and "when".
+
+--------------------------------------------------------------
+SLIDE 3 - The challenge (1:10 - 2:00)
+--------------------------------------------------------------
+
+After AI, quantum is the next technology shift. And just like with AI,
+the winners will not be the companies that try everything, but those
+who know first where it pays off.
+
+That is hard. Take one concrete use case: generating realistic
+scenarios of prices or risks. Quantum computers can learn to do that.
+
+But there is a huge number of ways to set up a quantum model, and that
+number grows with every new circuit design and every new machine. Each
+attempt on real hardware takes hours of machine time, and most of them
+lead nowhere.
+
+Meanwhile, the board wants a roadmap: what to fund, what to prepare,
+what to drop. And the only benchmarks they can find come from
+hardware vendors, each one measuring its own machine.
+
+So how do we fix that? We benchmark.
+
+[next slide]
