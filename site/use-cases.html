@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use cases · StochastiQ</title>
+<meta name="description" content="Where teams ask whether quantum is worth it: Monte Carlo pricing and risk, hardware evaluation, scenario generation, synthetic data, teaching, and post-quantum readiness. What StochastiQ answers today, and what is on the roadmap.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="Use cases · StochastiQ">
+<meta property="og:description" content="Monte Carlo, hardware evaluation, scenario generation, synthetic data, teaching, post-quantum readiness: what the advisor answers today.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=20261214c">
+<style>
+.legendst{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px;color:var(--soft)}
+.legendst span{display:flex;gap:8px;align-items:center}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{font:600 13px var(--mono);text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 12px}
+.jump a:hover{border-color:var(--accent);color:var(--accent)}
+.ucase{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);padding-block:clamp(48px,6vw,80px);border-top:1px solid var(--line)}
+.ucase .side{display:grid;gap:16px;align-content:start}
+.ucase .side .term .plot{height:150px;padding:18px 18px 0}
+.ucase .side .term .cap{font-size:13px;color:var(--soft);padding:10px 18px 16px;border-top:1px solid #44403c;margin-inline:18px;padding-inline:0}
+.ucase dl{display:grid;gap:18px;margin:0}
+.ucase dt{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.ucase dd{margin:0;color:var(--prosec)}
+.ucase .q{font:600 clamp(19px,1.8vw,23px)/1.35 var(--sans);color:var(--ink);letter-spacing:-.01em}
+.who{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.ucase{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html" aria-current="page">Use cases</a>
+  <a class="l" href="docs.html">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html">License</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="l" href="zh.html" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="pagehead gridpaper"><div class="wrap">
+  <span class="kicker">Use cases</span>
+  <h1>One question, <em>many industries</em></h1>
+  <p class="lead">Every use case below comes down to the same thing: a probability distribution that someone wants to sample from, model or check. That is what the advisor knows how to compare. We say plainly what works today and what does not yet.</p>
+  <div class="legendst" aria-label="Status legend">
+    <span><span class="tag ok">Available</span>the advisor answers it today, from the benchmark database</span>
+    <span><span class="tag">Partial</span>part of it today, the rest in a paid study</span>
+    <span><span class="tag ghost">Watch</span>any verdict can be re-checked every quarter</span>
+  </div>
+  <nav class="jump" aria-label="Use cases on this page" id="jump"></nav>
+</div></header>
+
+<main class="wrap" id="cases"></main>
+
+<section class="wrap" aria-label="Roadmap" style="padding-bottom:clamp(48px,6vw,80px)">
+  <p class="note small">On our roadmap, not built yet: the same method (a database of measured performance plus an advisor that ranks options for your constraints) applied to choosing post-quantum cryptography algorithms. <a class="amber" href="contact.html?offer=other">Tell us if you need it</a>.</p>
+</section>
+
+<section class="sec grad" aria-labelledby="yours"><div class="wrap center" style="display:grid;gap:22px;justify-items:center">
+  <span class="kicker">Not on the list?</span>
+  <h2 id="yours">If your problem is a distribution, we can compare it</h2>
+  <p class="lead">Send us a sample of your data, or just its shape. The advisor tells you whether it looks like anything we have measured, and says so when it does not.</p>
+  <div class="row" style="justify-content:center"><a class="btn accent" href="demo.html">Try the Monte Carlo demo</a><a class="btn line" href="contact.html">Describe your case</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
+</div></footer>
+<script src="config.js"></script>
+<script>
+{
+  const lognormal = (n, mu = 0, sigma = 0.5) => {
+    const size = 2 ** n, upper = Math.exp(mu + 3 * sigma);
+    const d = Array.from({ length: size }, (_, i) => { const c = (i + 0.5) * upper / size; return Math.exp(-((Math.log(c) - mu) ** 2) / (2 * sigma ** 2)) / c; });
+    return d;
+  };
+  // Formes illustratives de chaque cas (pas des données client).
+  const bas = Array.from({ length: 64 }, (_, i) => ([0, 7, 56, 63, 9, 18, 36, 45, 54, 27].includes(i) ? 1 : 0.02));
+  const ising = Array.from({ length: 32 }, (_, i) => { const b = i.toString(2).padStart(5, "0"); let e = 0; for (let k = 1; k < 5; k++) e += b[k] === b[k - 1] ? 1 : -1; return Math.exp(0.7 * e); });
+  const CASES = [
+    {
+      id: "monte-carlo", status: ["Available", "ok"], title: "Monte Carlo pricing & risk",
+      who: "Banks, insurers, asset managers · quant and risk teams",
+      shape: lognormal(6), fig: "Log-normal asset price on 64 levels (6 qubits)",
+      q: "“Quantum amplitude estimation promises faster Monte Carlo. Can a circuit even load our price distribution well enough?”",
+      answer: "Whether a quantum circuit learns your price or loss distribution better than a classical model of the same size, the setup to train if you still want to try, and what that training costs on each machine.",
+      today: "Log-normal, Gaussian and mixture shapes from 3 to 6 qubits (8 to 64 price levels). The advisor gives the verdict, the setups to try and the gap to the best classical model.",
+      next: "A study on your own return or loss data, with the classical baselines your desk already uses.",
+      cta: ["Try it in the demo", "demo.html"],
+    },
+    {
+      id: "hardware", status: ["Partial", ""], title: "Hardware evaluation & verification",
+      who: "Teams about to buy machine time · labs · hardware vendors",
+      shape: [1, .92, .88, .95, .7, .83, .9, .78, .6, .86, .74, .81], fig: "Illustrative: quality of one setup on 12 runs of the same machine",
+      q: "“Four vendors, four spec sheets. Which machine actually fits our workload, and do its numbers hold up from one week to the next?”",
+      answer: "The same circuits, the same shots and the same seeds on every machine, compared on quality, time and cost. Repeated over time, so instability shows up, with the limits of the comparison written down.",
+      today: "Four machine profiles (IBM Heron-like, IonQ Aria-like, IQM Garnet-like, Rigetti Ankaa-like) simulated from generic spec sheets. A useful first ranking, not a verdict on real hardware.",
+      next: "In a study: the shortlisted setups run on the real machines you have access to, and a neutral comparison report. Machine makers get the results on their own machines only.",
+      cta: ["See the trade-off in the demo", "demo.html#tradeoff"],
+    },
+    {
+      id: "scenarios", status: ["Available", "ok"], title: "Scenario generation",
+      who: "Energy, utilities, manufacturing · planning and reliability teams",
+      shape: Array.from({ length: 32 }, (_, i) => Math.exp(-((i - 9) ** 2) / 18) + 0.7 * Math.exp(-((i - 23) ** 2) / 14)), fig: "Two-regime load profile (bimodal, 5 qubits)",
+      q: "“We need thousands of realistic load, weather or failure scenarios. Would a quantum generative model produce better ones?”",
+      answer: "Whether a quantum generative model reproduces your scenario distribution, including several regimes and correlated variables, better than a classical generator of the same size.",
+      today: "Gaussian, two-regime (bimodal) and correlated binary (Ising-type) distributions, up to 6 variables.",
+      next: "A study on your historical data, with the scenario generators you already run as baselines.",
+      cta: ["Describe your case", "contact.html"],
+    },
+    {
+      id: "synthetic", status: ["Available", "ok"], title: "Synthetic data & patterns",
+      who: "Data teams · fraud and anomaly detection · customer analytics",
+      shape: bas, fig: "Bars-and-stripes patterns on a 2×3 grid (6 qubits)",
+      q: "“Our customers fall into a few populations described by yes/no attributes. Can quantum generate realistic synthetic records?”",
+      answer: "How well a quantum model learns sparse, structured binary data, which circuit shape suits it, and whether a classical model of the same size already does the job.",
+      today: "Binary patterns (bars-and-stripes), sparse and correlated distributions, up to 6 attributes.",
+      next: "A study on an anonymised extract of your data.",
+      cta: ["Describe your case", "contact.html"],
+    },
+    {
+      id: "teaching", status: ["Available", "ok"], title: "Teaching & internal training",
+      who: "Universities · corporate quantum programmes",
+      shape: ising, fig: "Ising-type correlated spins (5 qubits)",
+      q: "“Our engineers read about barren plateaus and noise. How do we make it concrete?”",
+      answer: "A four-step path on real cases: circuit shapes, noise, why some setups stop learning, and what a training run really costs.",
+      today: "The open-source library and the demo, usable in class; every result reproducible from its seed.",
+      next: "A workshop built on a problem from your own field.",
+      cta: ["Get in touch", "contact.html"],
+    },
+  ];
+  const bars = (p) => { const m = Math.max(...p); return p.map((v) => `<i style="height:${(100 * v / m).toFixed(1)}%"></i>`).join(""); };
+  document.getElementById("jump").innerHTML = CASES.map((c) => `<a href="#${c.id}">${c.title}</a>`).join("");
+  document.getElementById("cases").innerHTML = CASES.map((c, i) => `
+<section class="ucase" id="${c.id}" aria-labelledby="${c.id}-t">
+  <div class="side">
+    <span class="tag ${c.status[1]}">${c.status[0]}</span>
+    <h2 id="${c.id}-t">${c.title}</h2>
+    <p class="who">${c.who}</p>
+    <figure class="term" style="margin:0">
+      <div class="bar"><span>FIG. ${i + 1}</span><span></span><span></span></div>
+      <div class="plot"><div class="hist" aria-hidden="true">${bars(c.shape)}</div></div>
+      <figcaption class="cap">${c.fig}</figcaption>
+    </figure>
+  </div>
+  <dl>
+    <div><dt>The question</dt><dd class="q">${c.q}</dd></div>
+    <div><dt>What the advisor answers</dt><dd>${c.answer}</dd></div>
+    <div><dt>Today</dt><dd>${c.today}</dd></div>
+    <div><dt>In a study</dt><dd>${c.next}</dd></div>
+    <div><a class="btn ${c.status[0] === "Roadmap" ? "line" : "accent"} sm" href="${c.cta[1]}">${c.cta[0]}</a></div>
+  </dl>
+</section>`).join("");
+}
+</script>
+</body>
+</html>

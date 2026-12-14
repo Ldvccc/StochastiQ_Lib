@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo: quantum for option pricing? · StochastiQ</title>
+<meta name="description" content="Try the StochastiQ advisor on a real use case: should a bank use a quantum circuit to load its asset-price distribution for Monte Carlo pricing? Pick the resolution and the priority, read the verdict and the costs.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="Demo: is quantum worth it for option pricing?">
+<meta property="og:description" content="Pick the resolution and the priority, read the advisor's verdict and the cost on four machines.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=20261214c">
+<style>
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:end}
+.brief{display:grid;gap:10px;font-size:15px;color:var(--soft)}
+.brief b{color:var(--ink)}
+.lab{display:grid;grid-template-columns:minmax(300px,.42fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;padding-block:clamp(36px,5vw,64px)}
+.panel{position:sticky;top:84px;display:grid;gap:0;border:1px solid var(--line);border-radius:4px;background:var(--card);overflow:hidden}
+.panel .step{padding:18px 20px;border-top:1px solid var(--line);display:grid;gap:10px}
+.panel .step:first-of-type{border-top:0}
+.panel .lbl{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.panel .lbl span{color:var(--dim)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #57534e;border-radius:4px;overflow:hidden}
+.seg button{font:600 14px var(--sans);background:transparent;color:var(--ink);border:0;border-left:1px solid #57534e;padding:10px 6px;cursor:pointer;min-height:44px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:#0a0a0a}
+.seg button:hover:not([aria-pressed=true]){background:var(--accent-soft)}
+.target{height:110px;border-bottom:1px solid #44403c}
+.machines{display:flex;flex-wrap:wrap;gap:6px}
+.machines span{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--paper)}
+.machines i{width:10px;height:10px;border-radius:50%}
+.panel .go{padding:18px 20px;border-top:1px solid var(--line);background:var(--paper2)}
+.panel .go .btn{width:100%}
+.hint{font-size:13px;color:var(--dim)}
+.out,#result{display:grid;gap:clamp(16px,2vw,24px)}
+.story h1{font-size:clamp(36px,4.4vw,62px)}
+.empty{border:1px dashed var(--line);border-radius:4px;padding:clamp(28px,4vw,48px);display:grid;gap:12px;color:var(--soft);background:transparent}
+.empty h2{font-size:clamp(24px,2.6vw,32px);color:var(--ink)}
+.log{font:13px/1.8 var(--mono);color:var(--soft);border:1px solid var(--line);border-radius:4px;background:var(--card);padding:14px 18px}
+.log div::before{content:"› ";color:var(--accent)}
+.verdict{border:1px solid var(--line);border-radius:4px;background:var(--card);overflow:hidden}
+.verdict .head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.verdict .v{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--hot);border-radius:4px;padding:4px 8px}
+.verdict h2{font-size:clamp(28px,3.2vw,40px)}
+.verdict .body{padding:18px 22px;display:grid;gap:16px}
+.cmp{display:grid;gap:10px}
+.cmp .r{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.2em;gap:12px;align-items:center;font-size:14px}
+.cmp .t{height:12px;background:var(--paper2);border-radius:2px;overflow:hidden}
+.cmp .t i{display:block;height:100%;border-radius:2px}
+.cmp b{font:600 13px var(--mono);text-align:right}
+.box{border:1px solid var(--line);border-radius:4px;background:var(--card);overflow:hidden}
+.box>.bar{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--paper2);font:12px var(--mono);color:var(--dim)}
+.box>.bar>span:nth-child(2){color:var(--ink)}
+.box .in{padding:18px 22px;display:grid;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.kpis div{background:var(--card);padding:12px 14px;display:grid;gap:2px}
+.kpis span{font-size:12px;color:var(--dim)}
+.kpis b{font:800 clamp(18px,2vw,24px) var(--sans);letter-spacing:-.02em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.legend .hol{background:var(--card)!important;box-shadow:inset 0 0 0 2px var(--soft)}
+.legend .ring{background:transparent;box-shadow:0 0 0 2px var(--ink);width:12px;height:12px}
+.chartwrap{position:relative}
+#scatter{width:100%;height:auto;display:block}
+#scatter text{font:11px var(--mono);fill:var(--dim);stroke:none}
+#scatter .g{stroke:var(--line)}
+#scatter .ax{stroke:var(--ink)}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.45;border-radius:6px;padding:8px 10px;max-width:260px;opacity:0;transition:opacity .1s;z-index:3}
+#tip b{color:#0a0a0a}
+.short{display:grid;gap:8px;margin:0;padding:0;counter-reset:s}
+.short li{list-style:none;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.short li::before{counter-increment:s;content:counter(s);font:600 13px var(--mono);color:var(--accent)}
+.short em{font-style:normal;color:var(--dim);font-size:13px}
+.short b{font:600 13px var(--mono)}
+details.tbl summary{cursor:pointer;font-size:14px;color:var(--accent);font-weight:600}
+.nextstep{border-radius:4px;background:var(--accent);color:#0a0a0a;padding:clamp(24px,3vw,36px);display:grid;gap:14px}
+.nextstep h2{color:#0a0a0a;font-size:clamp(26px,3vw,38px)}
+.nextstep p{color:#292524}
+.nextstep .btn{background:#0a0a0a;color:var(--ink)}
+.nextstep .btn:hover{background:#292524;color:var(--ink)}
+.nextstep .btn.line{background:transparent;color:#0a0a0a;box-shadow:inset 0 0 0 1.5px #0a0a0a}
+.fine{font-size:13px;color:var(--dim)}
+[hidden]{display:none!important}
+@media(max-width:980px){.lab,.story{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+@media(max-width:600px){.short li{grid-template-columns:24px minmax(0,1fr)}.short b{grid-column:2}.chartwrap{overflow-x:auto}#scatter{min-width:560px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp .r{grid-template-columns:minmax(0,1fr) 5em}.cmp .t{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.fade{animation:fade .35s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html">Use cases</a>
+  <a class="l" href="docs.html">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html">License</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="l" href="zh.html" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html" aria-current="page">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="pagehead gridpaper"><div class="wrap story">
+  <div style="display:grid;gap:18px">
+    <span class="kicker">Live demo · one real use case</span>
+    <h1>Should this bank use <em>quantum</em> for option pricing?</h1>
+  </div>
+  <div class="brief">
+    <p><b>You are the quant team.</b> Your Monte Carlo pricer samples the asset price at maturity millions of times. Quantum amplitude estimation promises the same precision with far fewer samples, but only if a circuit can first <b>load that price distribution</b> faithfully.</p>
+    <p>Management wants an answer before buying machine time. Set your problem on the left, then ask the advisor.</p>
+  </div>
+</div></header>
+
+<div class="wrap lab">
+  <aside class="panel" aria-label="Your problem">
+    <div class="step">
+      <span class="lbl">1 · Price grid <span id="lvl-note"></span></span>
+      <div class="seg" role="group" aria-label="Number of price levels" id="seg-n">
+        <button type="button" data-n="3" aria-pressed="false">8</button>
+        <button type="button" data-n="4" aria-pressed="false">16</button>
+        <button type="button" data-n="5" aria-pressed="false">32</button>
+        <button type="button" data-n="6" aria-pressed="true">64</button>
+      </div>
+      <div class="target"><div class="hist" id="target" aria-hidden="true"></div></div>
+      <p class="hint">Log-normal price at maturity. More levels means finer pricing, and more qubits.</p>
+    </div>
+    <div class="step">
+      <span class="lbl">2 · Machines compared</span>
+      <div class="machines" id="machines"></div>
+      <p class="hint">Simulated from generic spec sheets. The noiseless simulator is always the reference.</p>
+    </div>
+    <div class="step">
+      <span class="lbl">3 · Your priority</span>
+      <div class="seg" role="group" aria-label="Priority" id="seg-p">
+        <button type="button" data-p="quality" aria-pressed="true">Best quality</button>
+        <button type="button" data-p="budget" aria-pressed="false">Lowest cost</button>
+      </div>
+    </div>
+    <div class="go">
+      <button class="btn accent" type="button" id="ask">Ask the advisor</button>
+    </div>
+  </aside>
+
+  <main class="out" id="out" aria-live="polite">
+    <div class="empty" id="empty">
+      <span class="kicker">Waiting for your question</span>
+      <h2>The advisor will answer three things</h2>
+      <ol style="margin:0;padding-left:20px;display:grid;gap:6px">
+        <li>Is quantum worth it here, or does a classical model do better?</li>
+        <li>If you still want to try: which circuit setups, in which order?</li>
+        <li>On which machine, for how much per training run?</li>
+      </ol>
+      <p class="fine">No circuit is run: the answer comes from 3,024 benchmark results we have already measured.</p>
+    </div>
+    <div class="log" id="log" hidden></div>
+    <div id="result" hidden></div>
+  </main>
+</div>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
+</div></footer>
+<script src="config.js"></script>
+<script src="data/demo/monte-carlo.js"></script>
+<script>
+{
+  const D = window.DEMO_DATA;
+  const MACHINES = [["IBM Heron-like", "#338ced"], ["IonQ Aria-like", "#00a888"], ["IQM Garnet-like", "#d28e05"], ["Rigetti Ankaa-like", "#e24d8b"]];
+  const COLOR = Object.fromEntries(MACHINES);
+  const CHOICES = { classical: "Stay classical", simulator: "Use a simulator", quantum_hardware: "Go to quantum hardware" };
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const state = { n: 6, p: "quality", asked: false };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const nice = (a) => a.replace(/_/g, " ");
+  const eur = (v) => v == null ? "n/a" : v >= 1e6 ? `€${(v / 1e6).toFixed(1)}M` : v >= 1e4 ? `€${Math.round(v / 1e3)}k` : `€${Math.round(v).toLocaleString("en")}`;
+  const dur = (s) => s == null ? "n/a" : s >= 5400 ? `${(s / 3600).toFixed(1)} h` : `${Math.round(s / 60)} min`;
+  const tvd = (v) => v.toFixed(4);
+
+  const lognormal = (n, mu = 0, sigma = 0.5) => {
+    const size = 2 ** n, upper = Math.exp(mu + 3 * sigma);
+    return Array.from({ length: size }, (_, i) => { const c = (i + 0.5) * upper / size; return Math.exp(-((Math.log(c) - mu) ** 2) / (2 * sigma ** 2)) / c; });
+  };
+  const drawTarget = () => { const p = lognormal(state.n), m = Math.max(...p); $("target").innerHTML = p.map((v) => `<i style="height:${(100 * v / m).toFixed(1)}%"></i>`).join(""); $("lvl-note").textContent = `· ${state.n} qubits`; };
+  $("machines").innerHTML = MACHINES.map(([m, c]) => `<span><i style="background:${c}"></i>${m}</span>`).join("");
+
+  const press = (group, attr, value) => group.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === value)));
+  $("seg-n").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.n = Number(b.dataset.n); press($("seg-n"), "n", b.dataset.n); drawTarget(); if (state.asked) render(); });
+  $("seg-p").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.p = b.dataset.p; press($("seg-p"), "p", b.dataset.p); if (state.asked) render(); });
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, still ? 0 : ms));
+  $("ask").addEventListener("click", async () => {
+    const c = D.cases[state.n], log = $("log");
+    $("ask").disabled = true; $("empty").hidden = true; $("result").hidden = true; log.hidden = false; log.innerHTML = "";
+    const line = (t) => { const d = document.createElement("div"); d.textContent = t; d.className = "fade"; log.append(d); };
+    line(`problem: log-normal price, ${2 ** state.n} levels (${state.n} qubits)`); await wait(350);
+    line("fingerprint: size, entropy, dependence (mean, max), support, peak"); await wait(450);
+    line(`searching ${c.base_rows.toLocaleString("en")} measured runs: ${c.neighbours.replace(/^5 neighbouring problem\(s\): /, "nearest: ").replace(/_/g, " ")}`); await wait(650);
+    line("ranking setups · checking quantum vs classical · pricing 4 machines"); await wait(450);
+    state.asked = true; $("ask").disabled = false; $("ask").textContent = "Ask again";
+    render();
+  });
+
+  function render() {
+    const c = D.cases[state.n], d = c.decision, pts = c.points, ch = pts[c.chosen[state.p]];
+    $("log").hidden = true;
+    const bars = [
+      [`Best classical model`, d.classical.tvd, "var(--ok)", d.classical.name],
+      [`Best quantum circuit, noiseless`, d.simulator_tvd, "var(--soft)", "simulated, no machine noise"],
+      [`Quantum on ${ch.backend}`, ch.tvd, COLOR[ch.backend], "predicted from similar problems"],
+    ];
+    const top = Math.max(...bars.map((b) => b[1])) || 1;
+    const front = pts.filter((p) => p.front);
+    const res = $("result");
+    res.innerHTML = `
+<section class="verdict fade" aria-labelledby="v-t">
+  <div class="head"><span class="v">Verdict</span><h2 id="v-t">${CHOICES[d.choice] || d.choice}</h2></div>
+  <div class="body">
+    <p>${esc(d.explanation)}</p>
+    <div class="cmp" role="img" aria-label="Distance to the target distribution (TVD), lower is better">
+      <p class="fine" style="margin:0">Distance to your distribution (TVD), lower is better</p>
+      ${bars.map(([l, v, col, sub]) => `<div class="r"><span>${l}<br><span class="fine">${esc(sub)}</span></span><span class="t"><i style="width:${Math.max(0.6, 100 * v / top)}%;background:${col}"></i></span><b>${v === 0 ? "0 (exact)" : tvd(v)}</b></div>`).join("")}
+    </div>
+  </div>
+</section>
+
+<section class="box fade" id="tradeoff" aria-labelledby="t-t">
+  <div class="bar"><span>IF YOU GO QUANTUM ANYWAY</span><span id="t-t">Best trade-off for “${state.p === "quality" ? "best quality" : "lowest cost"}”</span><span>1 training run</span></div>
+  <div class="in">
+    <p><strong>${esc(ch.label.replace(/_/g, " "))}</strong> on <strong>${ch.backend}</strong>: the point the advisor picks on the quality / cost front for your priority.</p>
+    <div class="kpis">
+      <div><span>Cost</span><b>${eur(ch.eur)}</b></div>
+      <div><span>Machine time</span><b>${dur(ch.qpu_s)}</b></div>
+      <div><span>Circuit runs</span><b>${ch.evals.toLocaleString("en")}</b></div>
+      <div><span>Predicted TVD</span><b>${tvd(ch.tvd)}</b></div>
+    </div>
+    <div class="legend" aria-hidden="true">${MACHINES.map(([m, col]) => `<span><i style="background:${col}"></i>${m}</span>`).join("")}<span><i class="hol"></i>dominated</span><span><i class="ring"></i>chosen</span></div>
+    <div class="chartwrap"><svg id="scatter" viewBox="0 0 680 330" role="img" aria-label="Predicted TVD against cost per training run, for ${pts.length} setups on 4 machines"></svg><div id="tip" role="presentation"></div></div>
+    <p class="fine">Each dot is one setup on one machine. Solid dots are on the front: there, quality only improves if you pay more. Try switching the priority${state.n === 3 ? " (at 8 levels both priorities pick the same point)" : ""}.</p>
+    <details class="tbl"><summary>Show the ${front.length} options on the front as a table</summary>
+      <div class="table"><table><thead><tr><th>Setup</th><th>Machine</th><th class="n">TVD</th><th class="n">Cost</th><th class="n">Time</th></tr></thead><tbody>
+      ${front.map((p) => `<tr><td>${esc(p.label.replace(/_/g, " "))}${p === ch ? " <strong>(chosen)</strong>" : ""}</td><td>${p.backend}</td><td class="n">${tvd(p.tvd)}</td><td class="n">${eur(p.eur)}</td><td class="n">${dur(p.qpu_s)}</td></tr>`).join("")}
+      </tbody></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="box fade" aria-labelledby="s-t">
+  <div class="bar"><span>SHORTLIST</span><span id="s-t">If you train a circuit, try these first</span><span>3 of 126</span></div>
+  <div class="in">
+    <ol class="short">${c.shortlist.map((s) => `<li><span>${nice(s.ansatz)}, ${s.layers} layer${s.layers > 1 ? "s" : ""} <em>· ${s.source}</em></span><b>TVD ${tvd(s.tvd)} ± ${tvd(s.unc)}</b></li>`).join("")}</ol>
+    <p class="fine">Trying these 3 instead of all 126 setups finds the best one in 72% of our test problems. The ± is how much similar problems disagree.</p>
+  </div>
+</section>
+
+<section class="nextstep fade" aria-labelledby="cta-t">
+  <span class="kicker" style="color:#0a0a0a">Next step</span>
+  <h2 id="cta-t">This was a textbook log-normal. Your book isn’t.</h2>
+  <p>Real returns have fat tails, jumps and correlations between assets. In a benchmark study we train the shortlisted setups on your own data, next to the classical models your desk already uses, and hand you a report you can take to management. And if the answer is “not yet”, the quarterly watch tells you when it changes.</p>
+  <div class="row"><a class="btn" href="contact.html?offer=study&amp;case=option-pricing">Test it on your data</a><a class="btn line" href="contact.html?offer=watch&amp;case=option-pricing">Watch this verdict</a><a class="btn line" href="data/demo/sample-report-lognormal-64-levels.pdf">Sample report (PDF)</a></div>
+</section>
+
+<p class="fine">Answers computed by the advisor (engine ${D.engine.toUpperCase()}, tolerance ${Math.round(D.tolerance * 100)}%, ${D.shots.toLocaleString("en")} shots per circuit) on ${D.generated} and stored in this page, so it works without a server. Machines are simulated from generic spec sheets and prices are orders of magnitude, not quotes. <a href="docs.html#limits">Limits</a>.</p>`;
+    res.hidden = false;
+    scatter(pts, ch);
+  }
+
+  function scatter(pts, ch) {
+    const svg = $("scatter"), tip = $("tip"), W = 680, H = 330, L = 62, R = 18, T = 14, B = 46;
+    const xs = pts.filter((p) => p.eur > 0).map((p) => Math.log10(p.eur));
+    const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs));
+    const yMax = Math.max(...pts.map((p) => p.tvd)) * 1.12;
+    const X = (v) => L + (Math.log10(v) - x0) / (x1 - x0) * (W - L - R), Y = (v) => T + (1 - v / yMax) * (H - T - B);
+    let g = "";
+    for (let k = x0; k <= x1; k++) g += `<line class="g" x1="${X(10 ** k)}" x2="${X(10 ** k)}" y1="${T}" y2="${H - B}"/><text x="${X(10 ** k)}" y="${H - B + 18}" text-anchor="middle">${eur(10 ** k)}</text>`;
+    for (let i = 0; i <= 4; i++) { const v = yMax * i / 4; g += `<line class="g" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`; }
+    g += `<line class="ax" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
+    g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">cost of one training run (log scale)</text><text x="14" y="${(T + H - B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + H - B) / 2})">predicted TVD (lower is better)</text>`;
+    const order = [...pts].sort((a, b) => a.front - b.front);
+    for (const p of order) {
+      const cx = X(p.eur), cy = Y(p.tvd), col = COLOR[p.backend];
+      g += p.front ? `<circle cx="${cx}" cy="${cy}" r="6" fill="${col}" stroke="var(--card)" stroke-width="2"/>` : `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--card)" stroke="${col}" stroke-width="2"/>`;
+    }
+    g += `<circle cx="${X(ch.eur)}" cy="${Y(ch.tvd)}" r="12" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${X(ch.eur) + 16}" y="${Y(ch.tvd) - 10}" style="fill:var(--ink);font-weight:600">chosen</text>`;
+    g += pts.map((p, i) => `<circle class="hit" data-i="${i}" cx="${X(p.eur)}" cy="${Y(p.tvd)}" r="13" fill="transparent"/>`).join("");
+    svg.innerHTML = g;
+    const show = (e) => {
+      const t = e.target.closest(".hit"); if (!t) { tip.style.opacity = 0; return; }
+      const p = pts[t.dataset.i], box = svg.getBoundingClientRect(), k = box.width / W;
+      tip.innerHTML = `<b>${esc(p.label.replace(/_/g, " "))}</b><br>${p.backend}<br>TVD ${tvd(p.tvd)} ± ${tvd(p.unc)} · ${eur(p.eur)} · ${dur(p.qpu_s)}<br>${p.front ? "on the front" : "dominated"}${p === ch ? " · chosen" : ""}`;
+      const x = Number(t.getAttribute("cx")) * k, y = Number(t.getAttribute("cy")) * k;
+      tip.style.left = `${Math.min(x + 14, box.width - 270)}px`; tip.style.top = `${Math.max(0, y - 70)}px`; tip.style.opacity = 1;
+    };
+    svg.onmousemove = show; svg.onmouseleave = () => { tip.style.opacity = 0; };
+  }
+
+  drawTarget();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation · StochastiQ</title>
+<meta name="description" content="How the StochastiQ advisor works: what you give it, how it compares your problem with the benchmark database, how it reaches a verdict, how costs are computed, what each number means, and its limits.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="Documentation · StochastiQ">
+<meta property="og:description" content="Every step of the advisor, every metric, every limit.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=20261214c">
+<style>
+.docs{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(32px,5vw,72px);padding-block:clamp(40px,6vw,72px)}
+.toc{position:sticky;top:84px;align-self:start;display:grid;gap:2px;font-size:14px;max-height:calc(100svh - 100px);overflow:auto}
+.toc strong{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.toc a{text-decoration:none;color:var(--soft);padding:6px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--ink);border-left-color:var(--ink)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.doc{max-width:76ch}
+.doc section{padding-bottom:clamp(36px,5vw,56px);margin-bottom:clamp(36px,5vw,56px);border-bottom:1px solid var(--line)}
+.doc section:last-child{border-bottom:0}
+.doc h2{font-size:clamp(28px,3.2vw,40px);margin:10px 0 18px}
+.doc h3{margin:28px 0 10px}
+.doc p,.doc ul,.doc ol{margin:0 0 16px;color:var(--prosec);font-size:17px}
+.doc li{margin-bottom:6px}
+.doc code{font:14px var(--mono);background:var(--paper2);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.doc pre{font:14px/1.6 var(--mono);background:var(--paper2);border:1px solid var(--line);color:var(--prosec);border-radius:4px;padding:16px 18px;overflow-x:auto;margin:0 0 16px}
+.formula{font:15px var(--mono);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:12px 16px;margin:0 0 16px;overflow-wrap:anywhere}
+.gloss{display:grid;grid-template-columns:minmax(9em,auto) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;margin:0 0 16px}
+.gloss dt,.gloss dd{padding:12px 16px;border-top:1px solid var(--line);margin:0}
+.gloss dt:first-of-type,.gloss dd:first-of-type{border-top:0}
+.gloss dt{font-weight:700;color:var(--ink);background:var(--paper)}
+.gloss dd{color:var(--prosec)}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 20px;padding:0;counter-reset:f}
+.flow li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:13px;margin:0;display:grid;gap:4px;align-content:start}
+.flow li::before{counter-increment:f;content:"0" counter(f);font:600 11px var(--mono);color:var(--accent)}
+.flow b{font-size:14px}
+.callout{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent);border-radius:4px;padding:14px 18px;margin:0 0 16px;color:var(--ink)}
+.callout.warn{background:rgba(239,68,68,.08);box-shadow:inset 3px 0 0 var(--hot)}
+@media(max-width:900px){.docs{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.gloss{grid-template-columns:minmax(0,1fr)}.gloss dd{border-top:0;padding-top:0}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html">Use cases</a>
+  <a class="l" href="docs.html" aria-current="page">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html">License</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="l" href="zh.html" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="pagehead gridpaper"><div class="wrap">
+  <span class="kicker">Documentation · advisor V0</span>
+  <h1>How the advisor <em>thinks</em></h1>
+  <p class="lead">What you give it, what it compares, how it decides, and what every number on the screen means. Nothing here is a black box: each rule below is the one the engine runs.</p>
+</div></header>
+
+<div class="wrap docs">
+  <nav class="toc" aria-label="On this page" id="toc">
+    <strong>On this page</strong>
+    <a href="#minute">In one minute</a>
+    <a href="#overview">Overview</a>
+    <a href="#concepts">Key ideas</a>
+    <a href="#inputs">1 · What you give it</a>
+    <a href="#fingerprint">2 · The fingerprint</a>
+    <a href="#neighbours">3 · Similar problems</a>
+    <a href="#ranking">4 · The shortlist</a>
+    <a href="#verdict">5 · The verdict</a>
+    <a href="#tradeoff">6 · Quality vs cost</a>
+    <a href="#costs">Cost model</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#database">The database</a>
+    <a href="#report">The report</a>
+    <a href="#watch">The quarterly watch</a>
+    <a href="#limits">Limits</a>
+    <a href="#faq">FAQ</a>
+    <a href="#run">Run it yourself</a>
+  </nav>
+
+  <main class="doc">
+    <section id="minute" aria-labelledby="minute-t">
+      <span class="kicker">In one minute</span>
+      <h2 id="minute-t">The short version</h2>
+      <div class="callout"><ul style="margin:0;padding-left:18px">
+        <li><strong>The question</strong>: is a quantum model worth it for your problem, on which machine, at what cost?</li>
+        <li><strong>How</strong>: your data is summarised by six numbers and compared with 3,024 benchmark results we have measured. No circuit is run.</li>
+        <li><strong>The answer</strong>: stay classical, simulate, or go to hardware, by a fixed rule with a 10% tolerance; plus the three setups to try first and the cost per machine.</li>
+        <li><strong>How good it is</strong>: on 50 problems it had never seen, the best setup is in its top 3 in 72% of cases.</li>
+        <li><strong>What it cannot do yet</strong>: real machines, problems above 6 qubits. That is what a study and the quarterly watch are for.</li>
+      </ul></div>
+    </section>
+
+    <section id="overview" aria-labelledby="overview-t">
+      <span class="kicker">Overview</span>
+      <h2 id="overview-t">What StochastiQ is</h2>
+      <p>StochastiQ answers one question for R&amp;D teams: <strong>is a quantum model worth it for this problem?</strong> It gives one of three verdicts (stay classical, use a simulator, or go to quantum hardware), the setups to try first, and what each machine would cost for a training run.</p>
+      <p>It does this <strong>without running a single circuit</strong>. It compares your problem with a database of training runs we have already measured, and reasons from the problems that look most like yours. That is why an answer takes seconds and costs nothing.</p>
+      <p>There are three ways to use it (see <a href="license.html">License</a>):</p>
+      <ul>
+        <li><strong>Free</strong>: the open-source library and the demo, with the verdict, the shortlist, the costs and a downloadable report on one sample case.</li>
+        <li><strong>Problem license</strong>: we measure the verdict on <em>your</em> data, side by side with classical baselines, then re-run it every quarter and alert you the day it flips. See <a href="#watch">below</a>.</li>
+        <li><strong>Enterprise</strong>: the engine on your own servers, for as many problems as you want.</li>
+      </ul>
+      <ol class="flow" aria-label="The six steps of the advisor">
+        <li><b>Describe</b>your data and constraints</li>
+        <li><b>Fingerprint</b>six numbers</li>
+        <li><b>Neighbours</b>the 5 closest problems</li>
+        <li><b>Shortlist</b>setups, ranked</li>
+        <li><b>Verdict</b>classical, simulator or hardware</li>
+        <li><b>Trade-off</b>quality vs cost, per machine</li>
+      </ol>
+    </section>
+
+    <section id="concepts" aria-labelledby="concepts-t">
+      <span class="kicker">Key ideas</span>
+      <h2 id="concepts-t">Five words you need</h2>
+      <dl class="gloss">
+        <dt>Distribution</dt><dd>Your data, seen as “how often each outcome happens”: prices at maturity, sensor states, customer profiles. The advisor works on this shape, not on individual records.</dd>
+        <dt>Qubits</dt><dd>The size of the problem. With <em>n</em> qubits, the distribution has 2<sup><em>n</em></sup> possible outcomes: 6 qubits means 64 price levels, or 6 yes/no attributes.</dd>
+        <dt>Quantum model</dt><dd>A circuit trained so that measuring it produces samples that follow your distribution. In the literature: a <em>quantum circuit Born machine</em> (QCBM).</dd>
+        <dt>Setup</dt><dd>The choices that define the circuit and its training: the circuit shape (<em>ansatz</em>, 7 available), its depth (<em>layers</em>, 1 to 4 in the database), the loss and the optimizer.</dd>
+        <dt>Machine</dt><dd>Where the circuit runs: a noiseless simulator on a laptop, or a quantum computer with its own noise, speed and price.</dd>
+      </dl>
+    </section>
+
+    <section id="inputs" aria-labelledby="inputs-t">
+      <span class="kicker">Step 1</span>
+      <h2 id="inputs-t">What you give it</h2>
+      <dl class="gloss">
+        <dt>Problem</dt><dd>A sample of your data (CSV of probabilities or of raw samples, binned onto 2<sup><em>n</em></sup> levels) or one of the reference shapes: Gaussian, two-regime, log-normal, uniform, bars-and-stripes, Ising-type.</dd>
+        <dt>Machines</dt><dd>The machines you want compared. Today: four profiles simulated from generic spec sheets (IBM Heron-like, IonQ Aria-like, IQM Garnet-like, Rigetti Ankaa-like). The noiseless simulator is always included as a reference.</dd>
+        <dt>Priority</dt><dd>From 0 (quality first) to 1 (cost first). It only changes which point of the trade-off is picked, never the verdict.</dd>
+        <dt>Tolerance</dt><dd>How much better an option must be to be worth switching to. Default 10%: hardware must beat the simulator, and quantum must beat classical, by at least 10%.</dd>
+      </dl>
+    </section>
+
+    <section id="fingerprint" aria-labelledby="fp-t">
+      <span class="kicker">Step 2</span>
+      <h2 id="fp-t">The fingerprint: six numbers</h2>
+      <p>To compare problems of different kinds, the advisor summarises each distribution with six descriptors, then puts them on the same scale (standardised over the database):</p>
+      <dl class="gloss">
+        <dt>Size</dt><dd>The number of qubits.</dd>
+        <dt>Entropy</dt><dd>How spread out the distribution is. Uniform data has maximum entropy; a single spike has none.</dd>
+        <dt>Mean dependence</dt><dd>Average mutual information between pairs of qubits: how much knowing one bit tells you about another.</dd>
+        <dt>Max dependence</dt><dd>The strongest such link between two qubits.</dd>
+        <dt>Support</dt><dd>The share of outcomes that actually occur. Sparse data (a few patterns) has a small support.</dd>
+        <dt>Peak</dt><dd>The probability of the most likely outcome.</dd>
+      </dl>
+    </section>
+
+    <section id="neighbours" aria-labelledby="nb-t">
+      <span class="kicker">Step 3</span>
+      <h2 id="nb-t">Finding similar problems</h2>
+      <p>The advisor measures the distance between your fingerprint and each problem in the database, and keeps the <strong>5 closest</strong>. Closer problems count more:</p>
+      <p class="formula">weight = 1 / (distance + 0.05)</p>
+      <p>If no stored problem is close enough, it says so instead of guessing:</p>
+      <div class="callout"><strong>“Insufficient data”</strong> is returned when the nearest problem is further than 2 (in standardised units), or when the neighbours disagree too much about the result (uncertainty above the threshold, 0.05 by default). This is the point where a benchmark study on your data is the only honest answer.</div>
+    </section>
+
+    <section id="ranking" aria-labelledby="rk-t">
+      <span class="kicker">Step 4</span>
+      <h2 id="rk-t">The shortlist</h2>
+      <p>The advisor ranks the setups in an order that our validation showed to work best:</p>
+      <ol>
+        <li>First, the setup with the <strong>best average rank</strong> over every problem in the database: the safest bet.</li>
+        <li>Then, alternately, the best setup <strong>on problems of the same size</strong> as yours, and the next one by average rank.</li>
+      </ol>
+      <p>For each setup it predicts the quality you can expect (the weighted average over the neighbours) and its <strong>uncertainty</strong> (how much the neighbours disagree). You get three setups by default: trying them instead of all 126 finds the best one in 72% of our test problems, and trying 6 finds it in 88%.</p>
+    </section>
+
+    <section id="verdict" aria-labelledby="vd-t">
+      <span class="kicker">Step 5</span>
+      <h2 id="vd-t">The verdict</h2>
+      <p>The verdict compares three references, always with the same yardstick, the <a href="#glossary">TVD</a>, and the same rule:</p>
+      <p class="formula">relative gain = (TVD of reference − TVD of candidate) / max(TVD of reference, 0.001)</p>
+      <ol>
+        <li><strong>Quantum against classical.</strong> The best quantum setup, simulated without noise, against the best classical model with <em>no more parameters than the circuit</em> (exact probability table, autoregressive model, tensor network, restricted Boltzmann machine). If quantum does not win by the tolerance: <strong>stay classical</strong>.</li>
+        <li><strong>Hardware against simulator.</strong> Otherwise, the best machine against the noiseless simulator. If no machine wins by the tolerance: <strong>use a simulator</strong>.</li>
+        <li>Otherwise: <strong>go to hardware</strong>, with the setup and machine picked by the trade-off below.</li>
+      </ol>
+      <div class="callout warn">Quantum only makes sense where it needs far fewer parameters than the classical models that fit the data. When it does not, the advisor says so.</div>
+    </section>
+
+    <section id="tradeoff" aria-labelledby="to-t">
+      <span class="kicker">Step 6</span>
+      <h2 id="to-t">Quality against cost</h2>
+      <p>For each machine, the advisor takes the 5 best setups and prices a full training run. It then keeps only the options that are not beaten on every count at once:</p>
+      <ul>
+        <li>An option is <strong>dominated</strong> when another one is at least as good on quality <em>and</em> cost (and machine time, shots, evaluations), and better on one of them. It is dropped.</li>
+        <li>What remains is the <strong>Pareto front</strong>: along it, you only gain quality by paying more.</li>
+        <li>The <strong>chosen point</strong> is the option on the front that best fits your priority <em>p</em>, after scaling quality and cost from 0 to 1 over the front:</li>
+      </ul>
+      <p class="formula">score = (1 − p) × scaled TVD + p × scaled cost &nbsp;→&nbsp; lowest score wins</p>
+      <p>The noiseless simulator is free, so it would dominate everything. It is kept out of the front and used only as the reference in the verdict.</p>
+      <p>Because scaling is done over the whole front, one very expensive machine on the front squeezes the others together. That is why the choice can stay the same over most of the priority range, and switch only near “cost first”.</p>
+    </section>
+
+    <section id="costs" aria-labelledby="cost-t">
+      <span class="kicker">Cost model</span>
+      <h2 id="cost-t">How a training run is priced</h2>
+      <p>A training run is 200 optimizer iterations. With <em>P</em> circuit parameters, each iteration evaluates the circuit 2<em>P</em>+1 times (gradients by parameter shift), with 1,000 shots each:</p>
+      <p class="formula">evaluations = 200 × (2P + 1)</p>
+      <p class="formula">machine time = evaluations × shots × (circuit duration + per-shot overhead)</p>
+      <p class="formula">cost = €/second × time + €/shot × shots + €/task × evaluations</p>
+      <div class="table"><table>
+        <thead><tr><th>Profile</th><th>Technology</th><th>Pricing model</th></tr></thead>
+        <tbody>
+          <tr><td>IBM Heron-like</td><td>superconducting</td><td class="mono">1.60 € / second</td></tr>
+          <tr><td>IonQ Aria-like</td><td>trapped ions</td><td class="mono">0.03 € / shot + 0.30 € / task</td></tr>
+          <tr><td>IQM Garnet-like</td><td>superconducting</td><td class="mono">0.30 € / second</td></tr>
+          <tr><td>Rigetti Ankaa-like</td><td>superconducting</td><td class="mono">0.0009 € / shot + 0.30 € / task</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn">These are <strong>generic orders of magnitude</strong>, not quotes or verified vendor prices. They show how pricing models change the ranking, which is the point; a study uses the prices you actually pay.</div>
+    </section>
+
+    <section id="glossary" aria-labelledby="gl-t">
+      <span class="kicker">Glossary</span>
+      <h2 id="gl-t">Every number on the screen</h2>
+      <dl class="gloss">
+        <dt>TVD</dt><dd>Total variation distance between your distribution and what the model produces: half the sum of the absolute differences. 0 is a perfect fit, 1 is completely wrong. Lower is better.</dd>
+        <dt>Fidelity</dt><dd>Another similarity measure between the two distributions (Bhattacharyya). 1 is a perfect fit. Higher is better.</dd>
+        <dt>± uncertainty</dt><dd>How much the neighbouring problems disagree about the predicted TVD (weighted standard deviation). Large means: test before trusting.</dd>
+        <dt>Relative gain</dt><dd>By how much one option beats another, as a share of the reference’s TVD. Compared with your tolerance.</dd>
+        <dt>Evaluations</dt><dd>Circuit executions in one training run: 200 × (2P + 1).</dd>
+        <dt>Machine time</dt><dd>Seconds of quantum processor time for one training run.</dd>
+        <dt>Cost</dt><dd>Euros for one training run with the profile’s pricing model.</dd>
+        <dt>Dominated</dt><dd>Beaten on every count by another option: dropped.</dd>
+        <dt>Pareto front</dt><dd>The options left: more quality always costs more.</dd>
+        <dt>Chosen point</dt><dd>The option on the front that fits your priority best.</dd>
+        <dt>Top-k</dt><dd>In validation: how often the best setup is among the first <em>k</em> suggestions.</dd>
+        <dt>Regret</dt><dd>In validation: how much worse (in TVD) the suggestion is than the true best setup.</dd>
+      </dl>
+    </section>
+
+    <section id="database" aria-labelledby="db-t">
+      <span class="kicker">The database</span>
+      <h2 id="db-t">What the advisor knows</h2>
+      <p>The live database holds <strong>3,024 measured results</strong>: 756 training runs, each scored without noise and at three noise levels.</p>
+      <ul>
+        <li><strong>27 problems</strong> from 2 to 6 qubits: Gaussian, two-regime, log-normal, uniform and Ising-type (5 each), bars-and-stripes (2).</li>
+        <li><strong>28 setups</strong> per problem: 7 circuit shapes × 1 to 4 layers, KL loss and Adam optimizer.</li>
+        <li>Each setup <strong>without noise and at three noise levels</strong> (low, medium, high).</li>
+      </ul>
+      <p>The quality figure stored with each run is the measured TVD at the end of training. Nobody labels anything by hand: every number is a measurement, reproducible from its seed.</p>
+      <p>Separately, the <a href="validation.html">validation</a> trained all 126 setups on 50 distributions (6,300 runs) to score the advisor on problems it had never seen: the best setup is its first choice in 56% of cases, in its top 3 in 72%, in its top 6 in 88%.</p>
+    </section>
+
+    <section id="report" aria-labelledby="rp-t">
+      <span class="kicker">The report</span>
+      <h2 id="rp-t">What you can download</h2>
+      <p>Every recommendation can be exported as a report, ready to forward:</p>
+      <ol>
+        <li><strong>Setup</strong>: the engine, the database size, the machines compared, your priority and tolerance.</li>
+        <li><strong>Verdict</strong>: the decision (here “classical method”), the numbers behind it in plain words, and the recommended setup with its justification.</li>
+        <li><strong>Performance / cost trade-off</strong>: the chart and the full table of every setup on every machine: predicted TVD, uncertainty, machine time, cost, evaluations, on the front or dominated.</li>
+        <li><strong>Next setups to run</strong>: where measuring would reduce the uncertainty most cheaply.</li>
+        <li><strong>Validation</strong>: how reliable the advisor is, overall and at your problem size.</li>
+        <li><strong>Method and limits</strong>: the rules on this page, and what the answer cannot tell you.</li>
+      </ol>
+      <p><a class="accent" href="data/demo/sample-report-lognormal-64-levels.pdf">Download a sample report (option pricing, 64 levels, PDF) →</a></p>
+      <p>A benchmark study delivers the same structure, with every number measured on your data instead of predicted.</p>
+    </section>
+
+    <section id="watch" aria-labelledby="wt-t">
+      <span class="kicker">The quarterly watch</span>
+      <h2 id="wt-t">Re-asking the question every quarter</h2>
+      <p>A verdict depends on three things that change over time: the benchmark database (every study adds measured runs), the machines (new profiles, less noise) and their prices. Your problem and the decision rule do not change.</p>
+      <ol>
+        <li>Your problem is stored once, as its distribution and fingerprint, with the tolerance and priority you chose.</li>
+        <li>Each quarter, the advisor runs again against the updated database, machines and prices, with exactly the rules described on this page.</li>
+        <li>You receive a one-page readiness report: the verdict, the gaps to classical and to the simulator, and how they moved since last quarter.</li>
+        <li>If the verdict changes, you get an alert with the setup, the machine and the cost to try.</li>
+      </ol>
+      <p>Because the rule is fixed, a change in the verdict means the world changed, not the method. <a href="license.html">Licenses and prices →</a></p>
+    </section>
+
+    <section id="limits" aria-labelledby="lm-t">
+      <span class="kicker">Limits</span>
+      <h2 id="lm-t">What it cannot tell you yet</h2>
+      <ul>
+        <li><strong>No real quantum machine.</strong> The four machines are simulated from generic spec sheets by one noise model; cross-vendor comparison is indicative only.</li>
+        <li><strong>The same predicted quality on every machine.</strong> The database has no per-machine runs yet, so machines differ by cost and time, not by predicted quality.</li>
+        <li><strong>Small problems.</strong> Up to 6 qubits in the database; at 6 qubits the first choice is right only about 1 time in 7, so use the shortlist, not just the first line.</li>
+        <li><strong>One training recipe.</strong> KL loss and Adam only, one initialisation per run.</li>
+        <li><strong>Prices are orders of magnitude</strong>, not quotes.</li>
+      </ul>
+      <p>Every new client problem that goes through a study is added to the database. The advisor gets better where people actually use it.</p>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-t">
+      <span class="kicker">FAQ</span>
+      <h2 id="faq-t">Questions we get</h2>
+      <h3>Is the advisor an AI model?</h3>
+      <p>It is a statistical engine: nearest neighbours over measured results, with explicit rules for ranking and for the verdict. Every answer comes with the neighbours and the numbers it rests on.</p>
+      <h3>Why not just run the circuits?</h3>
+      <p>Because that is what costs money. 126 setups × several machines is thousands of training runs; the advisor narrows it to a shortlist before anyone pays.</p>
+      <h3>Can it tell us to stay classical?</h3>
+      <p>Yes, when that is what the measurements say for your problem. An advisor that never says no is a sales tool.</p>
+      <h3>Do you see my data?</h3>
+      <p>The advisor needs only the distribution (how often each outcome occurs), not individual records. In a study, how your data is handled is set out in the contract.</p>
+    </section>
+
+    <section id="run" aria-labelledby="run-t">
+      <span class="kicker">Run it yourself</span>
+      <h2 id="run-t">Local install</h2>
+      <p>The engine, the API and the web app run on a laptop (Windows PowerShell shown):</p>
+<pre>python -m venv .venv; .venv\Scripts\Activate.ps1
+pip install -e ".[dev,dashboard,examples,noise,qasm3]"
+pip install -e ".\api[dev]"
+cd api; uvicorn stochastiq_api.main:app --port 8000   # API, docs on /docs
+cd web; npm install; npm run dev                      # app on http://localhost:5173</pre>
+      <p>The benchmark database is imported automatically on first start. Details, Docker and tests: the repository README.</p>
+    </section>
+  </main>
+</div>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
+</div></footer>
+<script src="config.js"></script>
+<script>
+{
+  // Sommaire : met en avant la section visible.
+  const links = [...document.querySelectorAll("#toc a")];
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${e.target.id}`));
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll(".doc section").forEach((s) => io.observe(s));
+}
+</script>
+</body>
+</html>
