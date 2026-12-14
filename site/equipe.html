@@ -13,13 +13,13 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261214c">
 <style>
 .people{display:grid;gap:clamp(14px,2vw,24px);grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .person{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.person .face{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font:900 30px var(--sans);letter-spacing:-.02em;color:#000;margin-bottom:8px;object-fit:cover}
+.person .face{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font:800 30px var(--sans);letter-spacing:-.02em;color:#0a0a0a;margin-bottom:8px;object-fit:cover}
 .person h3{font-size:clamp(18px,1.6vw,22px)}
 .person .role{color:var(--amber3);font-weight:600;font-size:15px}
 .person a.in{font-size:14px;color:var(--soft)}
@@ -27,35 +27,47 @@
 .principle svg{width:44px;height:44px}
 .hero-team{display:grid;gap:28px clamp(24px,4vw,64px);grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
 .hero-team h1{font-size:clamp(40px,5.6vw,76px)}
+.story{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.story li{background:var(--card);padding:22px;display:grid;gap:10px;align-content:start}
+.story li.now{background:linear-gradient(180deg,rgba(245,158,11,.1),var(--card) 60%);box-shadow:inset 0 3px 0 var(--accent)}
+.story li.next{background:repeating-linear-gradient(135deg,var(--card) 0 10px,#131211 10px 11px)}
+.story .when{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.story .now .when{color:var(--accent2)}
+.story h3{font-size:19px}
+.story p{color:var(--soft);font-size:15px}
+.people .person{border:1px solid var(--line);border-radius:4px;background:var(--card);padding:20px}
+.two-p{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:960px){.story,.two-p{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.hero-team{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
-  <a class="l" href="index.html">Home</a>
-  <a class="l" href="validation.html">Validation</a>
-  <a class="l" href="case-study.html">Case study</a>
-  <a class="l" href="investors.html">Investors</a>
-  <a class="l" href="blog.html">Blog</a>
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html">Use cases</a>
+  <a class="l" href="docs.html">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html">License</a>
   <a class="l" href="equipe.html" aria-current="page">Team</a>
-  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="l" href="zh.html" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html">Try the demo</a>
   <a class="btn sm cta" href="contact.html">Get in touch</a>
 </div></nav>
 
-<header class="band"><div class="wrap hero-team">
+<header class="pagehead gridpaper"><div class="wrap hero-team">
   <div>
-    <h1>A team that would rather measure than promise</h1>
-    <p class="lead" style="margin-top:18px">StochastiQ grew out of a research project on quantum generative models (QCBMs). It carries on with one conviction: a recommendation is only worth something if its reliability has been measured.</p>
+    <span class="kicker">Team</span>
+    <h1 style="margin-top:18px">A team that would rather measure than promise</h1>
+    <p class="lead" style="margin-top:18px">StochastiQ grew out of a university research project on quantum generative models (QCBMs). It carries on with one conviction: a recommendation is only worth something if its reliability has been measured.</p>
   </div>
   <figure style="margin:0;display:grid;gap:16px">
     <svg viewBox="0 0 420 330" role="img" aria-label="Four overlapping skills around a single question" style="width:100%;height:auto">
-      <circle cx="160" cy="130" r="92" fill="#374151" opacity=".9"/>
+      <circle cx="160" cy="130" r="92" fill="#44403c" opacity=".9"/>
       <circle cx="262" cy="130" r="92" fill="#f59e0b" opacity=".75" style="mix-blend-mode:screen"/>
-      <circle cx="160" cy="208" r="92" fill="#6b7280" opacity=".7" style="mix-blend-mode:screen"/>
+      <circle cx="160" cy="208" r="92" fill="#78716c" opacity=".7" style="mix-blend-mode:screen"/>
       <circle cx="262" cy="208" r="92" fill="#b45309" opacity=".8" style="mix-blend-mode:screen"/>
-      <circle cx="211" cy="169" r="16" fill="#fff"/>
-      <text x="211" y="174" text-anchor="middle" style="font:800 15px var(--sans);fill:#000;stroke:none">?</text>
+      <circle cx="211" cy="169" r="16" fill="#f5f5f4"/>
+      <text x="211" y="174" text-anchor="middle" style="font:800 15px var(--sans);fill:#0a0a0a;stroke:none">?</text>
       <text x="40" y="18" style="stroke:none">Quantum research</text>
       <text x="380" y="18" text-anchor="end" style="stroke:none">Machine learning</text>
       <text x="40" y="326" style="stroke:none">Product and software</text>
@@ -65,31 +77,48 @@
   </figure>
 </div></header>
 
-<section class="band ice" aria-labelledby="people-title"><div class="wrap">
-  <h2 id="people-title">The team</h2>
-  <p class="lead" style="margin:12px 0 32px">Five people building StochastiQ, from the research code to the pitch.</p>
-  <div class="people" id="team"></div>
-</div></section>
+<div class="wrap">
+  <section class="rail" style="border-top:0" aria-labelledby="story-t">
+    <div class="lab"><span class="num">01</span><span class="name">Story</span><p>Where StochastiQ comes from, and where it is going.</p></div>
+    <div class="body">
+      <header><h2 id="story-t">Born in a university project. <em>Built to grow.</em></h2><p class="lead">We started as students trying to answer a research question honestly. The question turned out to be the one every R&amp;D team asks about quantum.</p></header>
+      <ol class="story">
+        <li><span class="when">Then</span><h3>A university research project</h3><p>A study of quantum generative models (QCBMs): which circuits learn, which ones stop learning, and how noise and machines change the picture. The open-source library comes from there.</p></li>
+        <li class="now"><span class="when">Now</span><h3>Generative modelling</h3><p>Is a quantum model worth it to reproduce your data? Pricing and risk, scenarios, synthetic data. A database of measured runs, an engine that recommends, and a verdict that can be “stay classical”.</p></li>
+        <li class="next"><span class="when">Next · roadmap</span><h3>Classification, and beyond</h3><p>The same method on other kinds of problems: quantum classifiers against classical ones first, then optimisation. Measure first, recommend second, and say no when the data says no.</p></li>
+      </ol>
+      <p class="small dim">Classification and optimisation are on our roadmap, not in the product yet.</p>
+    </div>
+  </section>
 
-<section class="band" aria-labelledby="principes"><div class="wrap grid g2">
-  <div>
-    <h2 id="principes">Our principles</h2>
-    <p class="lead" style="margin-top:12px">They are also product rules: they are written in the code and checked by the tests.</p>
-  </div>
-  <div class="grid" id="principles" style="gap:24px"></div>
-</div></section>
+  <section class="rail" aria-labelledby="people-title">
+    <div class="lab"><span class="num">02</span><span class="name">People</span><p>From the research code to the pitch.</p></div>
+    <div class="body">
+      <header><h2 id="people-title">The team</h2></header>
+      <div class="people" id="team"></div>
+    </div>
+  </section>
 
-<section class="band ice" aria-labelledby="rejoindre"><div class="wrap grid g2" style="align-items:center">
+  <section class="rail" aria-labelledby="principes">
+    <div class="lab"><span class="num">03</span><span class="name">Principles</span><p>Written in the code and checked by the tests.</p></div>
+    <div class="body">
+      <header><h2 id="principes">Our principles</h2><p class="lead">They are also product rules.</p></header>
+      <div class="grid two-p" id="principles"></div>
+    </div>
+  </section>
+</div>
+
+<section class="ctaband" aria-labelledby="rejoindre"><div class="wrap">
   <div>
     <h2 id="rejoindre">Work with us</h2>
-    <p class="lead" style="margin-top:12px">We are looking for quantum hardware vendors, research labs and R&amp;D teams ready to share benchmarks: every real measurement makes the recommendations more reliable for everyone.</p>
+    <p>We are looking for quantum hardware vendors, research labs and R&amp;D teams ready to share benchmarks: every real measurement makes the recommendations more reliable for everyone.</p>
   </div>
-  <div class="row" style="justify-content:flex-end"><a class="btn" href="contact.html">Get in touch</a><a class="btn line" href="investors.html">For investors</a></div>
+  <div class="row"><a class="btn" href="contact.html">Get in touch</a><a class="btn line" href="investors.html">For investors</a></div>
 </div></section>
 
 <footer><div class="wrap">
   <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
-  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Demo</a></span></span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
 </div></footer>
 <script src="config.js"></script>
 
@@ -104,7 +133,7 @@
     { name: "Lucas Vigny", role: "", bio: "", linkedin: "", photo: "" },
     { name: "Rayssa Ghostine-Abi-Nassif", role: "", bio: "", linkedin: "", photo: "" },
   ];
-  const tones = ["#fbbf24", "#e5e7eb", "#f59e0b", "#9ca3af", "#fcd34d"];
+  const tones = ["#fbbf24", "#e7e5e4", "#f59e0b", "#a8a29e", "#fcd34d"];
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const initials = (name) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   document.getElementById("team").innerHTML = TEAM.map((p, i) => `

@@ -13,52 +13,52 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261214c">
 <style>
 .steps2{display:grid;gap:clamp(40px,6vw,72px)}
 .stepc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .num{font:700 13px var(--mono);color:var(--amber2)}
 .chart{width:100%;height:auto;display:block}
 .chart text{font:12px var(--mono);fill:var(--soft);stroke:none}
-.chart .g{stroke:#1f2937}
-.chart .tg{fill:#4b5563}
-.chart .qc{fill:none;stroke:#d28e05;stroke-width:2.5;stroke-linejoin:round}
-.chart .cl{fill:none;stroke:#338ced;stroke-width:2;stroke-linejoin:round;stroke-dasharray:6 4}
+.chart .g{stroke:var(--line)}
+.chart .tg{fill:#57534e}
+.chart .qc{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.chart .cl{fill:none;stroke:var(--ok);stroke-width:2;stroke-linejoin:round;stroke-dasharray:6 4}
 .chart .hit{fill:transparent}
-.chart .hit:hover{fill:rgba(255,255,255,.06)}
+.chart .hit:hover{fill:rgba(42,59,208,.07)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--soft);margin:0 0 12px}
 .legend i{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:8px;vertical-align:middle}
 .facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
-.fact{border:1px solid var(--line);border-radius:18px;padding:16px}
+.fact{border:1px solid var(--line);border-radius:4px;padding:16px}
 .fact b{display:block;font-size:28px;font-weight:900;letter-spacing:-.02em}
 .fact span{color:var(--soft);font-size:14px}
-.verdict{border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.1);border-radius:18px;padding:18px 20px}
+.verdict{border:1px solid var(--accent);background:var(--accent-soft);border-radius:4px;padding:18px 20px}
 .verdict strong{display:block;font-size:20px;margin-bottom:6px}
 @media(max-width:900px){.stepc{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
-  <a class="l" href="index.html">Home</a>
-  <a class="l" href="validation.html">Validation</a>
-  <a class="l" href="case-study.html" aria-current="page">Case study</a>
-  <a class="l" href="investors.html">Investors</a>
-  <a class="l" href="blog.html">Blog</a>
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html">Use cases</a>
+  <a class="l" href="docs.html">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html">License</a>
   <a class="l" href="equipe.html">Team</a>
-  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="l" href="zh.html" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html">Try the demo</a>
   <a class="btn sm cta" href="contact.html">Get in touch</a>
 </div></nav>
 
-<header class="band"><div class="wrap">
-  <span class="tag">Case study · real outputs</span>
-  <h1 style="margin-top:18px;max-width:18ch">Skewed asset returns: quantum or classical?</h1>
-  <p class="lead" style="margin-top:18px">A quantitative team models a skewed quantity, such as asset returns or claim sizes, discretised on 64 levels, that is 6 qubits. Should it train a quantum generative model (QCBM)? On which machine? Or stay classical? Every number below comes from the StochastiQ engine and its API.</p>
+<header class="pagehead gridpaper"><div class="wrap">
+  <span class="kicker">Case study · <b>real outputs</b></span>
+  <h1 style="max-width:18ch">Skewed asset returns: quantum or classical?</h1>
+  <p class="lead">A quantitative team models a skewed quantity, such as asset returns or claim sizes, discretised on 64 levels, that is 6 qubits. Should it train a quantum generative model (QCBM)? On which machine? Or stay classical? Every number below comes from the StochastiQ engine and its API.</p>
 </div></header>
 
-<main class="band" style="padding-top:0"><div class="wrap steps2">
+<main class="band"><div class="wrap steps2">
 
 <section class="stepc" aria-labelledby="s1">
   <div class="prose">
@@ -73,7 +73,7 @@
     <p class="note small" style="margin-top:18px">A reference distribution, not client data. Its family is in the benchmark database (nearest neighbour at distance 0.00): a favourable case. On your own data, the engine shows a wider uncertainty, or refuses to answer.</p>
   </div>
   <figure class="term" style="margin:0;padding:18px">
-    <div class="legend" aria-hidden="true"><span><i style="background:#4b5563"></i>Target</span><span><i style="background:#d28e05"></i>Trained QCBM (step 3)</span><span><i style="background:#338ced"></i>Chow-Liu tree, best classical</span></div>
+    <div class="legend" aria-hidden="true"><span><i style="background:#57534e"></i>Target</span><span><i style="background:var(--accent)"></i>Trained QCBM (step 3)</span><span><i style="background:var(--ok)"></i>Chow-Liu tree, best classical</span></div>
     <svg viewBox="0 0 680 300" class="chart" role="img" aria-labelledby="dist-title dist-desc">
 <title id="dist-title">Target distribution and the two learned models</title>
 <desc id="dist-desc">64 levels. The trained QCBM follows the skewed peak closely (TVD 0.0233); the simple Chow-Liu tree misses it (TVD 0.1264); not shown, a Boltzmann machine of the same size fits it almost exactly (TVD 0.0011).</desc>
@@ -86,7 +86,7 @@
   <div class="prose">
     <span class="num">STEP 2 · THE RECOMMENDATION, IN ABOUT 5 SECONDS</span>
     <h2 id="s2" style="font-size:clamp(28px,3.6vw,44px);margin:10px 0 16px">Simulate, don't buy</h2>
-    <p>StochastiQ looks up the closest problems in its database of 3,024 benchmark training runs (log-normal with 6 qubits (distance 0.00), log-normal with 5 qubits (distance 0.83), two-mode with 6 qubits (distance 0.92), two-mode with 5 qubits (distance 1.10), Ising with 6 qubits (distance 1.18)) to predict the quality of each configuration. The order of the suggestions starts with the configuration that ranks best on average across the whole database, then alternates with the best on problems of the same size: our <a class="amber" href="validation.html">validation</a> showed that this beats ranking by the neighbours alone.</p>
+    <p>StochastiQ looks up the closest problems in its database of 3,024 benchmark results (log-normal with 6 qubits (distance 0.00), log-normal with 5 qubits (distance 0.83), two-mode with 6 qubits (distance 0.92), two-mode with 5 qubits (distance 1.10), Ising with 6 qubits (distance 1.18)) to predict the quality of each configuration. The order of the suggestions starts with the configuration that ranks best on average across the whole database, then alternates with the best on problems of the same size: our <a class="amber" href="validation.html">validation</a> showed that this beats ranking by the neighbours alone.</p>
     <ul>
       <li><strong>data_reuploading, 4 layers, KL loss, Adam</strong>: predicted TVD 0.0220 ± 0.0046</li>
       <li>then hardware_efficient, 3 layers: 0.0517 ± 0.0099 (best at 6 qubits)</li>
@@ -133,14 +133,14 @@
 <section class="term" style="padding:clamp(24px,4vw,44px)" aria-labelledby="take">
   <h2 id="take" style="font-size:clamp(28px,3.6vw,44px)">The takeaway</h2>
   <p class="lead" style="margin-top:14px;max-width:none">At 6 variables, the honest answer is no. Compared with a weak classical baseline, a simulated QCBM looks 5 times better; compared with a classical model of the same size, it loses, and a noisy machine would do worse still, for thousands to hundreds of thousands of euros per training. StochastiQ gave that answer in seconds, before anyone spent a minute of machine time or a month of engineering. The question becomes open again only when the circuit needs far fewer parameters than the classical models that fit the data, which is where our pilot studies start.</p>
-  <div class="row" style="margin-top:24px"><a class="btn" data-demo href="http://localhost:5178/">Open this example in the demo</a><a class="btn line" href="contact.html">Run it on your data</a></div>
+  <div class="row" style="margin-top:24px"><a class="btn" href="demo.html">Try this case in the demo</a><a class="btn line" href="contact.html">Run it on your data</a></div>
 </section>
 
 </div></main>
 
 <footer><div class="wrap">
   <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
-  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Demo</a></span></span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
 </div></footer>
 <script src="config.js"></script>
 </body>

@@ -15,3 +15,7 @@ models/
 api/models/
 web/test-results/
 web/playwright-report/
+
+# Caches et fichiers temporaires
+web/.vite/
+~$*

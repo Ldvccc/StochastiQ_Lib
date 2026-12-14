@@ -4,16 +4,22 @@ Site statique en anglais, sans dépendance ni police externe :
 
 | Page | Contenu |
 |---|---|
-| `index.html` | accueil, conseiller en chat (`chat.js`), bandeau « Seen at » |
+| `index.html` | accueil : le problème, le fonctionnement en 3 étapes, les 3 verdicts possibles, la preuve (validation), les cas d'usage, l'offre (conseil gratuit, étude payante) |
+| `pricing.html` | redirection vers `license.html` (ancienne page des offres, gardée pour les liens existants) |
+| `license.html` | la page des offres, en 3 cartes : gratuit (bibliothèque MIT + démo) ; licence par problème (15 000 € par an le 1er problème, + 2 000 € par problème en plus, veille trimestrielle incluse) ; entreprise (40 000 € par an, installé chez le client, problèmes illimités). Toute licence payante inclut une journée de formation à l'achat et un service client. La base de benchmarks n'est jamais vendue ni partagée. **Prix indicatifs à valider, à garder identiques à `index.html`, `investors.html` et `zh.html`** |
+| `zh.html` | résumé de l'accueil en chinois (démo et autres pages en anglais) |
+| `use-cases.html` | cas d'usage avec leur statut : Available (le conseiller répond aujourd'hui) ou Partial ; la cryptographie post-quantique n'est citée qu'en une ligne de feuille de route |
+| `docs.html` | documentation du produit : entrées, empreinte, voisins, classement, verdict, compromis, modèle de coût, glossaire, base, rapport, limites, FAQ |
+| `demo.html` | démo à un seul cas d'usage (pricing Monte Carlo, log-normale 8 à 64 niveaux) : réponses réelles du moteur V0 figées dans `data/demo/monte-carlo.js`, donc sans serveur, y compris sur GitHub Pages ; rapport d'exemple `data/demo/sample-report-lognormal-64-levels.pdf` |
 | `validation.html` | méthode et résultats de la validation du recommandeur, données dans `data/validation/` |
 | `case-study.html` | étude de cas (log-normale à 6 qubits) avec les sorties réelles de l'API |
 | `investors.html` | page investisseurs, imprimable en une page A4 (bouton « Download the one-pager ») |
 | `blog.html` | retours des trois événements de Shanghai, avec dates, liens et photos (`images/blog/`, une par article, nommée comme son identifiant) |
 | `equipe.html` | équipe (tableau `TEAM` en bas de page : rôle, parcours, LinkedIn et photo facultatifs) et principes |
-| `contact.html` | formulaire qui ouvre la messagerie du visiteur |
+| `contact.html` | formulaire de demande (étude, veille, benchmark de machine, investissement…) qui ouvre la messagerie du visiteur ; pré-rempli par `?offer=` (study, watch, pro, hardware, invest, research, other) et `&case=option-pricing` (boutons de la démo et de Pricing) |
 | `legal.html` | mentions légales et confidentialité (deux encadrés à compléter avant la mise en ligne) |
 
-`style.css` est commun, `favicon.svg` et `og.png` (image de partage, 1200 × 630) aussi. **`config.js`** réunit les adresses : démo et API (ports locaux sur `localhost`, sous-domaines `demo.` et `api.` du domaine en production, ou valeurs fixées dans `PRODUCTION`) et adresse de contact (`CONTACT_EMAIL`, vide tant qu'elle n'est pas choisie : la page Contact l'indique et désactive le bouton). Les liens vers la démo portent l'attribut `data-demo`, que `config.js` réécrit.
+Direction artistique (en tête de `style.css`) : noir et ambre, angles vifs, sections en colonnes éditoriales (étiquette « 01 / … » collante à gauche), histogrammes comme relevés d'instrument, bandeau d'appel à l'action ambre. `chat.js` (conseiller en texte libre, qui a besoin de l'API) n'est plus inclus par aucune page. `style.css` est commun (chargé en `style.css?v=AAAAMMJJ, suivi d'une lettre si besoin` : changer ce numéro dans toutes les pages à chaque modification, sinon les navigateurs gardent l'ancienne version en cache), `favicon.svg` et `og.png` (image de partage, 1200 × 630) aussi. **`config.js`** réunit les adresses : démo et API (ports locaux sur `localhost`, sous-domaines `demo.` et `api.` du domaine en production, ou valeurs fixées dans `PRODUCTION`) et adresse de contact (`CONTACT_EMAIL`, vide tant qu'elle n'est pas choisie : la page Contact l'indique et désactive le bouton). Les liens vers la démo portent l'attribut `data-demo`, que `config.js` réécrit.
 
 Les données de `data/validation/` sont une copie de `../data/validation/` (à recopier si la validation est refaite) ; les chiffres des pages Validation et Case study sont ceux de la validation du 7 décembre 2026 et d'une exécution réelle de l'API.
 
@@ -47,3 +53,7 @@ Domaine personnalisé (par exemple `stochastiq.quantum.fr`) : le déclarer dans 
 - Il envoie à l'API les seuls paramètres extraits (jamais le texte du message), crée un problème temporaire, appelle le moteur V0 avec le compromis qualité / coût et la décision de tolérance, puis supprime ce problème.
 - Sans API joignable, il donne une réponse générique (en production : « temporarily unavailable »).
 - Les coûts machine viennent des fiches génériques : des ordres de grandeur, pas des devis.
+
+## Régénérer les données de la démo
+
+Les réponses de `demo.html` viennent de l'API locale (moteur V0, 4 profils de machines, tolérance 10 %, priorité 0 et 1) : pour chaque taille de 3 à 6 qubits, un problème log-normal temporaire est créé, recommandé puis supprimé. Après un changement de la base ou du moteur, relancer l'API puis `python scripts/build_site_demo.py --api http://localhost:8000`, qui réécrit `data/demo/monte-carlo.js` (la date de calcul s'affiche en bas de la démo).

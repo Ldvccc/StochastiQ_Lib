@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StochastiQ：量子计算对您的问题值得吗？</title>
+<meta name="description" content="StochastiQ 是一个免费的量子计算顾问：在您花费任何机时之前，告诉研发团队量子模型是否值得、该选哪种配置和哪台机器、成本多少，或者经典方法是否更好。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="StochastiQ：量子计算对您的问题值得吗？">
+<meta property="og:description" content="免费顾问、基于您数据的基准研究，以及每季度更新的量子评估。">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=20261214c">
+<style>
+body{font-family:var(--sans),"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+h1,h2,h3{letter-spacing:0;line-height:1.2}
+.zh-hero .wrap{display:grid;gap:20px;padding-block:clamp(56px,7vw,104px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.three>div{background:var(--card);padding:22px;display:grid;gap:10px;align-content:start}
+.three p{color:var(--soft)}
+.facts2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.facts2 b{font:800 clamp(34px,4vw,52px) var(--sans);letter-spacing:-.03em}
+.facts2 p{color:var(--soft);margin-top:6px}
+@media(max-width:860px){.three,.facts2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html">Use cases</a>
+  <a class="l" href="docs.html">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html">License</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="l" href="zh.html" aria-current="page" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="zh-hero gridpaper" style="border-bottom:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">量子计算顾问 · 免费咨询</span>
+  <h1>量子计算对您的问题<em>值得吗</em>？</h1>
+  <p class="lead">您的团队被要求“研究一下量子计算”。在您花费任何机时之前，StochastiQ 会告诉您：哪种量子配置可行、在哪台机器上运行、成本多少，或者经典模型其实效果更好。</p>
+  <div class="row"><a class="btn accent" href="demo.html">体验演示（英文）</a><a class="btn line" href="contact.html">联系我们</a></div>
+</div></header>
+
+<div class="wrap">
+  <section class="rail" style="border-top:0" aria-labelledby="z1">
+    <div class="lab"><span class="num">01</span><span class="name">问题</span></div>
+    <div class="body">
+      <header><h2 id="z1">量子预算常常花在猜测上</h2><p class="lead">没有人能提前知道该训练哪种电路、用哪台机器，甚至量子计算是否有帮助。如今，团队只能花钱买机时来寻找答案。</p></header>
+      <div class="facts2">
+        <div><b>126</b><p>单个问题可选的电路配置数量</p></div>
+        <div><b>€300–23k</b><p>在硬件上完成一次训练的成本（通用价格，数量级估算）</p></div>
+        <div><b class="amber">75%</b><p>可避免的电路运行：只训练我们推荐的 6 种配置，88% 的情况下即可找到最佳配置</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rail" aria-labelledby="z2">
+    <div class="lab"><span class="num">02</span><span class="name">方法</span></div>
+    <div class="body">
+      <header><h2 id="z2">几分钟得到答案，花钱之前就知道</h2><p class="lead">顾问不运行任何电路。它用六个数值概括您的数据分布，并与我们已测量的 3,024 次训练结果进行比较，找出最相似的五个问题。</p></header>
+      <div class="three">
+        <div><span class="kicker">结论一</span><h3>继续使用经典方法</h3><p>相同参数量的经典模型拟合得更好：您可以省下全部量子预算，并且知道原因。</p></div>
+        <div><span class="kicker">结论二</span><h3>使用模拟器</h3><p>量子模型有帮助，但笔记本电脑上的无噪声模拟已和任何机器一样好。</p></div>
+        <div><span class="kicker">结论三</span><h3>使用量子硬件</h3><p>真实机器的表现超过模拟器（默认容差 10%）：我们给出配置、机器和成本。</p></div>
+      </div>
+      <p class="small soft">在 50 个从未见过的问题上，最佳配置有 72% 的情况出现在顾问推荐的前 3 个之中。<a class="amber" href="validation.html">完整验证（英文）→</a></p>
+    </div>
+  </section>
+
+  <section class="rail" aria-labelledby="z3">
+    <div class="lab"><span class="num">03</span><span class="name">服务</span></div>
+    <div class="body">
+      <header><h2 id="z3">三种授权：免费、按问题、企业版</h2></header>
+      <div class="three">
+        <div><span class="tag ok">免费 · 开源</span><h3>开源版</h3><p>Python 库开源（MIT 许可），可用于研究和商业用途；在线演示一个真实用例，几分钟内给出结论、三种优先配置以及成本。</p><p class="mono amber">€0</p></div>
+        <div><span class="tag">按问题授权 · 核心服务</span><h3>问题授权</h3><p>在您自己的数据上测量结论并输出 Go / No-Go 报告；之后每季度用最新的数据库、机器和价格重新评估，结论改变当天即通知您。</p><p class="mono amber">首个问题每年 €15,000，每增加一个问题 €2,000</p></div>
+        <div><span class="tag">企业版</span><h3>本地部署</h3><p>引擎部署在您自己的服务器上，问题数量不限，数据不出您的系统。</p><p class="mono amber">每年 €40,000</p></div>
+      </div>
+      <p class="small soft">所有付费授权均含一天培训和客户支持。参考价格，不含增值税。首批合作伙伴第一年享五折优惠。<a class="amber" href="license.html">授权详情（英文）→</a></p>
+    </div>
+  </section>
+
+  <section class="rail" aria-labelledby="z4">
+    <div class="lab"><span class="num">04</span><span class="name">团队</span></div>
+    <div class="body">
+      <header><h2 id="z4">我们宁愿测量，也不空口承诺</h2><p class="lead">StochastiQ 源自一个关于量子生成模型（QCBM）的大学研究项目。2026 年秋季，我们参加了上海 S-Tron、GREENEXT 和虹桥科技周。</p></header>
+      <p class="small soft">原型说明：目前机器为根据通用参数表模拟的配置，价格为数量级估算，并非报价。</p>
+    </div>
+  </section>
+</div>
+
+<section class="ctaband" aria-labelledby="zc"><div class="wrap">
+  <div><span class="kicker">两分钟 · 无需注册</span><h2 id="zc" style="margin-top:12px">看看顾问如何回答一个真实问题</h2><p>一家银行想知道量子计算能否加速其期权定价。选择精度、设定优先级、查看结论。</p></div>
+  <div class="row"><a class="btn" href="demo.html">体验演示</a><a class="btn line" href="contact.html">联系我们</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
+</div></footer>
+<script src="config.js"></script>
+</body>
+</html>

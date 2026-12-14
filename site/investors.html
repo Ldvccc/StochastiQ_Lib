@@ -13,24 +13,24 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261214c">
 <style>
 .inv{display:grid;gap:clamp(18px,2.4vw,28px);grid-template-columns:repeat(12,minmax(0,1fr))}
-.inv>section{grid-column:span 6;border:1px solid var(--line);border-radius:24px;padding:clamp(20px,2.6vw,32px);display:grid;gap:12px;align-content:start}
+.inv>section{grid-column:span 6;border:1px solid var(--line);border-radius:4px;background:var(--card);padding:clamp(20px,2.6vw,32px);display:grid;gap:12px;align-content:start}
 .inv>section.wide{grid-column:span 12}
 .inv>section.third{grid-column:span 4}
 .inv h2{font-size:clamp(24px,2.6vw,34px)}
 .inv .k{font:700 12px var(--mono);color:var(--amber2);letter-spacing:.06em}
-.inv ul{margin:0;padding-left:18px;color:#d1d5db;display:grid;gap:6px}
-.inv p{color:#d1d5db}
+.inv ul{margin:0;padding-left:18px;color:var(--prosec);display:grid;gap:6px}
+.inv p{color:var(--prosec)}
 .nums{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 .nums b{display:block;font-size:clamp(30px,3.4vw,44px);font-weight:900;letter-spacing:-.03em;line-height:1}
 .nums span{color:var(--soft);font-size:14px}
 .road{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .road div{display:grid;gap:8px}
-.names{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:700;color:#fff}
+.names{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:700;color:var(--ink)}
 .print-only{display:none}
 @media(max-width:900px){.inv>section,.inv>section.third{grid-column:span 12}}
 @media print{
@@ -49,7 +49,7 @@
   h1{font-size:26px!important}
   .lead{font-size:12px!important;color:#111!important;max-width:none}
   .inv{gap:8px;margin-top:8px;padding-right:2px}
-  .inv>section{padding:10px 12px;border-radius:10px;border-color:#d1d5db;gap:5px;break-inside:avoid}
+  .inv>section{padding:10px 12px;border-radius:4px;border-color:#d1d5db;gap:5px;break-inside:avoid}
   .inv h2{font-size:14px!important;color:#000}
   .inv p,.inv ul{color:#111}
   .inv ul{gap:2px}
@@ -62,18 +62,19 @@
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
-  <a class="l" href="index.html">Home</a>
-  <a class="l" href="validation.html">Validation</a>
-  <a class="l" href="case-study.html">Case study</a>
-  <a class="l" href="investors.html" aria-current="page">Investors</a>
-  <a class="l" href="blog.html">Blog</a>
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html">Use cases</a>
+  <a class="l" href="docs.html">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html">License</a>
   <a class="l" href="equipe.html">Team</a>
-  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="l" href="zh.html" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html">Try the demo</a>
   <a class="btn sm cta" href="contact.html">Get in touch</a>
 </div></nav>
 
-<header class="band" style="padding-bottom:clamp(28px,4vw,48px)"><div class="wrap">
+<header class="pagehead gridpaper" style="border-bottom:0"><div class="wrap">
+  <span class="kicker noprint">Investors · <b>one-pager</b></span>
   <p class="print-only"><strong>StochastiQ</strong> · one-pager · December 2026</p>
   <h1 style="max-width:22ch">Quantum machine time is expensive. Knowing when not to buy it is worth more.</h1>
   <p class="lead" style="margin-top:16px">StochastiQ is a pre-execution diagnostic and recommendation engine for generative quantum circuits. It tells an R&amp;D team which quantum model to train, on which machine, at what cost, or that a classical method is enough, before any machine time is spent.</p>
@@ -112,7 +113,7 @@
     <div><b>75%</b><span>of circuit evaluations avoided by training those 6</span></div>
     <div><b>56% = 56%</b><span>first pick, equal to a fixed rule: our first engine did worse (48%), we published it and fixed it</span></div>
   </div>
-  <p class="small"><b>Quantum vs classical, also published</b>: against classical generative models of the same size, the best simulated quantum circuit loses on 49 of our 50 test problems (3 to 6 qubits). Our product is the honest answer to "is quantum worth it?", and today it is mostly no.</p>
+
   <p class="small">Leave-one-out against an exhaustive search; full method, results by size and raw data on <a class="amber" href="validation.html">our validation page</a>. Weak spots, also published: no engine beats a fixed rule yet, and at 5 and 6 qubits the first pick is rarely optimal.</p>
 </section>
 
@@ -120,7 +121,7 @@
   <span class="k">WHAT EXISTS TODAY</span>
   <h2>A working prototype</h2>
   <ul>
-    <li>Python library, REST API, web application and a plain-English advisor, with an automated test suite.</li>
+    <li>Python library, REST API, web application and an online demo that works without a server, with an automated test suite.</li>
     <li>Simulated profiles of four machine families (IBM Heron-like, IonQ Aria-like, IQM Garnet-like, Rigetti Ankaa-like) under one noise model.</li>
     <li>Runs entirely on one machine if needed: client data never has to leave it.</li>
   </ul>
@@ -137,11 +138,13 @@
 </section>
 
 <section class="third">
-  <span class="k">OFFERS WE ARE PREPARING</span>
+  <span class="k">BUSINESS MODEL</span>
   <ul>
-    <li><strong>Go/No-Go pilot study</strong>: on the client's data, a verdict with configuration, machine and cost, checked by real training runs.</li>
-    <li><strong>Platform access</strong>: the engine and benchmark database for R&amp;D teams and labs.</li>
-    <li><strong>Neutral benchmarks</strong> for hardware vendors, same protocol for all.</li>
+    <li><strong>Open core</strong>: the Python library is open source (MIT) and the demo is free. It is how teams find us.</li>
+    <li><strong>Problem license</strong>, the core offer (about €15,000 a year for the first problem, €2,000 for each extra one): the verdict measured on the client's data, then re-run every quarter with an alert the day it flips. Today's “not yet” becomes recurring revenue.</li>
+    <li><strong>Enterprise</strong> (about €40,000 a year): the engine on the client's servers, as many problems as they want.</li>
+    <li>Every paid license includes a training day at purchase and customer support.</li>
+    <li><strong>The moat</strong>: the benchmark database is never sold or shared. Hardware makers only get the results measured on their own machines.</li>
   </ul>
 </section>
 
@@ -176,7 +179,7 @@
 
 <footer><div class="wrap">
   <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
-  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Demo</a></span></span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
 </div></footer>
 <script src="config.js"></script>
 <script>

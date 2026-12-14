@@ -3,212 +3,444 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StochastiQ: is quantum worth it for your data?</title>
-<meta name="description" content="StochastiQ tells R&amp;D teams whether a quantum generative model is worth it for their data, which configuration and machine to pick, or when to stay classical, before they spend any machine time.">
+<title>StochastiQ: is quantum worth it for your problem?</title>
+<meta name="description" content="StochastiQ is a free advisor that tells R&amp;D teams whether a quantum model is worth it for their problem, which setup and machine to pick and what it costs, or that a classical model will do better. You pay only for a benchmark study on your own data.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StochastiQ">
-<meta property="og:title" content="StochastiQ: is quantum worth it for your data?">
-<meta property="og:description" content="StochastiQ tells R&amp;D teams whether a quantum generative model is worth it for their data, which configuration and machine to pick, or when to stay classical, before they spend any machine time.">
+<meta property="og:title" content="StochastiQ: is quantum worth it for your problem?">
+<meta property="og:description" content="A free advisor that tells you whether quantum is worth it for your problem, before you spend any machine time. You pay only for a benchmark study on your own data.">
 <meta property="og:image" content="og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261214c">
 <style>
-.hero h1 span{color:var(--amber2)}
-.hero .lead{margin-top:28px}
-.scroll-cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;color:rgba(255,255,255,.6);text-decoration:none}
-.chatgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,72px);align-items:stretch}
-.chatgrid .intro{display:flex;flex-direction:column;gap:22px;justify-content:center}
-.term.chat{display:flex;flex-direction:column;height:min(680px,82svh)}
-#chat-status{justify-self:end;color:#ef4444}
-#chat-status.on{color:#22c55e}
-#chat-status::before{content:"● "}
-#chat-log{flex:1;overflow-y:auto;padding:22px 22px 8px;display:flex;flex-direction:column;gap:14px;font-size:15px}
-.msg{max-width:88%;border-radius:18px;padding:12px 16px;line-height:1.55}
-.msg p+p{margin-top:8px}
-.msg.me{align-self:flex-end;background:#1f2937;color:#fff;border-bottom-right-radius:6px}
-.msg.bot{align-self:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:#d1d5db;border-bottom-left-radius:6px}
-.msg .dim{color:var(--dim);font-size:13px}
-.step{font:13px var(--mono);color:var(--dim);padding-left:4px}
-.verdict{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.1);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.verdict strong{display:block;color:#fff;font-weight:800;font-size:17px;margin-bottom:4px}
-#chat-chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 22px 12px}
-.chip{font:600 13px var(--sans);color:var(--amber3);background:transparent;border:1px solid rgba(251,191,36,.45);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:36px;text-align:left}
-.chip:hover{background:rgba(245,158,11,.15)}
-#chat-form{display:flex;gap:10px;padding:14px 16px;border-top:1px solid rgba(255,255,255,.08)}
-#chat-input{flex:1;resize:none;font:16px var(--sans);color:#fff;background:#000;border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:48px;max-height:120px}
-.how{display:grid;gap:14px;counter-reset:s;padding:0;margin:0}
-.how li{list-style:none;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;color:var(--soft)}
-.how li::before{counter-increment:s;content:counter(s);width:32px;height:32px;border-radius:10px;background:rgba(245,158,11,.15);color:var(--amber2);font:700 14px var(--mono);display:grid;place-items:center}
-.valgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
-.sr{position:absolute;left:-9999px}
-@media(max-width:900px){.chatgrid,.valgrid{grid-template-columns:minmax(0,1fr)}.term.chat{height:640px}}
-@media(max-width:600px){.msg{max-width:96%}#chat-log{padding:16px 14px 6px}#chat-chips{padding:8px 14px 10px}}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(32px,5vw,80px);align-items:center;padding-block:clamp(56px,7vw,104px)}
+.hero h1{margin-top:20px}
+.hero .lead{margin-top:24px}
+.hero .row{margin-top:32px}
+.bstage{position:relative;padding:18px 10px 24px}
+.bstage::before{content:"";position:absolute;inset:8% -6% -4% 8%;background:radial-gradient(closest-side,rgba(245,158,11,.22),transparent 75%);filter:blur(20px);z-index:0}
+.bstage::after{content:"";position:absolute;left:34px;right:-6px;top:0;bottom:44px;border-radius:18px;background:linear-gradient(180deg,#1c1917,#111);border:1px solid rgba(255,255,255,.06);transform:rotate(3deg);z-index:0;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.bcard{position:relative;z-index:1;margin:0;border-radius:18px;padding:20px 24px;display:grid;gap:14px;background:linear-gradient(180deg,#1a1714 0%,#0f0f0f 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(245,158,11,.10),0 30px 70px -18px rgba(245,158,11,.38),0 24px 48px rgba(0,0,0,.65);transform:rotate(-1.2deg);transition:transform .3s ease}
+.bcard:hover{transform:rotate(0) translateY(-4px)}
+.bc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bc-k{display:flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.1em;color:var(--soft)}
+.bc-k svg{width:16px;height:16px}
+.bc-pill{display:flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--soft);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.bc-pill i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.bcard h3{font-size:clamp(20px,1.8vw,24px);letter-spacing:-.01em}
+.bc-sub{font:12px var(--mono);color:var(--dim);margin-top:-12px}
+.bc-verdict{display:grid;gap:8px}
+.bc-verdict .lbl{font:600 10px var(--mono);letter-spacing:.1em;color:var(--dim)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.06)}
+.seg span{text-align:center;font:600 12px var(--mono);letter-spacing:.04em;padding:8px 4px;border-radius:7px;color:var(--soft);animation:seg 9s infinite}
+.seg span:nth-child(2){animation-delay:3s}
+.seg span:nth-child(3){animation-delay:6s}
+@keyframes seg{0%,30%{background:var(--accent);color:#0a0a0a;box-shadow:0 0 14px rgba(245,158,11,.45)}34%,100%{background:transparent;color:var(--soft);box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.seg span{animation:none}}
+.bc-h{font-size:clamp(20px,1.8vw,24px)}
+.car{overflow:hidden;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)}
+.car-track{display:flex;transition:transform .7s cubic-bezier(.65,0,.35,1)}
+.slide{flex:0 0 100%;padding:14px 16px;display:grid;gap:10px;align-content:start;min-height:0}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cap b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+.cap span{font-size:12.5px;color:var(--dim);text-align:right}
+.viz{width:100%;height:170px;display:block;overflow:visible}
+.viz .ax{stroke:#3a3633;stroke-width:1.5}
+.viz .axl{font:11px var(--mono);fill:var(--dim)}
+.viz .axa{font:600 11px var(--mono);fill:var(--accent2)}
+.viz .pg{fill:#4a4541}
+.viz .pf{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5;opacity:.8}
+.viz .pa{fill:var(--accent);filter:drop-shadow(0 0 6px rgba(245,158,11,.8))}
+.viz .hb{fill:#57534e}
+.viz .fc{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(245,158,11,.6))}
+.viz .g1,.viz .g2,.viz .g3{fill:none;stroke-width:18;stroke-linecap:round}
+.viz .g1{stroke:#57534e}.viz .g2{stroke:#a8a29e}.viz .g3{stroke:var(--accent);filter:drop-shadow(0 0 8px rgba(245,158,11,.6))}
+.viz .needle line{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.viz .needle circle{fill:var(--ink)}
+.viz .needle{transform-origin:200px 168px;animation:needle 6s ease-in-out infinite}
+@keyframes needle{0%,15%{transform:rotate(-62deg)}35%,50%{transform:rotate(0deg)}70%,100%{transform:rotate(62deg)}}
+.viz .wq{fill:#2a2725;stroke:#4a4541}
+.viz .wq.on{fill:var(--accent);stroke:var(--accent2);filter:drop-shadow(0 0 10px rgba(245,158,11,.8))}
+.viz .ring{fill:none;stroke:var(--accent);stroke-width:2;transform-origin:360px 100px;animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{transform:scale(.7);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.pager{display:flex;gap:6px}
+.pager button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:#44403c;cursor:pointer;transition:width .3s,background .3s}
+.pager button[aria-current="true"]{width:22px;background:var(--accent)}
+@media(prefers-reduced-motion:reduce){.car-track{transition:none}.viz .needle,.viz .ring{animation:none}}
+.bc-big{font-size:clamp(30px,3.2vw,42px)!important;line-height:1.02;letter-spacing:-.02em}
+.bc-big em{font-style:normal;color:var(--accent2);text-shadow:0 0 24px rgba(245,158,11,.45)}
+.dots{display:grid;grid-template-columns:repeat(21,1fr);gap:5px;padding:12px 14px;align-self:center;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)}
+.dots i{aspect-ratio:1;border-radius:50%;background:#3a3633;animation:dim 1.6s ease both}
+.dots i.on{background:var(--accent);box-shadow:0 0 10px 1px rgba(245,158,11,.75);animation:pop 1.6s ease both}
+@keyframes dim{0%{background:#a8a29e}100%{background:#3a3633}}
+@keyframes pop{0%,40%{transform:scale(1)}70%{transform:scale(1.5)}100%{transform:scale(1.15)}}
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:130px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:13px;color:var(--soft)}
+.br b{font:600 18px var(--mono);text-align:right;color:var(--ink)}
+.br b.amber{color:var(--accent2)}
+.track{height:12px;border-radius:999px;background:rgba(255,255,255,.04);overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px}
+.track .all{width:100%;background:linear-gradient(90deg,#44403c,#a8a29e);animation:grow 1.2s ease both}
+.track .six{width:4.8%;min-width:10px;background:var(--accent);box-shadow:0 0 12px rgba(245,158,11,.8);animation:grow 1.2s .4s ease both}
+@keyframes grow{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.bars-cap{font-size:12.5px;color:var(--dim);margin-top:2px}
+.bars-cap b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.dots i,.dots i.on,.track i{animation:none}}
+.bc-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bc-list li{display:grid;grid-template-columns:28px 92px minmax(0,1fr);gap:10px;align-items:baseline;padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.bc-list .ic{font:600 11px var(--mono);color:var(--accent2)}
+.bc-list b{font-size:14px;color:var(--ink)}
+.bc-list span:last-child{font-size:13px;color:var(--soft);line-height:1.4}
+.bc-vs{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding:18px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.bc-vs>div{display:grid;gap:2px}
+.bc-vs .bc-qw{text-align:right}
+.bc-vs b{font:600 clamp(40px,4.4vw,56px)/1 var(--mono);color:var(--ink)}
+.bc-vs .bc-qw b{color:var(--accent2)}
+.bc-vs span{font-size:13px;color:var(--soft)}
+.bc-vs .bc-bar{grid-column:1/-1;display:flex;gap:3px;height:10px}
+.bc-bar i{display:block;height:100%;border-radius:999px}
+.bc-bar .bc-c{background:linear-gradient(90deg,#57534e,#d6d3d1)}
+.bc-bar .bc-q{background:var(--accent);min-width:8px;flex:none;box-shadow:0 0 10px rgba(245,158,11,.7)}
+.bc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bc-grid div{display:grid;gap:4px;padding:14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.bc-grid b{font:600 22px var(--mono);color:var(--ink)}
+.bc-grid span{font-size:12.5px;color:var(--soft);line-height:1.35}
+.bc-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font:12px var(--mono);color:var(--dim);border-top:1px solid rgba(255,255,255,.07);padding-top:14px}
+.bc-foot a{color:var(--accent2);text-decoration:none}
+.bc-foot a:hover{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.bcard{transition:none}}
+@media(max-width:960px){.bcard{transform:none}.bstage::after{display:none}}
+.strip{border-block:1px solid var(--line)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.strip div.c{padding:22px 18px;border-left:1px solid var(--line);display:grid;gap:4px}
+.strip div.c:first-child{border-left:0;padding-left:0}
+.strip b{font:800 clamp(24px,2.6vw,34px) var(--sans);letter-spacing:-.03em}
+.strip span{font:12px var(--mono);color:var(--dim)}
+.facts{display:grid;gap:0;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line)}
+.facts b{font:800 clamp(34px,4vw,52px) var(--sans);letter-spacing:-.04em;white-space:nowrap}
+.facts p{color:var(--soft);font-size:17px}
+.pipe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;position:relative;margin:0;padding:0}
+.pipe::before{content:"";position:absolute;left:12px;right:12px;top:12px;height:1px;background:linear-gradient(90deg,var(--accent),#44403c)}
+.pipe li{list-style:none;position:relative;display:grid;gap:10px;padding-top:40px;align-content:start}
+.pipe li::before{content:"";position:absolute;left:0;top:4px;width:17px;height:17px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 2px var(--accent)}
+.pipe .n{font:600 12px var(--mono);letter-spacing:.08em;color:var(--accent)}
+.pipe p{color:var(--soft)}
+.tree{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:0;align-items:center}
+.q{border:1px solid #44403c;border-radius:4px;padding:16px 18px;background:var(--card);display:grid;gap:4px}
+.q .k{font:600 11px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.q b{font-size:17px}
+.leaf{border-radius:4px;padding:16px 18px;display:grid;gap:6px;border:1px solid var(--line);background:var(--card)}
+.leaf h3{display:flex;gap:10px;align-items:center}
+.leaf h3 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.leaf p{color:var(--soft);font-size:15px}
+.leaf.go{border-color:var(--accent);background:linear-gradient(180deg,rgba(245,158,11,.1),var(--card))}
+.arrow{display:grid;justify-items:center;gap:2px;font:600 11px var(--mono);color:var(--dim);letter-spacing:.06em}
+.arrow::after{content:"";width:100%;height:1px;background:#44403c}
+.down{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr)}
+.down span{justify-self:center;height:36px;width:1px;background:#44403c;position:relative}
+.down span::after{content:"YES";position:absolute;left:10px;top:11px;font:600 11px var(--mono);color:var(--dim);letter-spacing:.06em}
+.proof{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:start}
+.proof .figs{grid-template-columns:minmax(0,1fr)}
+.index{border-top:1px solid var(--line)}
+.index a{display:grid;grid-template-columns:110px minmax(0,220px) minmax(0,1fr) 24px;gap:20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:background .15s,padding .15s}
+.index a:hover{background:#111;padding-inline:12px}
+.index a:hover .go{color:var(--accent2);transform:translateX(4px)}
+.index h3{font-size:19px}
+.index p{color:var(--soft);font-size:15px}
+.index .go{font:600 18px var(--mono);color:var(--dim);transition:transform .15s}
+.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:10px}
+.oc{position:relative;display:grid;gap:14px;align-content:start;grid-template-rows:auto auto auto 1fr auto;padding:24px;border-radius:18px;text-decoration:none;color:inherit;background:linear-gradient(180deg,#171513 0%,#0f0f0f 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 44px rgba(0,0,0,.5);transition:transform .3s ease,border-color .3s ease}
+.oc:hover{transform:translateY(-4px);border-color:rgba(245,158,11,.4)}
+.oc.hot{background:linear-gradient(180deg,#221b12 0%,#0f0f0f 72%);border-color:rgba(245,158,11,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px -18px rgba(245,158,11,.4),0 20px 44px rgba(0,0,0,.55);transform:translateY(-10px)}
+.oc.hot:hover{transform:translateY(-14px)}
+.ok-k{font:600 11px var(--mono);letter-spacing:.1em;color:var(--soft)}
+.oc.hot .ok-k{color:var(--accent2)}
+.oc h3{font-size:22px}
+.op{display:grid;gap:4px;font:600 32px/1 var(--mono);color:var(--ink);padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.op.free{color:var(--ok)}
+.oc.hot .op{color:var(--accent2)}
+.op small{font:12px/1.5 var(--mono);color:var(--soft)}
+.oc ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:start}
+.oc li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;font-size:14.5px;color:var(--prosec)}
+.oc li::before{content:"✓";font:700 13px var(--mono);color:var(--accent)}
+.go{font:600 13px var(--mono);color:var(--accent2)}
+@media(max-width:960px){.offers{grid-template-columns:minmax(0,1fr)}.oc.hot,.oc.hot:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.oc{transition:none}}
+.cmp{border:1px solid var(--line);border-radius:4px;overflow-x:auto}
+.cmp table{min-width:760px}
+.cmp table{border-collapse:collapse;width:100%;font-size:15px}
+.cmp th,.cmp td{padding:14px 18px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead th{background:var(--paper2);font-weight:700;font-size:16px}
+.cmp thead th small{display:block;font:500 12px var(--mono);color:var(--dim);margin-top:4px}
+.cmp td{color:var(--soft)}
+.cmp td:first-child{color:var(--ink);font-weight:600;width:28%}
+.cmp td.y::before{content:"● ";color:var(--accent)}
+.cmp td.n::before{content:"○ ";color:#57534e}
+.cmp th.hot{box-shadow:inset 0 3px 0 var(--accent)}
+.cmp tr:last-child td{border-bottom:0}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.tl div{padding:14px;border-left:1px solid var(--line);display:grid;gap:8px;background:var(--card)}
+.tl div:first-child{border-left:0}
+.tl .qq{font:600 12px var(--mono);color:var(--dim)}
+.tl .v{font:600 11px var(--mono);letter-spacing:.06em;padding:3px 6px;border-radius:2px;justify-self:start}
+.tl .c{background:rgba(239,68,68,.15);color:#fca5a5}
+.tl .s{background:#292524;color:var(--prosec)}
+.tl .h{background:var(--accent);color:#0a0a0a}
+.tl .alert{background:linear-gradient(180deg,rgba(245,158,11,.14),var(--card))}
+.tl .alert .qq{color:var(--accent2)}
+.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:0;padding:0;list-style:none}
+.team li{background:var(--card);padding:20px 16px;display:grid;gap:12px;justify-items:start}
+.team .face{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 20px var(--sans);color:#0a0a0a;object-fit:cover}
+.team b{font-size:15px;line-height:1.3}
+.team span.r{font-size:13px;color:var(--soft)}
+@media(max-width:960px){.tl{grid-template-columns:repeat(3,minmax(0,1fr))}.tl div{border-top:1px solid var(--line)}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap,.proof{grid-template-columns:minmax(0,1fr)}.strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div.c{border-left:0;padding-left:0;border-top:1px solid var(--line)}.pipe{grid-template-columns:minmax(0,1fr)}.pipe::before{left:8px;right:auto;top:12px;bottom:0;width:1px;height:auto}.pipe li{padding:0 0 0 40px}.tree,.down{grid-template-columns:minmax(0,1fr)}.arrow{padding:8px 0}.arrow::after{width:1px;height:20px}.down span{display:none}.facts div,.index a{grid-template-columns:minmax(0,1fr)}.index a{gap:8px}.index .go{display:none}}
 </style>
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M20 20l7 7" stroke="#f59e0b" stroke-width="3.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#f59e0b"/></svg>StochastiQ</a>
-  <a class="l" href="index.html" aria-current="page">Home</a>
-  <a class="l" href="validation.html">Validation</a>
-  <a class="l" href="case-study.html">Case study</a>
-  <a class="l" href="investors.html">Investors</a>
-  <a class="l" href="blog.html">Blog</a>
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html">Use cases</a>
+  <a class="l" href="docs.html">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html">License</a>
   <a class="l" href="equipe.html">Team</a>
-  <a class="btn sm line" data-demo href="http://localhost:5178/">Try the demo</a>
+  <a class="l" href="zh.html" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html">Try the demo</a>
   <a class="btn sm cta" href="contact.html">Get in touch</a>
 </div></nav>
 
-<header class="hero">
-  <canvas id="particles" aria-hidden="true"></canvas>
+<header class="hero gridpaper">
   <div class="wrap">
-    <div style="max-width:980px">
-      <h1>Is quantum <span>worth it</span> for your data?</h1>
-      <p class="lead">StochastiQ compares your problem with thousands of reference training runs, then tells you which quantum model to pick, on which machine, or whether you are better off staying classical. Before you spend a single minute of machine time.</p>
-      <div class="row"><a class="btn" href="#conseiller">Describe my problem</a><a class="btn line" href="#validation">See the validation</a></div>
+    <div>
+      <span class="kicker">Quantum advisory · <b>free to ask</b></span>
+      <h1>Is quantum <em>worth it</em> for your problem?</h1>
+      <p class="lead">Your team has been asked to “look into quantum”. Pricing, risk, energy, synthetic data: StochastiQ tells you, before you spend any machine time, which quantum setup would work, on which machine and at what cost, or that a classical model will simply do better.</p>
+      <div class="row"><a class="btn accent" href="demo.html">Try it on a real use case</a><a class="btn line" href="docs.html">How it works</a></div>
+    </div>
+    <div class="bstage">
+      <figure class="bcard" aria-labelledby="bc-title">
+        <div class="bc-top"><span class="bc-k"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>BENCHMARK CARD</span><span class="bc-pill"><i></i>engine v0.2</span></div>
+        <h3 id="bc-title" class="bc-h">What you get back</h3>
+        <div class="car" id="car" aria-roledescription="carousel" aria-label="Examples of result views">
+          <div class="car-track">
+            <section class="slide" aria-roledescription="slide" aria-label="Shortlist"><div class="cap"><b>Shortlist</b><span>the few setups worth training</span></div><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
+            <section class="slide" aria-roledescription="slide" aria-label="Quality × cost"><div class="cap"><b>Quality × cost</b><span>the best trade-offs, per machine</span></div><svg viewBox="0 0 400 200" class="viz"><line x1="24" y1="186" x2="390" y2="186" class="ax"/><line x1="24" y1="186" x2="24" y2="14" class="ax"/><text x="390" y="198" text-anchor="end" class="axl">cost →</text><text x="30" y="18" class="axl">quality ↑</text><circle cx="60" cy="170" r="4.5" class="pg"/><circle cx="110" cy="150" r="4.5" class="pg"/><circle cx="130" cy="128" r="4.5" class="pg"/><circle cx="175" cy="118" r="4.5" class="pg"/><circle cx="200" cy="98" r="4.5" class="pg"/><circle cx="260" cy="92" r="4.5" class="pg"/><circle cx="300" cy="80" r="4.5" class="pg"/><circle cx="330" cy="70" r="4.5" class="pg"/><circle cx="160" cy="160" r="4.5" class="pg"/><circle cx="250" cy="130" r="4.5" class="pg"/><circle cx="95" cy="135" r="4.5" class="pg"/><circle cx="310" cy="110" r="4.5" class="pg"/><circle cx="370" cy="90" r="4.5" class="pg"/><circle cx="215" cy="150" r="4.5" class="pg"/><circle cx="280" cy="60" r="4.5" class="pg"/><circle cx="190" cy="80" r="4.5" class="pg"/><circle cx="120" cy="170" r="4.5" class="pg"/><circle cx="360" cy="64" r="4.5" class="pg"/><polyline points="36,158 80,104 140,74 230,56 350,46" class="pf"/><circle cx="36" cy="158" r="6" class="pa" style="animation-delay:0ms"/><circle cx="80" cy="104" r="6" class="pa" style="animation-delay:120ms"/><circle cx="140" cy="74" r="6" class="pa" style="animation-delay:240ms"/><circle cx="230" cy="56" r="6" class="pa" style="animation-delay:360ms"/><circle cx="350" cy="46" r="6" class="pa" style="animation-delay:480ms"/></svg></section>
+            <section class="slide" aria-roledescription="slide" aria-label="Fit"><div class="cap"><b>Fit</b><span>how close a model gets to your data</span></div><svg viewBox="0 0 400 200" class="viz"><line x1="20" y1="186" x2="390" y2="186" class="ax"/><rect x="21.5" y="179.0" width="9.9" height="7.0" rx="2" class="hb" style="animation-delay:0ms"/><rect x="34.4" y="171.5" width="9.9" height="14.5" rx="2" class="hb" style="animation-delay:20ms"/><rect x="47.2" y="158.8" width="9.9" height="27.2" rx="2" class="hb" style="animation-delay:40ms"/><rect x="60.1" y="139.6" width="9.9" height="46.4" rx="2" class="hb" style="animation-delay:60ms"/><rect x="72.9" y="114.1" width="9.9" height="71.9" rx="2" class="hb" style="animation-delay:80ms"/><rect x="85.8" y="84.7" width="9.9" height="101.3" rx="2" class="hb" style="animation-delay:100ms"/><rect x="98.6" y="56.3" width="9.9" height="129.7" rx="2" class="hb" style="animation-delay:120ms"/><rect x="111.5" y="34.9" width="9.9" height="151.1" rx="2" class="hb" style="animation-delay:140ms"/><rect x="124.4" y="26.0" width="9.9" height="160.0" rx="2" class="hb" style="animation-delay:160ms"/><rect x="137.2" y="31.9" width="9.9" height="154.1" rx="2" class="hb" style="animation-delay:180ms"/><rect x="150.1" y="51.0" width="9.9" height="135.0" rx="2" class="hb" style="animation-delay:200ms"/><rect x="162.9" y="78.0" width="9.9" height="108.0" rx="2" class="hb" style="animation-delay:220ms"/><rect x="175.8" y="106.1" width="9.9" height="79.9" rx="2" class="hb" style="animation-delay:240ms"/><rect x="188.6" y="128.9" width="9.9" height="57.1" rx="2" class="hb" style="animation-delay:260ms"/><rect x="201.5" y="141.8" width="9.9" height="44.2" rx="2" class="hb" style="animation-delay:280ms"/><rect x="214.4" y="142.5" width="9.9" height="43.5" rx="2" class="hb" style="animation-delay:300ms"/><rect x="227.2" y="131.6" width="9.9" height="54.4" rx="2" class="hb" style="animation-delay:320ms"/><rect x="240.1" y="113.2" width="9.9" height="72.8" rx="2" class="hb" style="animation-delay:340ms"/><rect x="252.9" y="94.2" width="9.9" height="91.8" rx="2" class="hb" style="animation-delay:360ms"/><rect x="265.8" y="82.8" width="9.9" height="103.2" rx="2" class="hb" style="animation-delay:380ms"/><rect x="278.6" y="84.0" width="9.9" height="102.0" rx="2" class="hb" style="animation-delay:400ms"/><rect x="291.5" y="97.9" width="9.9" height="88.1" rx="2" class="hb" style="animation-delay:420ms"/><rect x="304.4" y="119.6" width="9.9" height="66.4" rx="2" class="hb" style="animation-delay:440ms"/><rect x="317.2" y="142.4" width="9.9" height="43.6" rx="2" class="hb" style="animation-delay:460ms"/><rect x="330.1" y="161.0" width="9.9" height="25.0" rx="2" class="hb" style="animation-delay:480ms"/><rect x="342.9" y="173.5" width="9.9" height="12.5" rx="2" class="hb" style="animation-delay:500ms"/><rect x="355.8" y="180.6" width="9.9" height="5.4" rx="2" class="hb" style="animation-delay:520ms"/><rect x="368.6" y="183.9" width="9.9" height="2.1" rx="2" class="hb" style="animation-delay:540ms"/><polyline points="20.0,178.6 23.6,177.0 27.2,175.1 30.8,173.0 34.4,170.5 38.0,167.6 41.6,164.3 45.2,160.7 48.8,156.5 52.4,152.0 56.0,147.0 59.6,141.5 63.2,135.6 66.8,129.2 70.4,122.5 74.0,115.4 77.6,108.1 81.2,100.5 84.8,92.8 88.4,85.0 92.0,77.3 95.6,69.8 99.2,62.5 102.8,55.6 106.4,49.2 110.0,43.3 113.6,38.2 117.2,33.9 120.8,30.5 124.4,27.9 128.0,26.4 131.6,25.9 135.2,26.3 138.8,27.8 142.4,30.3 146.0,33.6 149.6,37.9 153.2,42.8 156.8,48.5 160.4,54.6 164.0,61.2 167.6,68.1 171.2,75.1 174.8,82.2 178.4,89.2 182.0,95.9 185.6,102.3 189.2,108.2 192.8,113.5 196.4,118.2 200.0,122.2 203.6,125.3 207.2,127.7 210.8,129.2 214.4,129.8 218.0,129.6 221.6,128.6 225.2,126.8 228.8,124.4 232.4,121.3 236.0,117.8 239.6,114.0 243.2,109.9 246.8,105.7 250.4,101.6 254.0,97.7 257.6,94.2 261.2,91.2 264.8,88.7 268.4,87.0 272.0,86.0 275.6,85.8 279.2,86.5 282.8,88.0 286.4,90.3 290.0,93.4 293.6,97.2 297.2,101.5 300.8,106.4 304.4,111.7 308.0,117.2 311.6,122.9 315.2,128.6 318.8,134.3 322.4,139.9 326.0,145.2 329.6,150.2 333.2,154.9 336.8,159.2 340.4,163.2 344.0,166.7 347.6,169.8 351.2,172.6 354.8,174.9 358.4,177.0 362.0,178.7 365.6,180.2 369.2,181.4 372.8,182.4 376.4,183.2 380.0,183.8" class="fc"/><g class="lg"><rect x="250" y="10" width="10" height="10" rx="2" class="hb"/><text x="266" y="19" class="axl">your data</text><line x1="250" y1="34" x2="260" y2="34" class="fc"/><text x="266" y="38" class="axl">model</text></g></svg></section>
+            <section class="slide" aria-roledescription="slide" aria-label="Verdict"><div class="cap"><b>Verdict</b><span>classical, simulator or hardware</span></div><svg viewBox="0 0 400 200" class="viz"><path d="M122.0,165.3 A78,78 0 0 1 158.7,101.9" class="g1"/><path d="M163.4,99.1 A78,78 0 0 1 236.6,99.1" class="g2"/><path d="M241.3,101.9 A78,78 0 0 1 278.0,165.3" class="g3"/><text x="96" y="192" text-anchor="middle" class="axl">classical</text><text x="200" y="76" text-anchor="middle" class="axl">simulator</text><text x="304" y="192" text-anchor="middle" class="axl">hardware</text><g class="needle"><line x1="200" y1="168" x2="200" y2="104" /><circle cx="200" cy="168" r="7"/></g></svg></section>
+            <section class="slide" aria-roledescription="slide" aria-label="Watch"><div class="cap"><b>Watch</b><span>re-run every quarter, alert when it flips</span></div><svg viewBox="0 0 400 200" class="viz"><line x1="40" y1="100" x2="360" y2="100" class="ax"/><rect x="26" y="86" width="28" height="28" rx="7" class="wq" style="animation-delay:0ms"/><text x="40" y="140" text-anchor="middle" class="axl">Q1</text><rect x="90" y="86" width="28" height="28" rx="7" class="wq" style="animation-delay:150ms"/><text x="104" y="140" text-anchor="middle" class="axl">Q2</text><rect x="154" y="86" width="28" height="28" rx="7" class="wq" style="animation-delay:300ms"/><text x="168" y="140" text-anchor="middle" class="axl">Q3</text><rect x="218" y="86" width="28" height="28" rx="7" class="wq" style="animation-delay:450ms"/><text x="232" y="140" text-anchor="middle" class="axl">Q4</text><rect x="282" y="86" width="28" height="28" rx="7" class="wq" style="animation-delay:600ms"/><text x="296" y="140" text-anchor="middle" class="axl">Q5</text><rect x="346" y="86" width="28" height="28" rx="7" class="wq on" style="animation-delay:750ms"/><text x="360" y="140" text-anchor="middle" class="axl">Q6</text><circle cx="360" cy="100" r="22" class="ring"/><text x="360" y="66" text-anchor="middle" class="axa">alert</text></svg></section>
+          </div>
+        </div>
+        <div class="bc-foot"><span class="pager" id="pager"><button type="button" aria-label="Show Shortlist"></button><button type="button" aria-label="Show Quality × cost"></button><button type="button" aria-label="Show Fit"></button><button type="button" aria-label="Show Verdict"></button><button type="button" aria-label="Show Watch"></button></span><a href="demo.html">See a sample →</a></div>
+      </figure>
     </div>
   </div>
-  <a class="scroll-cue" href="#marquee" aria-label="Scroll to content"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
 </header>
 
-<div class="marquee" id="marquee" aria-label="What the benchmark database covers">
-  <span class="label">In the benchmark</span>
-  <div class="track" id="track"></div>
-</div>
+<div class="strip" aria-label="Key figures"><div class="wrap">
+  <div class="c"><b>3,024</b><span>benchmark results measured</span></div>
+  <div class="c"><b>27</b><span>reference problems</span></div>
+  <div class="c"><b>4</b><span>machine profiles priced</span></div>
+  <div class="c"><b>0</b><span>circuits run to answer you</span></div>
+</div></div>
 
-<section class="seen" aria-labelledby="seen-title"><div class="wrap">
+<section class="seen" aria-labelledby="seen-title" style="border-top:0"><div class="wrap">
   <h2 id="seen-title">Seen at</h2>
   <ul>
-    <li><a href="blog.html#s-tron"><strong>S-Tron Shanghai</strong><span>September 2026</span></a></li>
-    <li><a href="blog.html#greenext"><strong>GREENEXT Shanghai</strong><span>October 2026</span></a></li>
-    <li><a href="blog.html#hongqiao-tech-week"><strong>Hongqiao Tech Week</strong><span>November 2026</span></a></li>
+    <li><a href="blog.html#s-tron"><strong>S-Tron Shanghai</strong><span>Sep 2026</span></a></li>
+    <li><a href="blog.html#greenext"><strong>GREENEXT Shanghai</strong><span>Oct 2026</span></a></li>
+    <li><a href="blog.html#hongqiao-tech-week"><strong>Hongqiao Tech Week</strong><span>Nov 2026</span></a></li>
   </ul>
 </div></section>
 
-<section class="sec grad" aria-labelledby="offre"><div class="wrap">
-  <div class="center" style="max-width:900px;margin-bottom:clamp(40px,6vw,80px)">
-    <h2 id="offre">Advise, measure, compare, validate</h2>
-  </div>
-  <div class="cards" id="services"></div>
-</div></section>
+<div class="wrap">
+  <section class="rail" style="border-top:0" aria-labelledby="pb">
+    <div class="lab"><span class="num">01</span><span class="name">The problem</span><p>Why teams need an answer before they buy.</p></div>
+    <div class="body">
+      <header><h2 id="pb">Quantum budgets are spent on guesses</h2><p class="lead">Nobody knows in advance which circuit to train, on which machine, or whether quantum helps at all. Today, teams find out by paying for machine time.</p></header>
+      <div class="facts">
+        <div><b>126</b><p>possible circuit setups for a single problem. Most of them train badly, and you cannot tell which in advance.</p></div>
+        <div><b>€300–23k</b><p>for one training run on hardware, depending on the setup and the machine. Generic prices, but the spread is real.</p></div>
+        <div><b class="amber">75%</b><p>of circuit runs avoided: train the 6 setups we shortlist instead of all 126, and still find the best one 88% of the time.</p></div>
+      </div>
+    </div>
+  </section>
 
-<section class="sec" id="conseiller" aria-labelledby="chat-title" style="position:relative">
-  <div class="rule" style="position:absolute;top:0;left:0;right:0"></div>
-  <div class="wrap chatgrid">
-    <div class="intro">
-      <span class="tag">Live demo</span>
-      <h2 id="chat-title">Describe your problem, the advisor answers</h2>
-      <p class="lead">No form: explain in your own words what you are modelling. The advisor works out the shape of your data, its size and your priority, then queries the real recommendation engine.</p>
-      <ol class="how">
-        <li>It picks up the number of variables, the shape of the distribution, the machines and your priority, quality or cost.</li>
-        <li>It looks for the closest distributions in the benchmark database and ranks the configurations.</li>
-        <li>It gives you a clear verdict: classical, simulator or hardware, with the configuration and its cost.</li>
+  <section class="rail" aria-labelledby="how">
+    <div class="lab"><span class="num">02</span><span class="name">The method</span><p>No circuit is run. The advisor reasons from what is already measured.</p></div>
+    <div class="body">
+      <header><h2 id="how">Ask in minutes. Know before you spend.</h2></header>
+      <ol class="pipe">
+        <li><span class="n">DESCRIBE</span><h3>Your problem, in your terms</h3><p>A sample of your data or its shape, the machines you can access, and your priority: quality or budget.</p></li>
+        <li><span class="n">COMPARE</span><h3>Against 3,024 measured results</h3><p>Six numbers summarise your distribution. The advisor finds the five closest problems already benchmarked, and how every setup did on them.</p></li>
+        <li><span class="n">DECIDE</span><h3>A verdict, a setup, a price</h3><p>Classical, simulator or hardware; the three setups to try first; and for each machine, its quality and its cost per training run.</p></li>
       </ol>
+      <p class="small"><a class="amber" href="docs.html">Every step and every metric, in the documentation →</a></p>
     </div>
-    <div class="term chat">
-      <div class="bar"><span><i></i><i></i><i></i></span><span>stochastiq · advisor</span><span id="chat-status">connecting…</span></div>
-      <div id="chat-log" role="log" aria-live="polite" aria-label="Conversation with the advisor"></div>
-      <div id="chat-chips" aria-label="Suggestions"></div>
-      <form id="chat-form" aria-label="Your message">
-        <label for="chat-input" class="sr">Your message</label>
-        <textarea id="chat-input" rows="1" placeholder="E.g. we model 5 correlated sensors, tight budget…"></textarea>
-        <button class="btn sm" type="submit" style="min-height:48px">Send</button>
-      </form>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="sec dots" id="validation" aria-labelledby="valid" style="border-top:1px solid var(--line)"><div class="wrap valgrid">
-  <div style="display:grid;gap:24px">
-    <h2 id="valid">An AI that publishes its own validation</h2>
-    <p class="lead">We trained all 126 possible configurations on 50 distributions, then asked the engine to guess the best one for each, without seeing it.</p>
-    <div class="figs">
-      <div><span class="big">6,300</span><p class="soft small">reference training runs</p></div>
-      <div><span class="big amber">88%</span><p class="soft small">of the time, the optimum is among its first 6 suggestions</p></div>
-      <div><span class="big">75%</span><p class="soft small">of circuits avoided</p></div>
+  <section class="rail" aria-labelledby="no">
+    <div class="lab"><span class="num">03</span><span class="name">The decision</span><p>Two questions, three possible answers. The same rule every time.</p></div>
+    <div class="body">
+      <header><h2 id="no">An advisor that can say <em>no</em></h2><p class="lead">Vendors sell machine time. We earn nothing from it, so the verdict is the one your data supports, including “not yet”.</p></header>
+      <div>
+        <div class="tree">
+          <div class="q"><span class="k">QUESTION 1</span><b>Does a quantum circuit beat a classical model of the same size?</b></div>
+          <div class="arrow">NO</div>
+          <div class="leaf"><h3><i style="background:var(--hot)"></i>Stay classical</h3><p>You save the whole quantum budget, and the report says why.</p></div>
+        </div>
+        <div class="down" aria-hidden="true"><span></span></div>
+        <div class="tree">
+          <div class="q"><span class="k">QUESTION 2</span><b>Does a real machine beat a noiseless simulator?</b></div>
+          <div class="arrow">NO</div>
+          <div class="leaf"><h3><i style="background:var(--soft)"></i>Simulate</h3><p>Quantum helps, but a laptop simulation does as well as any machine today.</p></div>
+        </div>
+        <div class="down" aria-hidden="true"><span></span></div>
+        <div class="tree">
+          <div class="leaf go"><h3><i style="background:var(--accent)"></i>Go to hardware</h3><p>With the setup, the machine and the cost that fit your priority.</p></div>
+          <div></div><div></div>
+        </div>
+      </div>
+      <p class="small soft">“Beat” means by at least your tolerance, 10% by default, measured as a distance to your data (TVD).</p>
     </div>
-  </div>
-  <div class="term">
-    <div class="bar"><span><i></i><i></i><i></i></span><span>validation · leave-one-out</span><span></span></div>
-    <div style="padding:26px;display:grid;gap:18px">
-      <p class="mono small dim">▸ Is the optimum among the first k suggestions?</p>
-      <div class="bars" id="topk"></div>
-      <p class="note small">Our first engine picked worse than a simple fixed rule (48% vs 56%). We published it, tested a dozen alternatives, and now start from the data-driven default: 56%, no better than the rule. The value is the shortlist: 6 trials instead of 126.</p>
-      <p class="small"><a class="amber" href="validation.html">Full methodology, results by size and raw data →</a></p>
+  </section>
+
+  <section class="rail" id="validation" aria-labelledby="valid">
+    <div class="lab"><span class="num">04</span><span class="name">The proof</span><p>Scored on problems it had never seen. Published as it is.</p></div>
+    <div class="body">
+      <header><h2 id="valid">An advisor that publishes its own score</h2><p class="lead">We trained all 126 setups on 50 distributions, then asked the advisor to guess the best one for each, without letting it see the answer.</p></header>
+      <div class="proof">
+        <div class="figs">
+          <div><span class="big">6,300</span><p class="soft small">validation training runs, on 50 problems kept apart</p></div>
+          <div><span class="big amber">88%</span><p class="soft small">best setup among its first 6 suggestions</p></div>
+          <div><span class="big">75%</span><p class="soft small">of circuits you no longer need to train</p></div>
+        </div>
+        <figure class="term" style="margin:0">
+          <div class="bar"><span>VALIDATION</span><span>Leave-one-out, 50 problems</span><span>top-k</span></div>
+          <div style="padding:20px;display:grid;gap:16px">
+            <div class="bars" id="topk"></div>
+            <p class="note small">Our first engine did worse than a simple fixed rule (48% vs 56%). We published it, tested a dozen alternatives, and kept the data-driven default. Its value is the shortlist: 6 trials instead of 126.</p>
+            <p class="small"><a class="amber" href="validation.html">Methodology, results by size and raw data →</a></p>
+          </div>
+        </figure>
+      </div>
     </div>
-  </div>
-</div></section>
+  </section>
 
-<section class="sec grad" aria-labelledby="pourqui"><div class="wrap">
-  <h2 id="pourqui" style="margin-bottom:clamp(32px,5vw,64px)">Who it is for</h2>
-  <div class="cards" id="who"></div>
-</div></section>
+  <section class="rail" aria-labelledby="uc">
+    <div class="lab"><span class="num">05</span><span class="name">Use cases</span><p>Anything that comes down to sampling from a probability distribution.</p></div>
+    <div class="body">
+      <header><h2 id="uc">Where teams ask the question</h2></header>
+      <nav class="index" id="uc-index" aria-label="Use cases"></nav>
+    </div>
+  </section>
 
-<section class="sec" aria-labelledby="cta" style="border-top:1px solid var(--line)"><div class="wrap center" style="display:grid;gap:28px;justify-items:center">
-  <h2 id="cta">Does your distribution deserve a quantum machine?</h2>
-  <p class="lead">Ask the advisor: the answer takes ten seconds.</p>
-  <div class="row" style="justify-content:center"><a class="btn" href="#conseiller">Talk to the advisor</a><a class="btn line" data-demo href="http://localhost:5178/">Try the demo</a><a class="btn line" href="case-study.html">Read the case study</a></div>
+  <section class="rail" aria-labelledby="watch-t">
+    <div class="lab"><span class="num">06</span><span class="name">The watch</span><p>Machines and prices move. We tell you when your answer changes.</p></div>
+    <div class="body">
+      <header><h2 id="watch-t">“Not yet” is not “never”</h2><p class="lead">Machines get less noisy, prices fall, the database grows with every study. Put your problem on the quarterly watch: we re-run your verdict with the same rule each quarter, and alert you the day it flips.</p></header>
+      <div>
+        <div class="tl" role="img" aria-label="Illustrative timeline: classical for three quarters, then simulator, then hardware with an alert">
+          <div><span class="qq">Q1</span><span class="v c">CLASSICAL</span></div>
+          <div><span class="qq">Q2</span><span class="v c">CLASSICAL</span></div>
+          <div><span class="qq">Q3</span><span class="v c">CLASSICAL</span></div>
+          <div><span class="qq">Q4</span><span class="v s">SIMULATOR</span></div>
+          <div><span class="qq">Q5</span><span class="v s">SIMULATOR</span></div>
+          <div class="alert"><span class="qq">Q6 · alert</span><span class="v h">HARDWARE</span></div>
+        </div>
+        <p class="small dim" style="margin-top:10px">Illustrative, not a forecast.</p>
+      </div>
+      <p class="small"><a class="amber" href="docs.html#watch">How the quarterly watch works →</a></p>
+    </div>
+  </section>
+
+  <section class="rail" aria-labelledby="offer-t">
+    <div class="lab"><span class="num">07</span><span class="name">The offer</span><p>Free to try. Pay per problem, or install it at your site.</p></div>
+    <div class="body">
+      <header><h2 id="offer-t">Three licenses. <em>Pick one.</em></h2></header>
+      <div class="offers">
+        <a class="oc" href="demo.html">
+          <span class="ok-k">FREE</span>
+          <h3>Open source</h3>
+          <span class="op free">€0<small>forever<br>for research and business</small></span>
+          <ul><li>The Python library, MIT license</li><li>The demo on one real case</li><li>The method, published</li></ul>
+          <span class="go">Try the demo →</span>
+        </a>
+        <a class="oc hot" href="contact.html?offer=study">
+          <span class="ok-k">PER PROBLEM</span>
+          <h3>Problem license</h3>
+          <span class="op">€15,000<small>the first problem, per year<br>+ €2,000 each extra</small></span>
+          <ul><li>A verdict measured on your data</li><li>Re-run every quarter, alert when it flips</li><li>Training day and support included</li></ul>
+          <span class="go">Start with one problem →</span>
+        </a>
+        <a class="oc" href="contact.html?offer=pro">
+          <span class="ok-k">ENTERPRISE</span>
+          <h3>On your servers</h3>
+          <span class="op">€40,000<small>per year<br>as many problems as you want</small></span>
+          <ul><li>The engine installed at your site</li><li>Your data never leaves</li><li>Training day and support included</li></ul>
+          <span class="go">Talk to us →</span>
+        </a>
+      </div>
+      <p class="small dim">Indicative prices, excluding VAT. <a class="amber" href="license.html">All license details →</a></p>
+    </div>
+  </section>
+
+  <section class="rail" aria-labelledby="team-t">
+    <div class="lab"><span class="num">08</span><span class="name">The team</span><p>Born from a university research project on quantum generative models.</p></div>
+    <div class="body">
+      <header><h2 id="team-t">Five people who would rather measure than promise</h2></header>
+      <ul class="team" id="team"></ul>
+      <p class="small"><a class="amber" href="equipe.html">Meet the team and our principles →</a></p>
+    </div>
+  </section>
+</div>
+
+<section class="ctaband" aria-labelledby="cta"><div class="wrap">
+  <div><span class="kicker">Two minutes · no sign-up</span><h2 id="cta" style="margin-top:12px">See the advisor answer a real question</h2><p>A bank wants to know whether quantum can speed up its option pricing. Pick the resolution, set the priority, read the verdict.</p></div>
+  <div class="row"><a class="btn" href="demo.html">Try the demo</a><a class="btn line" href="case-study.html">Case study</a></div>
 </div></section>
 
 <footer><div class="wrap">
   <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
-  <span><a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Demo</a></span></span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
 </div></footer>
 <script src="config.js"></script>
-<script src="chat.js"></script>
-
 <script>
 {
-  const words = ["7 ansätze", "KL loss", "MMD loss", "Adam", "SPSA", "COBYLA", "Gaussians", "Mixtures", "Log-normals", "Ising model", "Bars-and-Stripes", "Sparse distributions", "IBM Heron-like profile", "IonQ Aria-like profile", "IQM Garnet-like profile", "Rigetti Ankaa-like profile", "3 to 8 qubits"];
-  const track = document.getElementById("track");
-  for (let k = 0; k < 2; k++) words.forEach((w) => { const s = document.createElement("span"); s.textContent = w; if (k) s.setAttribute("aria-hidden", "true"); track.append(s); });
+  // Carte : carrousel des vues de résultats (défilement automatique, pause au survol).
+  {
+    const car = document.getElementById("car"), track = car.querySelector(".car-track"), btns = [...document.querySelectorAll("#pager button")];
+    const n = btns.length, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let i = 0, timer = null;
+    const show = (k) => { i = (k + n) % n; track.style.transform = `translateX(${-100 * i}%)`; btns.forEach((b, j) => b.setAttribute("aria-current", j === i)); };
+    const play = () => { if (!still) { clearInterval(timer); timer = setInterval(() => show(i + 1), 3200); } };
+    btns.forEach((b, j) => b.addEventListener("click", () => { show(j); play(); }));
+    car.addEventListener("mouseenter", () => clearInterval(timer));
+    car.addEventListener("mouseleave", play);
+    let x0 = null;
+    car.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+    car.addEventListener("pointerup", (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 30) { show(i + (e.clientX < x0 ? 1 : -1)); play(); } x0 = null; });
+    show(0); play();
+  }
 
-  const icons = {
-    chat: '<path d="M4 6h16v10H9l-5 4z" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>',
-    base: '<ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="#fbbf24" stroke-width="2"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" fill="none" stroke="#fbbf24" stroke-width="2"/>',
-    chip: '<rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="#fbbf24" stroke-width="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#fbbf24" stroke-width="2"/>',
-    check: '<path d="M4 13l5 5L20 6" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-  };
-  const services = [
-    ["chat", "Advice", "New", "A plain-English recommendation: model, machine, cost, and an explicit verdict when classical methods or a simulator are enough.", "#conseiller", true],
-    ["base", "Benchmarks", "", "A reproducible results database: configuration, seed, calibration, quality and machine time of every training run.", "#validation", false],
-    ["chip", "Hardware comparison", "", "Same shots and same seeds on every machine, repeated over time, instability flagged, limits written down.", "http://localhost:5178/", false],
-    ["check", "Validation", "", "Every version of the engine is checked against an exhaustive search, and the results are published as they are.", "#validation", false],
-  ];
-  document.getElementById("services").innerHTML = services.map(([i, t, tag, d, href, hot]) => `<a class="card${hot ? " hot" : ""}" href="${href}"${href.startsWith("http") ? " data-demo" : ""}><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg></span>${tag ? `<span class="tag">${tag}</span>` : ""}<h3>${t}</h3><p class="soft">${d}</p></a>`).join("");
-
-  const who = [
-    ["R&D teams", "Find out in an hour whether a quantum generative model can beat your methods, before committing a machine-time budget."],
-    ["Hardware vendors", "A neutral benchmark, with the same protocol for every vendor, repeated runs and written comparability limits."],
-    ["Research labs", "Reproducible, exportable results: every configuration, every seed, every calibration."],
-    ["Teaching", "A four-step path to understand ansätze, noise, barren plateaus and cost on concrete cases."],
-  ];
-  document.getElementById("who").innerHTML = who.map(([t, d]) => `<div class="card"><h3>${t}</h3><p class="soft">${d}</p></div>`).join("");
-
-  const topk = [["Top-1", 56, ""], ["Top-3", 72, ""], ["Top-6", 88, "hi"], ["Top-10", 94, ""], ["Fixed rule, top-1", 56, "mute"]];
+  const topk = [["Top-1", 56, ""], ["Top-3", 72, ""], ["Top-6", 88, "hi"], ["Top-10", 94, ""], ["Fixed rule", 56, "mute"]];
   document.getElementById("topk").innerHTML = topk.map(([l, v, c]) => `<div class="bar ${c}"><span>${l}</span><span class="t"><i style="width:${v}%"></i></span><b>${v}%</b></div>`).join("");
 
-  // Hero particle field: amber dots linked when they are close.
-  const cv = document.getElementById("particles"), ctx = cv.getContext("2d");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let pts = [], W = 0, H = 0, raf = 0;
-  const seed = (n) => Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, r: Math.random() * 1.6 + 0.6 }));
-  const size = () => { const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); pts = seed(Math.round(Math.min(110, (W * H) / 14000))); };
-  const frame = () => {
-    ctx.clearRect(0, 0, W, H);
-    for (const p of pts) { if (!still) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; } }
-    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-      const a = pts[i], b = pts[j], dd = Math.hypot(a.x - b.x, a.y - b.y);
-      if (dd < 120) { ctx.strokeStyle = `rgba(245,158,11,${0.18 * (1 - dd / 120)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-    }
-    for (const p of pts) { ctx.fillStyle = "rgba(251,191,36,.75)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
-    if (!still) raf = requestAnimationFrame(frame);
-  };
-  const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); size(); frame(); });
-  ro.observe(cv);
+  const ucs = [
+    ["Available", "ok", "Monte Carlo & risk", "Is a quantum loader worth it for your pricing or risk engine, at your resolution?", "use-cases.html#monte-carlo"],
+    ["Partial", "", "Hardware evaluation", "Before signing for machine time: the same protocol on every machine, to see which one fits your workload.", "use-cases.html#hardware"],
+    ["Available", "ok", "Scenario generation", "Correlated loads, sensors or weather: would a quantum generative model produce better scenarios?", "use-cases.html#scenarios"],
+    ["Available", "ok", "Synthetic data", "Sparse, structured yes/no records: can quantum generate realistic synthetic data?", "use-cases.html#synthetic"],
+  ];
+  // Équipe : mêmes noms que equipe.html (rôles et photos à y renseigner, puis à recopier ici).
+  const TEAM = [["Ivann Vasic", ""], ["Alissa Chahine", ""], ["Ludovic Blondeau", ""], ["Lucas Vigny", ""], ["Rayssa Ghostine-Abi-Nassif", ""]];
+  const tones = ["#fbbf24", "#e7e5e4", "#f59e0b", "#a8a29e", "#fcd34d"];
+  document.getElementById("team").innerHTML = TEAM.map(([n, r], i) => `<li><span class="face" style="background:${tones[i]}" aria-hidden="true">${n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}</span><b>${n}</b>${r ? `<span class="r">${r}</span>` : ""}</li>`).join("");
+  document.getElementById("uc-index").innerHTML = ucs.map(([st, cls, t, d, href]) => `<a href="${href}"><span class="tag ${cls}">${st}</span><h3>${t}</h3><p>${d}</p><span class="go" aria-hidden="true">→</span></a>`).join("");
 }
 </script>
 </body>

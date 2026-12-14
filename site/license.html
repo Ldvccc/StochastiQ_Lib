@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>License · StochastiQ</title>
+<meta name="description" content="Three licenses: the open-source library for free, a license per problem with the quarterly watch included, and an enterprise license installed on your servers for as many problems as you want.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="License · StochastiQ">
+<meta property="og:description" content="Open source for free, a license per problem with the quarterly watch, or the engine installed on your servers.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=20261214c">
+<style>
+.tiers3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch;padding-top:14px}
+.t{position:relative;border-radius:18px;padding:clamp(24px,2.6vw,34px);display:grid;gap:18px;grid-template-rows:auto auto auto auto 1fr auto;align-content:start;background:linear-gradient(180deg,#171513 0%,#0f0f0f 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px rgba(0,0,0,.55);transition:transform .3s ease,box-shadow .3s ease}
+.t:hover{transform:translateY(-4px)}
+.t.hot{background:linear-gradient(180deg,#221b12 0%,#0f0f0f 72%);border-color:rgba(245,158,11,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(245,158,11,.12),0 30px 70px -18px rgba(245,158,11,.42),0 24px 48px rgba(0,0,0,.6);transform:translateY(-12px)}
+.t.hot:hover{transform:translateY(-16px)}
+.t .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.t .k{font:600 11px var(--mono);letter-spacing:.1em;color:var(--soft)}
+.pill{display:flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--soft);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.t.hot .pill{color:var(--accent2);border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.08)}
+.t.hot .pill i{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.t h2{font-size:clamp(24px,2.4vw,30px)}
+.t .for{color:var(--soft);margin-top:-8px;min-height:3.3em;font-size:15px}
+.amt{display:grid;gap:4px;padding:18px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.amt b{font:600 clamp(32px,3.4vw,44px)/1 var(--mono);color:var(--ink)}
+.t.free .amt b{color:var(--ok)}
+.t.hot .amt b{color:var(--accent2)}
+.amt span{font:12.5px var(--mono);color:var(--soft)}
+.amt span em{font-style:normal;color:var(--accent2);font-weight:600}
+.t ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;align-content:start}
+.t li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;color:var(--prosec);font-size:14.5px}
+.t li::before{content:"✓";font:700 13px var(--mono);color:var(--accent)}
+.t.free li::before{color:var(--ok)}
+.t li.gift::before{content:"+";color:var(--accent2)}
+.t li.gift b{color:var(--ink)}
+.t .btn{justify-self:stretch;text-align:center;border-radius:10px}
+.incl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:16px 32px;align-items:start;margin-top:26px;padding:20px 24px;border-radius:16px;border:1px solid rgba(245,158,11,.35);background:linear-gradient(90deg,rgba(245,158,11,.1),rgba(245,158,11,.03));box-shadow:0 20px 50px -24px rgba(245,158,11,.4)}
+.incl .k{font:600 11px var(--mono);letter-spacing:.08em;color:var(--accent2);padding-top:3px}
+.incl div{display:grid;gap:4px}
+.incl b{color:var(--ink)}
+.incl div span{font-size:14px;color:var(--soft)}
+.calc{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-top:18px;font-size:14px;color:var(--soft)}
+.calc b{font-family:var(--mono);color:var(--ink);font-weight:600}
+.calc .dim{color:var(--dim)}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.qa div{padding:22px;display:grid;gap:8px;align-content:start;border-radius:14px;background:linear-gradient(180deg,#141210,#0f0f0f);border:1px solid rgba(255,255,255,.07);box-shadow:0 16px 36px rgba(0,0,0,.45)}
+.qa h3{font-size:16px}
+.qa p{color:var(--soft);font-size:15px}
+@media(prefers-reduced-motion:reduce){.t{transition:none}}
+@media(max-width:960px){.tiers3,.qa{grid-template-columns:minmax(0,1fr)}.t.hot,.t.hot:hover{transform:none}.incl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html">Use cases</a>
+  <a class="l" href="docs.html">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html" aria-current="page">License</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="l" href="zh.html" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="pagehead gridpaper"><div class="wrap">
+  <span class="kicker">License</span>
+  <h1>Free code. <em>Paid answers.</em></h1>
+  <p class="lead">The library is open source. You pay per problem for a verdict on your data, kept up to date every quarter, or once for the engine on your own servers.</p>
+</div></header>
+
+<div class="wrap" style="padding-block:clamp(40px,6vw,72px);display:grid;gap:clamp(40px,6vw,64px)">
+  <section aria-label="Licenses">
+    <div class="tiers3">
+      <article class="t free">
+        <div class="top"><span class="k">FREE</span><span class="pill"><i></i>open source · MIT</span></div>
+        <h2>Open source</h2>
+        <p class="for">For anyone who wants to try, learn or build.</p>
+        <div class="amt"><b>€0</b><span>forever</span></div>
+        <ul>
+          <li><span>The StochastiQ Python library: circuits, training, metrics, noise, cost model, classical baselines</span></li>
+          <li><span>Free for research and commercial use</span></li>
+          <li><span>The online demo on one real use case</span></li>
+          <li><span>The method and our published error rate</span></li>
+        </ul>
+        <a class="btn line" href="demo.html">Try the demo</a>
+      </article>
+
+      <article class="t hot" id="watch">
+        <div class="top"><span class="k">PER PROBLEM</span><span class="pill"><i></i>quarterly watch included</span></div>
+        <h2>Problem license</h2>
+        <p class="for">For teams who need the answer on their own data.</p>
+        <div class="amt"><b>€15,000</b><span>the first problem, per year</span><span><em>+ €2,000</em> each extra problem</span></div>
+        <ul>
+          <li><span>A first verdict measured on your data, with a Go / No-Go report</span></li>
+          <li><span>The AI engine on your problems, any time</span></li>
+          <li><span>Every quarter, the verdict re-run on new runs, machines and prices</span></li>
+          <li><span>An alert the day it flips, a one-page report and a call each quarter</span></li>
+          <li class="gift"><span><b>A training day</b> and <b>customer support</b> included</span></li>
+        </ul>
+        <a class="btn accent" href="contact.html?offer=study">Start with one problem</a>
+      </article>
+
+      <article class="t">
+        <div class="top"><span class="k">ENTERPRISE</span><span class="pill"><i></i>on your servers</span></div>
+        <h2>Enterprise</h2>
+        <p class="for">For groups with many problems, or data that cannot leave.</p>
+        <div class="amt"><b>€40,000</b><span>per year</span><span>as many problems as you want</span></div>
+        <ul>
+          <li><span>The trained engine installed on your servers</span></li>
+          <li><span>Every team, every problem, no counting</span></li>
+          <li><span>Your data never leaves your walls</span></li>
+          <li><span>Quarterly updates of the engine</span></li>
+          <li class="gift"><span><b>A training day</b> and <b>customer support</b> included</span></li>
+        </ul>
+        <a class="btn" href="contact.html?offer=pro">Talk to us</a>
+      </article>
+    </div>
+    <div class="incl"><span class="k">WITH EVERY PAID LICENSE</span><div><b>A training day, offered</b><span>at purchase, for your team: the method, the reports, and how to read a verdict</span></div><div><b>Customer support</b><span>a named contact on our team, for questions on your problems and reports</span></div></div>
+    <div class="calc">
+      <span>Example, 5 problems: <b>€15,000 + 4 × €2,000 = €23,000</b> a year.</span>
+      <span>From 14 problems, Enterprise costs less.</span>
+      <span class="dim">Indicative prices, excluding VAT. Machine time on real hardware billed at cost. First partners: 50% off the first year.</span>
+    </div>
+  </section>
+
+  <section class="qa" aria-label="Questions">
+    <div><h3>What counts as one problem?</h3><p>One target distribution: one dataset, at one size, give or take two qubits.</p></div>
+    <div><h3>Can we buy the database?</h3><p>No, it is never sold or shared. Quantum hardware makers can order a benchmark of their own machines and get those results only.</p></div>
+    <div><h3>Can we stop?</h3><p>Yes, at each yearly renewal. You keep every report.</p></div>
+  </section>
+</div>
+
+<section class="ctaband" aria-labelledby="cta"><div class="wrap">
+  <div><h2 id="cta">Start free, pay when it matters</h2><p>Try the demo first. When you want it on your own data, tell us what you model.</p></div>
+  <div class="row"><a class="btn" href="demo.html">Try the demo</a><a class="btn line" href="contact.html">Get in touch</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
+</div></footer>
+<script src="config.js"></script>
+</body>
+</html>
