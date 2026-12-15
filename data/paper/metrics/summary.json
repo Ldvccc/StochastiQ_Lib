@@ -1,0 +1,240 @@
+{
+  "n_seeds": 5,
+  "relative_margin": 0.1,
+  "metrics": {
+    "tvd": {
+      "vs_simple": {
+        "qcbm": 45,
+        "equivalent": 1,
+        "classical": 4
+      },
+      "vs_strong": {
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 49
+      },
+      "vs_strong_below_table": {
+        "n_problems": 16,
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 15
+      },
+      "all_configurations_vs_strong": {
+        "qcbm": 68,
+        "equivalent": 61,
+        "classical": 6171
+      },
+      "qcbm_win_problems": [
+        "Bars-and-Stripes (4 qubits)"
+      ],
+      "winning_classical": {
+        "exact_table": 34,
+        "rbm": 11,
+        "autoregressive": 2,
+        "chow_liu": 2,
+        "independent": 1
+      },
+      "spearman_with_tvd_median": 0.9999999999999998,
+      "spearman_with_tvd_min": 0.9999999999999998,
+      "best_adam": 1.0,
+      "best_three_layers": 0.94,
+      "best_kl": 0.74,
+      "best_ansatz": {
+        "data_reuploading": 0.4,
+        "strongly_entangling": 0.3,
+        "all_to_all": 0.18,
+        "rotation_only": 0.06,
+        "hardware_efficient": 0.04,
+        "basic_entangler": 0.02
+      },
+      "same_best_as_tvd": 1.0
+    },
+    "kl": {
+      "vs_simple": {
+        "qcbm": 46,
+        "equivalent": 0,
+        "classical": 4
+      },
+      "vs_strong": {
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 49
+      },
+      "vs_strong_below_table": {
+        "n_problems": 16,
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 15
+      },
+      "all_configurations_vs_strong": {
+        "qcbm": 48,
+        "equivalent": 46,
+        "classical": 6206
+      },
+      "qcbm_win_problems": [
+        "Bars-and-Stripes (4 qubits)"
+      ],
+      "winning_classical": {
+        "exact_table": 33,
+        "rbm": 11,
+        "chow_liu": 3,
+        "autoregressive": 2,
+        "independent": 1
+      },
+      "spearman_with_tvd_median": 0.9708821156136291,
+      "spearman_with_tvd_min": 0.9035843164781368,
+      "best_adam": 1.0,
+      "best_three_layers": 0.96,
+      "best_kl": 0.92,
+      "best_ansatz": {
+        "data_reuploading": 0.4,
+        "strongly_entangling": 0.26,
+        "all_to_all": 0.2,
+        "hardware_efficient": 0.06,
+        "rotation_only": 0.06,
+        "basic_entangler": 0.02
+      },
+      "same_best_as_tvd": 0.78
+    },
+    "hellinger": {
+      "vs_simple": {
+        "qcbm": 46,
+        "equivalent": 0,
+        "classical": 4
+      },
+      "vs_strong": {
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 49
+      },
+      "vs_strong_below_table": {
+        "n_problems": 16,
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 15
+      },
+      "all_configurations_vs_strong": {
+        "qcbm": 44,
+        "equivalent": 75,
+        "classical": 6181
+      },
+      "qcbm_win_problems": [
+        "Bars-and-Stripes (4 qubits)"
+      ],
+      "winning_classical": {
+        "exact_table": 33,
+        "rbm": 11,
+        "independent": 4,
+        "autoregressive": 2
+      },
+      "spearman_with_tvd_median": 0.9846776394925743,
+      "spearman_with_tvd_min": 0.9662656095797747,
+      "best_adam": 1.0,
+      "best_three_layers": 0.96,
+      "best_kl": 0.92,
+      "best_ansatz": {
+        "data_reuploading": 0.4,
+        "strongly_entangling": 0.3,
+        "all_to_all": 0.18,
+        "rotation_only": 0.06,
+        "hardware_efficient": 0.04,
+        "basic_entangler": 0.02
+      },
+      "same_best_as_tvd": 0.74
+    },
+    "mmd": {
+      "vs_simple": {
+        "qcbm": 45,
+        "equivalent": 0,
+        "classical": 5
+      },
+      "vs_strong": {
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 49
+      },
+      "vs_strong_below_table": {
+        "n_problems": 16,
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 15
+      },
+      "all_configurations_vs_strong": {
+        "qcbm": 45,
+        "equivalent": 56,
+        "classical": 6199
+      },
+      "qcbm_win_problems": [
+        "Bars-and-Stripes (4 qubits)"
+      ],
+      "winning_classical": {
+        "exact_table": 34,
+        "rbm": 11,
+        "autoregressive": 2,
+        "chow_liu": 2,
+        "independent": 1
+      },
+      "spearman_with_tvd_median": 0.9793712072808207,
+      "spearman_with_tvd_min": 0.9355608949842366,
+      "best_adam": 1.0,
+      "best_three_layers": 0.96,
+      "best_kl": 0.52,
+      "best_ansatz": {
+        "data_reuploading": 0.4,
+        "strongly_entangling": 0.26,
+        "all_to_all": 0.2,
+        "rotation_only": 0.06,
+        "hardware_efficient": 0.06,
+        "basic_entangler": 0.02
+      },
+      "same_best_as_tvd": 0.76
+    },
+    "pair_tvd": {
+      "vs_simple": {
+        "qcbm": 44,
+        "equivalent": 0,
+        "classical": 6
+      },
+      "vs_strong": {
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 49
+      },
+      "vs_strong_below_table": {
+        "n_problems": 16,
+        "qcbm": 1,
+        "equivalent": 0,
+        "classical": 15
+      },
+      "all_configurations_vs_strong": {
+        "qcbm": 11,
+        "equivalent": 9,
+        "classical": 6280
+      },
+      "qcbm_win_problems": [
+        "Bars-and-Stripes (4 qubits)"
+      ],
+      "winning_classical": {
+        "exact_table": 34,
+        "rbm": 7,
+        "autoregressive": 6,
+        "chow_liu": 2,
+        "independent": 1
+      },
+      "spearman_with_tvd_median": 0.961007172232571,
+      "spearman_with_tvd_min": 0.822323011437776,
+      "best_adam": 1.0,
+      "best_three_layers": 0.96,
+      "best_kl": 0.46,
+      "best_ansatz": {
+        "data_reuploading": 0.36,
+        "strongly_entangling": 0.28,
+        "all_to_all": 0.2,
+        "hardware_efficient": 0.08,
+        "rotation_only": 0.06,
+        "basic_entangler": 0.02
+      },
+      "same_best_as_tvd": 0.66
+    }
+  }
+}
