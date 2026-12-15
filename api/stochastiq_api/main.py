@@ -25,6 +25,7 @@ from .routers import (
     projects,
     recommend,
     runs,
+    study,
 )
 from .security import MaskInvitationTokens
 
@@ -78,6 +79,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         predict.router,
         benchmarks.router,
         recommend.router,
+        study.router,
     ):
         app.include_router(router)
 

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -160,6 +161,81 @@ describe("conseil : le quantique vaut-il le coup ?", () => {
     expect(url).toContain("/projects/1/recommend");
     expect(JSON.parse(String(init.body))).toEqual(REQUEST);
     expect(await screen.findByRole("heading", { name: "Validation" })).toBeInTheDocument();
+  });
+
+  it("étude PDF : entraînement de la configuration conseillée, puis les deux documents", async () => {
+    const study = {
+      verdict: ["NOT YET", "Classical today, quantum to watch"],
+      summary_html: "<html>summary</html>",
+      report_html: "<html>report</html>",
+      model: { model: "rbm" },
+      study: { meta: { study_id: "SQ-20261215-3" } },
+    };
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      let body: unknown = advice();
+      if (url.endsWith("/validation")) body = VALIDATION;
+      else if (url.endsWith("/runs") && method === "POST") body = { id: 42, status: "pending" };
+      else if (url.endsWith("/runs/42")) body = { id: 42, status: "done", error: null };
+      else if (url.endsWith("/study")) body = study;
+      return Promise.resolve(new Response(JSON.stringify(body), { status: url.endsWith("/runs") ? 202 : 200 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const project: Project = { id: 1, name: "Démo", slug: "demo", description: "", share_results: false, created_by: 1, created_at: "", role: "viewer" };
+    render(
+      <MemoryRouter initialEntries={[`/projects/1/rapport?conseil=${encodeRequest(REQUEST)}`]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <ProjectContextProvider value={{ project, permissions: DEFAULT_PERMISSIONS, can: (a) => can("viewer", a), reason: (a) => deniedReason(a), reload: () => {} }}>
+          <ReportPage />
+        </ProjectContextProvider>
+      </MemoryRouter>,
+    );
+    await userEvent.type(await screen.findByLabelText("Prepared for (optional)"), "ACME");
+    await userEvent.click(screen.getByRole("button", { name: "Build the study" }));
+    expect(await screen.findByText("NOT YET")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Summary (1 page)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Full report" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delivered model (JSON)" })).toBeInTheDocument();
+    const [, runInit] = fetchMock.mock.calls.find(([u, i]) => u.endsWith("/runs") && i?.method === "POST") as unknown as [string, RequestInit];
+    expect(JSON.parse(String(runInit.body))).toEqual({
+      kind: "training",
+      params: { problem_id: 3, ansatz: "hardware_efficient", layers: 1, loss: "kl", optimizer: "adam", max_iter: 200, seed: 0 },
+    });
+    const [, studyInit] = fetchMock.mock.calls.find(([u]) => u.endsWith("/study")) as unknown as [string, RequestInit];
+    expect(JSON.parse(String(studyInit.body))).toEqual({
+      problem_id: 3,
+      machines: ["a", "b"],
+      preference: 0.25,
+      tolerance: 0.1,
+      uncertainty_threshold: 0.05,
+      training_run_id: 42,
+      client: "ACME",
+    });
+  });
+
+  it("étude PDF sur échantillons avec partie de test : 5 partages dans le run d'entraînement", async () => {
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      let body: unknown = advice();
+      if (url.endsWith("/validation")) body = VALIDATION;
+      else if (url.endsWith("/problems/3")) body = { id: 3, holdout_probabilities: [0.5, 0.5] };
+      else if (url.endsWith("/runs") && method === "POST") body = { id: 42, status: "pending" };
+      else if (url.endsWith("/runs/42")) body = { id: 42, status: "done", error: null };
+      else if (url.endsWith("/study")) body = { verdict: ["NOT YET", ""], summary_html: "", report_html: "", model: null, study: { meta: { study_id: "SQ" } } };
+      return Promise.resolve(new Response(JSON.stringify(body), { status: url.endsWith("/runs") ? 202 : 200 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const project: Project = { id: 1, name: "Démo", slug: "demo", description: "", share_results: false, created_by: 1, created_at: "", role: "viewer" };
+    render(
+      <MemoryRouter initialEntries={[`/projects/1/rapport?conseil=${encodeRequest(REQUEST)}`]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <ProjectContextProvider value={{ project, permissions: DEFAULT_PERMISSIONS, can: (a) => can("viewer", a), reason: (a) => deniedReason(a), reload: () => {} }}>
+          <ReportPage />
+        </ProjectContextProvider>
+      </MemoryRouter>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Build the study" }));
+    expect(await screen.findByText("NOT YET")).toBeInTheDocument();
+    const [, runInit] = fetchMock.mock.calls.find(([u, i]) => u.endsWith("/runs") && i?.method === "POST") as unknown as [string, RequestInit];
+    expect(JSON.parse(String(runInit.body)).params.resplits).toBe(4);
   });
 
   it("validation : phrase, tableau et absence de synthèse", () => {

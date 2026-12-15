@@ -252,6 +252,58 @@ def from_samples(
     return counts / counts.sum()
 
 
+def split_samples(
+    samples: Sequence[float] | Sequence[Sequence[float]] | np.ndarray,
+    test_fraction: float = 0.3,
+    seed: int = 0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Partage aléatoire et reproductible des échantillons : (entraînement, test).
+
+    Les modèles apprennent sur la première partie ; la seconde, jamais vue,
+    mesure leur généralisation. ``test_fraction`` est la part mise de côté
+    (strictement entre 0 et 1, arrondie à l'échantillon près) ; chaque partie
+    garde au moins un échantillon. Même ``seed``, même partage.
+    """
+    data = np.asarray(samples, dtype=float)
+    if data.ndim == 1:
+        data = data[:, None]
+    if not 0 < test_fraction < 1:
+        raise ValueError("The test fraction must be strictly between 0 and 1.")
+    n = data.shape[0]
+    n_test = int(round(n * test_fraction))
+    if n < 2 or not 0 < n_test < n:
+        raise ValueError(f"Too few samples ({n}) to set {test_fraction:.0%} aside for testing.")
+    order = np.random.default_rng(seed).permutation(n)
+    return data[order[n_test:]], data[order[:n_test]]
+
+
+def resplit_binned(
+    train: Sequence[float] | np.ndarray,
+    test: Sequence[float] | np.ndarray,
+    n_train: int,
+    n_test: int,
+    seed: int = 0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Nouveau partage aléatoire d'échantillons déjà regroupés en cases : (entraînement, test).
+
+    ``train`` et ``test`` sont les distributions empiriques d'un premier partage
+    (``n_train`` et ``n_test`` échantillons). Les comptes réunis sont repartagés
+    au hasard, sans remise, avec les mêmes tailles : pour un modèle qui ne voit
+    que les cases, c'est exactement un nouveau ``split_samples`` des échantillons
+    bruts, sans avoir à les garder. Même ``seed``, même partage.
+    """
+    p_train, p_test = np.asarray(train, dtype=float), np.asarray(test, dtype=float)
+    if p_train.shape != p_test.shape:
+        raise ValueError("The two parts must have the same number of outcomes.")
+    if n_train < 1 or n_test < 1:
+        raise ValueError("Each part needs at least one sample.")
+    counts = np.rint(p_train * n_train) + np.rint(p_test * n_test)
+    if counts.sum() != n_train + n_test:
+        raise ValueError("The distributions do not match the given sample counts.")
+    test_counts = np.random.default_rng(seed).multivariate_hypergeometric(counts.astype(np.int64), n_test)
+    return (counts - test_counts) / n_train, test_counts / n_test
+
+
 def from_probabilities(mapping: Mapping[str, float]) -> np.ndarray:
     """Vecteur de probabilités à partir de chaînes de bits (qubit n-1 à gauche).
 

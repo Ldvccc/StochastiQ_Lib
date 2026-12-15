@@ -13,6 +13,10 @@ COPY api ./api
 COPY scripts ./scripts
 # Export de la grille de référence : sert à entraîner le modèle de prédiction au premier démarrage.
 COPY data/results_grid.csv ./data/results_grid.csv
+# Contexte du rapport d'étude (validation du recommandeur, régimes de 6 à 12 qubits), quelques dizaines de Ko.
+COPY data/validation/summary.json ./data/validation/summary.json
+COPY data/validation/classical/summary.json ./data/validation/classical/summary.json
+COPY data/exploration/regimes/scaling.csv ./data/exploration/regimes/scaling.csv
 RUN pip install ./ ./api \
     && useradd --create-home --uid 1000 stochastiq \
     && mkdir -p /data && chown stochastiq /data

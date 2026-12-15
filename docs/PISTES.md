@@ -49,7 +49,7 @@ C'est la recommandation principale.
 Ces cabinets peuvent aussi devenir des partenaires qui revendent l'outil.
 
 **Ce qu'il manque dans le produit** :
-- importer des données réelles (échantillons, pas seulement une distribution exacte) ;
+- ~~importer des données réelles (échantillons, pas seulement une distribution exacte)~~ : fait, avec une partie de test mise de côté et un verdict mesuré dessus (15 décembre 2026) ;
 - ~~un rapport d'étude exportable~~ : fait, `scripts/build_study.py` (10 décembre 2026) ;
 - la réévaluation planifiée.
 

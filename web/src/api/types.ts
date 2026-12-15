@@ -168,6 +168,8 @@ export interface ProblemSummary {
 
 export interface Problem extends ProblemSummary {
   probabilities: number[];
+  /** Échantillons avec une partie de test : distribution de la partie mise de côté (sinon absente ou null). */
+  holdout_probabilities?: number[] | null;
 }
 
 export interface DistributionInfo {

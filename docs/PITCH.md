@@ -4,7 +4,7 @@ Préparé le 10 décembre 2026, revu le même jour. Pitch en anglais, pour des
 investisseurs non spécialistes. Les supports :
 
 - les diapositives : `docs/StochastiQ_investor_pitch.pptx` (le texte du script est dans les notes de chaque diapositive) ;
-- la démo : le rapport d'étude d'exemple `studies/sample-lognormal-6/report.pdf`, montré tel quel et non généré en direct.
+- la démo : la synthèse `studies/sample-lognormal-6/summary.pdf` et le rapport complet `studies/sample-lognormal-6/report.pdf` de l’étude d’exemple, montrés tels quels et non générés en direct.
 
 **L'identité : le benchmark neutre des modèles quantiques.** StochastiQ
 compare le quantique aux meilleures méthodes classiques sur les données du

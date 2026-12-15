@@ -17,6 +17,7 @@ from stochastiq import (
     noisy_probabilities,
     noisy_tvd,
     problem_features,
+    resplit_binned,
     train_qcbm,
     build_from_spec,
     load_qasm,
@@ -168,7 +169,7 @@ def _training(p: dict) -> dict:
         start = time.perf_counter()
         noise = evaluate_under_noise(ansatz, result["params"], p["target"], p["evaluate_noise"], p["seed"])
         timing["noise_s"] = time.perf_counter() - start
-    return {
+    out = {
         **result,
         # Références classiques à budget de paramètres égal (au plus autant que le circuit entraîné).
         "baselines": classical_baselines(p["target"], max_parameters=ansatz.num_parameters),
@@ -176,6 +177,29 @@ def _training(p: dict) -> dict:
         "noise": noise,
         "timing": timing,
     }
+    if p.get("resplits"):
+        start = time.perf_counter()
+        out["resplits"] = _resplits(ansatz, p)
+        timing["resplits_s"] = time.perf_counter() - start
+    return out
+
+
+def _tvd(a, b) -> float:
+    return float(0.5 * np.abs(np.asarray(a, dtype=float) - np.asarray(b, dtype=float)).sum())
+
+
+def _resplits(ansatz, p: dict) -> list[dict]:
+    """Partages aléatoires supplémentaires (graines 1 à N) : chaque modèle réentraîné, erreurs sur sa partie de test."""
+    held = p["holdout"]
+    out = []
+    for seed in range(1, p["resplits"] + 1):
+        train, test = resplit_binned(p["target"], held["test"], held["train_rows"], held["test_rows"], seed=seed)
+        trained = train_qcbm(ansatz, train, loss=p["loss"], optimizer=p["optimizer"], max_iter=p["max_iter"],
+                             learning_rate=p["learning_rate"], shots=p["shots"], seed=p["seed"] + seed)
+        models = {"qcbm": trained["probabilities"]}
+        models.update({k: v["probabilities"] for k, v in classical_baselines(train, max_parameters=ansatz.num_parameters).items()})
+        out.append({"seed": seed, "models": {k: {"tvd": _tvd(q, test), "fit_tvd": _tvd(q, train)} for k, q in models.items()}})
+    return out
 
 
 def _noise(p: dict) -> dict:

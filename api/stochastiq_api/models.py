@@ -144,6 +144,9 @@ class Problem(Base):
     n_qubits: Mapped[int] = mapped_column(Integer)
     origin: Mapped[str] = mapped_column(String(20))  # "reference" ou "csv"
     probabilities: Mapped[list] = mapped_column(JSON)
+    # Échantillons avec une partie de test : ``probabilities`` est la partie d'entraînement, celle-ci la partie
+    # mise de côté (jamais montrée aux modèles, elle mesure leur généralisation). None sinon.
+    holdout_probabilities: Mapped[list | None] = mapped_column(JSON, nullable=True)
     source_params: Mapped[dict] = mapped_column(JSON, default=dict)
     features: Mapped[dict] = mapped_column(JSON, default=dict)
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))

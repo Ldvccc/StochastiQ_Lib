@@ -8,6 +8,8 @@ from stochastiq import (
     bimodal,
     from_probabilities,
     from_samples,
+    resplit_binned,
+    split_samples,
     gaussian,
     ising_boltzmann,
     list_distributions,
@@ -182,3 +184,47 @@ def test_melange_de_gaussiennes():
         gaussian_mixture(4, k=0)
     with pytest.raises(ValueError):
         gaussian_mixture(4, k=2, stds=[1, -1])
+
+
+def test_split_samples_reproductible_et_disjoint():
+    samples = np.arange(100, dtype=float)
+    train, test = split_samples(samples, test_fraction=0.3, seed=4)
+    assert train.shape == (70, 1) and test.shape == (30, 1)
+    assert sorted(np.concatenate([train, test])[:, 0].tolist()) == samples.tolist()
+    again_train, again_test = split_samples(samples, test_fraction=0.3, seed=4)
+    assert np.array_equal(train, again_train) and np.array_equal(test, again_test)
+    other_train, _ = split_samples(samples, test_fraction=0.3, seed=5)
+    assert not np.array_equal(train, other_train)
+    pairs = np.column_stack([samples, -samples])
+    train, test = split_samples(pairs, test_fraction=0.5)
+    assert train.shape == (50, 2) and np.all(train[:, 0] == -train[:, 1])
+
+
+def test_split_samples_refus():
+    with pytest.raises(ValueError, match="strictly between"):
+        split_samples([0.0, 1.0], test_fraction=1.0)
+    with pytest.raises(ValueError, match="Too few samples"):
+        split_samples([0.0], test_fraction=0.3)
+    with pytest.raises(ValueError, match="Too few samples"):
+        split_samples([0.0, 1.0, 2.0], test_fraction=0.1)
+
+
+def test_resplit_binned_garde_les_comptes():
+    samples = np.random.default_rng(1).normal(size=(200, 1))
+    train, test = split_samples(samples, test_fraction=0.3, seed=0)
+    p_train, p_test = from_samples(train, 3, [(-5, 5)]), from_samples(test, 3, [(-5, 5)])
+    new_train, new_test = resplit_binned(p_train, p_test, 140, 60, seed=1)
+    assert np.isclose(new_train.sum(), 1) and np.isclose(new_test.sum(), 1)
+    # Mêmes comptes réunis, mêmes tailles de parties, comptes entiers.
+    assert np.allclose(new_train * 140 + new_test * 60, p_train * 140 + p_test * 60)
+    assert np.allclose(new_test * 60, np.rint(new_test * 60))
+    again = resplit_binned(p_train, p_test, 140, 60, seed=1)
+    assert np.array_equal(again[1], new_test)
+    assert not np.array_equal(resplit_binned(p_train, p_test, 140, 60, seed=2)[1], new_test)
+
+
+def test_resplit_binned_refus():
+    with pytest.raises(ValueError, match="same number"):
+        resplit_binned([0.5, 0.5], [1.0, 0.0, 0.0, 0.0], 2, 1)
+    with pytest.raises(ValueError, match="do not match"):
+        resplit_binned([0.5, 0.5], [1.0, 0.0], 3, 1)

@@ -81,9 +81,24 @@ Mise en ligne sur un domaine, en HTTPS (site, démo et API) : voir [deploy/DEPLO
 ```powershell
 python scripts\build_study.py --out studies\sample-lognormal-6          # étude d'exemple, environ 1 minute
 python scripts\build_study.py --csv probas.csv --title "Claim sizes" --client "ACME" --out studies\acme
+python scripts\build_study.py --from-json studies\sample-lognormal-6\study.json   # refait seulement les rapports
+python scripts\build_study.py --samples examples\data\two_assets_daily_returns.csv --ranges="-6:6;-3:3" --qubits 6 --holdout 0.3 --example-data --out studies\example-two-assets-6
 ```
 
-Sorties : `report.pdf` (5 pages A4), `report.html`, `model.json` (table des probabilités et, pour une RBM, ses poids), `study.json`. L'étude d'exemple, sur la log-normale à 6 qubits de l'étude de cas du site, est dans [studies/sample-lognormal-6/](studies/sample-lognormal-6/).
+Sorties : `summary.pdf` (synthèse d'une page : verdict, erreur de chaque modèle à taille égale, chiffres clés, que faire, contrôle sous cinq mesures d'erreur), `report.pdf` (rapport complet de 8 pages A4 : couverture, synthèse, données, quantique contre classique, matériel, perspectives, modèle livré, méthode), leurs versions HTML, `model.json` (table des probabilités et, pour une RBM, ses poids), `study.json`. L'étude d'exemple, sur la log-normale à 6 qubits de l'étude de cas du site, est dans [studies/sample-lognormal-6/](studies/sample-lognormal-6/).
+
+**Échantillons bruts** (`--samples`, ou le format « Raw samples » de l'import CSV dans l'application) : une ligne par observation, une colonne par variable, un intervalle `min:max` par variable.
+- **Partie de test** : une part des échantillons (`--holdout`, 30 % par défaut, tirage reproductible) est mise de côté avant tout apprentissage. Les modèles, quantique et classiques, n'apprennent que sur le reste ; l'étude les compare sur cette partie de test, et le verdict suit cette comparaison, avec la même tolérance.
+- **Plusieurs partages** (`--splits`, 5 par défaut ; 5 aussi dans l'application) : le partage est refait au hasard, et chaque modèle est réentraîné sur chaque partage. Les erreurs affichées et le verdict sont des moyennes, et le rapport donne le tableau partage par partage. Un seul partage ne suffit pas : d'un tirage à l'autre, l'erreur d'un même modèle varie de 1 à 2 points, plus que l'écart entre les meilleurs modèles. Les partages suivants sont tirés des comptes par case (`resplit_binned`), ce qui équivaut à repartager les échantillons bruts pour des modèles qui ne voient que les cases.
+- **Concurrents** : l'histogramme des échantillons d'entraînement (l'ancienne « table exacte ») devient un concurrent comme les autres.
+- **Ce que montre le rapport** :
+  - l'erreur d'entraînement et l'erreur de test de chaque modèle ;
+  - le plancher du bruit d'échantillonnage, c'est-à-dire l'erreur qu'aurait un modèle parfait sur autant d'échantillons de test ;
+  - le nombre de partages où le même camp reste devant (avec un seul partage : la part des rééchantillonnages de la partie de test).
+- **Exemple** : [studies/example-two-assets-6/](studies/example-two-assets-6/), sur des données **générées** (`scripts/make_example_samples.py` : 1 000 jours de rendements de deux facteurs de risque corrélés, `examples/data/two_assets_daily_returns.csv`). En moyenne sur 5 partages, le QCBM fait 10,7 % d'erreur de test contre 9,6 % pour le meilleur modèle classique (autorégressif), pour un bruit d'échantillonnage de 8,4 % sur 300 jours de test. Le classique est devant dans 4 partages sur 5 ; le verdict est « NOT YET ».
+- **Taille d'échantillon** : [studies/sample-size/](studies/sample-size/) refait l'étude sur 1 000, 3 000 et 10 000 jours (`examples/data/two_assets_daily_returns_10000.csv`, sous-ensembles emboîtés), et `scripts/explore_sample_size.py` compare les modèles à 6 et 8 qubits avec, en plus, un histogramme lissé et une KDE (résultats dans `data/exploration/sample-size/`).
+
+L'application produit les mêmes documents : dans l'écran Recommandation, « Printable report and PDF study » puis « Build the study » entraîne la configuration conseillée (moins d'une minute à 6 qubits ; deux à trois minutes avec les 5 partages d'un problème d'échantillons) et appelle `POST /projects/{id}/study`, qui ouvre la synthèse et le rapport complet dans un onglet prêt à imprimer en PDF ; le modèle livré et `study.json` se téléchargent à côté. Chiffres et rendu sont dans `api/stochastiq_api/study/`, partagés avec le script ; les données de contexte (validation, régimes) sont lues dans `STUDY_DATA_DIR` (`../data` par défaut, copiées dans l'image Docker).
 
 ## Démonstration en mode local
 
