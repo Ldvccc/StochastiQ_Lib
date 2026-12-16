@@ -12,7 +12,7 @@ Objectif : que 2 ou 3 équipes utilisent le tableau de bord sur leurs propres do
 
 ## Ce que l'on promet, et ce que l'on ne promet pas
 
-- On fournit : l'accès au tableau de bord pendant l'essai, une séance de prise en main et le support. L'équipe importe son fichier, lance l'étude et obtient elle-même le verdict mesuré sur ses données (5 partages), le résumé d'une page, le rapport complet et le modèle à utiliser.
+- On fournit : l'accès au tableau de bord (application web hébergée par nous, rien à installer) pendant l'essai, une séance de prise en main et le support. L'équipe importe son fichier, lance l'étude et obtient elle-même le verdict mesuré sur ses données (5 partages), le résumé d'une page, le rapport complet et le modèle à utiliser.
 - On ne promet pas que le quantique gagne. Dans toutes nos études jusqu'ici (jusqu'à 8 qubits, y compris sur des mesures d'un circuit quantique simulé), le verdict est « pas encore ». Le dire dès le premier courriel : c'est l'argument, pas une faiblesse.
 - Les données : elles restent dans leur espace du tableau de bord. Avec la licence Enterprise, le tableau de bord est installé sur leurs serveurs. Sinon, on convient des conditions sur les données avant qu'ils importent quoi que ce soit de confidentiel. Pas de données confidentielles dans la démo publique.
 
@@ -26,7 +26,7 @@ Objectif : que 2 ou 3 équipes utilisent le tableau de bord sur leurs propres do
 >
 > I am building StochastiQ, a tool that answers one question for teams modelling uncertain quantities: on *your* data, would a quantum generative model beat the best classical model of the same size, today?
 >
-> I am offering two or three teams [free] access to the StochastiQ dashboard for [N weeks], in exchange for your honest feedback. Your team imports its own data and runs the study itself; we set you up and answer questions.
+> I am offering two or three teams [free] access to the StochastiQ dashboard, a web app (nothing to install), for [N weeks], in exchange for your honest feedback. Your team imports its own data and runs the study itself; we set you up and answer questions.
 >
 > What it takes on your side:
 > - one CSV file: one to three numeric variables, ideally 1,000 rows or more (column names can be anonymised);
@@ -60,7 +60,7 @@ Objectif : que 2 ou 3 équipes utilisent le tableau de bord sur leurs propres do
 >
 > Je développe StochastiQ, un outil qui répond à une question pour les équipes qui modélisent des grandeurs incertaines : sur *vos* données, un modèle génératif quantique ferait-il mieux, aujourd'hui, que le meilleur modèle classique de même taille ?
 >
-> Je propose à deux ou trois équipes un accès [gratuit] au tableau de bord StochastiQ pendant [N semaines], en échange d'un retour franc. Votre équipe importe ses propres données et lance l'étude elle-même ; nous vous aidons à démarrer et répondons à vos questions.
+> Je propose à deux ou trois équipes un accès [gratuit] au tableau de bord StochastiQ, une application web (rien à installer), pendant [N semaines], en échange d'un retour franc. Votre équipe importe ses propres données et lance l'étude elle-même ; nous vous aidons à démarrer et répondons à vos questions.
 >
 > De votre côté :
 > - un fichier CSV : une à trois variables numériques, idéalement 1 000 lignes ou plus (les noms de colonnes peuvent être anonymisés) ;
