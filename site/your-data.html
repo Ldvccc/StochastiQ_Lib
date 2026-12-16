@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your data · StochastiQ</title>
+<meta name="description" content="What to send for a benchmark study on your own data: one CSV file, one row per observation. What we do with it, what you get back, and how to keep your data on your own computer.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StochastiQ">
+<meta property="og:title" content="Your data · StochastiQ">
+<meta property="og:description" content="One CSV file, one row per observation: what to send for a benchmark study, and what you get back.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=20261214c">
+<style>
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.steps4 div{background:var(--card);padding:clamp(20px,2.2vw,28px);display:grid;gap:10px;align-content:start}
+.steps4 .n{font:600 12px var(--mono);letter-spacing:.1em;color:var(--accent)}
+.steps4 h3{font-size:18px}
+.steps4 p{color:var(--soft);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+.two h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+.two p,.two li{color:var(--soft);font-size:16px}
+.two ul{margin:12px 0 0;padding-left:20px;display:grid;gap:8px}
+.two li b{color:var(--ink)}
+pre.csv{margin:16px 0 0;padding:16px 18px;border-radius:6px;background:#0f0f0f;border:1px solid var(--line);font:13.5px/1.6 var(--mono);color:var(--ink);overflow-x:auto}
+pre.csv .c{color:var(--dim)}
+.note{font-size:14px;color:var(--dim);margin-top:12px}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.qa div{padding:22px;display:grid;gap:8px;align-content:start;border-radius:14px;background:linear-gradient(180deg,#141210,#0f0f0f);border:1px solid rgba(255,255,255,.07)}
+.qa h3{font-size:16px}
+.qa p{color:var(--soft);font-size:15px}
+@media(max-width:960px){.steps4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two,.qa{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.steps4{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main navigation"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="l" href="use-cases.html">Use cases</a>
+  <a class="l" href="docs.html">How it works</a>
+  <a class="l" href="validation.html">Proof</a>
+  <a class="l" href="license.html">License</a>
+  <a class="l" href="equipe.html">Team</a>
+  <a class="l" href="zh.html" lang="zh">中文</a>
+  <a class="btn sm line" href="demo.html">Try the demo</a>
+  <a class="btn sm cta" href="contact.html">Get in touch</a>
+</div></nav>
+
+<header class="pagehead gridpaper"><div class="wrap">
+  <span class="kicker">Your data</span>
+  <h1>One CSV file. <em>One clear answer.</em></h1>
+  <p class="lead">Send the observations you already have, one row each. We test quantum against the best classical models of the same size on them, and tell you which one to use today.</p>
+</div></header>
+
+<div class="wrap" style="padding-block:clamp(40px,6vw,72px);display:grid;gap:clamp(44px,6vw,72px)">
+  <section class="two" aria-labelledby="what">
+    <div>
+      <h2 id="what">What to send</h2>
+      <ul>
+        <li><b>A CSV file</b> with a header row, one row per observation (a day, a claim, a measurement), one column per numeric variable.</li>
+        <li><b>One to three variables.</b> Each is cut into levels, at most 256 joint outcomes in all (for example 16 levels for each of two variables): the size quantum models can be tested on today.</li>
+        <li><b>At least 1,000 rows</b> if you have them. With fewer, every model is judged on few test samples and the verdict is less sharp; the report says so.</li>
+        <li><b>A range per variable</b> (min and max), if you have one in mind. Otherwise we take it from the data.</li>
+      </ul>
+      <p class="note">Column names can be anonymised (x1, x2…), and values rescaled: the comparison only depends on the shape of the data.</p>
+    </div>
+    <div>
+      <h2>What it looks like</h2>
+      <pre class="csv"><span class="c"># the format: one row per day, one column per variable</span>
+equity_return_pct,fx_return_pct
+0.512,-0.184
+-1.307,-0.421
+0.094,0.233
+…</pre>
+      <p class="note">An example file, with 1,000 rows of <b>generated</b> daily returns (not market data): <a class="amber" href="files/example-daily-returns.csv" download>example-daily-returns.csv</a>.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="how">
+    <div class="sechead"><span class="kicker">What we do with it</span><h2 id="how">A test the models cannot game</h2></div>
+    <div class="steps4">
+      <div><span class="n">01</span><h3>Set data aside</h3><p>30% of the rows are set aside at random before any training. No model sees them.</p></div>
+      <div><span class="n">02</span><h3>Train at equal size</h3><p>The quantum model the engine recommends, and the strongest classical models with at most as many parameters.</p></div>
+      <div><span class="n">03</span><h3>Judge on unseen rows</h3><p>Every model is scored on the rows it never saw, five times over with different random splits, so a lucky draw cannot decide.</p></div>
+      <div><span class="n">04</span><h3>Decide</h3><p>Quantum gets a "go" only if it beats the best classical model by your tolerance, 10% by default. Otherwise you get the classical model to use now.</p></div>
+    </div>
+  </section>
+
+  <section class="two" aria-labelledby="get">
+    <div>
+      <h2 id="get">What you get back</h2>
+      <ul>
+        <li><b>A one-page summary</b>, to decide in a minute.</li>
+        <li><b>The full report</b>: your data, quantum against classical at equal size, today's machines, the outlook, the method.</li>
+        <li><b>The model to use today</b>, as a file your team can load.</li>
+        <li><b>The raw outputs</b>, so every number can be checked and the study re-run.</li>
+      </ul>
+      <p class="note">See a sample study: <a class="amber" href="files/stochastiq-sample-study-summary.pdf">summary</a> and <a class="amber" href="files/stochastiq-sample-study-report.pdf">full report</a> (PDF).</p>
+    </div>
+    <div>
+      <h2>Keep your data at home</h2>
+      <p>With the <a class="amber" href="license.html">Enterprise license</a>, the engine is installed on your own servers and the study runs there, with one command: your data never leave your walls.</p>
+      <p style="margin-top:12px">Otherwise, tell us your conditions on the data before sending anything, and we agree on them first. Do not put confidential data in the public demo: it is a shared space (see <a class="amber" href="legal.html">Legal &amp; privacy</a>).</p>
+    </div>
+  </section>
+
+  <section class="qa" aria-label="Questions">
+    <div><h3>Our data are not prices. Does it work?</h3><p>Yes, any numeric observations: losses, demand, sensor readings, measurement results. What matters is the joint shape of the variables.</p></div>
+    <div><h3>What if quantum loses?</h3><p>Then you know, before paying for machine time, and you leave with the classical model that wins. Most studies today end there; the report says what would change the answer.</p></div>
+    <div><h3>How long does it take?</h3><p>A few minutes of computing for one dataset. The time it takes is mostly agreeing on the variables and the ranges.</p></div>
+  </section>
+</div>
+
+<section class="ctaband" aria-labelledby="cta"><div class="wrap">
+  <div><h2 id="cta">Benchmark your first use case</h2><p>Tell us what you model and roughly how many rows you have. We reply with what we need.</p></div>
+  <div class="row"><a class="btn" href="contact.html?offer=study">Get in touch</a><a class="btn line" href="case-study.html">See a case study</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 StochastiQ · Research prototype born from a university project. Machines simulated from generic spec sheets.</span>
+  <span><a href="demo.html">Demo</a> · <a href="license.html">License</a> · <a href="case-study.html">Case study</a> · <a href="your-data.html">Your data</a> · <a href="validation.html">Validation</a> · <a href="investors.html">Investors</a> · <a href="blog.html">Blog</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Legal &amp; privacy</a> · <a href="zh.html" lang="zh">中文</a><span data-demo-only> · <a data-demo href="http://localhost:5178/">Full app</a></span></span>
+</div></footer>
+<script src="config.js"></script>
+</body>
+</html>
