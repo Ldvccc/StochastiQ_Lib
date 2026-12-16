@@ -32,8 +32,8 @@
   "from_json": null
  },
  "verdict": [
-  "GO",
-  "Quantum, in simulation only"
+  "NOT YET",
+  "Classical today, quantum to watch"
  ],
  "engine": {
   "machines": [

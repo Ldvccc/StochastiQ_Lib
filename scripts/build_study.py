@@ -223,6 +223,11 @@ def main() -> None:
     if fresh:
         study = {"meta": meta, "library_version": LIB_VERSION, "settings": vars(args), "verdict": verdict, "engine": engine}
         (out / "study.json").write_text(json.dumps(to_jsonable(study), indent=1), encoding="utf-8")
+    elif list(study.get("verdict") or []) != list(verdict):
+        # Rendu seul avec une analyse corrigée : le verdict enregistré suit celui des rapports.
+        study["verdict"] = list(verdict)
+        (out / "study.json").write_text(json.dumps(to_jsonable(study), indent=1), encoding="utf-8")
+        print("study.json : verdict mis à jour.")
     print(f"Verdict : {verdict[0]} ({verdict[1]})")
     for name in pages:
         print(f"{name.capitalize()} : {out / (name + '.html')}")

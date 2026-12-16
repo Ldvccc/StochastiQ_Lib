@@ -162,7 +162,7 @@ ul.plain { margin: 4px 0; padding-left: 18px; font-size: 9.4pt; } ul.plain li { 
 <section class="pg">
 <div class="sechead"><span class="n">00</span><h2>Executive summary</h2></div>
 <p style="font-size:10.4pt;margin:8px 0 10px">A team needs to generate realistic scenarios for a quantity with 64 possible outcomes (6 binary variables). Should it train a <b>quantum generative model</b>, and on which quantum computer, or does a classical model do the job? Each attempt on real quantum hardware costs hours of machine time: this study answers first, from simulation and a database of benchmarks.</p>
-<div class="hero "><div class="tag">NOT YET<small>Classical today, quantum to watch</small></div><div><p class="big">On data the models never saw, the quantum model and the best classical model are <em>equivalent</em>: 10.7% against 9.6%: the lead changes from one random split of the samples to the next.</p><p>On today's quantum computers, noise would raise the quantum model's training error from 1.8% to 16.7% (9.3×): simulation is the place to develop it.</p><div class="scale"><span class="on">Classical</span><span class="">Quantum · simulator</span><span class="">Quantum · hardware</span></div></div></div>
+<div class="hero "><div class="tag">NOT YET<small>Classical today, quantum to watch</small></div><div><p class="big">On data the models never saw, the quantum model and the best classical model are <em>equivalent</em>: 10.7% against 9.6%: the lead changes from one random split of the samples to the next.</p><p>On today's quantum computers, the engine expects noise to raise the quantum model's training error from 1.8% (its noiseless prediction) to 16.7% (9.3×): simulation is the place to develop it.</p><div class="scale"><span class="on">Classical</span><span class="">Quantum · simulator</span><span class="">Quantum · hardware</span></div></div></div>
 <h3>Key findings</h3><div class="cols3">
 <div class="find q"><span class="v">10.7%</span>error of the best quantum model on the 300 test samples, averaged over 5 random splits; 2.7% on the training samples, where the engine predicted 1.8% ± 2.3%.</div>
 <div class="find c"><span class="v">9.6%</span>error of the autoregressive model, a classical model of the same size, as accurate as the quantum model on the test samples. It is delivered with this study.</div>
@@ -274,7 +274,7 @@ bits = (scenarios[:, None] >> np.arange(6)) & 1                       # variable
 <li>Here, the predicted error (1.8% ± 2.3%) was checked by a real training run (2.7% on the training samples); every model was then judged on 300 samples it never saw.</li>
 </ul><h3>Limits</h3><ul class="plain">
 <li>Illustrative data, not client data. Errors are averaged over 5 random splits of 300 test samples; on any one split, gaps under about 8.4% are within sampling noise.</li>
-<li>5 training runs of the quantum model, one per split (one random start each); the classical models use several starts.</li>
+<li>5 training runs of the quantum model, one per split; None got stuck (no training error over twice the median). The classical models use several starts.</li>
 <li>Quantum machines are simulated from generic spec sheets; machine times are estimates.</li>
 <li>Tested up to 12 binary variables; larger problems need a dedicated benchmark.</li></ul>
 <h3>Glossary and reproducibility</h3><dl class="kv">

@@ -650,8 +650,9 @@ def _texts(a: dict, args) -> dict:
         t["headline"] = e(rec.get("message") or "The benchmark database holds no comparable configuration: run a benchmark on your data.")
     if a.get("best_machine_tvd") and rec.get("predicted"):
         t["noise"] = ratio(a["best_machine_tvd"], rec["predicted"]["tvd"])
-        t["hw_line"] = (f"On today's quantum computers, noise would raise the quantum model's {'training ' if a.get('holdout') else ''}error from {pct(rec['predicted']['tvd'])} "
-                        f"to {pct(a['best_machine_tvd'])} ({times(t['noise'])}): simulation is the place to develop it.")
+        # Les deux chiffres sont des prédictions du moteur (sans bruit, puis avec) : pas l'erreur mesurée à l'entraînement.
+        t["hw_line"] = (f"On today's quantum computers, the engine expects noise to raise the quantum model's {'training ' if a.get('holdout') else ''}error "
+                        f"from {pct(rec['predicted']['tvd'])} (its noiseless prediction) to {pct(a['best_machine_tvd'])} ({times(t['noise'])}): simulation is the place to develop it.")
     return t
 
 
