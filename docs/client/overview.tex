@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage{stochastiq-brief}
+\renewcommand{\docshort}{Overview}
+\hypersetup{pdftitle={StochastiQ - Overview},pdfauthor={StochastiQ}}
+
+\begin{document}
+
+\cover{Overview}
+  {Quantum or classical?\\The model that fits your data.}
+  {StochastiQ tests quantum and classical models on your data, tells you which one to use, and hands it over, before you spend any machine time.}
+  {Overview}
+
+\section{The problem}
+
+R\&D teams are asked to ``look into quantum''. Nobody knows in advance which circuit to train, on which machine, or whether quantum helps at all. Today, teams find out by paying for machine time, and vendors who sell that time have no reason to say ``not yet''.
+
+\section{What StochastiQ does}
+
+\begin{center}
+\begin{tikzpicture}[node distance=6mm,
+  st/.style={box,text width=31mm,minimum height=24mm,font=\scriptsize}]
+  \node[st] (a) {\textbf{\small Your data}\\[3pt]{\color{soft}returns, sensor states, customer profiles: any distribution you want to model or sample from}};
+  \node[st,right=of a] (b) {\textbf{\small The advisor}\\[3pt]{\color{soft}compares it with thousands of measured training runs, in seconds}};
+  \node[st,right=of b] (c) {\textbf{\small The study}\\[3pt]{\color{soft}trains quantum and classical models at equal size, on your data}};
+  \node[st,right=of c,hot,font=\scriptsize] (d) {\textbf{\small The answer}\\[3pt]{\color{ink2}which model to use, the model itself, and the numbers behind it}};
+  \foreach \x/\y in {a/b,b/c,c/d} \draw[flow] (\x) -- (\y);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Three possible answers}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,
+  v/.style={text width=46mm,minimum height=22mm,font=\scriptsize}]
+  \node[v,cool] (a) {\textbf{\small Stay classical}\\[3pt]a classical model does as well or better: you get it, trained on your data, ready to use};
+  \node[v,grey,right=of a] (b) {\textbf{\small Simulate}\\[3pt]quantum helps, but a free simulation on a laptop does as well as any machine today};
+  \node[v,hot,right=of b] (c) {\textbf{\small Go to hardware}\\[3pt]the setup, the machine and the cost of a training run};
+\end{tikzpicture}
+\figcaption{Figure 1. The same fixed rule decides every time. A classical model is a result in its own right, not a consolation prize.}
+\end{center}
+
+\section{Why teams trust the answer}
+
+\begin{center}
+\begin{tikzpicture}
+  \foreach \v/\t [count=\i] in {3{,}024/{benchmark results measured},88\%/{of problems: best setup in the first 6 suggestions},0/{circuits run to answer you},4/{machine profiles priced}} {
+    \node[box,text width=33mm,minimum height=22mm] at ({(\i-1)*41mm},0) {{\LARGE\bfseries\color{amberdk}\v}\\[2pt]{\scriptsize\color{ink2}\t}};
+  }
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Neutral.} We sell no machine time and no hardware.
+  \item \textbf{Measured.} The advisor's error rate is published, with its data: on 50 problems it had never seen, the best of 126 setups is in its first 6 suggestions 88\% of the time.
+  \item \textbf{Fair.} Quantum is only compared with classical models of the same size, under five error measures, on data the models never saw.
+  \item \textbf{Open.} The underlying library is open source (MIT).
+\end{itemize}
+
+\section{Where it applies}
+
+Every use case comes down to the same thing: a probability distribution that someone wants to model, sample from or check.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries}p{50mm}L@{}}
+\toprule
+Monte Carlo pricing and risk & loading the distribution of asset prices or returns \\
+Scenario generation & realistic joint scenarios of several risk factors \\
+Synthetic data & sampling joint states of sensors or customer attributes \\
+Hardware evaluation & which machine, at what cost, for a given workload \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{How you get it}
+
+\begin{tcbraster}[raster columns=2,raster column skip=6mm,raster equal height,raster force size=false]
+\begin{tcolorbox}[enhanced,colback=white,colframe=line,boxrule=0.7pt,arc=3pt,left=8pt,right=8pt,top=6pt,bottom=6pt,width=0.38\linewidth,fontupper=\small]
+\textbf{Free}\par\smallskip
+{\color{soft}\footnotesize\eur0, forever}
+\begin{itemize}[leftmargin=12pt,itemsep=1pt]\footnotesize
+  \item The open-source library (MIT)
+  \item The online demo on a real use case
+  \item The method and the published error rate
+\end{itemize}
+\end{tcolorbox}
+\begin{tcolorbox}[enhanced,colback=amberlt,colframe=amber,boxrule=0.8pt,arc=3pt,left=8pt,right=8pt,top=6pt,bottom=6pt,width=0.62\linewidth-6mm,fontupper=\small]
+\textbf{The StochastiQ license}\par\smallskip
+{\large\bfseries\eur15,000} {\footnotesize activation, once} \;+\; {\large\bfseries\eur5,000} {\footnotesize per business question, per year}\par
+{\footnotesize\color{ink2}At most \eur50,000 a year: unlimited from 10 questions. First partners: 50\% off the first year.}
+\begin{itemize}[leftmargin=12pt,itemsep=1pt]\footnotesize
+  \item Software installed at your site, activated with a license file: your data never leave
+  \item The Go\,/\,No-Go study on your data, for each business question, as often as you want
+  \item A signed update every quarter, with an alert the day a verdict flips
+  \item A training day and customer support
+\end{itemize}
+\end{tcolorbox}
+\end{tcbraster}
+\begin{center}
+\figcaption{Indicative prices, excluding VAT. Machine time on real hardware, if you choose to use it, is billed at cost.}
+\end{center}
+
+\section{The other briefs}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries}p{52mm}L@{}}
+\toprule
+From purchase to production & buying, installing, activating and updating the license \\
+Inside the advisor & how the AI reads your data, decides, and how often it is right \\
+The Go\,/\,No-Go study & what a study measures, how it decides, what you receive \\
+Data, security and IT & what is stored, what crosses your network, who can do what \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vfill
+\begin{notebox}
+Try the demo: \url{https://ldvccc.github.io/StochastiQ_Lib/demo.html} \,\textperiodcentered\, Contact: \url{https://ldvccc.github.io/StochastiQ_Lib/contact.html}. Machine profiles are simulated from generic spec sheets; prices are orders of magnitude, not quotes.
+\end{notebox}
+
+\end{document}

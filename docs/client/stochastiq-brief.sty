@@ -1,0 +1,110 @@
+% Style commun des documents clients StochastiQ (XeTeX, compilés avec tectonic).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{stochastiq-brief}[2026/12/16 StochastiQ client briefs]
+
+\RequirePackage[a4paper,top=24mm,bottom=24mm,left=22mm,right=22mm,headsep=8mm,footskip=12mm]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{textcomp}
+\RequirePackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{tgcursor}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,shapes.misc,fit,backgrounds,calc,decorations.pathreplacing}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18,every axis/.append style={/pgf/number format/assume math mode=true,/pgf/number format/fixed,scaled ticks=false,tick label style={font=\scriptsize}}}
+\RequirePackage{booktabs,tabularx,array,colortbl}
+\RequirePackage{enumitem}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{microtype}
+\RequirePackage[hidelinks]{hyperref}
+\urlstyle{same}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\RequirePackage{amsmath}
+
+% Couleurs (celles du site, adaptées au papier)
+\definecolor{ink}{HTML}{1C1917}
+\definecolor{ink2}{HTML}{44403C}
+\definecolor{soft}{HTML}{78716C}
+\definecolor{line}{HTML}{E7E5E4}
+\definecolor{paper}{HTML}{FAFAF9}
+\definecolor{amber}{HTML}{F59E0B}
+\definecolor{amberdk}{HTML}{B45309}
+\definecolor{amberlt}{HTML}{FEF3C7}
+\definecolor{teal}{HTML}{0F766E}
+\definecolor{teallt}{HTML}{CCFBF1}
+\definecolor{slate}{HTML}{334155}
+\definecolor{slatelt}{HTML}{E2E8F0}
+\AtBeginDocument{\color{ink}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.12}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=16pt}
+\setlist[itemize]{label={\color{amber}\rule[0.25ex]{0.9ex}{0.9ex}}}
+
+% Titres : numéro ambre, titre gras
+\titleformat{\section}{\normalfont\Large\bfseries\color{ink}}{\textcolor{amber}{\thesection}\hspace{10pt}}{0pt}{}
+\renewcommand{\thesection}{\ifnum\value{section}<10 0\fi\arabic{section}}
+\titlespacing*{\section}{0pt}{20pt}{6pt}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{ink2}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{12pt}{3pt}
+
+% En-tête et pied
+\newcommand{\docshort}{}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\bfseries StochastiQ}
+\fancyhead[R]{\small\color{soft}\docshort}
+\fancyfoot[L]{\footnotesize\color{soft}StochastiQ \,\textperiodcentered\, December 2026}
+\fancyfoot[R]{\footnotesize\color{soft}\thepage}
+
+% Couverture
+\newcommand{\coverlogo}{\tikz[baseline=0pt]{\fill[white](0,0) rectangle (0.09,0.16);\fill[amber](0.13,0) rectangle (0.22,0.34);\fill[white](0.26,0) rectangle (0.35,0.24);\fill[white](0.39,0) rectangle (0.48,0.12);}}
+\newcommand{\cover}[4]{% #1 kicker, #2 titre, #3 sous-titre, #4 type de document
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ink] (current page.north west) rectangle ([yshift=-150mm]current page.north east);
+    \fill[amber] ([yshift=-150mm]current page.north west) rectangle ([yshift=-152mm]current page.north east);
+    \node[anchor=north west,text=white,font=\bfseries\large] at ([xshift=22mm,yshift=-20mm]current page.north west)
+      {\coverlogo\hspace{6pt}StochastiQ};
+    \node[anchor=north west,text=amber,font=\ttfamily\small] at ([xshift=22mm,yshift=-62mm]current page.north west) {\MakeUppercase{#1}};
+    \node[anchor=north west,text=white,font=\fontsize{30}{34}\selectfont\bfseries,text width=165mm,align=left,inner sep=0pt]
+      (covertitle) at ([xshift=22mm,yshift=-74mm]current page.north west) {#2};
+    \node[anchor=north west,text=line,font=\large,text width=150mm,align=left,inner sep=0pt]
+      at ([yshift=-10mm]covertitle.south west) {#3};
+    \node[anchor=south west,text=soft,font=\small] at ([xshift=22mm,yshift=-143mm]current page.north west) {#4 \,\textperiodcentered\, December 2026};
+    \node[anchor=south east,text=soft,font=\small] at ([xshift=-22mm,yshift=-143mm]current page.north east) {Quantum or classical: the model that fits your data};
+  \end{tikzpicture}
+  \vspace*{122mm}
+}
+
+% Encadrés
+\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=amberlt!60,colframe=amber,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=10pt,right=10pt,top=6pt,bottom=6pt,fontupper=\small,#1}
+\newtcolorbox{notebox}[1][]{enhanced,breakable,colback=paper,colframe=line,boxrule=0.6pt,arc=2pt,
+  left=10pt,right=10pt,top=6pt,bottom=6pt,fontupper=\small,#1}
+\newcommand{\kicker}[1]{{\ttfamily\small\color{amberdk}\MakeUppercase{#1}}\par\vspace{-2pt}}
+\newcommand{\figcaption}[1]{\par\vspace{2pt}{\small\color{soft}#1}\par}
+\newcommand{\eur}{\texteuro}
+
+% Styles TikZ communs
+\tikzset{
+  >={Stealth[length=2.4mm]},
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  box/.style={draw=line,fill=white,rounded corners=3pt,line width=0.7pt,align=center,inner sep=6pt,font=\small},
+  dark/.style={draw=ink,fill=ink,text=white,rounded corners=3pt,align=center,inner sep=6pt,font=\small\bfseries},
+  hot/.style={draw=amber,fill=amberlt,rounded corners=3pt,line width=0.8pt,align=center,inner sep=6pt,font=\small},
+  cool/.style={draw=teal,fill=teallt,rounded corners=3pt,line width=0.8pt,align=center,inner sep=6pt,font=\small},
+  grey/.style={draw=slate!50,fill=slatelt,rounded corners=3pt,line width=0.7pt,align=center,inner sep=6pt,font=\small},
+  flow/.style={->,line width=0.9pt,color=ink2},
+  dflow/.style={->,line width=0.9pt,color=soft,dashed},
+  zone/.style={draw=soft,dashed,rounded corners=6pt,line width=0.7pt,inner sep=10pt},
+  lab/.style={font=\scriptsize\ttfamily,text=soft},
+  num/.style={circle,fill=amber,text=ink,font=\scriptsize\bfseries,inner sep=1.6pt,minimum size=15pt},
+}
+
+\endinput

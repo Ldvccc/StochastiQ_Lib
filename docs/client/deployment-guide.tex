@@ -1,0 +1,238 @@
+\documentclass[11pt]{article}
+\usepackage{stochastiq-brief}
+\renewcommand{\docshort}{From purchase to production}
+\hypersetup{pdftitle={StochastiQ - From purchase to production},pdfauthor={StochastiQ}}
+
+\begin{document}
+
+\cover{Deployment guide}
+  {From purchase\\to production}
+  {How the StochastiQ license is bought, installed at your site, activated and kept up to date, step by step.}
+  {Deployment guide}
+
+\section{At a glance}
+
+The StochastiQ license is software installed on your own machines. Your team uses it in the browser, on your internal network. Your data never leave your site, and the software runs without an internet connection. Every quarter, a signed update brings the latest measurements, machines and prices, and your verdicts are re-run.
+
+\vspace{4pt}
+\begin{center}
+\begin{tikzpicture}[
+  stp/.style={box,minimum width=21mm,minimum height=21mm,text width=19mm,font=\scriptsize},
+  ]
+  \foreach \i/\t/\d [count=\n] in {
+    0/Try/{demo, then a 30-day trial key},
+    1/Order/{one license, your business questions},
+    2/Receive/{installer and signed license file},
+    3/Install/{Windows or Docker, on your server},
+    4/Activate/{load the license file, offline},
+    5/Train/{a training day with your team},
+    6/Run/{your first Go\,/\,No-Go study}} {
+    \node[stp] (s\n) at (\i*2.35,0) {\textbf{\t}\\[2pt]{\color{soft}\d}};
+    \node[num] at ([yshift=3mm]s\n.north) {\n};
+  }
+  \foreach \a/\b in {1/2,2/3,3/4,4/5,5/6,6/7} \draw[flow] (s\a) -- (s\b);
+  \node[hot,minimum width=70mm,font=\small] (q) at ($(s4.south)+(0,-17mm)$) {\textbf{Every quarter}: signed update, verdicts re-run, alert if one flips};
+  \node[grey,minimum width=70mm,font=\small] (y) at ($(q.south)+(0,-8mm)$) {\textbf{Every year}: renewal, add or remove business questions};
+  \draw[flow] (s7.south) |- (q.east);
+\end{tikzpicture}
+\figcaption{Figure 1. The life of a license, from the first trial to the quarterly updates.}
+\end{center}
+
+\begin{keybox}
+\textbf{In one sentence.} You buy one license, we send a setup program and a license file, your IT installs it once, and your team runs its own studies on its own data, with an update every quarter.
+\end{keybox}
+
+\section{What you buy}
+
+There is one license, priced by \emph{business question}. A business question is one dataset and what you want to model from it, for example ``the distribution of daily returns of our two main assets'' or ``the joint states of the sensors on line 3''. Every size and every setup tried on that question is included.
+
+\vspace{2pt}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries}p{42mm}L@{}}
+\toprule
+Activation & \eur15,000, once: installation support, license file, a training day for your team. \\
+Each business question & \eur5,000 per year: the study on your data at every size, the quarterly updates, the alerts and customer support. \\
+Cap & \eur50,000 per year at most: from 10 questions, unlimited questions, every team and every site of your company. \\
+First partners & 50\% off the first year. \\
+Trial & A 30-day key, on a laptop, before you buy. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\figcaption{Indicative prices, excluding VAT. Machine time on real quantum hardware, if you choose to use it, is billed at cost.}
+
+\vspace{6pt}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\linewidth,height=52mm,
+  ybar stacked,bar width=13mm,
+  ymin=0,ymax=76000,scaled y ticks=false,
+  symbolic x coords={1 question,3 questions,6 questions,10+ questions},
+  xtick=data,
+  ytick={0,20000,40000,60000},
+  yticklabels={\eur0,\eur20k,\eur40k,\eur60k},
+  axis lines*=left,
+  ymajorgrids,grid style={line,line width=0.4pt},
+  tick label style={font=\scriptsize,color=ink2},
+  legend style={draw=none,font=\scriptsize,at={(0.02,0.98)},anchor=north west,legend columns=2},
+  legend cell align=left,
+  every axis plot/.append style={draw=none},
+  enlarge x limits=0.15,
+  nodes near coords style={font=\scriptsize},
+]
+\addplot[fill=ink] coordinates {(1 question,15000) (3 questions,15000) (6 questions,15000) (10+ questions,15000)};
+\addplot[fill=amber] coordinates {(1 question,5000) (3 questions,15000) (6 questions,30000) (10+ questions,50000)};
+\legend{Activation (once),Yearly fee}
+\node[font=\scriptsize\bfseries,above] at (axis cs:1 question,20000) {\eur20k};
+\node[font=\scriptsize\bfseries,above] at (axis cs:3 questions,30000) {\eur30k};
+\node[font=\scriptsize\bfseries,above] at (axis cs:6 questions,45000) {\eur45k};
+\node[font=\scriptsize\bfseries,above] at (axis cs:10+ questions,65000) {\eur65k};
+\end{axis}
+\end{tikzpicture}
+\figcaption{Figure 2. First-year cost by number of business questions (before any partner discount). From the second year, only the amber part remains.}
+\end{center}
+
+\section{What gets installed}
+
+StochastiQ is installed once, on a server or a workstation of your choice. It contains four parts, all running on that machine: the web interface your team opens in the browser, the engine that compares and trains models, the database of your projects and studies, and the license check. Nothing is hosted by us.
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm]
+  % Réseau du client
+  \node[box,minimum width=30mm] (u1) {Analyst\\{\scriptsize\color{soft}browser}};
+  \node[box,minimum width=30mm,below=5mm of u1] (u2) {Data scientist\\{\scriptsize\color{soft}browser}};
+  \node[box,minimum width=30mm,below=5mm of u2] (u3) {Manager\\{\scriptsize\color{soft}reads the reports}};
+
+  \node[dark,right=16mm of u1,minimum width=48mm,anchor=north west,yshift=6mm] (srv) {StochastiQ server};
+  \node[hot,below=3mm of srv,minimum width=48mm] (ui) {Web interface};
+  \node[hot,below=2mm of ui,minimum width=48mm,text width=44mm] (eng) {Engine: advisor, training, studies};
+  \node[cool,below=2mm of eng,minimum width=23mm,anchor=north east,xshift=24mm] (db) {Your data\\and studies};
+  \node[grey,left=2mm of db,minimum width=23mm] (lic) {License\\check};
+  \node[zone,fit=(srv)(ui)(eng)(db)(lic)] (srvbox) {};
+  \node[zone,draw=teal,fit=(u1)(u3)(srvbox),inner sep=14pt] (net) {};
+  \node[lab,anchor=south west,text=teal] at (net.north west) {YOUR SITE \,\textperiodcentered\, YOUR NETWORK};
+
+  \foreach \u in {u1,u2,u3} \draw[flow,<->] (\u.east) -- (\u.east -| srvbox.west);
+
+  % Hors du site
+  \node[box,right=18mm of srvbox.north east,anchor=north west,minimum width=30mm,yshift=-2mm] (upd) {Quarterly update\\{\scriptsize\color{soft}signed file from us}};
+  \node[box,below=14mm of upd,minimum width=30mm,draw=soft,dashed] (qpu) {Quantum cloud\\{\scriptsize\color{soft}optional, your account}};
+  \draw[flow] (upd.west) -- (upd.west -| net.east);
+  \draw[dflow,<->] (qpu.west) -- (qpu.west -| net.east);
+\end{tikzpicture}
+\figcaption{Figure 3. Everything runs inside your network. The only thing that comes in is the quarterly update, as a file. Running circuits on real quantum hardware is optional and goes through your own cloud account.}
+\end{center}
+
+\subsection{Two ways to install}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}p{30mm}LL@{}}
+\toprule
+ & \textbf{Windows setup program} & \textbf{Docker image} \\
+\midrule
+For & a workstation or a Windows server & a Linux server or your container platform \\
+Contains & everything in one installer, no other software to install & the same software, as an image \\
+Team access & from the browser, on your internal network & from the browser, on your internal network \\
+Installed by & your IT, with our help on a call & your IT, with our help on a call \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Activation}
+
+At the first launch, the software asks for the license file we sent you. The file is signed by StochastiQ. Your installation checks the signature on your machine: there is no call home, and activation works on a network with no internet access.
+
+\begin{center}
+\begin{tikzpicture}[node distance=9mm]
+  \node[box,text width=30mm] (a) {\textbf{We issue}\\{\scriptsize\color{soft}your company, your business questions, the end date}};
+  \node[grey,right=of a,text width=28mm] (b) {\textbf{We sign}\\{\scriptsize\color{soft}with our private key}};
+  \node[box,right=of b,text width=30mm] (c) {\textbf{You load it}\\{\scriptsize\color{soft}at first launch, in the interface}};
+  \node[cool,right=of c,text width=28mm] (d) {\textbf{Checked locally}\\{\scriptsize\color{soft}offline, nothing sent}};
+  \draw[flow] (a) -- (b); \draw[flow] (b) -- node[lab,above]{file} (c); \draw[flow] (c) -- (d);
+  \node[hot,below=8mm of d,text width=28mm] (e) {\textbf{Questions unlocked}};
+  \draw[flow] (d) -- (e);
+  \node[lab,anchor=east,text width=95mm,align=right] at ($(e.west)+(-4mm,0)$) {Adding a question during the year = a new license file, loaded the same way};
+\end{tikzpicture}
+\figcaption{Figure 4. Activation, without any connection to StochastiQ.}
+\end{center}
+
+\section{The first weeks}
+
+\textbf{Training day.} At purchase, we spend a day with your team: the method, the reports, and how to read a verdict.
+
+\textbf{First study.} Your team runs it in four steps, as often as it wants:
+
+\begin{center}
+\begin{tikzpicture}[node distance=6mm,
+  st/.style={box,text width=32mm,minimum height=19mm}]
+  \node[st] (i) {\textbf{1. Import}\\{\scriptsize\color{soft}a CSV of samples or of probabilities}};
+  \node[st,right=of i] (r) {\textbf{2. Recommend}\\{\scriptsize\color{soft}setups and machines worth trying, in seconds}};
+  \node[st,right=of r] (t) {\textbf{3. Train}\\{\scriptsize\color{soft}quantum and classical models, at equal size}};
+  \node[st,hot,font=\small,right=of t] (e) {\textbf{4. Export}\\{\scriptsize\color{soft}the study: two PDFs and the model}};
+  \draw[flow] (i) -- (r); \draw[flow] (r) -- (t); \draw[flow] (t) -- (e);
+\end{tikzpicture}
+\figcaption{Figure 5. A study, from your data to the exported report. The separate brief ``The Go\,/\,No-Go study'' details each step.}
+\end{center}
+
+\textbf{Customer support.} A named contact on our team answers questions on your problems and reports, all year.
+
+\section{Every quarter: the update}
+
+A verdict depends on three things that change: the database of measured runs, the machines, and their prices. Your business question and the decision rule do not change. So every quarter we publish a signed update, and your installation re-runs your verdicts with exactly the same rule.
+
+\begin{center}
+\begin{tikzpicture}
+  \def\R{27mm}
+  \node[dark,text width=30mm] at (0,0) {Same question\\same rule};
+  \node[box,text width=36mm] (n1) at (90:\R)  {\textbf{We measure}\\{\scriptsize\color{soft}new runs, machines, prices}};
+  \node[grey,text width=34mm] (n2) at (0:\R+16mm)   {\textbf{We build and sign}\\{\scriptsize\color{soft}the trained model and machine sheets}};
+  \node[box,text width=34mm] (n3) at (270:\R) {\textbf{You import}\\{\scriptsize\color{soft}one file, in the interface}};
+  \node[hot,text width=34mm] (n4) at (180:\R+16mm) {\textbf{Verdicts re-run}\\{\scriptsize\color{soft}alert if one flips}};
+  \draw[flow] (n1.east) to[bend left=20] (n2.north);
+  \draw[flow] (n2.south) to[bend left=20] (n3.east);
+  \draw[flow] (n3.west) to[bend left=20] (n4.south);
+  \draw[flow] (n4.north) to[bend left=20] (n1.west);
+\end{tikzpicture}
+\figcaption{Figure 6. The quarterly cycle. The update contains the trained model and the machine sheets, never our raw benchmark database, and never anything from other clients.}
+\end{center}
+
+\begin{keybox}
+\textbf{Why it matters.} On the problems studied so far, a classical model has won, and the study hands it over. ``Not yet'' is not ``never'': machines get less noisy and prices fall. Because the rule is fixed, a change in your verdict means the world changed, not the method, and you hear about it the quarter it happens.
+\end{keybox}
+
+\section{Who does what}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}
+\toprule
+ & \textbf{StochastiQ} & \textbf{Your IT} & \textbf{Your data team} \\
+\midrule
+Trial key and license file & \textcolor{amberdk}{\textbf{does}} & & \\
+Installation on your server & helps & \textcolor{amberdk}{\textbf{does}} & \\
+Activation & helps & \textcolor{amberdk}{\textbf{does}} & \\
+Training day & \textcolor{amberdk}{\textbf{does}} & & attends \\
+Data import and studies & supports & & \textcolor{amberdk}{\textbf{does}} \\
+Quarterly update (build and sign) & \textcolor{amberdk}{\textbf{does}} & & \\
+Quarterly update (import) & & \textcolor{amberdk}{\textbf{does}} & or \textcolor{amberdk}{\textbf{does}} \\
+Reading the verdicts and deciding & answers questions & & \textcolor{amberdk}{\textbf{does}} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Renewal, changes and stopping}
+
+\begin{itemize}
+  \item \textbf{Renewal} is yearly. At each renewal you can add or remove business questions.
+  \item \textbf{Adding a question} during the year: we send a new license file.
+  \item \textbf{Stopping}: you keep every report and every model you exported. Without a valid license, the software no longer runs new studies or takes updates.
+\end{itemize}
+
+\vfill
+\begin{notebox}
+\textbf{Next step.} Try the demo on the website, then ask for a 30-day trial key: \url{https://ldvccc.github.io/StochastiQ_Lib/contact.html}. The machine profiles used for costs are simulated from generic spec sheets; a study uses the prices you actually pay.
+\end{notebox}
+
+\end{document}
