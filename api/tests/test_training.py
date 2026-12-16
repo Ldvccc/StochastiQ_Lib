@@ -93,3 +93,33 @@ def test_lecteur_ne_lance_pas_d_entrainement(client, team):
     problem = client.post(f"/projects/{project_id}/problems/csv", json=PROBLEM, headers=owner).json()
     response = launch(client, team["headers"]["viewer"], project_id, "training", _params(problem["id"]))
     assert response.status_code == 403
+
+
+def test_relance_des_departs_bloques(monkeypatch):
+    """Un partage dont l'entraînement a bloqué (erreur > 2 fois la médiane) est relancé ; le meilleur départ est gardé."""
+    import numpy as np
+
+    from stochastiq_api import runner
+
+    target = np.full(4, 0.25)
+
+    def fake_fit(ansatz, p, dist, seed):
+        # Graine 2 (partage 3) : départ bloqué ; graine 202 (deuxième relance) : bon départ.
+        dist = np.asarray(dist, dtype=float)
+        error = 0.30 if seed == 2 else 0.20 if seed == 102 else 0.01
+        probs = dist.copy()
+        probs[0] += error
+        probs[1] -= error
+        return {"probabilities": probs.tolist(), "params": [seed], "metrics": {"tvd": error}}
+
+    monkeypatch.setattr(runner, "_fit", fake_fit)
+    p = {"seed": 0, "target": target.tolist()}
+    main = fake_fit(None, p, target, 0)
+    resplits = [{"models": {"qcbm": {"tvd": 0.05, "fit_tvd": runner._tvd(fake_fit(None, p, target, s)["probabilities"], target)}},
+                 "_train": target, "_test": target} for s in (1, 2, 3, 4)]
+    out = runner._restart_outliers(None, p, main, resplits)
+    (r,) = out["restarts"]
+    assert (r["split"], r["starts"], r["seed"]) == (3, 3, 202)
+    assert r["fit_before"] == pytest.approx(0.30) and r["fit_after"] == pytest.approx(0.01)
+    assert resplits[1]["models"]["qcbm"]["fit_tvd"] == pytest.approx(0.01)
+    assert out["params"] == [0]  # premier partage : pas relancé

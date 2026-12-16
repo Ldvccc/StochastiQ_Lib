@@ -149,21 +149,23 @@ def evaluate_under_noise(ansatz, learned, target, evaluation: dict, seed: int) -
     return {**evaluation, "probabilities": noisy, "metrics": distribution_metrics(target, noisy)}
 
 
+def _fit(ansatz, p: dict, target, seed: int) -> dict:
+    return train_qcbm(ansatz, target, loss=p["loss"], optimizer=p["optimizer"], max_iter=p["max_iter"],
+                      learning_rate=p["learning_rate"], shots=p["shots"], seed=seed)
+
+
 def _training(p: dict) -> dict:
     ansatz = make_circuit(p["ansatz"], p["n_qubits"], p["layers"])
     start = time.perf_counter()
-    result = train_qcbm(
-        ansatz,
-        p["target"],
-        loss=p["loss"],
-        optimizer=p["optimizer"],
-        max_iter=p["max_iter"],
-        learning_rate=p["learning_rate"],
-        shots=p["shots"],
-        seed=p["seed"],
-    )
+    result = _fit(ansatz, p, p["target"], p["seed"])
     # Durées réelles (secondes), pour la base de benchmarks.
     timing = {"training_s": time.perf_counter() - start, "noise_s": None}
+    resplits = None
+    if p.get("resplits"):
+        start = time.perf_counter()
+        resplits = _resplits(ansatz, p)
+        result = _restart_outliers(ansatz, p, result, resplits)
+        timing["resplits_s"] = time.perf_counter() - start
     noise = None
     if p.get("evaluate_noise") is not None:
         start = time.perf_counter()
@@ -177,10 +179,8 @@ def _training(p: dict) -> dict:
         "noise": noise,
         "timing": timing,
     }
-    if p.get("resplits"):
-        start = time.perf_counter()
-        out["resplits"] = _resplits(ansatz, p)
-        timing["resplits_s"] = time.perf_counter() - start
+    if resplits is not None:
+        out["resplits"] = [{k: v for k, v in r.items() if not k.startswith("_")} for r in resplits]
     return out
 
 
@@ -194,12 +194,55 @@ def _resplits(ansatz, p: dict) -> list[dict]:
     out = []
     for seed in range(1, p["resplits"] + 1):
         train, test = resplit_binned(p["target"], held["test"], held["train_rows"], held["test_rows"], seed=seed)
-        trained = train_qcbm(ansatz, train, loss=p["loss"], optimizer=p["optimizer"], max_iter=p["max_iter"],
-                             learning_rate=p["learning_rate"], shots=p["shots"], seed=p["seed"] + seed)
+        trained = _fit(ansatz, p, train, p["seed"] + seed)
         models = {"qcbm": trained["probabilities"]}
         models.update({k: v["probabilities"] for k, v in classical_baselines(train, max_parameters=ansatz.num_parameters).items()})
-        out.append({"seed": seed, "models": {k: {"tvd": _tvd(q, test), "fit_tvd": _tvd(q, train)} for k, q in models.items()}})
+        out.append({"seed": seed, "models": {k: {"tvd": _tvd(q, test), "fit_tvd": _tvd(q, train)} for k, q in models.items()},
+                    "_train": train, "_test": test})
     return out
+
+
+# Départ aberrant : erreur d'entraînement au-dessus de 2 fois la médiane des partages et de la médiane + 2 points.
+EXTRA_STARTS = 2
+
+
+def _outlier(fit: float, median: float) -> bool:
+    return fit > 2 * median and fit > median + 0.02
+
+
+def _restart_outliers(ansatz, p: dict, main: dict, resplits: list[dict]) -> dict:
+    """Relance le QCBM d'un partage dont l'entraînement a échoué (départ bloqué) : au plus EXTRA_STARTS
+    nouveaux départs (graines + 100·k), on garde le meilleur sur l'entraînement. La partie de test n'intervient pas.
+
+    Retourne le résultat du premier partage (remplacé s'il a été relancé) ; ``restarts`` y note les relances.
+    """
+    fits = [main["metrics"]["tvd"]] + [r["models"]["qcbm"]["fit_tvd"] for r in resplits]
+    median = float(np.median(fits))
+    restarts = []
+    for split, fit in enumerate(fits):
+        if not _outlier(fit, median):
+            continue
+        target = p["target"] if split == 0 else resplits[split - 1]["_train"]
+        base_seed = p["seed"] + split
+        best, best_fit, tried = None, fit, 1
+        for k in range(1, EXTRA_STARTS + 1):
+            trained = _fit(ansatz, p, target, base_seed + 100 * k)
+            tried += 1
+            new_fit = _tvd(trained["probabilities"], target)
+            if new_fit < best_fit:
+                best, best_fit = (trained, base_seed + 100 * k), new_fit
+            if not _outlier(best_fit, median):
+                break
+        restarts.append({"split": split + 1, "starts": tried, "fit_before": fit, "fit_after": best_fit,
+                         "seed": best[1] if best else base_seed})
+        if best is None:
+            continue
+        if split == 0:
+            main = {**best[0], "start_seed": best[1]}
+        else:
+            r = resplits[split - 1]
+            r["models"]["qcbm"] = {"tvd": _tvd(best[0]["probabilities"], r["_test"]), "fit_tvd": best_fit}
+    return {**main, "restarts": restarts}
 
 
 def _noise(p: dict) -> dict:

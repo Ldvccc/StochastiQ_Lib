@@ -67,6 +67,12 @@ def analyse(engine: dict, data_dir: Path) -> dict:
         a["metric_check"] = metric_check(target, a["qcbm"]["probs"], baselines)
         if problem.get("holdout_probabilities"):
             _holdout_view(a, problem, engine.get("tolerance", MARGIN), res.get("resplits") or [])
+            a["holdout"]["restarts"] = res.get("restarts") or []
+        elif (a["decision"] or {}).get("choice") in ("simulator", "quantum_hardware"):
+            # Le recommandeur décide sur une erreur prédite ; l'entraînement réel tranche : si le meilleur modèle classique
+            # de même taille fait au moins aussi bien, à la tolérance près, le verdict est classique.
+            if q >= (1 - engine.get("tolerance", MARGIN)) * c:
+                a["decision"] = {**a["decision"], "choice": "classical", "basis": "training"}
     hw = engine.get("hardware")
     if hw and hw["tradeoff"]["points"]:
         machines = {}

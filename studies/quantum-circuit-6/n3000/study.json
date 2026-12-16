@@ -1,0 +1,2242 @@
+{
+ "meta": {
+  "study_id": "SQ-20261215-samples",
+  "date": "15 December 2026",
+  "timestamp": "2026-12-15T16:42:50+01:00",
+  "elapsed_s": 142.76270859967917,
+  "command": "python scripts/build_study.py --samples C:/Users/ldvcb/AppData/Local/Temp/claude/s/498260379801/scratchpad/quantum_3000.csv --ranges=0:8;0:8 --qubits 6 --holdout 0.3 --example-data --title Measurements of a 6-qubit circuit (3000 shots) --machines ibm_heron_like ionq_aria_like --out studies/quantum-circuit-6/n3000"
+ },
+ "library_version": "0.2.0",
+ "settings": {
+  "distribution": "lognormal",
+  "qubits": 6,
+  "csv": null,
+  "samples": "C:/Users/ldvcb/AppData/Local/Temp/claude/s/498260379801/scratchpad/quantum_3000.csv",
+  "ranges": "0:8;0:8",
+  "encoding": "binary",
+  "splits": 5,
+  "holdout": 0.3,
+  "example_data": true,
+  "title": "Measurements of a 6-qubit circuit (3000 shots)",
+  "client": null,
+  "machines": [
+   "ibm_heron_like",
+   "ionq_aria_like"
+  ],
+  "tolerance": 0.1,
+  "preference": 0.5,
+  "max_iter": 200,
+  "seed": 0,
+  "out": "studies/quantum-circuit-6/n3000",
+  "no_pdf": false,
+  "from_json": null
+ },
+ "verdict": [
+  "NOT YET",
+  "Classical today, quantum to watch"
+ ],
+ "engine": {
+  "machines": [
+   "ibm_heron_like",
+   "ionq_aria_like"
+  ],
+  "tolerance": 0.1,
+  "preference": 0.5,
+  "seed": 0,
+  "problem": {
+   "id": 1,
+   "name": "Measurements of a 6-qubit circuit (3000 shots)",
+   "n_qubits": 6,
+   "origin": "csv",
+   "source_params": {
+    "format": "samples",
+    "rows": 3000,
+    "n_qubits": 6,
+    "ranges": [
+     [
+      0.0,
+      8.0
+     ],
+     [
+      0.0,
+      8.0
+     ]
+    ],
+    "encoding": "binary",
+    "holdout": {
+     "fraction": 0.3,
+     "seed": 0,
+     "train_rows": 2100,
+     "test_rows": 900
+    }
+   },
+   "features": {
+    "n_qubits": 6,
+    "entropy": 0.8379815439005656,
+    "support_fraction": 0.921875,
+    "max_probability": 0.1442857142857143,
+    "mean_mutual_information": 0.03918094571113953
+   },
+   "created_by": 1,
+   "created_at": "2026-12-15T15:40:33.228560",
+   "probabilities": [
+    0.014285714285714285,
+    0.011428571428571429,
+    0.06571428571428571,
+    0.010952380952380953,
+    0.021904761904761906,
+    0.016666666666666666,
+    0.002857142857142857,
+    0.011428571428571429,
+    0.012857142857142857,
+    0.0,
+    0.0009523809523809524,
+    0.011904761904761904,
+    0.009047619047619047,
+    0.004761904761904762,
+    0.0,
+    0.004761904761904762,
+    0.012380952380952381,
+    0.005238095238095238,
+    0.02761904761904762,
+    0.002857142857142857,
+    0.0038095238095238095,
+    0.004285714285714286,
+    0.0,
+    0.004285714285714286,
+    0.013333333333333334,
+    0.005714285714285714,
+    0.023809523809523808,
+    0.037142857142857144,
+    0.009523809523809525,
+    0.017619047619047618,
+    0.006666666666666667,
+    0.0009523809523809524,
+    0.007619047619047619,
+    0.007619047619047619,
+    0.05904761904761905,
+    0.01,
+    0.1442857142857143,
+    0.009047619047619047,
+    0.0033333333333333335,
+    0.017142857142857144,
+    0.0004761904761904762,
+    0.0,
+    0.01904761904761905,
+    0.002857142857142857,
+    0.03857142857142857,
+    0.012380952380952381,
+    0.014285714285714285,
+    0.004285714285714286,
+    0.0004761904761904762,
+    0.0004761904761904762,
+    0.006666666666666667,
+    0.002857142857142857,
+    0.043333333333333335,
+    0.0,
+    0.008095238095238095,
+    0.009523809523809525,
+    0.007619047619047619,
+    0.004285714285714286,
+    0.06285714285714286,
+    0.014761904761904763,
+    0.06857142857142857,
+    0.02666666666666667,
+    0.0038095238095238095,
+    0.015238095238095238
+   ],
+   "holdout_probabilities": [
+    0.013333333333333334,
+    0.0077777777777777776,
+    0.057777777777777775,
+    0.016666666666666666,
+    0.016666666666666666,
+    0.011111111111111112,
+    0.006666666666666667,
+    0.012222222222222223,
+    0.0077777777777777776,
+    0.0,
+    0.0033333333333333335,
+    0.015555555555555555,
+    0.005555555555555556,
+    0.006666666666666667,
+    0.0011111111111111111,
+    0.005555555555555556,
+    0.006666666666666667,
+    0.005555555555555556,
+    0.023333333333333334,
+    0.01,
+    0.01,
+    0.0033333333333333335,
+    0.0,
+    0.0044444444444444444,
+    0.017777777777777778,
+    0.008888888888888889,
+    0.021111111111111112,
+    0.03777777777777778,
+    0.017777777777777778,
+    0.02,
+    0.0011111111111111111,
+    0.0022222222222222222,
+    0.006666666666666667,
+    0.0044444444444444444,
+    0.08,
+    0.008888888888888889,
+    0.15666666666666668,
+    0.005555555555555556,
+    0.0011111111111111111,
+    0.01888888888888889,
+    0.0022222222222222222,
+    0.0,
+    0.024444444444444446,
+    0.0044444444444444444,
+    0.027777777777777776,
+    0.012222222222222223,
+    0.006666666666666667,
+    0.005555555555555556,
+    0.0,
+    0.0,
+    0.011111111111111112,
+    0.0044444444444444444,
+    0.03888888888888889,
+    0.0011111111111111111,
+    0.0044444444444444444,
+    0.0033333333333333335,
+    0.016666666666666666,
+    0.0,
+    0.05444444444444444,
+    0.006666666666666667,
+    0.07888888888888888,
+    0.014444444444444444,
+    0.0033333333333333335,
+    0.01888888888888889
+   ]
+  },
+  "ideal": {
+   "problem": {
+    "id": 1,
+    "name": "Measurements of a 6-qubit circuit (3000 shots)",
+    "n_qubits": 6,
+    "family": "csv"
+   },
+   "recommendation": {
+    "engine": "v0",
+    "status": "ok",
+    "config": {
+     "ansatz": "data_reuploading",
+     "layers": 4,
+     "loss": "kl",
+     "optimizer": "adam",
+     "backend": "simulateur_ideal"
+    },
+    "predicted": {
+     "tvd": 0.017552791501650802,
+     "fidelity": 0.9988113968142351
+    },
+    "uncertainty": 0.008644773458488075,
+    "justification": [
+     "5 neighbouring problem(s): lognormal with 6 qubits (distance 0.76), ising_boltzmann with 6 qubits (distance 0.93), lognormal with 5 qubits (distance 0.99), bimodal with 6 qubits (distance 1.00), bimodal with 5 qubits (distance 1.10).",
+     "Order: first the configuration with the best average rank over the 27 problem(s) in the database, then alternately the best on problems of the same size and the next by average rank. Predicted TVD and uncertainty come from the nearest neighbours.",
+     "Chosen configuration: data_reuploading, 4 layer(s), KL/Adam, predicted TVD 0.0176 \u00b1 0.0086.",
+     "Next: hardware_efficient, 3 layer(s), KL/Adam, TVD 0.0448 \u00b1 0.0201.",
+     "Next: strongly_entangling, 4 layer(s), KL/Adam, TVD 0.0204 \u00b1 0.0147."
+    ],
+    "alternatives": [
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "tvd": 0.04478081386954667,
+      "fidelity": 0.9922307692758708,
+      "uncertainty": 0.020125634391281073,
+      "cost": 16.0,
+      "support": {
+       "neighbors": 5,
+       "coverage": 0.9999999999999998,
+       "runs": 5,
+       "source": "same size"
+      }
+     },
+     {
+      "config": {
+       "ansatz": "strongly_entangling",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "tvd": 0.020374252488833972,
+      "fidelity": 0.9976767830693363,
+      "uncertainty": 0.014743974804185678,
+      "cost": 85.0,
+      "support": {
+       "neighbors": 5,
+       "coverage": 0.9999999999999998,
+       "runs": 5,
+       "source": "average rank"
+      }
+     },
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "tvd": 0.053435439196991584,
+      "fidelity": 0.9893887052849942,
+      "uncertainty": 0.04720461400820692,
+      "cost": 21.0,
+      "support": {
+       "neighbors": 5,
+       "coverage": 0.9999999999999998,
+       "runs": 5,
+       "source": "same size"
+      }
+     }
+    ],
+    "message": null,
+    "details": {
+     "notes": [
+      "5 neighbouring problem(s): lognormal with 6 qubits (distance 0.76), ising_boltzmann with 6 qubits (distance 0.93), lognormal with 5 qubits (distance 0.99), bimodal with 6 qubits (distance 1.00), bimodal with 5 qubits (distance 1.10).",
+      "Order: first the configuration with the best average rank over the 27 problem(s) in the database, then alternately the best on problems of the same size and the next by average rank. Predicted TVD and uncertainty come from the nearest neighbours."
+     ],
+     "neighbors": [
+      {
+       "problem": "lognormal|6|0.811384|0.015487",
+       "family": "lognormal",
+       "n_qubits": 6,
+       "distance": 0.764289677528369
+      },
+      {
+       "problem": "ising_boltzmann|6|0.778719|0.092707",
+       "family": "ising_boltzmann",
+       "n_qubits": 6,
+       "distance": 0.9251835606220226
+      },
+      {
+       "problem": "lognormal|5|0.773699|0.023234",
+       "family": "lognormal",
+       "n_qubits": 5,
+       "distance": 0.9900045477515954
+      },
+      {
+       "problem": "bimodal|6|0.943175|0.021575",
+       "family": "bimodal",
+       "n_qubits": 6,
+       "distance": 1.0026219768721376
+      },
+      {
+       "problem": "bimodal|5|0.931603|0.031744",
+       "family": "bimodal",
+       "n_qubits": 5,
+       "distance": 1.0983784543629005
+      }
+     ],
+     "nearest_distance": 0.764289677528369,
+     "ranking": "hybrid"
+    }
+   },
+   "proposals": [
+    {
+     "config": {
+      "ansatz": "rotation_only",
+      "layers": 4,
+      "loss": "kl",
+      "optimizer": "adam",
+      "backend": "simulateur_ideal"
+     },
+     "tvd": 0.33477300559688766,
+     "fidelity": 0.799375603829023,
+     "uncertainty": 0.10601793990505476,
+     "cost": 1.0,
+     "support": {
+      "neighbors": 5,
+      "coverage": 0.9999999999999998,
+      "runs": 5,
+      "source": "same size"
+     },
+     "score": 0.10601793990505476,
+     "run_cost": 1.0,
+     "reason": "uncertainty 0.1060 for a cost of 1.00"
+    },
+    {
+     "config": {
+      "ansatz": "rotation_only",
+      "layers": 1,
+      "loss": "kl",
+      "optimizer": "adam",
+      "backend": "simulateur_ideal"
+     },
+     "tvd": 0.3347731451826369,
+     "fidelity": 0.7993756393135014,
+     "uncertainty": 0.1060179163918508,
+     "cost": 1.0,
+     "support": {
+      "neighbors": 5,
+      "coverage": 0.9999999999999998,
+      "runs": 5,
+      "source": "same size"
+     },
+     "score": 0.1060179163918508,
+     "run_cost": 1.0,
+     "reason": "uncertainty 0.1060 for a cost of 1.00"
+    },
+    {
+     "config": {
+      "ansatz": "rotation_only",
+      "layers": 3,
+      "loss": "kl",
+      "optimizer": "adam",
+      "backend": "simulateur_ideal"
+     },
+     "tvd": 0.3347737519312584,
+     "fidelity": 0.7993761987385248,
+     "uncertainty": 0.10601749646028097,
+     "cost": 1.0,
+     "support": {
+      "neighbors": 5,
+      "coverage": 0.9999999999999998,
+      "runs": 5,
+      "source": "same size"
+     },
+     "score": 0.10601749646028097,
+     "run_cost": 1.0,
+     "reason": "uncertainty 0.1060 for a cost of 1.00"
+    }
+   ],
+   "tradeoff": {
+    "points": [
+     {
+      "config": {
+       "ansatz": "data_reuploading",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "label": "data_reuploading, 4 layer(s), KL/Adam",
+      "backend_label": "ideal simulator",
+      "tvd": 0.017552791501650802,
+      "fidelity": 0.9988113968142351,
+      "uncertainty": 0.008644773458488075,
+      "cost": {
+       "qpu_s": 0.0,
+       "money": 0.0,
+       "shots": 0,
+       "evaluations": 29000,
+       "currency": null,
+       "known": true
+      },
+      "on_front": true
+     },
+     {
+      "config": {
+       "ansatz": "strongly_entangling",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "label": "strongly_entangling, 4 layer(s), KL/Adam",
+      "backend_label": "ideal simulator",
+      "tvd": 0.020374252488833972,
+      "fidelity": 0.9976767830693363,
+      "uncertainty": 0.014743974804185678,
+      "cost": {
+       "qpu_s": 0.0,
+       "money": 0.0,
+       "shots": 0,
+       "evaluations": 29000,
+       "currency": null,
+       "known": true
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "all_to_all",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "label": "all_to_all, 4 layer(s), KL/Adam",
+      "backend_label": "ideal simulator",
+      "tvd": 0.028566602021431638,
+      "fidelity": 0.9974380551555441,
+      "uncertainty": 0.02631447916877999,
+      "cost": {
+       "qpu_s": 0.0,
+       "money": 0.0,
+       "shots": 0,
+       "evaluations": 29000,
+       "currency": null,
+       "known": true
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "label": "hardware_efficient, 3 layer(s), KL/Adam",
+      "backend_label": "ideal simulator",
+      "tvd": 0.04478081386954667,
+      "fidelity": 0.9922307692758708,
+      "uncertainty": 0.020125634391281073,
+      "cost": {
+       "qpu_s": 0.0,
+       "money": 0.0,
+       "shots": 0,
+       "evaluations": 14600,
+       "currency": null,
+       "known": true
+      },
+      "on_front": true
+     },
+     {
+      "config": {
+       "ansatz": "strongly_entangling",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "label": "strongly_entangling, 3 layer(s), KL/Adam",
+      "backend_label": "ideal simulator",
+      "tvd": 0.052886618882362,
+      "fidelity": 0.992486425856319,
+      "uncertainty": 0.04006890779189105,
+      "cost": {
+       "qpu_s": 0.0,
+       "money": 0.0,
+       "shots": 0,
+       "evaluations": 21800,
+       "currency": null,
+       "known": true
+      },
+      "on_front": true
+     }
+    ],
+    "front": [
+     {
+      "config": {
+       "ansatz": "data_reuploading",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "label": "data_reuploading, 4 layer(s), KL/Adam",
+      "backend_label": "ideal simulator",
+      "tvd": 0.017552791501650802,
+      "fidelity": 0.9988113968142351,
+      "uncertainty": 0.008644773458488075,
+      "cost": {
+       "qpu_s": 0.0,
+       "money": 0.0,
+       "shots": 0,
+       "evaluations": 29000,
+       "currency": null,
+       "known": true
+      },
+      "on_front": true
+     },
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "label": "hardware_efficient, 3 layer(s), KL/Adam",
+      "backend_label": "ideal simulator",
+      "tvd": 0.04478081386954667,
+      "fidelity": 0.9922307692758708,
+      "uncertainty": 0.020125634391281073,
+      "cost": {
+       "qpu_s": 0.0,
+       "money": 0.0,
+       "shots": 0,
+       "evaluations": 14600,
+       "currency": null,
+       "known": true
+      },
+      "on_front": true
+     },
+     {
+      "config": {
+       "ansatz": "strongly_entangling",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "simulateur_ideal"
+      },
+      "label": "strongly_entangling, 3 layer(s), KL/Adam",
+      "backend_label": "ideal simulator",
+      "tvd": 0.052886618882362,
+      "fidelity": 0.992486425856319,
+      "uncertainty": 0.04006890779189105,
+      "cost": {
+       "qpu_s": 0.0,
+       "money": 0.0,
+       "shots": 0,
+       "evaluations": 21800,
+       "currency": null,
+       "known": true
+      },
+      "on_front": true
+     }
+    ],
+    "chosen": {
+     "config": {
+      "ansatz": "hardware_efficient",
+      "layers": 3,
+      "loss": "kl",
+      "optimizer": "adam",
+      "backend": "simulateur_ideal"
+     },
+     "label": "hardware_efficient, 3 layer(s), KL/Adam",
+     "backend_label": "ideal simulator",
+     "tvd": 0.04478081386954667,
+     "fidelity": 0.9922307692758708,
+     "uncertainty": 0.020125634391281073,
+     "cost": {
+      "qpu_s": 0.0,
+      "money": 0.0,
+      "shots": 0,
+      "evaluations": 14600,
+      "currency": null,
+      "known": true
+     },
+     "score": 0.3852968159169717,
+     "cost_key": "evaluations"
+    },
+    "decision": {
+     "choice": "simulator",
+     "gain_vs_classical": 0.5243687334992936,
+     "gain_vs_simulator": null,
+     "tolerance": 0.1,
+     "classical": {
+      "name": "restricted Boltzmann machine, at most 36 parameters like the circuit",
+      "tvd": 0.09415027359114997
+     },
+     "simulator_tvd": 0.04478081386954667,
+     "explanation": "Recommendation: the QCBM on a simulator (TVD 0.0448), 52.4% better than restricted Boltzmann machine, at most 36 parameters like the circuit in ideal simulation, above your tolerance of 10.0%."
+    },
+    "summary": "Preference 0.50 (0: performance, 1: cost): chosen point hardware_efficient, 3 layer(s), KL/Adam on \"ideal simulator\", TVD 0.0448, training cost 0.00, 14600 circuit evaluations, among 3 front point(s) out of 5.",
+    "notes": [],
+    "preference": 0.5,
+    "tolerance": 0.1,
+    "shots": 1000,
+    "simulator_reference": false,
+    "warning": null
+   },
+   "base_rows": 3024
+  },
+  "hardware": {
+   "problem": {
+    "id": 1,
+    "name": "Measurements of a 6-qubit circuit (3000 shots)",
+    "n_qubits": 6,
+    "family": "csv"
+   },
+   "recommendation": {
+    "engine": "v0",
+    "status": "ok",
+    "config": {
+     "ansatz": "hardware_efficient",
+     "layers": 3,
+     "loss": "kl",
+     "optimizer": "adam",
+     "backend": "fiche:ibm_heron_like"
+    },
+    "predicted": {
+     "tvd": 0.10733735730468533,
+     "fidelity": 0.9587275777670097
+    },
+    "uncertainty": 0.04062457176287402,
+    "justification": [
+     "No benchmark on \"fiche:ibm_heron_like\": neighbours searched among all benchmarks in noisy mode.",
+     "5 neighbouring problem(s): lognormal with 6 qubits (distance 0.76), ising_boltzmann with 6 qubits (distance 0.93), lognormal with 5 qubits (distance 0.99), bimodal with 6 qubits (distance 1.00), bimodal with 5 qubits (distance 1.10).",
+     "Order: first the configuration with the best average rank over the 27 problem(s) in the database, then alternately the best on problems of the same size and the next by average rank. Predicted TVD and uncertainty come from the nearest neighbours.",
+     "Chosen configuration: hardware_efficient, 3 layer(s), KL/Adam, predicted TVD 0.1073 \u00b1 0.0406.",
+     "Next: hardware_efficient, 4 layer(s), KL/Adam, TVD 0.1324 \u00b1 0.0583.",
+     "Next: hardware_efficient, 2 layer(s), KL/Adam, TVD 0.1915 \u00b1 0.0940."
+    ],
+    "alternatives": [
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ibm_heron_like"
+      },
+      "tvd": 0.1324452158340552,
+      "fidelity": 0.9449652078098703,
+      "uncertainty": 0.0583132400871787,
+      "cost": 21.0,
+      "support": {
+       "neighbors": 5,
+       "coverage": 0.9999999999999998,
+       "runs": 15,
+       "source": "same size"
+      }
+     },
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 2,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ibm_heron_like"
+      },
+      "tvd": 0.19153184772615728,
+      "fidelity": 0.9090215559942044,
+      "uncertainty": 0.09402218893499713,
+      "cost": 11.0,
+      "support": {
+       "neighbors": 5,
+       "coverage": 0.9999999999999998,
+       "runs": 15,
+       "source": "average rank"
+      }
+     },
+     {
+      "config": {
+       "ansatz": "brick_wall",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ibm_heron_like"
+      },
+      "tvd": 0.14398572645455532,
+      "fidelity": 0.9324505487816098,
+      "uncertainty": 0.12695218092733504,
+      "cost": 11.0,
+      "support": {
+       "neighbors": 5,
+       "coverage": 0.9999999999999998,
+       "runs": 15,
+       "source": "average rank"
+      }
+     }
+    ],
+    "message": null,
+    "details": {
+     "notes": [
+      "No benchmark on \"fiche:ibm_heron_like\": neighbours searched among all benchmarks in noisy mode.",
+      "5 neighbouring problem(s): lognormal with 6 qubits (distance 0.76), ising_boltzmann with 6 qubits (distance 0.93), lognormal with 5 qubits (distance 0.99), bimodal with 6 qubits (distance 1.00), bimodal with 5 qubits (distance 1.10).",
+      "Order: first the configuration with the best average rank over the 27 problem(s) in the database, then alternately the best on problems of the same size and the next by average rank. Predicted TVD and uncertainty come from the nearest neighbours."
+     ],
+     "neighbors": [
+      {
+       "problem": "lognormal|6|0.811384|0.015487",
+       "family": "lognormal",
+       "n_qubits": 6,
+       "distance": 0.764289677528369
+      },
+      {
+       "problem": "ising_boltzmann|6|0.778719|0.092707",
+       "family": "ising_boltzmann",
+       "n_qubits": 6,
+       "distance": 0.9251835606220226
+      },
+      {
+       "problem": "lognormal|5|0.773699|0.023234",
+       "family": "lognormal",
+       "n_qubits": 5,
+       "distance": 0.9900045477515954
+      },
+      {
+       "problem": "bimodal|6|0.943175|0.021575",
+       "family": "bimodal",
+       "n_qubits": 6,
+       "distance": 1.0026219768721376
+      },
+      {
+       "problem": "bimodal|5|0.931603|0.031744",
+       "family": "bimodal",
+       "n_qubits": 5,
+       "distance": 1.0983784543629005
+      }
+     ],
+     "nearest_distance": 0.764289677528369,
+     "ranking": "hybrid"
+    }
+   },
+   "proposals": [
+    {
+     "config": {
+      "ansatz": "rotation_only",
+      "layers": 4,
+      "loss": "kl",
+      "optimizer": "adam",
+      "backend": "fiche:ibm_heron_like"
+     },
+     "tvd": 0.33882751532640704,
+     "fidelity": 0.7978139690922535,
+     "uncertainty": 0.10374153238620261,
+     "cost": 1.0,
+     "support": {
+      "neighbors": 5,
+      "coverage": 0.9999999999999998,
+      "runs": 15,
+      "source": "same size"
+     },
+     "score": 0.10374153238620261,
+     "run_cost": 1.0,
+     "reason": "uncertainty 0.1037 for a cost of 1.00"
+    },
+    {
+     "config": {
+      "ansatz": "rotation_only",
+      "layers": 1,
+      "loss": "kl",
+      "optimizer": "adam",
+      "backend": "fiche:ibm_heron_like"
+     },
+     "tvd": 0.3388277198436027,
+     "fidelity": 0.7978139646850106,
+     "uncertainty": 0.10374144870074556,
+     "cost": 1.0,
+     "support": {
+      "neighbors": 5,
+      "coverage": 0.9999999999999998,
+      "runs": 15,
+      "source": "same size"
+     },
+     "score": 0.10374144870074556,
+     "run_cost": 1.0,
+     "reason": "uncertainty 0.1037 for a cost of 1.00"
+    },
+    {
+     "config": {
+      "ansatz": "rotation_only",
+      "layers": 3,
+      "loss": "kl",
+      "optimizer": "adam",
+      "backend": "fiche:ibm_heron_like"
+     },
+     "tvd": 0.33882823337669254,
+     "fidelity": 0.7978145494907316,
+     "uncertainty": 0.10374112384590935,
+     "cost": 1.0,
+     "support": {
+      "neighbors": 5,
+      "coverage": 0.9999999999999998,
+      "runs": 15,
+      "source": "same size"
+     },
+     "score": 0.10374112384590935,
+     "run_cost": 1.0,
+     "reason": "uncertainty 0.1037 for a cost of 1.00"
+    }
+   ],
+   "tradeoff": {
+    "points": [
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ibm_heron_like"
+      },
+      "label": "hardware_efficient, 3 layer(s), KL/Adam",
+      "backend_label": "IBM Heron-like",
+      "tvd": 0.10733735730468533,
+      "fidelity": 0.9587275777670097,
+      "uncertainty": 0.04062457176287402,
+      "cost": {
+       "qpu_s": 3688.5732,
+       "money": 5901.71712,
+       "shots": 14600000,
+       "evaluations": 14600,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 15,
+       "depth": 54
+      },
+      "on_front": true
+     },
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ibm_heron_like"
+      },
+      "label": "hardware_efficient, 4 layer(s), KL/Adam",
+      "backend_label": "IBM Heron-like",
+      "tvd": 0.1324452158340552,
+      "fidelity": 0.9449652078098703,
+      "uncertainty": 0.0583132400871787,
+      "cost": {
+       "qpu_s": 4906.454,
+       "money": 7850.3264,
+       "shots": 19400000,
+       "evaluations": 19400,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 20,
+       "depth": 67
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "brick_wall",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ibm_heron_like"
+      },
+      "label": "brick_wall, 4 layer(s), KL/Adam",
+      "backend_label": "IBM Heron-like",
+      "tvd": 0.14398572645455532,
+      "fidelity": 0.9324505487816098,
+      "uncertainty": 0.12695218092733504,
+      "cost": {
+       "qpu_s": 4892.6024,
+       "money": 7828.16384,
+       "shots": 19400000,
+       "evaluations": 19400,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 10,
+       "depth": 39
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "strongly_entangling",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ibm_heron_like"
+      },
+      "label": "strongly_entangling, 3 layer(s), KL/Adam",
+      "backend_label": "IBM Heron-like",
+      "tvd": 0.17191030487230127,
+      "fidelity": 0.918173571634752,
+      "uncertainty": 0.06075366621908173,
+      "cost": {
+       "qpu_s": 5577.2248,
+       "money": 8923.55968,
+       "shots": 21800000,
+       "evaluations": 21800,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 60,
+       "depth": 127
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "data_reuploading",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ibm_heron_like"
+      },
+      "label": "data_reuploading, 3 layer(s), KL/Adam",
+      "backend_label": "IBM Heron-like",
+      "tvd": 0.1724614598408375,
+      "fidelity": 0.9137271881707629,
+      "uncertainty": 0.06153438911768798,
+      "cost": {
+       "qpu_s": 5630.5912,
+       "money": 9008.94592,
+       "shots": 21800000,
+       "evaluations": 21800,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 69,
+       "depth": 190
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ionq_aria_like"
+      },
+      "label": "hardware_efficient, 3 layer(s), KL/Adam",
+      "backend_label": "IonQ Aria-like",
+      "tvd": 0.10733735730468533,
+      "fidelity": 0.9587275777670097,
+      "uncertainty": 0.04062457176287402,
+      "cost": {
+       "qpu_s": 141182.0,
+       "money": 442380.0,
+       "shots": 14600000,
+       "evaluations": 14600,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 15,
+       "depth": 34
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ionq_aria_like"
+      },
+      "label": "hardware_efficient, 4 layer(s), KL/Adam",
+      "backend_label": "IonQ Aria-like",
+      "tvd": 0.1324452158340552,
+      "fidelity": 0.9449652078098703,
+      "uncertainty": 0.0583132400871787,
+      "cost": {
+       "qpu_s": 223973.0,
+       "money": 587820.0,
+       "shots": 19400000,
+       "evaluations": 19400,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 20,
+       "depth": 42
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "brick_wall",
+       "layers": 4,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ionq_aria_like"
+      },
+      "label": "brick_wall, 4 layer(s), KL/Adam",
+      "backend_label": "IonQ Aria-like",
+      "tvd": 0.14398572645455532,
+      "fidelity": 0.9324505487816098,
+      "uncertainty": 0.12695218092733504,
+      "cost": {
+       "qpu_s": 105827.0,
+       "money": 587820.0,
+       "shots": 19400000,
+       "evaluations": 19400,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 10,
+       "depth": 21
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "strongly_entangling",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ionq_aria_like"
+      },
+      "label": "strongly_entangling, 3 layer(s), KL/Adam",
+      "backend_label": "IonQ Aria-like",
+      "tvd": 0.17191030487230127,
+      "fidelity": 0.918173571634752,
+      "uncertainty": 0.06075366621908173,
+      "cost": {
+       "qpu_s": 248738.0,
+       "money": 660540.0,
+       "shots": 21800000,
+       "evaluations": 21800,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 18,
+       "depth": 43
+      },
+      "on_front": false
+     },
+     {
+      "config": {
+       "ansatz": "data_reuploading",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ionq_aria_like"
+      },
+      "label": "data_reuploading, 3 layer(s), KL/Adam",
+      "backend_label": "IonQ Aria-like",
+      "tvd": 0.1724614598408375,
+      "fidelity": 0.9137271881707629,
+      "uncertainty": 0.06153438911768798,
+      "cost": {
+       "qpu_s": 381500.0,
+       "money": 660540.0,
+       "shots": 21800000,
+       "evaluations": 21800,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 18,
+       "depth": 64
+      },
+      "on_front": false
+     }
+    ],
+    "front": [
+     {
+      "config": {
+       "ansatz": "hardware_efficient",
+       "layers": 3,
+       "loss": "kl",
+       "optimizer": "adam",
+       "backend": "fiche:ibm_heron_like"
+      },
+      "label": "hardware_efficient, 3 layer(s), KL/Adam",
+      "backend_label": "IBM Heron-like",
+      "tvd": 0.10733735730468533,
+      "fidelity": 0.9587275777670097,
+      "uncertainty": 0.04062457176287402,
+      "cost": {
+       "qpu_s": 3688.5732,
+       "money": 5901.71712,
+       "shots": 14600000,
+       "evaluations": 14600,
+       "currency": "EUR",
+       "known": true,
+       "n2q": 15,
+       "depth": 54
+      },
+      "on_front": true
+     }
+    ],
+    "chosen": {
+     "config": {
+      "ansatz": "hardware_efficient",
+      "layers": 3,
+      "loss": "kl",
+      "optimizer": "adam",
+      "backend": "fiche:ibm_heron_like"
+     },
+     "label": "hardware_efficient, 3 layer(s), KL/Adam",
+     "backend_label": "IBM Heron-like",
+     "tvd": 0.10733735730468533,
+     "fidelity": 0.9587275777670097,
+     "uncertainty": 0.04062457176287402,
+     "cost": {
+      "qpu_s": 3688.5732,
+      "money": 5901.71712,
+      "shots": 14600000,
+      "evaluations": 14600,
+      "currency": "EUR",
+      "known": true,
+      "n2q": 15,
+      "depth": 54
+     },
+     "score": 0.0,
+     "cost_key": "money"
+    },
+    "decision": {
+     "choice": "simulator",
+     "gain_vs_classical": 0.5243687334992936,
+     "gain_vs_simulator": -1.3969496762022993,
+     "tolerance": 0.1,
+     "classical": {
+      "name": "restricted Boltzmann machine, at most 36 parameters like the circuit",
+      "tvd": 0.09415027359114997
+     },
+     "simulator_tvd": 0.04478081386954667,
+     "explanation": "Recommendation: the QCBM on a simulator. It is 52.4% better than restricted Boltzmann machine, at most 36 parameters like the circuit, but the machine \"IBM Heron-like\" (TVD 0.1073) does not improve on the simulator (TVD 0.0448) by at least 10.0%: at this number of qubits, exact simulation is more faithful and costs no machine time."
+    },
+    "summary": "Preference 0.50 (0: performance, 1: cost): chosen point hardware_efficient, 3 layer(s), KL/Adam on \"IBM Heron-like\", TVD 0.1073, training cost 5901.72 EUR, 14600 circuit evaluations, among 1 front point(s) out of 10.",
+    "notes": [
+     "fiche:ibm_heron_like: No benchmark on \"fiche:ibm_heron_like\": neighbours searched among all benchmarks in noisy mode.",
+     "fiche:ionq_aria_like: No benchmark on \"fiche:ionq_aria_like\": neighbours searched among all benchmarks in noisy mode."
+    ],
+    "preference": 0.5,
+    "tolerance": 0.1,
+    "shots": 1000,
+    "simulator_reference": true,
+    "warning": "Cross-vendor comparison is indicative only. Machines are simulated from sheets (averages of T1, T2 and gate and readout errors) by one and the same noise model (independent thermal relaxation and depolarisation, with no crosstalk, leakage, coherent error or drift during execution). The sheets provided are generic orders of magnitude, not verified calibrations or prices. Vendor compilers may produce circuits that differ from Qiskit's. Only a run on each real machine, with the same shots and the same seeds, would allow a reliable comparison."
+   },
+   "base_rows": 3024
+  },
+  "training": {
+   "params": {
+    "problem_id": 1,
+    "ansatz": "data_reuploading",
+    "layers": 4,
+    "loss": "kl",
+    "optimizer": "adam",
+    "max_iter": 200,
+    "seed": 0,
+    "resplits": 4
+   },
+   "result": {
+    "params": [
+     4.002148317310183,
+     1.9977108100221015,
+     0.3233027338859737,
+     0.10384619671527331,
+     5.563724768506982,
+     6.204928766619107,
+     3.811605016045343,
+     4.027599269204842,
+     3.902657325684834,
+     5.8752333142921085,
+     6.1624883942328905,
+     -0.3911314393136226,
+     5.38722994785115,
+     0.5536407138432332,
+     3.392466755919964,
+     1.1036767942675085,
+     4.42870263913647,
+     2.761530164128709,
+     1.9048162120528156,
+     3.1565022022687046,
+     0.5282987955585067,
+     0.27608459683325265,
+     4.7618756644142834,
+     4.024843969719579,
+     3.6642778753030893,
+     2.1972496103972956,
+     6.475611992524344,
+     5.657712552692073,
+     4.462863142908803,
+     4.68992872955949,
+     4.399622913672042,
+     1.8094100931460486,
+     0.6322862418076008,
+     4.341604224761204,
+     3.788225808266817,
+     1.700704731499573,
+     1.9724131223460173,
+     5.177582473288509,
+     7.435508201158406,
+     1.6045057203509825,
+     4.083830538281987,
+     3.0385530559289595,
+     3.839985339520106,
+     1.805784005039668,
+     1.5773735431959144,
+     4.90128241814751,
+     2.2823074159005667,
+     3.4179325829673344,
+     0.40798763452429493,
+     4.71175900737611,
+     5.93058584596305,
+     1.6168456158711944,
+     4.705030867832508,
+     1.1423765822132765,
+     3.1610219095579972,
+     1.4231890480578517,
+     2.8295656738616253,
+     4.724653952562001,
+     2.005647116766213,
+     0.32685947487712397,
+     3.587574859196087,
+     1.591687167227098,
+     0.5702181988600824,
+     4.139488964631971,
+     1.5505808154675456,
+     4.2222683331189215,
+     0.313161126170448,
+     5.226794448071633,
+     2.2940548404281733,
+     0.665312278277846,
+     4.559586979582344,
+     5.82548386532068
+    ],
+    "history": [
+     1.3799456110749306,
+     0.789689277952049,
+     0.734803546177003,
+     0.623249903696066,
+     0.6340823831628746,
+     0.611788917973806,
+     0.614157309620946,
+     0.5651713458012215,
+     0.5001519156903209,
+     0.4787511696342663,
+     0.4705053323908592,
+     0.42962125298800125,
+     0.37228055460055715,
+     0.3359076521831216,
+     0.32439971235938,
+     0.3091947152893569,
+     0.2985716657159403,
+     0.2891534701691596,
+     0.2767318961494484,
+     0.2580285495781328,
+     0.23384311100358193,
+     0.20961158436422034,
+     0.18877811717528883,
+     0.17238119100072716,
+     0.16092548785389338,
+     0.15361953554100502,
+     0.14790505203493842,
+     0.14042071024988248,
+     0.1289803336563669,
+     0.11531828533945299,
+     0.10389662313269449,
+     0.097847973182199,
+     0.09726128368562388,
+     0.09939936561473316,
+     0.10074157878500264,
+     0.09932472079092329,
+     0.09550500182166814,
+     0.09087615678473615,
+     0.08684332133048278,
+     0.08393468571904468,
+     0.08189770241041314,
+     0.08006665190004239,
+     0.07771485336055926,
+     0.0744384479926174,
+     0.07046108377888104,
+     0.06657207367060387,
+     0.06372022924952137,
+     0.06241514025335252,
+     0.06232731818915366,
+     0.0624779953403579,
+     0.061900365412010876,
+     0.0602926620286594,
+     0.058105352302166825,
+     0.056004357579577294,
+     0.05430885427010001,
+     0.052939852109698836,
+     0.05175674680758875,
+     0.050774933067276956,
+     0.05006033482917503,
+     0.04954454521684532,
+     0.049018888246793076,
+     0.048324771438952537,
+     0.047507605193495624,
+     0.04671856164623596,
+     0.04599282812499098,
+     0.045207087370054785,
+     0.04426524211795585,
+     0.04324136635941091,
+     0.04227826880753175,
+     0.04140072129771212,
+     0.040518966766344644,
+     0.039597108998804975,
+     0.038720435270893624,
+     0.03797453106371285,
+     0.037327377048946224,
+     0.036677667607445966,
+     0.03598576630730045,
+     0.03530420062979794,
+     0.03468890397629806,
+     0.03413358494682206,
+     0.033606666037161885,
+     0.03311108361330769,
+     0.03267154099058847,
+     0.03228067338949356,
+     0.03189709587343187,
+     0.03149716096967359,
+     0.03109624189459122,
+     0.03071049246886754,
+     0.0303233279279816,
+     0.029904112667635166,
+     0.029445059358061958,
+     0.028965194661323253,
+     0.02848424432379016,
+     0.02800517491770533,
+     0.02752161024468028,
+     0.027030027788419664,
+     0.026527988136316117,
+     0.026007812257008503,
+     0.025461807679217408,
+     0.024892934262191024,
+     0.02431381119461757,
+     0.023734814701398557,
+     0.023158191883701648,
+     0.02258452593358892,
+     0.022019820959056212,
+     0.021473517144892505,
+     0.0209523374366663,
+     0.020458585557050376,
+     0.019992814308636767,
+     0.019555213955542973,
+     0.019144063556861025,
+     0.018754962502989567,
+     0.018383258350546904,
+     0.01802701722126911,
+     0.017686875892987633,
+     0.017363152616035604,
+     0.01705374905042307,
+     0.01675493056622585,
+     0.01646353578509443,
+     0.016177952856170224,
+     0.01589725308488833,
+     0.01562019050533179,
+     0.015345509456580282,
+     0.015072953643889424,
+     0.014803524180583054,
+     0.014538782116115912,
+     0.014280207179206564,
+     0.014029141781474637,
+     0.013786786791961577,
+     0.013553847074366571,
+     0.01333031268172221,
+     0.01311581134092378,
+     0.012910029515483474,
+     0.012712569728035375,
+     0.012522597386117235,
+     0.012339030699542617,
+     0.012161112443401463,
+     0.011988534083445732,
+     0.011821002022704957,
+     0.011657995483530526,
+     0.01149904429666195,
+     0.011343973383041935,
+     0.011192712985920818,
+     0.011045047483152468,
+     0.010900686937978535,
+     0.010759415582827758,
+     0.010620993896220454,
+     0.010485010522106802,
+     0.010350983414609258,
+     0.0102185556999877,
+     0.010087486498011512,
+     0.009957517392617358,
+     0.009828381370712284,
+     0.0096999345990461,
+     0.009572189996615604,
+     0.009445220195555867,
+     0.009319084276865206,
+     0.009193832530769408,
+     0.00906950842549405,
+     0.008946122816029807,
+     0.00882365786758946,
+     0.008702105623894497,
+     0.008581482112341877,
+     0.00846180536168345,
+     0.008343087168973294,
+     0.008225357012175867,
+     0.008108679430739375,
+     0.007993138946465044,
+     0.007878815038036516,
+     0.007765775076916733,
+     0.0076540812202298344,
+     0.007543793197697765,
+     0.007434963336861243,
+     0.0073276324444687,
+     0.007221831626302281,
+     0.007117588235287089,
+     0.0070149328737377096,
+     0.006913905854029486,
+     0.006814562935063002,
+     0.006716981108304127,
+     0.006621264273780169,
+     0.006527546586531112,
+     0.006435991319025407,
+     0.0063467850663846545,
+     0.006260128296981246,
+     0.00617622406868378,
+     0.00609526786889754,
+     0.006017439984851188,
+     0.005942897999191877,
+     0.005871767726761787,
+     0.005804136564662232,
+     0.005740053863502605,
+     0.005679535929353052,
+     0.0056225699572215945,
+     0.005569116553864301,
+     0.00551911400287535,
+     0.005472483295890398,
+     0.005429130293258229,
+     0.00538894536417176,
+     0.005351803590164605
+    ],
+    "probabilities": [
+     0.01462476574845157,
+     0.010303608410957779,
+     0.06307753168124762,
+     0.012391796022726111,
+     0.022936425213340154,
+     0.016247158587025468,
+     0.0023462851761117303,
+     0.014828300518095682,
+     0.013459909831481364,
+     0.000323757106647464,
+     0.0010924042001664552,
+     0.011088487798876783,
+     0.011094616336135024,
+     0.004261306235072289,
+     6.511248263158442e-05,
+     0.00442786261069648,
+     0.011904854397820604,
+     0.006696898275567218,
+     0.027387422285233484,
+     0.00389637606865144,
+     0.004189231602288692,
+     0.005501422692890338,
+     8.592385073673145e-05,
+     0.00437127253865664,
+     0.013525468111401923,
+     0.0057480136120921805,
+     0.02416969220872516,
+     0.03510884510668704,
+     0.01032193744290666,
+     0.017955608717128,
+     0.0053917135101191425,
+     0.0012734048540205163,
+     0.006260672995159094,
+     0.009735561095772116,
+     0.05934762243308513,
+     0.010186278316568872,
+     0.13840257062172318,
+     0.010021891026632665,
+     0.0033895543483662893,
+     0.016012555294982595,
+     0.0008964979452806476,
+     0.00029172772295332685,
+     0.017381163510730237,
+     0.0031881701117535376,
+     0.0401927927142184,
+     0.015471834048272227,
+     0.01354798203077957,
+     0.004536962660578955,
+     0.0003784615305798924,
+     0.0011249348808399983,
+     0.008014845695850155,
+     0.002918048436477722,
+     0.045660060620020204,
+     0.0001445855644027098,
+     0.00731649006853659,
+     0.007818188323102724,
+     0.006516655592679807,
+     0.004726868252761754,
+     0.06070197896916884,
+     0.016209924486266594,
+     0.06856689610264681,
+     0.024371621076123447,
+     0.0045255644107344,
+     0.012043625878362128
+    ],
+    "metrics": {
+     "kl": 0.005317565874043451,
+     "tvd": 0.032469395538909984,
+     "hellinger": 0.03974118641950672
+    },
+    "loss": "kl",
+    "optimizer": "adam",
+    "n_iterations": 200,
+    "n_parameters": 72,
+    "restarts": [],
+    "baselines": {
+     "independent": {
+      "name": "independent",
+      "probabilities": [
+       0.01979480289407917,
+       0.007973457678777381,
+       0.01725429343173746,
+       0.006950126211982424,
+       0.02297174656843755,
+       0.009253148417346589,
+       0.020023501019547172,
+       0.008065578566991949,
+       0.016510075776284373,
+       0.0066503511643951066,
+       0.014391135569702418,
+       0.005796830159339051,
+       0.01915984102433001,
+       0.007717691474730124,
+       0.016700823994469476,
+       0.006727185617010751,
+       0.016226935474695746,
+       0.006536300662151996,
+       0.014144334130349767,
+       0.0056974171547100275,
+       0.01883125845211605,
+       0.007585336570892437,
+       0.016414412447566397,
+       0.006611817438799291,
+       0.013534256225619596,
+       0.005451674351401881,
+       0.011797239383828843,
+       0.004751994220740677,
+       0.015706420805040026,
+       0.006326634432491072,
+       0.013690623482468044,
+       0.005514659959871897,
+       0.0330248744598805,
+       0.013302604742356675,
+       0.028786387898184603,
+       0.011595318572214642,
+       0.03832516295344156,
+       0.015437590688660829,
+       0.03340642546209077,
+       0.013456295627014522,
+       0.027544764287498576,
+       0.011095185614804035,
+       0.024009607373595015,
+       0.00967120457333186,
+       0.03196552892623292,
+       0.012875894417179993,
+       0.0278630011496041,
+       0.011223373208557963,
+       0.02707238408929545,
+       0.010904908220337448,
+       0.023597853510990148,
+       0.009505347807032105,
+       0.03141733462214533,
+       0.01265507867545333,
+       0.027385163333741656,
+       0.011030897455074296,
+       0.0225800234107224,
+       0.009095360131373152,
+       0.0196820524916992,
+       0.007928041184031143,
+       0.026203977785282787,
+       0.0105551092882602,
+       0.022840900422465747,
+       0.009200442855542314
+      ],
+      "metrics": {
+       "kl": 0.5344100937021435,
+       "tvd": 0.41519054585936876,
+       "hellinger": 0.39327091882609755
+      },
+      "n_parameters": 6
+     },
+     "chow_liu": {
+      "name": "chow_liu",
+      "probabilities": [
+       0.01544387168849965,
+       0.007517255393919662,
+       0.05341595987673729,
+       0.02600004847254781,
+       0.02554126236851844,
+       0.012432128172253362,
+       0.006328808374500144,
+       0.0030805273347176464,
+       0.004219031415714201,
+       0.003917675859343429,
+       0.0145924297589381,
+       0.01355012659607773,
+       0.006977485341970416,
+       0.006479099866700745,
+       0.0017289344210192176,
+       0.0016054406749346978,
+       0.004928516656352999,
+       0.0023989397973683715,
+       0.01704633742610165,
+       0.008297250491815374,
+       0.00815084064064471,
+       0.0039673957416061995,
+       0.0020196773268854147,
+       0.0009830715111944564,
+       0.009868993066827971,
+       0.009164073950701937,
+       0.034134040240313246,
+       0.031695925499216786,
+       0.016321460467755972,
+       0.015155656681198596,
+       0.004044255691125373,
+       0.0037553839564031916,
+       0.016216439704098598,
+       0.0033232169894164766,
+       0.05608805292151532,
+       0.011494062431284507,
+       0.11736098864307537,
+       0.02405065713991513,
+       0.029080598955806277,
+       0.0059594548665276425,
+       0.004430085275415401,
+       0.0017319202677785219,
+       0.015322405035152345,
+       0.005990219641766079,
+       0.0320612413811446,
+       0.01253418620772194,
+       0.007944378395327863,
+       0.0031058160514709225,
+       0.005175061979303355,
+       0.0010605197074520325,
+       0.017899067579792333,
+       0.003668036052379964,
+       0.0374527578964653,
+       0.007675152105710245,
+       0.009280329390274584,
+       0.0019018076014149273,
+       0.010362681990394767,
+       0.004051240066936472,
+       0.035841569819989226,
+       0.014012087203991282,
+       0.07499640029365642,
+       0.02931947752785307,
+       0.018583178833826364,
+       0.007265003281237927
+      ],
+      "metrics": {
+       "kl": 0.1600630191154903,
+       "tvd": 0.19373496432699944,
+       "hellinger": 0.21763415623652907
+      },
+      "n_parameters": 11
+     },
+     "autoregressive": {
+      "name": "autoregressive",
+      "probabilities": [
+       0.023623747473977736,
+       0.0040826412769671165,
+       0.050808298351216245,
+       0.024356272845433072,
+       0.030194915842375526,
+       0.016901218938127627,
+       0.003393094535975022,
+       0.0052078460543127795,
+       0.005059457022046189,
+       0.0017318932434008112,
+       0.010622627138613786,
+       0.010274950375717263,
+       0.005500216667093918,
+       0.006029255618475337,
+       0.0006265979029482484,
+       0.0018284893759033757,
+       0.008733578613668535,
+       0.00177760863275325,
+       0.020109684567691317,
+       0.011276118033321158,
+       0.008673836081062066,
+       0.005685201352148231,
+       0.0010357341747612488,
+       0.0018749470604373516,
+       0.01367886555266773,
+       0.005476391219638649,
+       0.030752887566782194,
+       0.034670161770126655,
+       0.01146616808662334,
+       0.014826994677891002,
+       0.0013836081466404484,
+       0.004799999834460569,
+       0.014429136073605558,
+       0.0007452282904292459,
+       0.05202118496161746,
+       0.007452688935012668,
+       0.12489785505801795,
+       0.02089275723013622,
+       0.023527250117883872,
+       0.010791701426487424,
+       0.005237365043295041,
+       0.0005357801576551012,
+       0.01843295339000611,
+       0.005328430358001169,
+       0.03855834198938011,
+       0.012631613351887769,
+       0.007363453411601417,
+       0.006421575918079611,
+       0.0046382716751846575,
+       0.00028213481019865715,
+       0.017902894835120302,
+       0.0030000893480438833,
+       0.031196421432830326,
+       0.006110770767481047,
+       0.006244474946293967,
+       0.003378261040007411,
+       0.012312079937669447,
+       0.0014731005265597498,
+       0.04640035456029653,
+       0.01563319843381072,
+       0.069892289744016,
+       0.027009756569759076,
+       0.014137679377947758,
+       0.014657598248425949
+      ],
+      "metrics": {
+       "kl": 0.1288364691216649,
+       "tvd": 0.16210842077977855,
+       "hellinger": 0.190987516965861
+      },
+      "n_parameters": 21
+     },
+     "mps": {
+      "name": "mps",
+      "probabilities": [
+       0.012311778538645252,
+       0.01145484834184723,
+       0.05943961484677379,
+       0.016551356293842082,
+       0.03290824743465834,
+       0.014860159294880772,
+       0.00186683065430092,
+       0.006087919107092402,
+       0.010607642362471706,
+       3.725048551299566e-06,
+       0.006580539167636745,
+       0.0054730243224619295,
+       0.00592698282832392,
+       0.007793635331160402,
+       0.005175294865157854,
+       0.0024823361448207833,
+       0.009415163540664646,
+       0.004444844995497778,
+       0.023716610938253457,
+       0.008560187547673629,
+       0.0056273083144079425,
+       0.007801126038244476,
+       0.0008593406310296272,
+       0.0010503616951886981,
+       0.02357458104003297,
+       0.0035783679796682986,
+       0.034004745003626366,
+       0.016517261021522855,
+       0.01055557515052415,
+       0.01778358693672798,
+       0.004798400972639993,
+       0.0029501278044286082,
+       0.004040817535046233,
+       0.007587398760840642,
+       0.06250139052441729,
+       0.012932261488503972,
+       0.12117416644997747,
+       0.014257933576933432,
+       0.006627963070225541,
+       0.026296886276363167,
+       0.004473552672760961,
+       9.710699094802271e-05,
+       0.013186636206550603,
+       0.005077953024795101,
+       0.04368836997944419,
+       0.007925221783085273,
+       0.007844912815354148,
+       0.012287752811720152,
+       0.00023158979977257568,
+       0.00010646386467651634,
+       0.0079742689853577,
+       0.001590919279628773,
+       0.04477274531710618,
+       0.0027974485285093193,
+       0.0040714008036123375,
+       0.011318040216196002,
+       0.01171455580002232,
+       0.0078007367628013385,
+       0.06031675744092434,
+       0.016991034340252117,
+       0.06707266526385701,
+       0.01789751769288117,
+       0.00579653418644646,
+       0.014785473558232759
+      ],
+      "metrics": {
+       "kl": 0.07316928884382123,
+       "tvd": 0.128638378549972,
+       "hellinger": 0.14453595083758453
+      },
+      "n_parameters": 68,
+      "bond_dim": 3
+     },
+     "rbm": {
+      "name": "rbm",
+      "probabilities": [
+       0.0151939346795176,
+       0.011217223747426236,
+       0.06574362184902177,
+       0.010173354282964201,
+       0.021856045741324936,
+       0.017813097347790064,
+       0.0015193803658214145,
+       0.013996859099267645,
+       0.013049536742791225,
+       0.0003375445432755528,
+       0.0008816941900055291,
+       0.011413620344804117,
+       0.009004592193679255,
+       0.002154657652945974,
+       0.00048720303855723067,
+       0.005309043962415986,
+       0.01188529328618676,
+       0.004305653697558434,
+       0.027449326632899257,
+       0.00441795471953452,
+       0.0041204703519994905,
+       0.003628935417914266,
+       0.0003145385597825427,
+       0.0030265215363516635,
+       0.01309538769776701,
+       0.007511458717583617,
+       0.02375959717564254,
+       0.035679695506745025,
+       0.010579635699815359,
+       0.015292485349618613,
+       0.0032863660070106887,
+       0.006050411503205371,
+       0.007632309776879777,
+       0.007691405329814614,
+       0.05910940640668869,
+       0.009995005238695025,
+       0.14430351467987534,
+       0.009016967805601035,
+       0.003975281224724981,
+       0.014474954034695522,
+       0.0005955561417778606,
+       0.00017933755880321356,
+       0.01909035151906517,
+       0.0026596825489055595,
+       0.04036721106031945,
+       0.011308911045264628,
+       0.01198600122100877,
+       0.007112322994885901,
+       0.0005825302244001475,
+       0.0003809674750203188,
+       0.006671020459966873,
+       0.0029222599760611017,
+       0.04329384692449792,
+       0.0012914202548944486,
+       0.007617713589359273,
+       0.009678806334160949,
+       0.007013518072109609,
+       0.003268211736642086,
+       0.06309488031904141,
+       0.016038903921397445,
+       0.06774915529232296,
+       0.028553461091311703,
+       0.007749324055206864,
+       0.010040620045380146
+      ],
+      "metrics": {
+       "kl": 0.01450359657226372,
+       "tvd": 0.03108842366764209,
+       "hellinger": 0.06701653514168136
+      },
+      "n_parameters": 69,
+      "n_hidden": 9,
+      "weights": {
+       "visible_bias": [
+        3.525231667766882,
+        3.5893241309607284,
+        -6.36003282273895,
+        8.1989559261994,
+        -0.8119885020683633,
+        -1.653839015665425
+       ],
+       "hidden_bias": [
+        -5.205397618556996,
+        -7.274520262766656,
+        -5.259961923771733,
+        15.507124092665984,
+        -3.684561290941127,
+        -14.650704789849923,
+        -9.383437880205296,
+        -7.794718645064827,
+        -2.756425073933972
+       ],
+       "w": [
+        [
+         -8.550958266450657,
+         6.119405539123595,
+         -8.359876062135541,
+         -1.8058521325632833,
+         -3.480111446689609,
+         2.522550308035625
+        ],
+        [
+         -10.369217010372338,
+         -8.218629740363918,
+         -2.4898348228522735,
+         11.608135716629684,
+         -6.131598919583236,
+         -12.117018910862717
+        ],
+        [
+         2.4138933256865553,
+         -4.993212318186157,
+         -7.468679833595601,
+         -13.514830471773145,
+         -4.371233553621369,
+         10.54167676463696
+        ],
+        [
+         -3.8164286930343505,
+         -3.615238964158649,
+         -10.654488857198327,
+         -15.334699189819622,
+         -0.10361238980167273,
+         -13.602383212916216
+        ],
+        [
+         0.1150864653267112,
+         -2.5636439582466712,
+         20.828767232156586,
+         -9.115184951015145,
+         -0.7136939854493939,
+         1.443882244108702
+        ],
+        [
+         -3.2219540617007514,
+         -2.1415822809990535,
+         -0.3447986549795059,
+         8.187383549160305,
+         13.631379310327421,
+         0.8331877641594339
+        ],
+        [
+         -5.051831933367642,
+         -2.2472125426791973,
+         1.1869571196686268,
+         11.377913594425678,
+         -5.9235606642886,
+         3.738348825959183
+        ],
+        [
+         -15.601972826472096,
+         -12.122350906069142,
+         6.834018234473677,
+         -12.902815332977747,
+         -1.8850303349733344,
+         6.990902840287254
+        ],
+        [
+         -3.5991817130431087,
+         1.8380916173255106,
+         -7.957505095127909,
+         -11.330011577662537,
+         2.1847220291513407,
+         11.455961696478429
+        ]
+       ]
+      }
+     },
+     "exact_table": {
+      "name": "exact_table",
+      "probabilities": [
+       0.014285714285714285,
+       0.011428571428571429,
+       0.06571428571428571,
+       0.010952380952380953,
+       0.021904761904761906,
+       0.016666666666666666,
+       0.002857142857142857,
+       0.011428571428571429,
+       0.012857142857142857,
+       0.0,
+       0.0009523809523809524,
+       0.011904761904761904,
+       0.009047619047619047,
+       0.004761904761904762,
+       0.0,
+       0.004761904761904762,
+       0.012380952380952381,
+       0.005238095238095238,
+       0.02761904761904762,
+       0.002857142857142857,
+       0.0038095238095238095,
+       0.004285714285714286,
+       0.0,
+       0.004285714285714286,
+       0.013333333333333334,
+       0.005714285714285714,
+       0.023809523809523808,
+       0.037142857142857144,
+       0.009523809523809525,
+       0.017619047619047618,
+       0.006666666666666667,
+       0.0009523809523809524,
+       0.007619047619047619,
+       0.007619047619047619,
+       0.05904761904761905,
+       0.01,
+       0.1442857142857143,
+       0.009047619047619047,
+       0.0033333333333333335,
+       0.017142857142857144,
+       0.0004761904761904762,
+       0.0,
+       0.01904761904761905,
+       0.002857142857142857,
+       0.03857142857142857,
+       0.012380952380952381,
+       0.014285714285714285,
+       0.004285714285714286,
+       0.0004761904761904762,
+       0.0004761904761904762,
+       0.006666666666666667,
+       0.002857142857142857,
+       0.043333333333333335,
+       0.0,
+       0.008095238095238095,
+       0.009523809523809525,
+       0.007619047619047619,
+       0.004285714285714286,
+       0.06285714285714286,
+       0.014761904761904763,
+       0.06857142857142857,
+       0.02666666666666667,
+       0.0038095238095238095,
+       0.015238095238095238
+      ],
+      "metrics": {
+       "kl": -5.900001170920583e-11,
+       "tvd": 0.0,
+       "hellinger": 0.0
+      },
+      "n_parameters": 63
+     }
+    },
+    "problem_features": {
+     "n_qubits": 6,
+     "entropy": 0.8379815439005656,
+     "support_fraction": 0.921875,
+     "max_probability": 0.1442857142857143,
+     "mean_mutual_information": 0.03918094571113953
+    },
+    "noise": null,
+    "timing": {
+     "training_s": 18.885846000164747,
+     "noise_s": null,
+     "resplits_s": 92.90758420014754
+    },
+    "resplits": [
+     {
+      "seed": 1,
+      "models": {
+       "qcbm": {
+        "tvd": 0.1367694498397465,
+        "fit_tvd": 0.05318109344761965
+       },
+       "independent": {
+        "tvd": 0.43585995059042304,
+        "fit_tvd": 0.41075776356366145
+       },
+       "chow_liu": {
+        "tvd": 0.19323617006741628,
+        "fit_tvd": 0.18738065913691462
+       },
+       "autoregressive": {
+        "tvd": 0.18676996753993058,
+        "fit_tvd": 0.15763466722124292
+       },
+       "mps": {
+        "tvd": 0.15349299169133604,
+        "fit_tvd": 0.10682141531684039
+       },
+       "rbm": {
+        "tvd": 0.10811787455740321,
+        "fit_tvd": 0.008685673142874644
+       },
+       "exact_table": {
+        "tvd": 0.10841269841269843,
+        "fit_tvd": 0.0
+       }
+      }
+     },
+     {
+      "seed": 2,
+      "models": {
+       "qcbm": {
+        "tvd": 0.09504655565543232,
+        "fit_tvd": 0.01984085050590118
+       },
+       "independent": {
+        "tvd": 0.43469816909435915,
+        "fit_tvd": 0.4121886269229391
+       },
+       "chow_liu": {
+        "tvd": 0.1997967330282201,
+        "fit_tvd": 0.1805690656891416
+       },
+       "autoregressive": {
+        "tvd": 0.18129382224238996,
+        "fit_tvd": 0.1476280888283054
+       },
+       "mps": {
+        "tvd": 0.14721968259234697,
+        "fit_tvd": 0.10095771983977442
+       },
+       "rbm": {
+        "tvd": 0.09793717673972609,
+        "fit_tvd": 0.02104299795025284
+       },
+       "exact_table": {
+        "tvd": 0.09349206349206349,
+        "fit_tvd": 0.0
+       }
+      }
+     },
+     {
+      "seed": 3,
+      "models": {
+       "qcbm": {
+        "tvd": 0.10574626159498829,
+        "fit_tvd": 0.03769581708915482
+       },
+       "independent": {
+        "tvd": 0.40211854843614603,
+        "fit_tvd": 0.42830214395725064
+       },
+       "chow_liu": {
+        "tvd": 0.1834838814535174,
+        "fit_tvd": 0.18967045966315113
+       },
+       "autoregressive": {
+        "tvd": 0.15358745122817885,
+        "fit_tvd": 0.16484802957851227
+       },
+       "mps": {
+        "tvd": 0.1415034218392394,
+        "fit_tvd": 0.12458414735639106
+       },
+       "rbm": {
+        "tvd": 0.106929154768347,
+        "fit_tvd": 0.004184439013102087
+       },
+       "exact_table": {
+        "tvd": 0.1058730158730159,
+        "fit_tvd": 0.0
+       }
+      }
+     },
+     {
+      "seed": 4,
+      "models": {
+       "qcbm": {
+        "tvd": 0.09568553881673532,
+        "fit_tvd": 0.025701605823107383
+       },
+       "independent": {
+        "tvd": 0.4131278517512482,
+        "fit_tvd": 0.41965786311563946
+       },
+       "chow_liu": {
+        "tvd": 0.19923917659144003,
+        "fit_tvd": 0.17597266139319323
+       },
+       "autoregressive": {
+        "tvd": 0.16225989612482136,
+        "fit_tvd": 0.1515899957024029
+       },
+       "mps": {
+        "tvd": 0.1446443926273795,
+        "fit_tvd": 0.10450887623290542
+       },
+       "rbm": {
+        "tvd": 0.09239202147799858,
+        "fit_tvd": 0.0046513175083676
+       },
+       "exact_table": {
+        "tvd": 0.09158730158730158,
+        "fit_tvd": 0.0
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

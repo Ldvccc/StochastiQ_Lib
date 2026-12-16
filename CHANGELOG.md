@@ -21,7 +21,11 @@
   - Ligne de commande : `build_study.py --samples --ranges --holdout --example-data`.
   - Plusieurs partages : le paramètre `resplits` (0 à 9) du run d'entraînement refait le partage au hasard et réentraîne chaque modèle (`resplit_binned` dans la bibliothèque, à partir des comptes par case). L'étude moyenne les erreurs, fonde le verdict sur ces moyennes, compte les partages gagnés et ajoute le tableau partage par partage. Par défaut, 5 partages (`--splits`, et dans l'application).
   - Exemple : jeu de données généré (`scripts/make_example_samples.py`) et étude `studies/example-two-assets-6/`.
+  - Départs bloqués : avec plusieurs partages, un partage dont l'erreur d'entraînement du QCBM dépasse 2 fois la médiane (et la médiane + 2 points) est relancé, jusqu'à 2 nouveaux départs ; on garde le meilleur sur l'entraînement. Le rapport le dit dans ses limites.
+  - Données d'un circuit quantique (`scripts/make_quantum_samples.py`, `examples/data/quantum_circuit_samples.csv`, études `studies/quantum-circuit-6/`) : pour vérifier que l'étude sait dire GO. Résultat : NOT YET partout. À 6 qubits l'histogramme gagne sur échantillons, et même le circuit générateur ne se réapprend pas (erreur d'entraînement d'environ 8 %).
   - Taille d'échantillon : jeu de 10 000 jours (`examples/data/two_assets_daily_returns_10000.csv`), études `studies/sample-size/` (1 000, 3 000, 10 000) et `scripts/explore_sample_size.py` (6 et 8 qubits, 5 partages, histogramme lissé et KDE en plus des références ; résultats dans `data/exploration/sample-size/`).
+- Rapport, correction : en mode distribution exacte, le verdict suit désormais l'entraînement réel (et plus seulement l'erreur prédite par le recommandeur) ; il ne peut plus afficher GO quand un modèle classique de même taille fait mieux.
+- `scripts/run_on_ibm_qpu.py` : exécute le circuit conseillé et entraîné sur une vraie machine IBM (clé API à renseigner) et compare l'erreur mesurée à l'estimation de l'IA, à la simulation sans bruit et à la machine simulée d'après la fiche ; `--fake` pour une répétition sans clé. Résultats dans `data/qpu_runs/`.
 - Rapport :
   - une erreur bien plus grande que les autres (variables binaires indépendantes) n'écrase plus l'échelle du graphique en barres : sa barre est coupée ;
   - « about the same » au lieu de « 1.0× » ;

@@ -1154,7 +1154,10 @@ def render_report(a: dict, args, meta: dict) -> str:
         else:
             H.append(f"<li>{example}Errors are measured on one random split of {held['test_rows']:,} test samples: gaps under about {pct(held['floor'])} are within sampling noise.</li>")
     if held and held["splits"] > 1:
-        H.append(f"<li>{held['splits']} training runs of the quantum model, one per split (one random start each); the classical models use several starts.</li>")
+        stuck = [r for r in held.get("restarts", []) if r["fit_after"] < r["fit_before"]]
+        retried = (f" {len(stuck)} split(s) got stuck (training error over twice the median) and were retrained from up to 2 new random starts, keeping the best on the training samples."
+                   if stuck else " None got stuck (no training error over twice the median).")
+        H.append(f"<li>{held['splits']} training runs of the quantum model, one per split;{retried} The classical models use several starts.</li>")
     else:
         H.append("<li>One training run of the quantum model (one random start); the classical models use several starts.</li>")
     H.append("<li>Quantum machines are simulated from generic spec sheets; machine times are estimates.</li>")

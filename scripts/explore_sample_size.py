@@ -21,6 +21,7 @@ Sorties : ``<out>/results.json`` et ``<out>/summary.md``. Durée : environ 10 mi
 
     .venv\Scripts\python -X utf8 scripts\explore_sample_size.py --workers 6
     .venv\Scripts\python -X utf8 scripts\explore_sample_size.py --qubits 8 --sizes 1000 3000 --max-iter 1000 --out data\exploration\sample-size\long
+    .venv\Scripts\python -X utf8 scripts\explore_sample_size.py --qubits 8 --sizes 1000 3000 --starts 3 --out data\exploration\sample-size\starts3
 """
 
 import argparse
@@ -71,14 +72,20 @@ def kde_fit(train: np.ndarray, bits: int, seed: int) -> tuple[np.ndarray, float]
 
 
 def job(task: tuple) -> dict:
-    csv, qubits, n, seed, max_iter = task
+    csv, qubits, n, seed, max_iter, starts = task
     from stochastiq import build_ansatz, classical_baselines, from_samples, split_samples, train_qcbm
 
     data = np.loadtxt(csv, delimiter=",", comments="#", skiprows=4)[:n]
     train, test = split_samples(data, 0.3, seed=seed)
     p_tr, p_te = from_samples(train, qubits, RANGES), from_samples(test, qubits, RANGES)
     ansatz = build_ansatz("data_reuploading", qubits, 4)
-    res = train_qcbm(ansatz, p_tr, loss="kl", optimizer="adam", max_iter=max_iter, learning_rate=0.1, shots=None, seed=seed)
+    # Plusieurs départs : on garde celui de plus petite KL sur l'entraînement (la partie de test n'est jamais regardée).
+    # Le départ k utilise la graine seed + 100·k : le premier est celui d'un entraînement à un seul départ.
+    runs = [train_qcbm(ansatz, p_tr, loss="kl", optimizer="adam", max_iter=max_iter, learning_rate=0.1, shots=None, seed=seed + 100 * k)
+            for k in range(starts)]
+    mask = p_tr > 0
+    train_kl = [float((p_tr[mask] * np.log(p_tr[mask] / np.maximum(np.asarray(r["probabilities"])[mask], 1e-300))).sum()) for r in runs]
+    res = runs[int(np.argmin(train_kl))]
     models = {"qcbm": np.asarray(res["probabilities"])}
     models.update({k: np.asarray(v["probabilities"]) for k, v in classical_baselines(p_tr, max_parameters=ansatz.num_parameters).items() if k in BUDGET})
     counts = p_tr * len(train)
@@ -92,7 +99,7 @@ def job(task: tuple) -> dict:
         hits = int(test_counts[zero].sum())
         out[k] = {"fit": float(0.5 * np.abs(p - p_tr).sum()), "test": float(0.5 * np.abs(p - p_te).sum()),
                   "nll": None if hits else float(-(test_counts * np.log(p)).sum() / len(test)), "test_in_zero_cells": hits}
-    return {"qubits": qubits, "n": n, "seed": seed, "max_iter": max_iter, "n_params": ansatz.num_parameters, "kde_factor": factor,
+    return {"qubits": qubits, "n": n, "seed": seed, "max_iter": max_iter, "starts": starts, "start_train_kl": train_kl, "n_params": ansatz.num_parameters, "kde_factor": factor,
             "occupied_train_cells": int((p_tr > 0).sum()), "models": out}
 
 
@@ -102,7 +109,7 @@ def summary(results: list[dict]) -> str:
     for q in sorted({r["qubits"] for r in results}):
         for n in sorted({r["n"] for r in results if r["qubits"] == q}):
             rs = [r for r in results if r["qubits"] == q and r["n"] == n]
-            lines += [f"## {q} qubits ({2**q} cases), {n:,} échantillons, {rs[0]['max_iter']} itérations", "",
+            lines += [f"## {q} qubits ({2**q} cases), {n:,} échantillons, {rs[0]['max_iter']} itérations, {rs[0].get('starts', 1)} départ(s)", "",
                       "| Modèle | TVD test | TVD entraînement | NLL |", "|---|---|---|---|"]
             for m in MODELS:
                 test = [100 * r["models"][m]["test"] for r in rs]
@@ -126,10 +133,11 @@ def main() -> None:
     parser.add_argument("--sizes", type=int, nargs="+", default=[1000, 3000, 10000])
     parser.add_argument("--splits", type=int, default=5)
     parser.add_argument("--max-iter", type=int, default=200)
+    parser.add_argument("--starts", type=int, default=1, help="départs aléatoires du QCBM ; on garde le meilleur sur l'entraînement")
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--out", default=str(ROOT / "data" / "exploration" / "sample-size"))
     args = parser.parse_args()
-    tasks = sorted(((args.csv, q, n, s, args.max_iter) for q in args.qubits for n in args.sizes for s in range(args.splits)), key=lambda t: -t[1])
+    tasks = sorted(((args.csv, q, n, s, args.max_iter, args.starts) for q in args.qubits for n in args.sizes for s in range(args.splits)), key=lambda t: -t[1])
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         results = list(pool.map(job, tasks))
     out = Path(args.out)
