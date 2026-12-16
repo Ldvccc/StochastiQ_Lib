@@ -287,7 +287,7 @@
       <h2 id="lm-t">What it cannot tell you yet</h2>
       <ul>
         <li><strong>No real quantum machine.</strong> The four machines are simulated from generic spec sheets by one noise model; cross-vendor comparison is indicative only.</li>
-        <li><strong>The same predicted quality on every machine.</strong> The database has no per-machine runs yet, so machines differ by cost and time, not by predicted quality.</li>
+        <li><strong>Per-machine quality is estimated, not measured.</strong> The database has no runs on real machines yet. For each machine, the advisor simulates its noise on the shortlisted circuits and adds half of the error it causes to the noiseless prediction (calibrated on 80 simulated trainings: mean absolute error 1.9 points, correlation 0.95). A run on the real machine is the confirmation.</li>
         <li><strong>Small problems.</strong> Up to 6 qubits in the database; at 6 qubits the first choice is right only about 1 time in 7, so use the shortlist, not just the first line.</li>
         <li><strong>One training recipe.</strong> KL loss and Adam only, one initialisation per run.</li>
         <li><strong>Prices are orders of magnitude</strong>, not quotes.</li>
