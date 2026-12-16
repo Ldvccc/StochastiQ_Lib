@@ -153,7 +153,7 @@
 .index h3{font-size:19px}
 .index p{color:var(--soft);font-size:15px}
 .index .go{font:600 18px var(--mono);color:var(--dim);transition:transform .15s}
-.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:10px}
+.offers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;padding-top:10px}
 .oc{position:relative;display:grid;gap:14px;align-content:start;grid-template-rows:auto auto auto 1fr auto;padding:24px;border-radius:18px;text-decoration:none;color:inherit;background:linear-gradient(180deg,#171513 0%,#0f0f0f 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 44px rgba(0,0,0,.5);transition:transform .3s ease,border-color .3s ease}
 .oc:hover{transform:translateY(-4px);border-color:rgba(245,158,11,.4)}
 .oc.hot{background:linear-gradient(180deg,#221b12 0%,#0f0f0f 72%);border-color:rgba(245,158,11,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px -18px rgba(245,158,11,.4),0 20px 44px rgba(0,0,0,.55);transform:translateY(-10px)}
@@ -359,9 +359,9 @@
   </section>
 
   <section class="rail" aria-labelledby="offer-t">
-    <div class="lab"><span class="num">07</span><span class="name">The offer</span><p>Free to try. Pay per problem, or for every team. Paid licenses run at your site.</p></div>
+    <div class="lab"><span class="num">07</span><span class="name">The offer</span><p>Free to try. One license, installed at your site: an activation, then a yearly fee per business question.</p></div>
     <div class="body">
-      <header><h2 id="offer-t">Three licenses. <em>Pick one.</em></h2></header>
+      <header><h2 id="offer-t">Free code. <em>One license.</em></h2></header>
       <div class="offers">
         <a class="oc" href="demo.html">
           <span class="ok-k">FREE</span>
@@ -371,18 +371,11 @@
           <span class="go">Try the demo →</span>
         </a>
         <a class="oc hot" href="contact.html?offer=study">
-          <span class="ok-k">PER PROBLEM</span>
-          <h3>Problem license</h3>
-          <span class="op">€15,000<small>the first problem, per year<br>+ €2,000 each extra</small></span>
-          <ul><li>A verdict measured on your data</li><li>Re-run every quarter, alert when it flips</li><li>Training day and support included</li></ul>
-          <span class="go">Start with one problem →</span>
-        </a>
-        <a class="oc" href="contact.html?offer=pro">
-          <span class="ok-k">ENTERPRISE</span>
-          <h3>Every team</h3>
-          <span class="op">€40,000<small>per year<br>as many problems as you want</small></span>
-          <ul><li>Every team, every site, no counting</li><li>Installed at your site, your data never leaves</li><li>Training day and support included</li></ul>
-          <span class="go">Talk to us →</span>
+          <span class="ok-k">STOCHASTIQ LICENSE</span>
+          <h3>One license</h3>
+          <span class="op">€15,000<small>activation, once<br>+ €5,000 per business question, per year<br>at most €50,000 a year</small></span>
+          <ul><li>Installed at your site, your data never leaves</li><li>A Go / No-Go study on your data, for each question</li><li>Re-run every quarter, alert when it flips</li><li>Every team and site, training day and support included</li></ul>
+          <span class="go">Start with one question →</span>
         </a>
       </div>
       <p class="small dim">Indicative prices, excluding VAT. <a class="amber" href="license.html">All license details →</a></p>

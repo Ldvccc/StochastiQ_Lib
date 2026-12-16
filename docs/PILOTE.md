@@ -1,6 +1,6 @@
 # Pilote : proposer un essai du logiciel à 2 ou 3 équipes
 
-Objectif : que 2 ou 3 équipes installent StochastiQ chez elles et l'utilisent sur leurs propres données et nous disent si l'étude Go / No-Go leur sert. Nous fournissons l'accès (la licence), la prise en main et le support ; ce sont elles qui importent leurs données et lancent l'étude. Nous ne faisons pas l'étude à leur place. Après l'essai, la suite normale est la licence par problème (15 000 € par an, voir `site/license.html`).
+Objectif : que 2 ou 3 équipes installent StochastiQ chez elles et l'utilisent sur leurs propres données et nous disent si l'étude Go / No-Go leur sert. Nous fournissons l'accès (la licence), la prise en main et le support ; ce sont elles qui importent leurs données et lancent l'étude. Nous ne faisons pas l'étude à leur place. Après l'essai, la suite normale est la licence StochastiQ (15 000 € d'activation, puis 5 000 € par question métier et par an, voir `site/license.html`).
 
 > **À décider avant l'envoi.** La gratuité de l'essai, sa durée (`[N semaines]`), le nombre d'équipes et le délai de relance sont des propositions : ajustez-les. Les crochets `[...]` sont à remplir, rien n'y est inventé.
 
@@ -88,4 +88,4 @@ Objectif : que 2 ou 3 équipes installent StochastiQ chez elles et l'utilisent s
 
 1. Installer le logiciel avec eux sur une de leurs machines et charger la clé d'essai, puis faire la prise en main sur le fichier d'exemple (`examples/data/two_assets_daily_returns.csv`, données générées) : Problème → « Problem from a CSV file », échantillons bruts, qubits et intervalles, 30 % mis de côté ; Recommandation ; « Printable report and PDF study » → « Benchmark study (PDF) ».
 2. Ils importent ensuite leur propre fichier et lancent l'étude eux-mêmes. Le support répond aux questions : choix des variables, des intervalles et du nombre de qubits.
-3. Appel de fin : ce qui a servi, ce qui manquait, et s'ils prendraient la licence par problème (étude et veille trimestrielle).
+3. Appel de fin : ce qui a servi, ce qui manquait, et s'ils prendraient la licence (activation, puis un prix par question métier, veille trimestrielle comprise).
