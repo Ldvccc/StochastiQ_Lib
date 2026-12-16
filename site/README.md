@@ -57,3 +57,7 @@ Domaine personnalisé (par exemple `stochastiq.quantum.fr`) : le déclarer dans 
 ## Régénérer les données de la démo
 
 Les réponses de `demo.html` viennent de l'API locale (moteur V0, 4 profils de machines, tolérance 10 %, priorité 0 et 1) : pour chaque taille de 3 à 6 qubits, un problème log-normal temporaire est créé, recommandé puis supprimé. Après un changement de la base ou du moteur, relancer l'API puis `python scripts/build_site_demo.py --api http://localhost:8000`, qui réécrit `data/demo/monte-carlo.js` (la date de calcul s'affiche en bas de la démo).
+
+## Publication
+
+Le workflow `.github/workflows/pages.yml` publie le site à chaque push sur `main` qui modifie `site/`. Un push qui ne touche pas `site/` ne republie rien. Si un déploiement échoue sans changement à faire (erreur passagère de GitHub), le relancer depuis l'onglet Actions (« Re-run jobs » ou « Run workflow »).
