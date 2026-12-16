@@ -40,7 +40,7 @@ Objectif : que 2 ou 3 équipes utilisent le tableau de bord sur leurs propres do
 >
 > If your data must stay in-house, the dashboard can be installed on your own servers. Otherwise we agree on the data terms before you import anything confidential.
 >
-> How it works on your data: [https://ldvccc.github.io/StochastiQ_Lib/your-data.html]
+> The licenses: [https://ldvccc.github.io/StochastiQ_Lib/license.html]
 > A sample study: [https://ldvccc.github.io/StochastiQ_Lib/files/stochastiq-sample-study-report.pdf]
 >
 > Would you have a dataset in mind? [Two or three slots for the onboarding next week.]
@@ -74,7 +74,7 @@ Objectif : que 2 ou 3 équipes utilisent le tableau de bord sur leurs propres do
 >
 > Si vos données doivent rester chez vous, le tableau de bord peut être installé sur vos serveurs. Sinon, nous convenons des conditions sur les données avant que vous importiez quoi que ce soit de confidentiel.
 >
-> Comment ça marche sur vos données : [https://ldvccc.github.io/StochastiQ_Lib/your-data.html]
+> Les licences : [https://ldvccc.github.io/StochastiQ_Lib/license.html]
 > Un exemple d'étude : [https://ldvccc.github.io/StochastiQ_Lib/files/stochastiq-sample-study-report.pdf]
 >
 > Auriez-vous un jeu de données en tête ? [Deux ou trois créneaux pour la prise en main la semaine prochaine.]
@@ -90,6 +90,6 @@ Objectif : que 2 ou 3 équipes utilisent le tableau de bord sur leurs propres do
 
 ## Pendant l'essai
 
-1. Ouvrir leur accès au tableau de bord, puis faire la prise en main sur le fichier d'exemple (`site/files/example-daily-returns.csv`) : Problème → « Problem from a CSV file », échantillons bruts, qubits et intervalles, 30 % mis de côté ; Recommandation ; « Printable report and PDF study » → « Benchmark study (PDF) ».
+1. Ouvrir leur accès au tableau de bord, puis faire la prise en main sur le fichier d'exemple (`examples/data/two_assets_daily_returns.csv`, données générées) : Problème → « Problem from a CSV file », échantillons bruts, qubits et intervalles, 30 % mis de côté ; Recommandation ; « Printable report and PDF study » → « Benchmark study (PDF) ».
 2. Ils importent ensuite leur propre fichier et lancent l'étude eux-mêmes. Le support répond aux questions : choix des variables, des intervalles et du nombre de qubits.
 3. Appel de fin : ce qui a servi, ce qui manquait, et s'ils prendraient la licence par problème (étude et veille trimestrielle).
