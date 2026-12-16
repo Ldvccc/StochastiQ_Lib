@@ -19,3 +19,6 @@ web/playwright-report/
 # Caches et fichiers temporaires
 web/.vite/
 ~$*
+
+# Documents clients (PDF LaTeX), gardés en local
+docs/client/

@@ -9,7 +9,6 @@
 - Site : plus de mention « prototype » (pied de page, page Licence, investisseurs, version chinoise). Positionnement : StochastiQ compare modèles quantiques et classiques et livre le meilleur des deux, entraîné sur les données du client ; les mises à jour pourront ajouter des modèles.
 - Tests de l'application web : le test d'import d'échantillons laissait la fiche du problème créé s'afficher après sa fin, avec une réponse simulée incomplète, ce qui faisait échouer `npm test` sur GitHub. La réponse simulée est complète et la fiche n'est plus affichée ; la fiche tolère aussi l'absence de `source_params`.
 - Site, `docs.html` : la limite « même qualité prédite sur toutes les machines » est remplacée par la prédiction propre à chaque machine, estimée par simulation du bruit et non mesurée.
-- `docs/client/` : cinq documents PDF en anglais pour les entreprises, compilés en LaTeX avec schémas : présentation, guide de déploiement (de l'achat à la mise en production), fonctionnement du conseiller, étude Go / No-Go, données et sécurité. Sources `.tex`, style commun `stochastiq-brief.sty` et commande de compilation dans `docs/client/README.md`.
 
 ### Site sur GitHub Pages et pitch (v0.4, en cours)
 - `.github/workflows/pages.yml` : publication du dossier `site/` seul sur GitHub Pages (push sur `main` ou à la demande).
