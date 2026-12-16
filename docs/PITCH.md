@@ -1,6 +1,6 @@
 # Pitch investisseurs : 5 minutes, avec démo
 
-Préparé le 10 décembre 2026, revu le même jour. Pitch en anglais, pour des
+Préparé le 10 décembre 2026, revu le même jour ; mis à jour le 16 décembre 2026 après les études sur échantillons (`studies/sample-size/`, `studies/quantum-circuit-6/`). Pitch en anglais, pour des
 investisseurs non spécialistes. Les supports :
 
 - les diapositives : `docs/StochastiQ_investor_pitch.pptx` (le texte du script est dans les notes de chaque diapositive) ;
@@ -125,7 +125,8 @@ chiffrement actuel n'est cassé.*
 *Page 4, les deux graphiques.*
 
 > And here is the forward-looking part. On data that come from quantum
-> systems, the quantum model already leads. For this use case, the decision
+> systems, when their distribution is known exactly, the quantum model
+> already leads. For this use case, the decision
 > is clear: use the classical model now, keep the quantum setup ready, and
 > get a signal when it tips.
 
@@ -133,9 +134,12 @@ chiffrement actuel n'est cassé.*
 
 > Why trust us? We tested our engine on 50 problems it had never seen,
 > against an exhaustive search: 6,300 training runs. In 88% of cases, the
-> best setup is among its first six suggestions. We also mapped where quantum
-> already leads: on data from quantum systems, it beats classical models of
-> the same size by 13 to 33%. And the engine learns: every study enriches our
+> best setup is among its first six suggestions. And we check ourselves: on
+> a client's raw data, every model is judged on samples it never saw, five
+> times over with different random splits, so a lucky draw cannot decide.
+> We also mapped where quantum already leads: on data from quantum systems,
+> known exactly, it beats classical models of the same size by 13 to 33%.
+> And the engine learns: every study enriches our
 > benchmark database, so the more circuits and machines appear, the more it
 > is worth. Finally, we are neutral: we sell no machine time.
 
@@ -172,11 +176,21 @@ chiffrement actuel n'est cassé.*
   model to use now, a quantum setup ready in simulation, and the conditions
   that would change the decision. A roadmap study does this across all the
   use cases the team is considering.
-- **« Does quantum actually win anywhere? »** Yes: on data produced by
-  quantum systems (measurements of quantum devices, chemistry and physics
-  simulations), the quantum model already beats classical models of the same
-  size by 13 to 33% in our tests. On classical data at today's sizes,
-  classical is still ahead. Knowing which case you are in is the point.
+- **« Does quantum actually win anywhere? »** In one case today: when the
+  distribution produced by a quantum system is known exactly, the quantum
+  model beats classical models of the same size by 13 to 33% in our tests.
+  When there are only samples, as with a client's data, we have not yet
+  found a case at today's sizes where it wins, not even on measurements of a
+  quantum circuit: a simple histogram of the samples is hard to beat, and
+  training the quantum model is the bottleneck. On market-like data, quantum
+  ties with the best classical model of the same size at best. Knowing which
+  case you are in, before paying for machine time, is the point.
+- **« Your studies all say "not yet". Can it ever say yes? »** Yes: the rule
+  is the same both ways. Quantum gets a "go" as soon as it beats the best
+  classical model of the same size by the client's tolerance (10% by
+  default) on data no model saw, across five random splits. No model gets a
+  free pass, including ours: when we fed the engine measurements of a
+  quantum circuit, it still answered "not yet", and it was right.
 - **« Isn't your engine limited to the setups you've implemented? »** Today
   it covers seven circuit families, several training methods and four
   machine profiles. The space grows with every new circuit and machine, and
@@ -191,8 +205,10 @@ chiffrement actuel n'est cassé.*
   roadmap across the company's use cases, then a subscription for
   re-evaluations; and neutral benchmarks for hardware vendors. [Prix à donner seulement si on le demande.]
 - **« Is it real client data? »** Not yet: the demo runs on a public
-  reference distribution. The engine already takes a client's data (`--csv`)
-  and can run entirely on the client's machine, so the data never leave it.
+  reference distribution. The engine already takes a client's raw data (one
+  row per observation), sets part of it aside to test every model on data
+  it never saw, and can run entirely on the client's machine, so the data
+  never leave it.
 
 ## Liste pour demain
 

@@ -58,6 +58,12 @@ recommender.recommend(distribution, Constraints(...)) -> Recommendation
 
 **Limite** : V1 ne recommande que la perte KL et l'optimiseur Adam, la seule configuration de la grille sur laquelle le modèle a été entraîné. V0 couvre perte et optimiseur dès que la base en contient : grille étendue de l'étape 5, ou runs des projets.
 
+## Machine sans benchmark (fiche seule)
+
+Quand la base ne contient aucun run sur la fiche demandée (`fiche:<id>`), V0 part des candidats du simulateur idéal et en garde 6 : les 3 premiers de son classement, complétés par les meilleures erreurs prédites. Pour chacun, `sheet_noise` mesure l'erreur que le modèle de bruit de la fiche ajoute au circuit : écart de variation totale entre la simulation bruitée et la simulation exacte, en moyenne sur 3 jeux d'angles aléatoires (résultat en cache). L'erreur prédite vaut **prédiction idéale + 0,5 × cette erreur**, et l'incertitude ajoute 2,8 points en quadrature. Les ansatz personnalisés sont écartés.
+
+Calibration sur 80 entraînements simulés (5 problèmes, 4 circuits, 4 fiches) : erreur absolue moyenne 1,9 point, corrélation 0,95. En laissant chaque problème de côté, le coefficient varie de 0,47 à 0,58 et l'erreur absolue moyenne vaut 2,2 points (écart-type 2,8). Avant, toutes les machines recevaient la même prédiction, alors que, pour un même circuit, l'écart réel moyen entre machines est de 7,3 points. Ces chiffres viennent de machines simulées d'après leur fiche : la note de la recommandation demande une confirmation sur la vraie machine (`scripts/run_on_ibm_qpu.py`).
+
 ## Apprentissage actif
 
 `propose_next` classe les configurations par **incertitude / coût** décroissant :
