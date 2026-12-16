@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-12-14T16:58:52+00:00",
+  "n_problems": 50,
+  "relative_margin": 0.1,
+  "best_qcbm_vs_simple": {
+    "qcbm": 45,
+    "equivalent": 1,
+    "classical": 4
+  },
+  "best_qcbm_vs_strong": {
+    "qcbm": 1,
+    "equivalent": 0,
+    "classical": 49
+  },
+  "best_qcbm_vs_strong_below_table": {
+    "n_problems": 16,
+    "qcbm": 1,
+    "equivalent": 0,
+    "classical": 15
+  },
+  "best_qcbm_parameters_at_least_table": 34,
+  "winning_classical": {
+    "exact_table": 34,
+    "rbm": 11,
+    "autoregressive": 2,
+    "chow_liu": 2,
+    "independent": 1
+  },
+  "all_configurations_vs_strong": {
+    "qcbm": 68,
+    "equivalent": 61,
+    "classical": 6171
+  },
+  "by_qubits": {
+    "3": {
+      "n_problems": 12,
+      "qcbm": 0,
+      "equivalent": 0,
+      "classical": 12,
+      "simple": {
+        "qcbm": 10,
+        "equivalent": 1,
+        "classical": 1
+      }
+    },
+    "4": {
+      "n_problems": 13,
+      "qcbm": 1,
+      "equivalent": 0,
+      "classical": 12,
+      "simple": {
+        "qcbm": 12,
+        "equivalent": 0,
+        "classical": 1
+      }
+    },
+    "5": {
+      "n_problems": 12,
+      "qcbm": 0,
+      "equivalent": 0,
+      "classical": 12,
+      "simple": {
+        "qcbm": 11,
+        "equivalent": 0,
+        "classical": 1
+      }
+    },
+    "6": {
+      "n_problems": 13,
+      "qcbm": 0,
+      "equivalent": 0,
+      "classical": 13,
+      "simple": {
+        "qcbm": 12,
+        "equivalent": 0,
+        "classical": 1
+      }
+    }
+  },
+  "by_family": {
+    "bars_and_stripes": {
+      "n_problems": 2,
+      "qcbm": 1,
+      "equivalent": 0,
+      "classical": 1
+    },
+    "gaussian": {
+      "n_problems": 12,
+      "qcbm": 0,
+      "equivalent": 0,
+      "classical": 12
+    },
+    "gaussian_mixture": {
+      "n_problems": 12,
+      "qcbm": 0,
+      "equivalent": 0,
+      "classical": 12
+    },
+    "independent_bits": {
+      "n_problems": 4,
+      "qcbm": 0,
+      "equivalent": 0,
+      "classical": 4
+    },
+    "ising_boltzmann": {
+      "n_problems": 8,
+      "qcbm": 0,
+      "equivalent": 0,
+      "classical": 8
+    },
+    "lognormal": {
+      "n_problems": 8,
+      "qcbm": 0,
+      "equivalent": 0,
+      "classical": 8
+    },
+    "sparse_random": {
+      "n_problems": 4,
+      "qcbm": 0,
+      "equivalent": 0,
+      "classical": 4
+    }
+  }
+}

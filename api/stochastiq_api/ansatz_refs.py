@@ -44,13 +44,19 @@ def resolve_problem(db: Session, project_id: int, params: dict) -> dict:
         raise HTTPException(422, f"Problem #{params['problem_id']} not found in this project.")
     # Famille : distribution de référence, ou « csv » (sert à la validation de l'IA par famille laissée de côté).
     family = problem.source_params.get("distribution") if problem.origin == "reference" else "csv"
-    return {
+    resolved = {
         **params,
         "n_qubits": problem.n_qubits,
         "problem_name": problem.name,
         "problem_family": family,
         "target": problem.probabilities,
     }
+    if params.get("resplits"):
+        if not problem.holdout_probabilities:
+            raise HTTPException(422, "Extra splits need a problem imported from samples with a part held out for testing.")
+        info = problem.source_params["holdout"]
+        resolved["holdout"] = {"test": problem.holdout_probabilities, "train_rows": info["train_rows"], "test_rows": info["test_rows"]}
+    return resolved
 
 
 def resolve_params(db: Session, project_id: int, kind: str, params: dict) -> dict:

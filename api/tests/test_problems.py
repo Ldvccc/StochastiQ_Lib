@@ -107,6 +107,41 @@ def test_csv_echantillons(client, owner_project):
     assert problem["source_params"] == {"format": "samples", "rows": 3, "n_qubits": 4, "ranges": [[0, 10], [0, 4]], "encoding": "gray"}
 
 
+def test_csv_echantillons_avec_partie_de_test(client, owner_project):
+    owner, project_id = owner_project
+    values = [i / 100 for i in range(100)]
+    content = "x\n" + "\n".join(str(v) for v in values) + "\n"
+    body = {"format": "samples", "content": content, "n_qubits": 2, "ranges": [[0, 1]], "holdout": 0.3}
+    problem = _csv(client, owner, project_id, **body).json()
+    assert problem["source_params"]["holdout"] == {"fraction": 0.3, "seed": 0, "train_rows": 70, "test_rows": 30}
+    train, test = problem["probabilities"], problem["holdout_probabilities"]
+    assert sum(train) == pytest.approx(1) and sum(test) == pytest.approx(1)
+    # Les deux parties recomposent l'ensemble : 25 valeurs par quart de l'intervalle.
+    assert [70 * a + 30 * b for a, b in zip(train, test)] == pytest.approx([25, 25, 25, 25])
+    # Même fichier, même partage ; la distribution de test est relue avec le problème.
+    again = _csv(client, owner, project_id, **body).json()
+    assert again["probabilities"] == train
+    fetched = client.get(f"/projects/{project_id}/problems/{problem['id']}", headers=owner).json()
+    assert fetched["holdout_probabilities"] == test
+    plain = _csv(client, owner, project_id, **{**body, "holdout": None}).json()
+    assert plain["holdout_probabilities"] is None and "holdout" not in plain["source_params"]
+
+
+@pytest.mark.parametrize(
+    "body, message",
+    [
+        ({"format": "probabilities", "content": "0,1\n", "holdout": 0.3}, "only be set aside from raw samples"),
+        ({"format": "samples", "content": "0.5\n", "n_qubits": 2, "ranges": [[0, 1]], "holdout": 0.3}, "Too few samples"),
+        ({"format": "samples", "content": "0.5\n0.2\n", "n_qubits": 2, "ranges": [[0, 1]], "holdout": 0.7}, "less than or equal to 0.5"),
+    ],
+)
+def test_csv_partie_de_test_refusee(client, owner_project, body, message):
+    owner, project_id = owner_project
+    response = _csv(client, owner, project_id, **body)
+    assert response.status_code == 422
+    assert message in response.text
+
+
 @pytest.mark.parametrize(
     "body, message",
     [

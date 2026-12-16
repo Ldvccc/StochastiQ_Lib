@@ -129,6 +129,8 @@ class TrainingParams(Input):
     seed: Seed = 0
     # Facultatif : métriques finales recalculées sous bruit avec les paramètres appris.
     evaluate_noise: NoiseEvaluation | None = None
+    # Problème d'échantillons avec partie de test : partages aléatoires supplémentaires, chacun réentraîné (étude).
+    resplits: Annotated[int, Field(ge=0, le=9)] = 0
 
     @model_validator(mode="after")
     def _tvd_not_with_adam(self) -> "TrainingParams":

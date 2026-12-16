@@ -9,6 +9,7 @@ import { useProject } from "../components/ProjectContext";
 import { formatNumber, formatMetric } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import type { HardwareProfileInfo } from "./HardwarePage";
+import { StudyCard } from "./StudyPanel";
 
 // ---- Types de la réponse de POST /projects/{id}/recommend ----
 
@@ -561,7 +562,7 @@ export function AdvisorPanel() {
             {busy ? "Computing…" : "Recommend"}
           </button>
           {result && lastRequest && (
-            <Link to={`/projects/${project.id}/rapport?conseil=${encodeRequest(lastRequest)}`}>Printable report</Link>
+            <Link to={`/projects/${project.id}/rapport?conseil=${encodeRequest(lastRequest)}`}>Printable report and PDF study</Link>
           )}
         </div>
         {error && <ErrorState message={error} />}
@@ -599,6 +600,7 @@ export function AdvisorReport({ request }: { request: AdvisorRequest }) {
           Print
         </button>
       </div>
+      <StudyCard request={request} />
       <h1>Is quantum worth it?</h1>
       <p className="muted">
         Project "{project.name}", problem "{result.problem.name}" ({result.problem.n_qubits} qubits). StochastiQ, university prototype.

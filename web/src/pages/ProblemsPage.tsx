@@ -96,6 +96,8 @@ function CsvForm({ projectId, onCreated }: { projectId: number; onCreated: (id: 
   const [nQubits, setNQubits] = useState(4);
   const [rangesText, setRangesText] = useState("0:1");
   const [encoding, setEncoding] = useState<"binary" | "gray">("binary");
+  // Part des échantillons mise de côté pour le test (0 : aucune) ; les modèles n'apprennent que sur le reste.
+  const [holdoutPercent, setHoldoutPercent] = useState(30);
   const [error, setError] = useState<string | null>(null);
   const parsed = parseRanges(rangesText);
 
@@ -119,7 +121,15 @@ function CsvForm({ projectId, onCreated }: { projectId: number; onCreated: (id: 
       const body =
         format === "probabilities"
           ? { name, format, content }
-          : { name, format, content, n_qubits: nQubits, ranges: "ranges" in parsed ? parsed.ranges : [], encoding };
+          : {
+              name,
+              format,
+              content,
+              n_qubits: nQubits,
+              ranges: "ranges" in parsed ? parsed.ranges : [],
+              encoding,
+              holdout: holdoutPercent > 0 ? holdoutPercent / 100 : null,
+            };
       const created = await api.post<Problem>(`/projects/${projectId}/problems/csv`, body);
       setName("");
       onCreated(created.id);
@@ -128,7 +138,8 @@ function CsvForm({ projectId, onCreated }: { projectId: number; onCreated: (id: 
     }
   }
 
-  const samplesInvalid = format === "samples" && "error" in parsed;
+  const holdoutInvalid = format === "samples" && holdoutPercent !== 0 && !(holdoutPercent >= 10 && holdoutPercent <= 50);
+  const samplesInvalid = format === "samples" && ("error" in parsed || holdoutInvalid);
   return (
     <form onSubmit={submit} aria-label="Problem from a CSV file">
       <div className="row">
@@ -163,12 +174,26 @@ function CsvForm({ projectId, onCreated }: { projectId: number; onCreated: (id: 
               <option value="gray">Gray code</option>
             </select>
           </label>
+          <label style={{ minWidth: 170 }}>
+            Held out for testing (%)
+            <input
+              type="number"
+              min={0}
+              max={50}
+              step={5}
+              value={holdoutPercent}
+              onChange={(e) => setHoldoutPercent(Number(e.target.value))}
+              aria-invalid={holdoutInvalid}
+            />
+            {holdoutInvalid && <span className="field-error">0 (none), or from 10 to 50%.</span>}
+          </label>
         </div>
       )}
       <p className="muted">
         {format === "probabilities"
           ? "One row per state: bit string (qubit n-1 on the left), probability with a decimal point. The sum must equal 1 within 1e-6."
-          : "Each variable gets n/d qubits; the number of qubits must be divisible by the number of variables. A sample outside its range is rejected."}
+          : "Each variable gets n/d qubits; the number of qubits must be divisible by the number of variables. A sample outside its range is rejected. " +
+            "The held-out samples (drawn at random, always the same for the same file) are never used for training: the benchmark study measures every model on them."}
         {fileLabel && ` File: ${fileLabel}.`}
       </p>
       <GuardedButton type="submit" allowed={can("problems")} reason={reason("problems")} disabled={!name.trim() || !content || samplesInvalid}>
@@ -197,6 +222,8 @@ function ProblemDetail({ projectId, problemId, onDeleted }: { projectId: number;
     }
   }
 
+  // Échantillons avec une partie de test : la distribution affichée est celle de la partie d'entraînement.
+  const holdout = p.source_params.holdout as { train_rows: number; test_rows: number } | undefined;
   return (
     <section className="card" aria-labelledby="detail-probleme">
       <h2 id="detail-probleme">{p.name}</h2>
@@ -209,6 +236,14 @@ function ProblemDetail({ projectId, problemId, onDeleted }: { projectId: number;
             <tr><th scope="row">Non-zero support share</th><td className="num">{formatPercent(f.support_fraction)}</td></tr>
             <tr><th scope="row">Maximum probability</th><td className="num">{formatNumber(f.max_probability, 4)}</td></tr>
             <tr><th scope="row">Mean mutual information between bits</th><td className="num">{formatNumber(f.mean_mutual_information, 4)} bit</td></tr>
+            {holdout && (
+              <tr>
+                <th scope="row">Samples (training / held out for testing)</th>
+                <td className="num">
+                  {formatNumber(holdout.train_rows, 0)} / {formatNumber(holdout.test_rows, 0)}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

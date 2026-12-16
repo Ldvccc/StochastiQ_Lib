@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from stochastiq import from_probabilities, from_samples, list_distributions, problem_features, reference_distribution
+from stochastiq import from_probabilities, from_samples, list_distributions, problem_features, reference_distribution, split_samples
 
 from ..db import get_db
 from ..deps import ProjectAccess, require_role
@@ -35,6 +35,10 @@ class ProblemReferenceIn(Input):
     reference: ReferenceIn
 
 
+# Graine du partage entraînement / test : fixe, pour qu'un même fichier donne toujours le même partage.
+HOLDOUT_SEED = 0
+
+
 class ProblemCsvIn(Input):
     name: Name
     format: Literal["probabilities", "samples"]
@@ -43,11 +47,16 @@ class ProblemCsvIn(Input):
     n_qubits: Qubits | None = None
     ranges: Annotated[list[tuple[float, float]], Field(min_length=1, max_length=8)] | None = None
     encoding: Literal["binary", "gray"] = "binary"
+    # Format « samples » : part des échantillons mise de côté pour le test (tirage reproductible, graine fixe) ;
+    # les modèles n'apprennent que sur le reste. None : tous les échantillons servent à l'apprentissage.
+    holdout: Annotated[float, Field(ge=0.1, le=0.5)] | None = None
 
     @model_validator(mode="after")
     def _samples_options(self) -> "ProblemCsvIn":
         if self.format == "samples" and (self.n_qubits is None or self.ranges is None):
             raise ValueError("The \"samples\" format needs n_qubits and one interval per variable (ranges).")
+        if self.format != "samples" and self.holdout is not None:
+            raise ValueError("A test part can only be set aside from raw samples (format \"samples\").")
         return self
 
 
@@ -68,6 +77,7 @@ class ProblemSummary(BaseModel):
 
 class ProblemOut(ProblemSummary):
     probabilities: list[float]
+    holdout_probabilities: list[float] | None = None
 
 
 def _summary(problem: Problem) -> dict:
@@ -83,8 +93,9 @@ def _summary(problem: Problem) -> dict:
     }
 
 
-def _create(db: Session, access: ProjectAccess, name: str, origin: str, probs, source_params: dict) -> ProblemOut:
+def _create(db: Session, access: ProjectAccess, name: str, origin: str, probs, source_params: dict, holdout=None) -> ProblemOut:
     vector = [float(p) for p in probs]
+    held = [float(p) for p in holdout] if holdout is not None else None
     n_qubits = len(vector).bit_length() - 1
     problem = Problem(
         project_id=access.project.id,
@@ -92,6 +103,7 @@ def _create(db: Session, access: ProjectAccess, name: str, origin: str, probs, s
         n_qubits=n_qubits,
         origin=origin,
         probabilities=vector,
+        holdout_probabilities=held,
         source_params=source_params,
         features=problem_features(vector),
         created_by=access.user.id,
@@ -106,7 +118,7 @@ def _create(db: Session, access: ProjectAccess, name: str, origin: str, probs, s
         {"problem_id": problem.id, "name": name, "n_qubits": n_qubits, "origin": origin},
     )
     db.commit()
-    return ProblemOut(**_summary(problem), probabilities=vector)
+    return ProblemOut(**_summary(problem), probabilities=vector, holdout_probabilities=held)
 
 
 def _invalid(error: ValueError) -> HTTPException:
@@ -167,6 +179,7 @@ def create_from_csv(
     db: Session = Depends(get_db),
 ) -> ProblemOut:
     """Crée un problème à partir d'un CSV (au plus 1 Mo et 100 000 lignes). Le contenu n'est pas conservé."""
+    holdout = None
     try:
         if data.format == "probabilities":
             mapping = parse_probabilities(data.content)
@@ -174,7 +187,6 @@ def create_from_csv(
             params = {"format": "probabilities", "rows": len(mapping)}
         else:
             samples = parse_samples(data.content)
-            probs = from_samples(samples, data.n_qubits, data.ranges, encoding=data.encoding)
             params = {
                 "format": "samples",
                 "rows": len(samples),
@@ -182,9 +194,16 @@ def create_from_csv(
                 "ranges": [list(r) for r in data.ranges],
                 "encoding": data.encoding,
             }
+            if data.holdout is not None:
+                train, test = split_samples(samples, data.holdout, seed=HOLDOUT_SEED)
+                probs = from_samples(train, data.n_qubits, data.ranges, encoding=data.encoding)
+                holdout = from_samples(test, data.n_qubits, data.ranges, encoding=data.encoding)
+                params["holdout"] = {"fraction": data.holdout, "seed": HOLDOUT_SEED, "train_rows": len(train), "test_rows": len(test)}
+            else:
+                probs = from_samples(samples, data.n_qubits, data.ranges, encoding=data.encoding)
     except ValueError as error:
         raise _invalid(error) from error
-    return _create(db, access, data.name, "csv", probs, params)
+    return _create(db, access, data.name, "csv", probs, params, holdout)
 
 
 def _get(db: Session, project_id: int, problem_id: int) -> Problem:
@@ -201,7 +220,7 @@ def get_problem(
     db: Session = Depends(get_db),
 ) -> ProblemOut:
     problem = _get(db, access.project.id, problem_id)
-    return ProblemOut(**_summary(problem), probabilities=problem.probabilities)
+    return ProblemOut(**_summary(problem), probabilities=problem.probabilities, holdout_probabilities=problem.holdout_probabilities)
 
 
 @router.patch("/projects/{project_id}/problems/{problem_id}", response_model=ProblemSummary)

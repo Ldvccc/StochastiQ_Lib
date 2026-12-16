@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[colorlinks=true,linkcolor={blue!50!black},citecolor={blue!50!black},urlcolor={blue!50!black}]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\input{numbers}
+
+\newcommand{\tvd}{\mathrm{TVD}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\textbf{Is a quantum generative model worth it for your data?}\\[4pt]
+\large An exhaustive, parameter-matched benchmark of quantum circuit Born machines\\ on \NProblems{} small distributions}
+
+\author{%
+Ivann Vasic \and Alissa Chahine \and Ludovic Blondeau \and Lucas Vigny \and Rayssa Ghostine-Abi-Nassif\\[6pt]
+\small \textcolor{red}{[Affiliation to be completed]}\\
+\small Correspondence: \textcolor{red}{[e-mail to be completed]}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Quantum circuit Born machines (QCBMs) are a standard candidate for quantum generative modelling, yet a practitioner who holds a concrete target distribution faces two questions that small case studies do not answer: which circuit and training recipe should be used, and does the result beat a classical model of the same size? We answer both on a controlled testbed. We train every combination of 7 ansätze, 1--3 layers, 2 losses (KL, MMD) and 3 optimisers (Adam, SPSA, COBYLA) --- \NConfigs{} configurations --- on \NProblems{} target distributions of 3 to 6 qubits (Gaussians, mixtures, log-normals, Ising Boltzmann distributions, independent bits, sparse Dirichlet draws, Bars-and-Stripes), with \NSeeds{} random initialisations each: \NTrainings{} trainings in exact simulation. Three results stand out. First, the optimiser dominates every other design choice: the best configuration uses Adam on \BestOptimizerAdam{} of the problems, and three layers on \BestLayersThree. Second, at a matched number of trainable parameters, the best of the \NConfigs{} QCBMs beats strong classical baselines (autoregressive model, matrix product state, restricted Boltzmann machine, exact probability table) on \StrongQ{} problem out of \NProblems{}, whereas it beats the weak baselines commonly reported (independent bits, Chow--Liu tree) on \SimpleQ{}; this verdict is identical under four other metrics (KL divergence, Hellinger distance, MMD, error on pairwise marginals), and the conclusion of a QCBM benchmark is therefore set by the choice of baseline. Third, since the optimum is predictable, a shortlist of six configurations ranked on the other problems contains the optimum for \TopSix{} of the problems in leave-one-out evaluation and avoids \TrainingsAvoidedSix{} of the trainings. Simulated depolarising noise changes the best configuration on most problems at the highest noise level. All data, code and figures are released.
+\end{abstract}
+
+\section{Introduction}
+
+A quantum circuit Born machine represents a probability distribution over $n$-bit strings as the measurement statistics of a parameterised quantum circuit, $p_\theta(x)=|\langle x|U(\theta)|0\rangle|^2$~\cite{benedetti2019generative,liu2018differentiable}. Because sampling from some families of circuits is believed to be classically hard, QCBMs are a natural place to look for a quantum advantage in machine learning~\cite{coyle2020born}, and they are also used as a building block, for instance to load a distribution into a quantum register before amplitude estimation in derivative pricing~\cite{zoufal2019qgan,stamatopoulos2020option}.
+
+For a team that holds a concrete dataset, the promise raises two practical questions. The first is \emph{design}: a QCBM is not one model but a family indexed by the circuit (ansatz and depth), the loss and the optimiser, and published studies usually fix most of these choices and vary one, on a handful of targets. The second is \emph{value}: a QCBM is worth running only if it does better than what a classical model of comparable size achieves on the same target. Recent work has stressed how sensitive such comparisons are to the choice of baselines, hyperparameters and datasets~\cite{bowles2024better}, and has proposed explicit frameworks for claiming a practical generative advantage~\cite{hibatallah2024framework}.
+
+This paper reports a benchmark designed around those two questions. Its scope is deliberately small --- 3 to 6 qubits, where every probability can be computed exactly --- so that nothing is left to sampling noise or to an incomplete search: we train \emph{every} configuration of a $7\times3\times2\times3$ design space on \emph{every} problem, for \NSeeds{} seeds, and we compare each QCBM to classical generative models restricted to the same number of trainable parameters. Our contributions are:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{An exhaustive map of QCBM design choices} on \NProblems{} targets from seven families (\NTrainings{} trainings, Section~\ref{sec:design}). The optimiser is the first-order factor; the ansatz matters less than commonly assumed, provided it entangles.
+\item \textbf{A seed-variance analysis} (Section~\ref{sec:seeds}) showing how much a single training run can be trusted to rank configurations.
+\item \textbf{A parameter-matched comparison with strong classical models} (Section~\ref{sec:classical}). Against strong baselines the QCBM wins on \StrongQ{} problem of \NProblems{}; against independent-bit and Chow--Liu baselines alone it would appear to win on \SimpleQ{}. The verdict and the design conclusions are unchanged under five evaluation metrics (Section~\ref{sec:metrics}).
+\item \textbf{A shortlist procedure} (Section~\ref{sec:shortlist}), cast as algorithm selection~\cite{rice1976algorithm}: ranking configurations from previously benchmarked problems finds the optimum of an unseen problem within six trainings in \TopSix{} of the cases. We also report the effect of simulated hardware noise on which configuration is best (Section~\ref{sec:noise}).
+\end{enumerate}
+Our results are negative regarding a quantum advantage at this scale, and we state the reasons explicitly (Section~\ref{sec:discussion}); they are positive regarding the method: the cost of finding out whether a QCBM is worth it can be cut by an order of magnitude, and the answer is only meaningful against strong baselines.
+
+\section{Related work}
+
+\paragraph{QCBM training.} Benedetti et al.~\cite{benedetti2019generative} introduced the data-driven training of shallow circuits as generative models, with a KL-type cost and gradient-free optimisation, and used Bars-and-Stripes as a benchmark. Liu and Wang~\cite{liu2018differentiable} derived unbiased parameter-shift gradients and trained QCBMs on the squared maximum mean discrepancy (MMD) with a mixture of Gaussian kernels; both losses are used here. Coyle et al.~\cite{coyle2020born} studied Ising Born machines and their potential for advantage. Generalisation, rather than fitting, is examined by Gili et al.~\cite{gili2022quantum}.
+
+\paragraph{Circuit design and trainability.} Expressibility and entangling capability of common ansätze were quantified by Sim et al.~\cite{sim2019expressibility}. Barren plateaus~\cite{mcclean2018barren} and their specific form in generative modelling~\cite{rudolph2024trainability} limit the training of deep or global-cost circuits; at the sizes studied here they are not the limiting factor, but they bound how our conclusions extrapolate.
+
+\paragraph{Benchmarking and baselines.} Bowles, Ahmed and Schuld~\cite{bowles2024better} showed in a large study of quantum classifiers that out-of-the-box classical models usually match or beat them, and that conclusions depend on benchmark design. Hibat-Allah et al.~\cite{hibatallah2024framework} proposed criteria for a practical quantum advantage in generative modelling, including comparisons with strong classical generative models. Matrix product states trained as Born machines~\cite{han2018unsupervised} are the natural classical counterpart of a QCBM and are included in our baselines, together with Chow--Liu trees~\cite{chow1968approximating}, autoregressive models and restricted Boltzmann machines~\cite{hinton2002training}.
+
+\section{Benchmark protocol}\label{sec:protocol}
+
+\subsection{Target distributions}
+
+The \NProblems{} targets (Table~\ref{tab:problems}) are distributions over $\{0,1\}^n$ for $n=3,\dots,6$, given as exact probability vectors of length $2^n$. Bit strings are read as integers $0,\dots,2^n-1$ for the one-dimensional families. Gaussians are discretised on this grid: centred (mean $(2^n-1)/2$, standard deviation $2^n/6$), narrow off-centre (mean $2^n/3$, s.d.\ $2^n/12$) and wide (s.d.\ $2^n/3$). Mixtures have 2 or 3 equally weighted components with means $(i+\tfrac12)2^n/k$ and s.d.\ $2^n/(5k)$, plus an asymmetric two-component mixture (means $2^n/4$ and $2^{n+1}/3$, s.d.\ $2^n/12$ and $2^n/6$, weights $0.7/0.3$). Log-normals ($\mu=0$, $\sigma\in\{0.5,1\}$) are evaluated at the centres of $2^n$ bins on $(0,e^{\mu+3\sigma}]$. Ising Boltzmann distributions use all-to-all couplings $J_{ij}\sim\mathcal N(0,1)$, $p(s)\propto\exp(\beta\sum_{i<j}J_{ij}s_is_j)$ with $\beta\in\{0.5,2\}$. Independent bits have marginals drawn uniformly in $[0.1,0.9]$; sparse targets are Dirichlet draws with concentration $0.3$; Bars-and-Stripes is uniform on the 6 (resp.\ 10) valid images of a $2\times2$ (resp.\ $2\times3$) grid. All random targets use fixed seeds and are reproduced by the released code.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The \NProblems{} target distributions, by family and number of qubits.}
+\label{tab:problems}
+\begin{tabular}{lccccc}
+\toprule
+Family & 3 qubits & 4 qubits & 5 qubits & 6 qubits & Total \\
+\midrule
+\input{table_problems}
+\end{tabular}
+\end{table}
+
+\subsection{Search space}
+
+Each layer of an ansatz applies single-qubit rotations to every qubit, then a fixed pattern of CNOT gates (Table~\ref{tab:ansatz}); the circuit is the layer repeated $L\in\{1,2,3\}$ times with independent parameters. The \emph{ring Euler} ansatz is called \code{data\_reuploading} in the library for historical reasons; since a generative model has no input data, it is simply three Euler rotations followed by a CNOT ring. Rotation-only circuits produce product distributions and serve as an internal control.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Ansätze. Each layer applies the rotations to every qubit, then the entanglers. Parameters per layer for $n$ qubits.}
+\label{tab:ansatz}
+\begin{tabularx}{\linewidth}{llXc}
+\toprule
+Ansatz (library name) & Rotations & Entanglers (CNOT) & Parameters \\
+\midrule
+basic entangler (\code{basic\_entangler}) & $R_X$ & ring $(i,i{+}1 \bmod n)$ & $n$ \\
+strongly entangling (\code{strongly\_entangling}) & $R_ZR_YR_Z$ & $(i,i{+}r \bmod n)$, range $r=(l \bmod (n{-}1))+1$ & $3n$ \\
+hardware efficient (\code{hardware\_efficient}) & $R_YR_Z$ & chain $(i,i{+}1)$ & $2n$ \\
+rotation only (\code{rotation\_only}) & $R_Y$ & none & $n$ \\
+all-to-all (\code{all\_to\_all}) & $R_XR_YR_Z$ & every pair $i<j$ & $3n$ \\
+brick wall (\code{brick\_wall}) & $R_YR_Z$ & even then odd nearest-neighbour pairs & $2n$ \\
+ring Euler (\code{data\_reuploading}) & $R_ZR_YR_Z$ & ring $(i,i{+}1 \bmod n)$ & $3n$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Losses.} The KL divergence $\mathrm{KL}(t\,\|\,p_\theta)=\sum_x t(x)\log\frac{t(x)}{p_\theta(x)+10^{-12}}$, and the squared MMD $(p_\theta-t)^\top K(p_\theta-t)$ with the kernel $K_{xy}=\frac13\sum_{\sigma\in\{0.25,1,4\}}\exp(-d_H(x,y)/2\sigma)$ on the Hamming distance $d_H$~\cite{liu2018differentiable}.
+
+\paragraph{Optimisers.} Adam~\cite{kingma2014adam} (learning rate $0.1$, $\beta_1=0.9$, $\beta_2=0.999$) on exact parameter-shift gradients; SPSA~\cite{spall1992spsa} with gains $a_k=0.1/(k+1+A)^{0.602}$, $A=20$, and perturbations $c_k=0.2/(k+1)^{0.101}$; COBYLA~\cite{powell1994cobyla} (SciPy, initial trust radius $0.1$). Every run has a budget of 200 iterations and starts from parameters drawn uniformly in $[0,2\pi)$ with the run's seed. Probabilities are computed exactly (statevector), without shot noise.
+
+The search space has $7\times3\times2\times3=\NConfigs$ configurations, trained on each of the \NProblems{} problems with seeds $0$ to \SeedMax: \NTrainings{} trainings. The median training takes \MedianWall~s on one CPU core (90th percentile \NinetyWall~s).
+
+\subsection{Classical baselines at a matched parameter budget}\label{sec:baselines}
+
+A table of $2^n$ probabilities reproduces any target exactly with $2^n-1$ free parameters, so a comparison with classical models is only meaningful under a budget. For each problem and each parameter count $P$ reached by a QCBM configuration, we fit classical models with at most $P$ parameters, all by maximum likelihood on the exact target vector (the same information the QCBM receives):
+\begin{itemize}[leftmargin=*]
+\item \emph{simple}: independent bits ($n$ parameters) and a Chow--Liu tree~\cite{chow1968approximating} ($2n-1$); these two are always fitted, even when they exceed a very small budget;
+\item \emph{strong}: a fully visible sigmoid belief network (autoregressive, $n(n+1)/2$ parameters, convex); a matrix product state Born machine~\cite{han2018unsupervised} with the largest bond dimension that fits the budget; a restricted Boltzmann machine~\cite{hinton2002training} with the largest hidden layer that fits ($nh+n+h$ parameters), likelihood computed by enumeration; and the exact table when $2^n-1\le P$.
+\end{itemize}
+MPS and RBM are fitted with L-BFGS from 3 random initialisations (up to 1{,}000 iterations each); the best fit is kept.
+
+\subsection{Metrics and decision rule}\label{sec:protocol-metrics}
+
+Quality is the total variation distance $\tvd(t,p)=\frac12\sum_x|t(x)-p(x)|$ between target and model. Because a single metric can favour one kind of model, every comparison is repeated with four other metrics (Section~\ref{sec:metrics}): the divergence $\mathrm{KL}(t\,\|\,p)$, sensitive to states the model misses; the Hellinger distance $\sqrt{1-\sum_x\sqrt{t(x)p(x)}}$; the maximum mean discrepancy $\mathrm{MMD}=\sqrt{(p-t)^\top K(p-t)}$ with the kernel used for training; and the \emph{pairwise-marginal TVD}, the mean over all pairs of bits $(i,j)$ of the TVD between the two-bit marginals of $t$ and $p$, which measures whether pairwise correlations are reproduced. A QCBM configuration is summarised by its TVD averaged over seeds. For each problem, the \emph{best QCBM} is the configuration with the lowest mean TVD; configurations within $10^{-3}$ of it are counted as tied for the shortlist analysis, because at 3--4 qubits many configurations reach TVDs of order $10^{-6}$ that differ only by numerical noise. When comparing a QCBM with a classical model, we call the QCBM better if its TVD is below $0.9\times$ the classical TVD, worse if above $1.1\times$, and equivalent otherwise; the same rule is applied to every metric.
+
+Choosing the best of \NConfigs{} configurations \emph{after} seeing their test TVD is optimistic for the QCBM: the comparison is biased in its favour, which strengthens the negative conclusions below.
+
+\subsection{Noise}\label{sec:noise-protocol}
+
+A separate reference grid (\NoiseTrainings{} noiseless trainings: 7 ansätze $\times$ 1--4 layers $\times$ 27 targets of 2--6 qubits, KL loss, Adam, seed 0) re-evaluates each trained circuit under three depolarising noise profiles: the circuit is transpiled to $\{\mathrm{CX},R_Z,\sqrt X,X\}$ on a line of qubits with Qiskit~\cite{javadiabhari2024qiskit} (optimisation level 1), and simulated as a density matrix with one-qubit depolarising error $p_1$ on $\sqrt X$ and $X$, two-qubit depolarising error $p_2$ on CX, and symmetric readout error $r$: low $(p_1,p_2,r)=(10^{-4},5\cdot10^{-4},10^{-3})$, medium $(10^{-3},5\cdot10^{-3},10^{-2})$ and high $(10^{-2},2\cdot10^{-2},5\cdot10^{-2})$. These are generic orders of magnitude, not calibrations of a specific device. Parameters are not re-optimised under noise.
+
+\section{Results}\label{sec:results}
+
+\subsection{What matters in a QCBM configuration}\label{sec:design}
+
+Across problems, the best QCBM reaches a TVD below $10^{-3}$ on \BestBelowTie{} of the \NProblems{} targets and below $10^{-2}$ on \BestBelowPercent; the median over problems of the best TVD grows from \BestMedianQD{} at 3 qubits to \BestMedianQG{} at 6 qubits. The hardest target is the \WorstBestProblem{} (best TVD \WorstBestTVD). The median configuration is far from the best (median TVD over all configurations and problems: \MedianOfMedians), so the choice of configuration matters.
+
+Figure~\ref{fig:factors} ranks the levels of each design factor by their mean normalised rank (0 for the best of the \NConfigs{} configurations of a problem, 1 for the worst), averaged over problems and over the other factors.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/factors.pdf}
+\caption{Mean normalised rank of each level of the four design factors (0 = best configuration of the problem, 1 = worst), averaged over the \NProblems{} problems and over the levels of the other factors; bars are 95\% bootstrap intervals over problems. The dashed line is the expectation of a factor with no effect.}
+\label{fig:factors}
+\end{figure}
+
+\paragraph{The optimiser comes first.} Adam on exact gradients has mean rank \RankOptimizerAdam, COBYLA \RankOptimizerCobyla{} and SPSA \RankOptimizerSpsa. More tellingly, the single best configuration of a problem uses Adam on \BestOptimizerAdam{} of the problems. With a budget of 200 iterations, SPSA's two-evaluation gradient estimate is too noisy to converge on circuits with up to 54 parameters; this is a statement about a fixed iteration budget, not about SPSA's asymptotic behaviour, and it reverses partly in cost terms because SPSA uses 3 circuit evaluations per iteration against $2P+1$ for Adam (Section~\ref{sec:cost}).
+
+\paragraph{Depth and loss come next.} Three layers are better than two, which are better than one (mean ranks \RankLayersThree, \RankLayersTwo, \RankLayersOne), and the best configuration uses three layers on \BestLayersThree{} of the problems: within this range, more parameters help and training does not yet suffer from depth. KL is slightly better than MMD on average (\RankLossKl{} vs \RankLossMmd) and is the loss of the best configuration on \BestLossKl{} of the problems; MMD wins on flatter targets: of the \NMmdBest{} problems whose best configuration uses MMD, \FullSupportMmdBest{} have full support, and their mean largest probability is \MaxProbMmdBest{}, against \MaxProbKlBest{} for the problems won by KL.
+
+\paragraph{The ansatz matters least, as long as it entangles.} Six entangling ansätze lie within a narrow band of mean ranks (\RankAnsatzHardwareEfficient{} to \RankAnsatzBrickWall); only the rotation-only control is clearly worse (\RankAnsatzRotationOnly), as expected since it can only represent product distributions. The best configurations use the ring Euler ansatz on \BestAnsatzDataReuploading{} of the problems, strongly entangling on \BestAnsatzStronglyEntangling, all-to-all on \BestAnsatzAllToAll{} and hardware efficient on \BestAnsatzHardwareEfficient: ansätze with three rotations per qubit and per layer, i.e.\ more parameters at equal depth, win most often. The rotation-only control is best on \BestAnsatzRotationOnly{} of the problems, all of them independent-bit targets, which are product distributions.
+
+\subsection{How much does one training run tell?}\label{sec:seeds}
+
+Every configuration was trained with \NSeeds{} random initialisations. Figure~\ref{fig:seeds}a shows the spread of TVD across seeds against its mean: for Adam the median standard deviation is \SdMedianAdam, for COBYLA \SdMedianCobyla{} and for SPSA \SdMedianSpsa. Relative to the mean, the median coefficient of variation is \CvMedianAdam{} for Adam, \CvMedianCobyla{} for COBYLA and \CvMedianSpsa{} for SPSA: individual runs differ, but by amounts smaller than the gaps between good and poor configurations. Figure~\ref{fig:seeds}b measures this directly: the Spearman correlation between the rankings of the \NConfigs{} configurations obtained with two different seeds has median \RhoMedian{} over pairs of seeds and problems (lowest problem average \RhoMin). Selecting the best configuration from a single seed recovers the seed-averaged optimum (within $10^{-3}$) in \SingleSeedHit{} of the (problem, seed) pairs, with a mean TVD regret of \SingleSeedRegret{} (maximum \SingleSeedRegretMax). For ranking configurations, one seed is therefore informative; for reporting the quality of a given configuration, several are needed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/seeds.pdf}
+\caption{Seed variance. (a) Standard deviation of TVD across \NSeeds{} seeds against its mean, for each (problem, configuration) pair, by optimiser. (b) Spearman correlation between the rankings of the \NConfigs{} configurations obtained with two seeds, averaged over pairs of seeds; one point per problem, bars are medians.}
+\label{fig:seeds}
+\end{figure}
+
+\subsection{QCBMs against classical models of the same size}\label{sec:classical}
+
+Table~\ref{tab:classical} and Figure~\ref{fig:classical} compare, for each problem, the best of the \NConfigs{} QCBM configurations with the best classical model whose parameter count does not exceed that of this QCBM.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Best QCBM of each problem against classical baselines with at most as many parameters (10\% decision margin on TVD).}
+\label{tab:classical}
+\begin{tabular}{lccc}
+\toprule
+Best QCBM compared with \dots & QCBM better & Equivalent & Classical better \\
+\midrule
+simple baselines (independent bits, Chow--Liu tree) & \SimpleQ & \SimpleE & \SimpleC \\
+strong baselines, same parameter budget & \StrongQ & \StrongE & \StrongC \\
+\quad of which QCBM budget $< 2^n-1$ (\BelowN{} problems) & \BelowQ & \BelowE & \BelowC \\
+\midrule
+every configuration vs.\ strong baselines (\NProblems{} $\times$ \NConfigs) & \AllQ & \AllE & \AllC \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The baseline sets the verdict.} Against the two simple baselines, the best QCBM wins on \SimpleQ{} of \NProblems{} problems; it ties on one problem (\SimpleTieProblems) and loses on the \SimpleC{} independent-bit targets, which a product of marginals represents exactly. Reported this way, the benchmark would read as a broad quantum advantage. Against strong baselines at the same budget, the best QCBM wins on \StrongQ{} problem (\QWinProblems) and loses on \StrongC. Over all \NProblems{}$\times$\NConfigs{} configurations, \AllQPct{} beat the strong baseline of their own budget.
+
+\paragraph{Why: small problems are over-parameterised.} On \AtLeastTable{} problems the best QCBM has at least $2^n-1$ parameters, so the exact table is an admissible baseline and wins by construction (grey points at zero in Figure~\ref{fig:classical}a). This is not an artefact of the protocol but a property of the regime: with 3 rotations per qubit and per layer, a 3-layer circuit on $n\le5$ qubits already has more parameters than the distribution has degrees of freedom. On the \BelowN{} problems where the best QCBM is below that budget, the classical model is still better on \BelowC{}, by a median factor of \BelowRatioMedian{} in TVD; the winning models are mostly restricted Boltzmann machines (\WinRbm{} problems overall). Figure~\ref{fig:classical}b shows a typical case, the \ExampleProblem: at every budget, the strong classical frontier lies below the cloud of QCBM configurations, while the simple baselines do not.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/classical.pdf}
+\caption{(a) Best QCBM of each problem against the best classical model with at most as many parameters (TVD, log scale; ``0'' marks an exact classical fit). Points above the diagonal are problems where the classical model is better. Grey: QCBM budget $\ge 2^n-1$, so the exact table is admissible. (b) TVD against parameter count for one 6-qubit problem: every QCBM configuration (seed mean), the best strong classical model within each budget, and the simple baselines only.}
+\label{fig:classical}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Outcomes by family. ``Simple'': number of problems where the best QCBM beats independent bits and Chow--Liu. ``Q/E/C'': QCBM better, equivalent, classical better against strong baselines at the same budget. Median TVD of the best QCBM, and number of problems won by each classical model (``table'': exact probability table).}
+\label{tab:families}
+\begin{tabularx}{\linewidth}{lcccccc>{\raggedright\arraybackslash}X}
+\toprule
+Family & $N$ & Simple & Q & E & C & Best QCBM & Winning classical model \\
+\midrule
+\input{table_families}
+\end{tabularx}
+\end{table}
+
+\subsection{Does the verdict depend on the metric?}\label{sec:metrics}
+
+TVD is one choice among several, and a reader may suspect that the conclusions hinge on it. Since training is deterministic given the seed, we re-ran all \NTrainings{} trainings, checked that they reproduce the recorded TVD exactly, and evaluated the trained distributions with the four other metrics of Section~\ref{sec:protocol-metrics}. For each metric, the best QCBM of a problem is re-selected as the configuration with the lowest seed-averaged value of that metric, the best classical model within its budget is re-selected in the same way, and the 10\% rule is applied. Table~\ref{tab:metrics} gives the results.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The comparison of Table~\ref{tab:classical} and the main design conclusions under five metrics. Q/E/C: best QCBM better, equivalent, classical better. $\rho$: median over problems of the Spearman correlation between the rankings of the \NConfigs{} configurations under the metric and under TVD. ``Same best'': share of problems whose best configuration is the same as under TVD. Last two columns: share of problems whose best configuration uses Adam, and three layers.}
+\label{tab:metrics}
+\begin{tabular}{lcccccccccc}
+\toprule
+& \multicolumn{3}{c}{vs.\ simple} & \multicolumn{3}{c}{vs.\ strong} & & & & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Metric & Q & E & C & Q & E & C & $\rho$ & Same best & Adam & 3 layers \\
+\midrule
+\input{table_metrics}
+\end{tabular}
+\end{table}
+
+\paragraph{The verdict does not move.} Against strong baselines, the best QCBM wins on exactly \MetricStrongQMin{} problem of \NProblems{} under every metric, and it is the same problem (\MetTvdWinProblems). Against the simple baselines it wins on \MetPairSimpleQ{} to \MetKlSimpleQ{} problems. The only metric under which the simple baselines do noticeably better is the pairwise-marginal TVD, as expected: a Chow--Liu tree reproduces the two-bit marginals of its edges exactly. Over all configurations, between \MetPairAllQPct{} (pairwise marginals) and \MetTvdAllQPct{} (TVD) beat the strong baseline of their budget. This holds although the comparison favours the QCBM under MMD: the classical models are fitted by maximum likelihood, whereas half of the QCBM configurations are trained on the MMD itself.
+
+\paragraph{Neither do the design conclusions, except the loss.} The rankings of configurations under the four other metrics correlate with the TVD ranking at a median of \MetricRhoMin{} to \MetricRhoMax{}. The exact best configuration changes on some problems (it is the same as under TVD on \MetPairSame{} to \MetKlSame{} of them), but it always uses Adam, and three layers on \MetKlThree{} of the problems. The one factor that does depend on the metric is the training loss, in the direction one would expect: the best configuration uses the KL loss on \MetKlKl{} of the problems when evaluated with KL or Hellinger, on \MetTvdKl{} with TVD, on \MetMmdKl{} with MMD and on \MetPairKl{} with the pairwise-marginal TVD. Matching the training loss to the evaluation metric is therefore the only metric-specific recommendation of this study.
+
+\subsection{Effect of hardware noise}\label{sec:noise}
+
+All results above are noiseless. On the reference grid (Section~\ref{sec:noise-protocol}), the increase in TVD caused by noise grows with the number of CNOTs after routing (Figure~\ref{fig:noise}; Spearman correlation \DegHighRho{} at high noise). The median degradation is \DegLowMedian{} at low noise, \DegMediumMedian{} at medium noise and \DegHighMedian{} at high noise (95th percentile \DegHighNinetyFive). The consequence for design is that the noiseless ranking cannot be reused as is: the configuration that is best without noise is no longer the best (beyond $10^{-3}$) under the high profile on \DegHighChanged{} of \DegHighTotal{} targets, for a mean TVD loss of \DegHighRegret{}, and on \DegMediumChanged{} of \DegMediumTotal{} at medium noise. Under noise, circuits with fewer CNOTs move up the ranking: at high noise the best configurations have \DegHighCnotNoisy{} CNOTs on average after routing, against \DegHighCnotExact{} for the noiseless optimum, and \DegHighLocalShare{} of the \DegHighTotal{} winners use a nearest-neighbour ansatz (hardware efficient or brick wall), which needs no SWAP on a line.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/noise.pdf}
+\caption{Increase of TVD caused by simulated depolarising and readout noise, against the number of CNOTs after transpilation on a line of qubits, for the three noise profiles. Points: individual trained circuits of the reference grid; lines: binned medians. Circuits without CNOT are omitted from this log--log view.}
+\label{fig:noise}
+\end{figure}
+
+\subsection{Finding the best configuration without trying them all}\label{sec:shortlist}
+
+The exhaustive search costs \NConfigs{} trainings per problem. Since Section~\ref{sec:design} shows that a few design choices dominate, we test whether past benchmarks predict the optimum of a new problem. For each problem in turn, all its data are removed and configurations are ranked from the other problems only (leave-one-problem-out). Two rankings are compared:
+\begin{itemize}[leftmargin=*]
+\item a \emph{fixed rule}: configurations ordered by their mean rank over the other problems;
+\item a \emph{hybrid shortlist}: the first configuration of the fixed rule, then alternately the next configuration by mean rank and the best configuration on the problems of the closest size (mean regret normalised by the problem's median).
+\end{itemize}
+A shortlist of size $k$ is a hit if one of its $k$ configurations is tied with the optimum of the held-out problem.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/recommender.pdf}
+\caption{Leave-one-problem-out evaluation of shortlists. (a) Share of problems whose optimum (within $10^{-3}$ TVD) is among the first $k$ configurations: hybrid shortlist, fixed mean-rank rule, and a random choice of $k$ configurations (exact expectation). (b) Hybrid shortlist by number of qubits.}
+\label{fig:recommender}
+\end{figure}
+
+Figure~\ref{fig:recommender} shows the results. The first configuration --- the same for both rankings, \RuleConfig{} --- is optimal for \TopOne{} of the problems, against \RandomOne{} for a random choice; its mean TVD regret is \RegretOne{} (median \RegretOneMedian, worst \RegretOneMax), against \RandomRegret{} for a random configuration. With six trainings the optimum is found for \TopSix{} of the problems (rule: \RuleSix; random: \RandomSix), for a mean regret of \RegretSix{}, while avoiding \TrainingsAvoidedSix{} of the trainings and \CircuitsAvoidedSix{} of the circuit evaluations. The hybrid ordering finds the optimum more often at intermediate sizes ($k=3$: \TopThree{} vs.\ \RuleThree; $k=5$: \TopFive{} vs.\ \RuleFive), although its mean regret at $k=3$ is not lower (\RegretThree{} vs.\ \RuleRegretThree), and both coincide from $k=6$: on this testbed a well-chosen default and a handful of alternatives are as good as anything learned. Predictability decreases with size (Figure~\ref{fig:recommender}b): the first choice is optimal for \TopOneQD{} of 3-qubit and \TopOneQE{} of 4-qubit problems, but only \TopOneQF{} at 5 and \TopOneQG{} at 6 qubits, where the six-configuration shortlist still finds the optimum in \TopSixQF{} and \TopSixQG{} of the cases.
+
+\subsection{What it costs}\label{sec:cost}
+
+In simulation, the whole benchmark is cheap. On hardware, the cost is set by the number of circuit executions. With Adam, an iteration evaluates $2P+1$ circuits (parameter shift on $P$ parameters, plus the loss); SPSA evaluates 3 and COBYLA 1. Summed over the \NConfigs{} configurations and 200 iterations, an exhaustive search on one 6-qubit problem requires \CircuitsExhaustiveSix{} circuit executions. At $1{,}000$ shots per circuit and an assumed $250\,\mu$s per shot --- an order of magnitude for current superconducting devices, not a vendor figure --- this is about \QPUHoursExhaustiveSix{} hours of machine time per problem and per seed, before queueing. A six-configuration shortlist reduces it by \CircuitsAvoidedSix{} (the saving in circuits is smaller than in trainings because the shortlist favours Adam, whose circuit count grows with $P$). Running a strong classical baseline first costs seconds on a laptop and, on this testbed, would have closed the question on \StrongC{} of \NProblems{} problems.
+
+\section{Discussion and limitations}\label{sec:discussion}
+
+\paragraph{What the negative result does and does not say.} Our comparison shows that at 3--6 qubits, a QCBM trained in exact simulation does not beat classical generative models of the same size on standard targets. It does not show that QCBMs cannot offer an advantage: the targets that could separate quantum from classical models --- distributions that are hard to sample classically~\cite{coyle2020born} --- are absent by design, because we chose targets a practitioner might bring, and because the regime where classical models fail is out of reach of exact simulation. The over-parameterisation argument of Section~\ref{sec:classical} also disappears with size: at 20 qubits, a 3-layer circuit has $\sim 10^2$ parameters against $10^6$ for the table.
+
+\paragraph{Fairness of the comparison.} Several choices favour one side. The QCBM side benefits from selecting the best of \NConfigs{} configurations on the evaluation metric, and from exact gradients without shot noise. The classical side benefits from a more generous optimisation (L-BFGS with restarts and up to 1{,}000 iterations, against 200 for the QCBM) and, at budgets $\ge 2^n-1$, from the exact table. Parameter count is a coarse measure of model size; matching on circuit evaluations or wall-clock cost would penalise the QCBM further on hardware. Both models are fitted to the exact target: we measure representational and optimisation capacity, not generalisation from samples~\cite{gili2022quantum}.
+
+\paragraph{Scope.} The search space is one of many plausible ones: other ansätze, learning rates, iteration budgets, warm starts or layerwise training could change the factor ranking, in particular for SPSA, whose step sizes were not tuned per problem. The noise study uses a single, generic depolarising model, does not re-optimise parameters under noise, and covers only the KL/Adam configurations. No result comes from real quantum hardware.
+
+\paragraph{For practitioners.} The results suggest a short procedure: (i) fit strong classical models of the size one is willing to train, which is cheap; (ii) if a QCBM is still of interest, start from Adam, the KL loss and the deepest affordable entangling ansatz, then a shortlist of a few alternatives rather than a grid; (iii) re-rank the shortlist under the noise of the intended device, since the noiseless optimum often does not survive.
+
+\section{Conclusion}
+
+An exhaustive benchmark of \NTrainings{} QCBM trainings shows that on small distributions the choice of optimiser dominates the choice of circuit, that one training seed suffices to rank configurations but not to report their quality, that the optimum of a new problem can be found with a handful of trainings, and that the apparent quantum advantage against weak baselines (\SimpleQ{} problems of \NProblems) vanishes against classical models of the same size (\StrongQ{} of \NProblems), whichever of five metrics is used. Claims of generative advantage should therefore be made against strong, parameter-matched baselines, and the testbed released with this paper is meant to make that easy. Extending it to larger sizes, sampled training data, hardware runs and targets designed to be classically hard is the natural next step.
+
+\section*{Data and code availability}
+
+The benchmark was run with the open-source library StochastiQ (version \code{\LibraryVersion}), available at \url{https://github.com/Ldvccc/StochastiQ_Lib}. The repository contains:
+\begin{itemize}[leftmargin=*]
+\item the raw results: \path{data/validation/grid.csv} (seed 0), \path{data/paper/grid_seeds.csv} (seeds 1 to \SeedMax), \path{data/paper/classical/} (classical baselines) and \path{data/results_grid.csv} (noise grid), \path{data/paper/qcbm_metrics.csv} and \path{data/paper/metrics/} (all metrics, QCBM and classical);
+\item the scripts that produce them: \path{scripts/validate_recommender.py} and \path{scripts/compare_classical.py};
+\item the scripts that recompute the additional metrics (\path{paper/scripts/qcbm_metrics.py}, \path{paper/scripts/metric_robustness.py}) and regenerate every figure, table and number of this paper from those files (\path{paper/scripts/make_figures.py}).
+\end{itemize}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

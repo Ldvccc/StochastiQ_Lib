@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Quantum Benchmark Study — summary</title><style>
+:root { --q: #D97706; --q-soft: #FEF3C7; --q-dark: #92400E; --c: #2563EB; --c-soft: #DBEAFE; --hw: #0D9488; --hw-soft: #CCFBF1;
+  --ink: #1C1917; --ink2: #44403C; --muted: #78716C; --rule: #E7E5E4; --dark: #0C0A09; --go: #16A34A;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #E7E5E4; color: var(--ink); font: 10pt/1.48 var(--sans); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; color: var(--ink); }
+p { margin: 5px 0; }
+b, strong { font-weight: 650; }
+code { font: 8.8pt var(--mono); background: #F5F5F4; padding: 0 3px; border-radius: 3px; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.small { font-size: 8.6pt; }
+svg.logo { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 7px; }
+svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+svg .ax { font-size: 9.5px; fill: var(--muted); }
+svg .lb { font-size: 11.5px; fill: var(--ink); }
+svg .note { font-size: 10.5px; fill: var(--muted); }
+svg .grid { stroke: #EEECEA; stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 8.6pt; color: var(--ink2); margin: 2px 0 6px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 6px; }
+.legend i.sq { width: 11px; height: 11px; border: 0; border-radius: 2px; }
+.legend i.dash { border-top-style: dashed; }
+.kicker { font: 600 8pt var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--q-dark); }
+
+/* bandeau verdict */
+.hero { display: grid; grid-template-columns: 175px 1fr; gap: 20px; align-items: center; background: var(--dark); color: #F5F5F4; border-radius: 12px; padding: 16px 20px; }
+.hero .tag { font: 800 25pt/1 var(--sans); letter-spacing: .02em; color: #fff; border-right: 1px solid rgba(255,255,255,.22); padding-right: 16px; }
+.hero .tag small { display: block; margin-top: 8px; font: 600 9pt/1.3 var(--sans); letter-spacing: 0; color: var(--q); }
+.hero.go .tag small { color: #4ADE80; }
+.hero .big { font: 600 12.5pt/1.38 var(--sans); color: #fff; margin: 0 0 4px; }
+.hero .big em { font-style: normal; color: #FCD34D; }
+.hero p { color: #D6D3D1; font-size: 9.6pt; }
+.scale { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
+.scale span { font: 600 7.8pt var(--mono); letter-spacing: .04em; text-transform: uppercase; text-align: center; padding: 5px 4px; border-radius: 4px; background: rgba(255,255,255,.07); color: #78716C; }
+.scale span.on { background: var(--q); color: var(--dark); }
+.hero.go .scale span.on { background: #4ADE80; }
+
+/* cartes et chiffres clés */
+.card { border: 1px solid var(--rule); border-radius: 10px; padding: 11px 14px; background: #fff; break-inside: avoid; }
+.cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.cardhead b { font-family: var(--serif); font-size: 11.5pt; }
+.cardhead span { font-size: 8.4pt; color: var(--muted); }
+.kpis { display: grid; gap: 9px; }
+.kpis.k4 { grid-template-columns: repeat(4, 1fr); }
+.kpis.k3 { grid-template-columns: repeat(3, 1fr); }
+.kpi { border-radius: 10px; padding: 9px 12px 10px; background: #FAFAF9; border: 1px solid var(--rule); border-top: 3px solid var(--muted); }
+.kpi .v { display: block; font: 700 17pt/1.15 var(--sans); color: var(--ink); white-space: nowrap; }
+.kpi .l { display: block; font: 600 7.6pt var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.kpi .s { display: block; font-size: 8.3pt; color: var(--ink2); line-height: 1.35; margin-top: 2px; }
+.kpi.q { border-top-color: var(--q); } .kpi.q .v { color: var(--q-dark); }
+.kpi.c { border-top-color: var(--c); } .kpi.c .v { color: var(--c); }
+.kpi.hw { border-top-color: var(--hw); } .kpi.hw .v { color: var(--hw); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.steps { list-style: none; counter-reset: s; padding: 0; margin: 6px 0 0; }
+.steps li { counter-increment: s; position: relative; padding: 0 0 7px 30px; font-size: 9.2pt; line-height: 1.4; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--dark); color: #fff; font: 700 9pt/20px var(--sans); text-align: center; }
+.steps li b { display: block; }
+.check { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin-top: 4px; }
+.check td { padding: 4px 4px; border-bottom: 1px solid #F0EEEC; line-height: 1.25; }
+.check .small { font-size: 7.6pt; }
+.check td.r { text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font: 700 7.4pt var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+.pill.classical { background: var(--c-soft); color: #1E40AF; }
+.pill.quantum { background: var(--q-soft); color: var(--q-dark); }
+.pill.equivalent { background: #F5F5F4; color: var(--ink2); }
+.note-box { background: #FAFAF9; border-left: 3px solid var(--q); border-radius: 0 8px 8px 0; padding: 8px 12px; font-size: 9pt; margin: 8px 0; }
+.note-box.c { border-left-color: var(--c); }
+.note-box.hw { border-left-color: var(--hw); }
+
+/* ---------------- synthèse d'une page */
+.one { width: 210mm; height: 297mm; padding: 9mm 12mm 8mm; margin: 0 auto; background: #fff; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.one .hero { padding: 13px 18px; }
+.one .hero .big { font-size: 12pt; }
+.one .card { padding: 9px 13px; }
+.band { display: flex; justify-content: space-between; align-items: center; background: var(--dark); color: #F5F5F4; border-radius: 10px; padding: 9px 14px; font-size: 8.4pt; }
+.band b { font: 700 10.5pt var(--sans); letter-spacing: .01em; }
+.band .mono { color: #A8A29E; font-size: 7.8pt; letter-spacing: .05em; }
+.sample { background: #FFFBEB; border: 1px solid #FDE68A; color: #78350F; border-radius: 8px; padding: 5px 11px; font-size: 8.4pt; }
+.titleblock h1 { font-size: 21pt; line-height: 1.12; margin: 3px 0 3px; }
+.titleblock p { margin: 0; color: var(--ink2); font-size: 9.6pt; }
+.one .foot { margin-top: auto; display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--rule); padding-top: 7px; font-size: 7.9pt; color: var(--muted); }
+.one .foot b { color: var(--ink2); }
+
+/* ---------------- rapport complet */
+@page { size: A4; margin: 17mm 16mm 17mm;
+  @top-left { content: "StochastiQ · Quantum Benchmark Study"; font: 600 7.5pt "Segoe UI", sans-serif; color: #78716C; letter-spacing: .04em; }
+  @top-right { content: ""; font: 7.5pt "Segoe UI", sans-serif; color: #A8A29E; }
+  @bottom-left { content: ""; font: 7.5pt "Segoe UI", sans-serif; color: #A8A29E; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 600 7.5pt "Segoe UI", sans-serif; color: #78716C; } }
+@page cover { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page single { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+.one { page: single; }
+.report { max-width: 210mm; margin: 0 auto; background: #fff; }
+@media screen { .report section.pg { padding: 16mm; border-bottom: 10px solid #E7E5E4; } .one { margin: 20px auto; box-shadow: 0 2px 20px rgba(0,0,0,.12); } }
+@media print { body { background: #fff; } .one { margin: 0; } }
+section.pg { break-before: page; }
+.cover { page: cover; height: 297mm; background: var(--dark); color: #F5F5F4; padding: 18mm 18mm 16mm; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.cover .brand { display: flex; align-items: center; font: 700 12pt var(--sans); }
+.cover .brand svg.logo { width: 24px; height: 24px; }
+.cover .art { position: absolute; left: 0; right: 0; bottom: 42mm; height: 96mm; opacity: .9; }
+.cover .art svg { height: 100%; }
+.cover .titles { margin-top: 38mm; }
+.cover .kicker { color: var(--q); font-size: 9pt; }
+.cover h1 { color: #fff; font-size: 34pt; line-height: 1.08; margin: 10px 0 10px; max-width: 165mm; }
+.cover .sub { font: 400 15pt var(--serif); color: #D6D3D1; margin: 0; }
+.cover .chip { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; background: var(--q); color: var(--dark); border-radius: 99px; padding: 7px 16px; font: 800 12pt var(--sans); letter-spacing: .03em; }
+.cover .chip.go { background: #4ADE80; }
+.cover .chip small { font: 600 9pt var(--sans); letter-spacing: 0; }
+.cover .meta { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; border-top: 1px solid rgba(255,255,255,.16); padding-top: 12px; position: relative; }
+.cover .meta div span { display: block; font: 600 7.4pt var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #78716C; margin-bottom: 3px; }
+.cover .meta div { font-size: 9.4pt; color: #E7E5E4; }
+.cover .disclaimer { position: relative; margin-top: 12px; font-size: 8.3pt; color: #A8A29E; }
+.sechead { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; }
+.sechead .n { font: 700 9pt var(--mono); color: #fff; background: var(--dark); border-radius: 6px; padding: 3px 8px; }
+.sechead h2 { font-size: 19pt; margin: 0; }
+.inshort { background: var(--q-soft); border-radius: 8px; padding: 8px 12px; font-size: 9.6pt; margin: 8px 0 12px; color: #451A03; }
+.inshort b { font: 700 7.8pt var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; color: var(--q-dark); }
+.report h3 { font-size: 12pt; margin: 14px 0 4px; }
+.report figure { margin: 8px 0 4px; break-inside: avoid; }
+.report figcaption { font-size: 8.4pt; color: var(--muted); margin-top: 3px; }
+.report table.data { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 6px 0; break-inside: avoid; }
+.report table.data th { text-align: left; font: 600 7.4pt var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 4px 6px; }
+.report table.data td { border-bottom: 1px solid #EEECEA; padding: 5px 6px; vertical-align: top; }
+.report table.data td.r, .report table.data th.r { text-align: right; white-space: nowrap; }
+.report table.data tr.q td { background: #FFFBEB; }
+.report table.data tr.c td { background: #EFF6FF; font-weight: 600; }
+.swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.cfg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin: 6px 0; }
+.cfg div { padding: 7px 10px; border-right: 1px solid var(--rule); font-size: 9.4pt; }
+.cfg div:last-child { border-right: 0; }
+.cfg span { display: block; font: 600 7.2pt var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.find { border-radius: 10px; padding: 10px 12px; background: #FAFAF9; border: 1px solid var(--rule); font-size: 9pt; }
+.find .v { display: block; font: 700 15pt var(--sans); margin-bottom: 2px; }
+.find.q .v { color: var(--q-dark); } .find.c .v { color: var(--c); } .find.hw .v { color: var(--hw); }
+.reco { border-radius: 10px; padding: 10px 12px; border: 1px solid var(--rule); font-size: 9pt; }
+.reco span { display: block; font: 700 7.6pt var(--mono); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 3px; }
+.reco.now span { color: var(--c); } .reco.next span { color: var(--q-dark); } .reco.watch span { color: var(--hw); }
+.toc { columns: 2; column-gap: 20px; font-size: 9.4pt; padding: 0; list-style: none; margin: 4px 0; }
+.toc li { padding: 4px 0; border-bottom: 1px dotted #D6D3D1; break-inside: avoid; }
+.toc li b { font-family: var(--mono); color: var(--q-dark); margin-right: 8px; }
+.cond { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.cond div { border: 1px solid var(--rule); border-radius: 10px; padding: 9px 12px; font-size: 9pt; }
+.cond div b { display: block; font-family: var(--serif); font-size: 10.5pt; margin-bottom: 2px; }
+.cond .gap { display: block; margin-top: 5px; font: 600 8pt var(--mono); color: var(--q-dark); }
+pre { background: var(--dark); color: #E7E5E4; border-radius: 8px; padding: 10px 12px; font: 8.4pt/1.5 var(--mono); white-space: pre-wrap; margin: 6px 0; }
+dl.kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; font-size: 9pt; margin: 6px 0; }
+dl.kv dt { font-weight: 650; } dl.kv dd { margin: 0; }
+ul.plain { margin: 4px 0; padding-left: 18px; font-size: 9.4pt; } ul.plain li { margin: 3px 0; }
+</style></head><body><section class="one">
+<div class="band"><span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#F5F5F4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#D97706"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#F5F5F4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#F5F5F4"/></svg><b>StochastiQ</b>&nbsp;&nbsp;<span class="mono">QUANTUM BENCHMARK STUDY · SUMMARY</span></span><span class="mono">SQ-20261215-bimodal-6 · 15 December 2026</span></div>
+<div class="sample"><b>Sample study</b> on a public reference distribution, not client data. Every number comes from a real run of the StochastiQ engine.</div>
+<div class="titleblock"><div class="kicker">Should we go quantum?</div><h1>Two-population data (bimodal), 6 variables</h1><p>64 possible outcomes. Should the team train a quantum generative model to produce realistic scenarios, or does a classical model do the job?</p></div>
+<div class="hero "><div class="tag">NOT YET<small>Classical today, quantum to watch</small></div><div><p class="big">Today, a classical model of the same size is <em>13× more accurate</em> than the best quantum model.</p><p>On today's quantum computers, noise would raise the quantum model's error from 1.7% to 6.2% (3.6×): simulation is the place to develop it.</p><div class="scale"><span class="on">Classical</span><span class="">Quantum · simulator</span><span class="">Quantum · hardware</span></div></div></div>
+<div class="card"><div class="cardhead"><b>Error of each model, at equal size</b><span>every model gets at most 72 parameters · shorter bar = better</span></div><svg viewBox="0 0 720 167" role="img" aria-label="Error of each model, same size"><text x="195" y="18.5" text-anchor="end" class="lb" font-weight="400">Exact probability table</text><rect x="205" y="6.5" width="2.5" height="16" rx="1" fill="#A8A29E"/><text x="214.0" y="18.5" class="lb">0%</text><text x="718" y="18.5" text-anchor="end" class="note" font-weight="400">copies the data</text><text x="195" y="41.5" text-anchor="end" class="lb" font-weight="700">Restricted Boltzmann machine</text><rect x="205" y="29.5" width="5.5" height="16" rx="4" fill="#2563EB"/><text x="217.5" y="41.5" class="lb" font-weight="700">0.14%</text><text x="718" y="41.5" text-anchor="end" class="note" font-weight="700">13× better</text><text x="195" y="64.5" text-anchor="end" class="lb" font-weight="400">Tensor network (MPS)</text><rect x="205" y="52.5" width="11.2" height="16" rx="4" fill="#A8A29E"/><text x="223.2" y="64.5" class="lb" font-weight="400">0.29%</text><text x="718" y="64.5" text-anchor="end" class="note" font-weight="400">6.3× better</text><text x="195" y="87.5" text-anchor="end" class="lb" font-weight="400">Autoregressive model</text><rect x="205" y="75.5" width="33.4" height="16" rx="4" fill="#A8A29E"/><text x="245.4" y="87.5" class="lb" font-weight="400">0.86%</text><text x="718" y="87.5" text-anchor="end" class="note" font-weight="400">2.1× better</text><text x="195" y="110.5" text-anchor="end" class="lb" font-weight="700">Quantum model (QCBM)</text><rect x="205" y="98.5" width="70.6" height="16" rx="4" fill="#D97706"/><text x="282.6" y="110.5" class="lb" font-weight="700">1.8%</text><text x="718" y="110.5" text-anchor="end" class="note" font-weight="700">reference</text><text x="195" y="133.5" text-anchor="end" class="lb" font-weight="400">Chow-Liu tree</text><rect x="205" y="121.5" width="213.1" height="16" rx="4" fill="#A8A29E"/><text x="425.1" y="133.5" class="lb" font-weight="400">5.5%</text><text x="718" y="133.5" text-anchor="end" class="note" font-weight="400">3.0× worse</text><text x="195" y="156.5" text-anchor="end" class="lb" font-weight="400">Independent variables</text><rect x="205" y="144.5" width="368.3" height="16" rx="4" fill="#A8A29E"/><path d="M504.0,162.5 L510.0,142.5 M510.0,162.5 L516.0,142.5" stroke="#fff" stroke-width="2.5"/><text x="580.3" y="156.5" class="lb" font-weight="400">29.3%</text><text x="718" y="156.5" text-anchor="end" class="note" font-weight="400">16× worse</text></svg></div>
+<div class="kpis k4">
+<div class="kpi q"><span class="l">Quantum model</span><span class="v">1.8%</span><span class="s">error measured in simulation (predicted 1.7% before training)</span></div>
+<div class="kpi c"><span class="l">Best classical</span><span class="v">0.14%</span><span class="s">Restricted Boltzmann machine, delivered with this study</span></div>
+<div class="kpi hw"><span class="l">On real hardware</span><span class="v">6.2%</span><span class="s">best expected error on today's machines (noise 3.6×)</span></div>
+<div class="kpi"><span class="l">Machine time avoided</span><span class="v">41 min+</span><span class="s">per training run on hardware (up to 62 h), by deciding in simulation</span></div>
+</div>
+<div class="cols"><div class="card"><div class="cardhead"><b>What to do</b></div><ol class="steps"><li><b>Use the restricted Boltzmann machine now</b>error 0.14%, delivered ready to use in <code>model.json</code>.</li><li><b>Keep quantum in simulation</b>no quantum hardware run is worth its machine time today (41 min or more per training run).</li><li><b>Run the study again when things change</b>new hardware generation, new data, or new circuits: one command, 50 s on a laptop.</li></ol></div><div class="card"><div class="cardhead"><b>How solid is this?</b><span>5 ways to measure error</span></div><table class="check"><tr><td>Total variation</td><td class="r"><span class="pill classical">classical · 13×</span></td></tr><tr><td>KL divergence</td><td class="r"><span class="pill classical">classical · 120×</span></td></tr><tr><td>Hellinger distance</td><td class="r"><span class="pill classical">classical · 11×</span></td></tr><tr><td>MMD</td><td class="r"><span class="pill classical">classical · 21×</span></td></tr><tr><td>Pairwise correlations</td><td class="r"><span class="pill classical">classical · 93×</span></td></tr></table><p class="small" style="margin-top:6px">Same verdict under all 5 error measures: the classical model is ahead. The engine was validated on 50 problems.</p></div></div>
+<div class="foot"><span><b>How to read the numbers.</b> A model's <b>error</b> is the share of probability it puts on the wrong outcomes: 0% is a perfect copy of the data, 10% means one scenario in ten is drawn from the wrong place.</span><span style="white-space:nowrap;text-align:right">Full report: <b>report.pdf</b><br>Produced in 50 s, 0 s of quantum machine time</span></div>
+</section></body></html>

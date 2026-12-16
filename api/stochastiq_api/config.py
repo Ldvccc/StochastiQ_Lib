@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     benchmarks_seed_csv: str = "../data/results_grid.csv"
     # Synthèse de la validation du recommandeur (scripts/validate_recommender.py evaluate).
     validation_summary: str = "../data/validation/summary.json"
+    # Données de contexte du rapport d'étude (validation, régimes de 6 à 12 qubits) ; absentes : passages omis.
+    study_data_dir: str = "../data"
 
     def check(self) -> None:
         """Lève ``RuntimeError`` si la configuration n'est pas sûre hors développement."""
