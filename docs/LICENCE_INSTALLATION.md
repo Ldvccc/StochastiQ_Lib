@@ -9,7 +9,7 @@ Décision du 16 décembre 2026 : StochastiQ ne sera pas une application web héb
 - **Les données ne sortent pas.** Banques, assureurs et industriels ont souvent l'interdiction d'envoyer leurs données chez un prestataire hébergé, surtout une jeune entreprise. Installé chez eux, le problème disparaît.
 - **Moins de freins à l'achat.** Pas de revue de sécurité d'un service en ligne, pas de questions sur l'hébergement ni sur la protection des données de nos clients.
 - **Plus léger pour une petite équipe.** Pas de serveurs à faire tourner, pas d'astreinte, pas de responsabilité sur les données des clients.
-- **Une seule forme de produit.** La différence entre les licences ne porte plus sur l'endroit où le logiciel tourne, mais sur le nombre de questions métier, d'équipes et de sites.
+- **Une seule licence.** Plus besoin de distinguer des offres selon l'endroit où le logiciel tourne : on ne compte que les questions métier, avec un plafond.
 
 ## Le parcours du client
 
@@ -23,18 +23,17 @@ Décision du 16 décembre 2026 : StochastiQ ne sera pas une application web héb
 
 **Pas de lanceur séparé.** Un lanceur sert à gérer plusieurs applications ; pour une seule, il ajoute un logiciel de plus à faire valider par l'informatique du client. L'application signale elle-même qu'une mise à jour existe.
 
-## Les licences
+## La licence
 
-| Licence | Contenu |
+Une seule licence payante, plus la bibliothèque gratuite :
+
+| | Contenu |
 |---|---|
-| Gratuite | bibliothèque libre (MIT) et démo du site ; pas d'installeur |
-| Par problème | le logiciel installé, une question métier (+ questions en plus), veille trimestrielle, formation et support |
-| Enterprise | le même logiciel pour toutes les équipes et tous les sites, questions illimitées |
+| Gratuit | bibliothèque libre (MIT) et démo du site ; pas d'installeur |
+| Licence StochastiQ | **15 000 € d'activation, une fois** (installation, licence, formation), puis **5 000 € par question métier et par an** (étude, mises à jour trimestrielles, veille, support), **50 000 € par an au plus** (illimité à partir de 10 questions, toutes équipes et tous sites) |
 | Essai | clé de 30 jours, sur un portable |
 
-Prix actuels du site : 15 000 € par an la première question, 2 000 € par question en plus, 40 000 € par an pour l'Enterprise. Une révision est à l'étude (5 000 € la question en plus, 50 000 € l'Enterprise, voir `docs/PRIX_CONCURRENTS.md`). Rien n'est décidé.
-
-**Licence annuelle, pas perpétuelle.** Les logiciels SCADA se vendent souvent en licence perpétuelle avec un contrat de maintenance. Ici, la valeur est dans les mises à jour : sans elles, le logiciel vieillit en un trimestre. Une licence annuelle garde la veille et le revenu récurrent.
+**Activation une fois, puis un prix annuel.** Comme pour les logiciels SCADA, on paie la mise en place une fois. Mais la valeur est dans les mises à jour : sans elles, le logiciel vieillit en un trimestre. Le prix par question est donc annuel, et sans renouvellement le logiciel ne lance plus d'études.
 
 ## Ce qu'il faudra construire (version propre, plus tard)
 

@@ -2,6 +2,11 @@
 
 ## Non publié
 
+### Licence installée chez le client (v0.4, en cours)
+- Plus de web app : la licence StochastiQ est un logiciel installé sur les machines du client (installeur Windows ou image Docker), activé par un fichier de licence signé et vérifié hors ligne, mis à jour chaque trimestre. Le modèle et ce qu'il reste à construire sont décrits dans `docs/LICENCE_INSTALLATION.md` ; ce qui existe aujourd'hui reste un prototype fonctionnel.
+- Une seule offre payante : 15 000 € d'activation, une fois, puis 5 000 € par question métier et par an, 50 000 € par an au plus (illimité à partir de 10 questions). Une question métier = un jeu de données et ce qu'on veut en modéliser, toutes tailles en qubits comprises. Pages `license.html`, `index.html`, `zh.html`, `investors.html`, `docs.html`, `contact.html`, `demo.html` et `docs/PILOTE.md` alignées.
+- Site : suppression de la page « Your data » ; la démo propose l'étude d'exemple actuelle au lieu de l'ancien rapport de benchmark.
+
 ### Site sur GitHub Pages et pitch (v0.4, en cours)
 - `.github/workflows/pages.yml` : publication du dossier `site/` seul sur GitHub Pages (push sur `main` ou à la demande).
 - Site : mode « site seul » (`SITE_ONLY` dans `config.js`, toujours actif sur une adresse en `.github.io`) qui masque les liens vers la démo et fait renvoyer le conseiller vers la page Contact ; le conseiller hors ligne cite 88 % (validation actuelle) au lieu de 84 %.

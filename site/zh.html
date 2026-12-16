@@ -24,7 +24,8 @@ h1,h2,h3{letter-spacing:0;line-height:1.2}
 .facts2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .facts2 b{font:800 clamp(34px,4vw,52px) var(--sans);letter-spacing:-.03em}
 .facts2 p{color:var(--soft);margin-top:6px}
-@media(max-width:860px){.three,.facts2{grid-template-columns:minmax(0,1fr)}}
+.three.duo{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+@media(max-width:860px){.three,.three.duo,.facts2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -76,13 +77,12 @@ h1,h2,h3{letter-spacing:0;line-height:1.2}
   <section class="rail" aria-labelledby="z3">
     <div class="lab"><span class="num">03</span><span class="name">服务</span></div>
     <div class="body">
-      <header><h2 id="z3">三种授权：免费、按问题、企业版</h2></header>
-      <div class="three">
+      <header><h2 id="z3">免费开源，加一个授权</h2></header>
+      <div class="three duo">
         <div><span class="tag ok">免费 · 开源</span><h3>开源版</h3><p>Python 库开源（MIT 许可），可用于研究和商业用途；在线演示一个真实用例，几分钟内给出结论、三种优先配置以及成本。</p><p class="mono amber">€0</p></div>
-        <div><span class="tag">按问题授权 · 核心服务</span><h3>问题授权</h3><p>软件安装在您自己的服务器上，用授权文件激活，数据不出您的系统；在您自己的数据上测量结论并输出 Go / No-Go 报告；之后每季度用最新的数据库、机器和价格重新评估，结论改变当天即通知您。</p><p class="mono amber">首个问题每年 €15,000，每增加一个问题 €2,000</p></div>
-        <div><span class="tag">企业版</span><h3>全公司授权</h3><p>同一软件供所有团队和站点使用，问题数量不限，数据不出您的系统。</p><p class="mono amber">每年 €40,000</p></div>
+        <div><span class="tag">授权 · 核心服务</span><h3>StochastiQ 授权</h3><p>软件安装在您自己的服务器上，用授权文件激活，数据不出您的系统；每个业务问题都能在您的数据上测量结论并输出 Go / No-Go 报告；每季度用最新的数据库、机器和价格重新评估，结论改变当天即通知您。所有团队和站点共用一个授权。</p><p class="mono amber">激活费 €15,000（一次性），每个业务问题每年 €5,000，每年最多 €50,000（第 10 个问题起不限数量）</p></div>
       </div>
-      <p class="small soft">所有付费授权均含一天培训和客户支持。参考价格，不含增值税。首批合作伙伴第一年享五折优惠。<a class="amber" href="license.html">授权详情（英文）→</a></p>
+      <p class="small soft">授权含一天培训和客户支持。参考价格，不含增值税。首批合作伙伴第一年享五折优惠。<a class="amber" href="license.html">授权详情（英文）→</a></p>
     </div>
   </section>
 
