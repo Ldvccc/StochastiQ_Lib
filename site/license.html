@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>License · StochastiQ</title>
-<meta name="description" content="Three licenses: the open-source library for free, a license per problem with the quarterly watch included, and an enterprise license installed on your servers for as many problems as you want.">
+<meta name="description" content="Three licenses: the open-source library for free, a license per problem with the quarterly watch included, and an enterprise license for every team and site, for as many problems as you want.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StochastiQ">
 <meta property="og:title" content="License · StochastiQ">
-<meta property="og:description" content="Open source for free, a license per problem with the quarterly watch, or the engine installed on your servers.">
+<meta property="og:description" content="Open source for free, a license per problem with the quarterly watch, or every team and site. Paid licenses are software installed at your site.">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
@@ -55,6 +55,13 @@
 .qa p{color:var(--soft);font-size:15px}
 @media(prefers-reduced-motion:reduce){.t{transition:none}}
 @media(max-width:960px){.tiers3,.qa{grid-template-columns:minmax(0,1fr)}.t.hot,.t.hot:hover{transform:none}.incl{grid-template-columns:minmax(0,1fr)}}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.steps4 div{background:var(--card);padding:clamp(20px,2.2vw,28px);display:grid;gap:10px;align-content:start}
+.steps4 .n{font:600 12px var(--mono);letter-spacing:.1em;color:var(--accent)}
+.steps4 h3{font-size:18px}
+.steps4 p{color:var(--soft);font-size:15px}
+@media(max-width:960px){.steps4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:560px){.steps4{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -73,7 +80,7 @@
 <header class="pagehead gridpaper"><div class="wrap">
   <span class="kicker">License</span>
   <h1>Free code. <em>Paid answers.</em></h1>
-  <p class="lead">The library is open source. You pay per problem for a verdict on your data, kept up to date every quarter, or once for the engine on your own servers.</p>
+  <p class="lead">The library is open source. You pay per problem for a verdict on your data, kept up to date every quarter, or once for every team. Paid licenses are software installed at your site.</p>
 </div></header>
 
 <div class="wrap" style="padding-block:clamp(40px,6vw,72px);display:grid;gap:clamp(40px,6vw,64px)">
@@ -100,7 +107,7 @@
         <div class="amt"><b>€15,000</b><span>the first problem, per year</span><span><em>+ €2,000</em> each extra problem</span></div>
         <ul>
           <li><span>A first verdict measured on your data, with a Go / No-Go report</span></li>
-          <li><span>The dashboard, a web app: the AI engine on your problems, any time</span></li>
+          <li><span>The software installed at your site, activated with a license file: the AI engine on your problems, any time</span></li>
           <li><span>Every quarter, the verdict re-run on new runs, machines and prices</span></li>
           <li><span>An alert the day it flips, a one-page report and a call each quarter</span></li>
           <li class="gift"><span><b>A training day</b> and <b>customer support</b> included</span></li>
@@ -109,12 +116,12 @@
       </article>
 
       <article class="t">
-        <div class="top"><span class="k">ENTERPRISE</span><span class="pill"><i></i>on your servers</span></div>
+        <div class="top"><span class="k">ENTERPRISE</span><span class="pill"><i></i>every team, every site</span></div>
         <h2>Enterprise</h2>
-        <p class="for">For groups with many problems, or data that cannot leave.</p>
+        <p class="for">For groups with many problems, many teams or many sites.</p>
         <div class="amt"><b>€40,000</b><span>per year</span><span>as many problems as you want</span></div>
         <ul>
-          <li><span>The trained engine installed on your servers</span></li>
+          <li><span>Installed on as many servers and sites as you need</span></li>
           <li><span>Every team, every problem, no counting</span></li>
           <li><span>Your data never leaves your walls</span></li>
           <li><span>Quarterly updates of the engine</span></li>
@@ -131,10 +138,22 @@
     </div>
   </section>
 
+  <section aria-labelledby="how-t">
+    <div class="sechead"><span class="kicker">How the license works</span><h2 id="how-t">Software at your site, not a web service</h2>
+      <p class="lead">Every paid license is software installed on your own machines. Your data never leave them, and the software works without an internet connection.</p></div>
+    <div class="steps4">
+      <div><span class="n">01</span><h3>Install</h3><p>A setup program for Windows, or a Docker image for your servers. Install it once on a server and your whole team opens it in the browser, on your internal network.</p></div>
+      <div><span class="n">02</span><h3>Activate</h3><p>At first launch, load the license file we send you. It is signed and checked on your machine, offline: no call home.</p></div>
+      <div><span class="n">03</span><h3>Run your studies</h3><p>Import your data, get the recommendation, train at equal size and export the study, as often as you want, within the business questions of your license.</p></div>
+      <div><span class="n">04</span><h3>Update every quarter</h3><p>A signed update brings the retrained engine, new machines and prices. The software re-runs your studies and flags any verdict that flips.</p></div>
+    </div>
+    <p class="note" style="margin-top:20px">Today StochastiQ is a working research prototype. The installer and license keys come with the first paid licenses; a 30-day trial key lets your team try it on a laptop first.</p>
+  </section>
+
   <section class="qa" aria-label="Questions">
     <div><h3>What counts as one problem?</h3><p>One business question: a dataset and what you want to model from it, for example the joint daily returns of two assets for option pricing. Every size in qubits, every setting and as many studies as you like are included, and refreshing the dataset with new data is still the same problem. A new dataset or a new question is a new problem.</p></div>
     <div><h3>Can we buy the database?</h3><p>No, it is never sold or shared. Quantum hardware makers can order a benchmark of their own machines and get those results only.</p></div>
-    <div><h3>Can we stop?</h3><p>Yes, at each yearly renewal. You keep every report.</p></div>
+    <div><h3>Can we stop?</h3><p>Yes, at each yearly renewal. You keep every report; without a valid license the software no longer runs new studies or takes updates.</p></div>
   </section>
 </div>
 
