@@ -258,17 +258,16 @@
     <section id="report" aria-labelledby="rp-t">
       <span class="kicker">The report</span>
       <h2 id="rp-t">What you can download</h2>
-      <p>Every recommendation can be exported as a report, ready to forward:</p>
+      <p>In the dashboard, one click turns a recommendation into a benchmark study: the recommended setup is trained, compared with classical models of the same size, and exported as two PDFs ready to forward. The one-page summary gives the verdict (GO or NOT YET) and the numbers behind it. The full report has six sections:</p>
       <ol>
-        <li><strong>Setup</strong>: the engine, the database size, the machines compared, your priority and tolerance.</li>
-        <li><strong>Verdict</strong>: the decision (here “classical method”), the numbers behind it in plain words, and the recommended setup with its justification.</li>
-        <li><strong>Performance / cost trade-off</strong>: the chart and the full table of every setup on every machine: predicted TVD, uncertainty, machine time, cost, evaluations, on the front or dominated.</li>
-        <li><strong>Next setups to run</strong>: where measuring would reduce the uncertainty most cheaply.</li>
-        <li><strong>Validation</strong>: how reliable the advisor is, overall and at your problem size.</li>
-        <li><strong>Method and limits</strong>: the rules on this page, and what the answer cannot tell you.</li>
+        <li><strong>The data</strong>: the problem, its size and its shape.</li>
+        <li><strong>Quantum vs classical, at equal size</strong>: every model's error, checked under five error measures; on imported samples, measured on the rows set aside, over five random splits.</li>
+        <li><strong>Quantum hardware today</strong>: the error expected on each machine, and the machine time.</li>
+        <li><strong>Where quantum is heading</strong>: how the comparison changes with problem size.</li>
+        <li><strong>The delivered model</strong>: the model to use today, as a file your team can load.</li>
+        <li><strong>Method, reliability and limits</strong>: the rules on this page, and what the answer cannot tell you.</li>
       </ol>
-      <p><a class="accent" href="data/demo/sample-report-lognormal-64-levels.pdf">Download a sample report (option pricing, 64 levels, PDF) →</a></p>
-      <p>A benchmark study delivers the same structure, with every number measured on your data instead of predicted.</p>
+      <p><a class="accent" href="files/stochastiq-sample-study-report.pdf">Download a sample study (log-normal, 64 levels, full report, PDF) →</a> · <a class="accent" href="files/stochastiq-sample-study-summary.pdf">one-page summary</a></p>
     </section>
 
     <section id="watch" aria-labelledby="wt-t">
