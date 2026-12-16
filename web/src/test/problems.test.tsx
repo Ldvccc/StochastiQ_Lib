@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Project } from "../api/types";
+import type { Problem, Project } from "../api/types";
 import { ProjectContextProvider } from "../components/ProjectContext";
 import { can, DEFAULT_PERMISSIONS, deniedReason } from "../lib/roles";
 
@@ -49,8 +49,23 @@ describe("problèmes", () => {
   });
 
   it("import d'échantillons : 30 % mis de côté pour le test par défaut, bornes vérifiées", async () => {
-    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
-      const body = init?.method === "POST" ? { id: 9, name: "Jours" } : [];
+    // Le problème créé, complet. Après l'import, la page ouvre sa fiche (GET /problems/9) : cette requête
+    // reste en attente, la fiche (et son graphique, qui demande ResizeObserver) n'est pas l'objet du test.
+    const created: Problem = {
+      id: 9,
+      name: "Jours",
+      n_qubits: 4,
+      origin: "csv",
+      source_params: { format: "samples", holdout: { train_rows: 2, test_rows: 1 } },
+      features: { n_qubits: 4, entropy: 0.5, support_fraction: 0.25, max_probability: 0.5, mean_mutual_information: 0 },
+      created_by: 1,
+      created_at: "",
+      probabilities: Array(16).fill(1 / 16),
+      holdout_probabilities: null,
+    };
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith("/problems/9")) return new Promise<Response>(() => {});
+      const body = init?.method === "POST" ? created : [];
       return Promise.resolve(new Response(JSON.stringify(body), { status: init?.method === "POST" ? 201 : 200 }));
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -83,5 +98,6 @@ describe("problèmes", () => {
     await userEvent.click(screen.getByRole("button", { name: "Import the CSV" }));
     const [, init] = fetchMock.mock.calls.find(([u, i]) => u.endsWith("/problems/csv") && i?.method === "POST") as unknown as [string, RequestInit];
     expect(JSON.parse(String(init.body))).toMatchObject({ format: "samples", n_qubits: 4, ranges: [[0, 1], [0, 1]], holdout: 0.3 });
+    await vi.waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u.endsWith("/problems/9"))).toBe(true));
   });
 });
