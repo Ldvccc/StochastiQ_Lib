@@ -19,6 +19,8 @@ From the repository root (PowerShell, Python virtual environment of the project)
 .venv\Scripts\python -X utf8 scripts\compare_classical.py --grid data\paper\grid_all.csv --out data\paper\classical --workers 10
 # 4. Figures, tables and numbers (the leave-one-out step is cached in data\paper\cache)
 .venv\Scripts\python -X utf8 paper\scripts\make_figures.py
+# 4b. Section "Learning from samples": numbers and Table 6, from data\exploration\sample-size\ and studies\quantum-circuit-6\
+.venv\Scripts\python -X utf8 paper\scripts\sample_numbers.py
 # 5. PDF
 cd paper; tectonic main.tex
 ```
