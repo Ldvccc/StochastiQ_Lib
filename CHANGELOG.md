@@ -7,7 +7,7 @@
 - Une seule offre payante : 15 000 € d'activation, une fois, puis 5 000 € par question métier et par an, 50 000 € par an au plus (illimité à partir de 10 questions). Une question métier = un jeu de données et ce qu'on veut en modéliser, toutes tailles en qubits comprises. Pages `license.html`, `index.html`, `zh.html`, `investors.html`, `docs.html`, `contact.html`, `demo.html` et `docs/PILOTE.md` alignées.
 - Site : suppression de la page « Your data » ; la démo propose l'étude d'exemple actuelle au lieu de l'ancien rapport de benchmark.
 - Site : plus de mention « prototype » (pied de page, page Licence, investisseurs, version chinoise). Positionnement : StochastiQ compare modèles quantiques et classiques et livre le meilleur des deux, entraîné sur les données du client ; les mises à jour pourront ajouter des modèles.
-- Application web : la fiche d'un problème ne plante plus quand la réponse n'a pas de `source_params` (le test d'import d'échantillons faisait échouer `npm test` sur GitHub).
+- Tests de l'application web : le test d'import d'échantillons laissait la fiche du problème créé s'afficher après sa fin, avec une réponse simulée incomplète, ce qui faisait échouer `npm test` sur GitHub. La réponse simulée est complète et la fiche n'est plus affichée ; la fiche tolère aussi l'absence de `source_params`.
 
 ### Site sur GitHub Pages et pitch (v0.4, en cours)
 - `.github/workflows/pages.yml` : publication du dossier `site/` seul sur GitHub Pages (push sur `main` ou à la demande).
