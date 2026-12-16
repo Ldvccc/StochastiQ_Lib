@@ -13,7 +13,6 @@ Site statique en anglais, sans dépendance ni police externe :
 | `demo.html` | démo à un seul cas d'usage (pricing Monte Carlo, log-normale 8 à 64 niveaux) : réponses réelles du moteur V0 figées dans `data/demo/monte-carlo.js`, donc sans serveur, y compris sur GitHub Pages ; étude d'exemple `files/stochastiq-sample-study-report.pdf` (copie de `studies/sample-lognormal-6/`) |
 | `validation.html` | méthode et résultats de la validation du recommandeur, données dans `data/validation/` |
 | `case-study.html` | étude de cas (log-normale à 6 qubits) avec les sorties réelles de l'API |
-| `your-data.html` | « Your data » : avec une licence, le client importe lui-même ses données dans le tableau de bord (fichier CSV, 4 étapes, ce que donne l'étude, où vivent les données) ; fichier d'exemple `files/example-daily-returns.csv` (données générées) |
 | `investors.html` | page investisseurs, imprimable en une page A4 (bouton « Download the one-pager ») |
 | `blog.html` | retours des trois événements de Shanghai, avec dates, liens et photos (`images/blog/`, une par article, nommée comme son identifiant) |
 | `equipe.html` | équipe (tableau `TEAM` en bas de page : rôle, parcours, LinkedIn et photo facultatifs) et principes |
