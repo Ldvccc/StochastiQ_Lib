@@ -61,6 +61,7 @@ import math
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -261,6 +262,33 @@ def hybrid_order(rows: pd.DataFrame, n_qubits: int) -> tuple[list[tuple], dict]:
 RANKINGS = ("hybrid", "knn")
 
 
+# Fiche sans benchmark (voir KnnRecommender._sheet_candidates). Calibré sur 80 entraînements simulés (5 problèmes,
+# 4 circuits, 4 fiches) : erreur sur la machine simulée ≈ erreur idéale + 0,5 × écart dû au bruit sur angles
+# aléatoires ; coefficient de 0,47 à 0,58 en laissant chaque problème de côté, écart-type hors échantillon 2,8 points.
+SHEET_NOISE_WEIGHT = 0.5
+SHEET_RESIDUAL = 0.028
+SHEET_DRAWS = 3
+SHEET_TOP = 6
+
+
+@lru_cache(maxsize=1024)
+def sheet_noise(ansatz: str, layers: int, n_qubits: int, machine: str) -> float:
+    """Écart moyen (TVD) entre la sortie idéale du circuit et sa sortie sur la machine de la fiche, angles aléatoires."""
+    from qiskit.quantum_info import Statevector
+
+    from stochastiq import build_ansatz
+    from stochastiq.backends import hardware_probabilities
+
+    circuit = build_ansatz(ansatz, n_qubits, layers)
+    thetas = np.random.default_rng(1).uniform(0, 2 * np.pi, (SHEET_DRAWS, circuit.num_parameters))
+    gaps = []
+    for theta in thetas:
+        noisy, _ = hardware_probabilities(circuit, theta, machine, seed=0)
+        ideal = Statevector(circuit.assign_parameters(theta)).probabilities()
+        gaps.append(0.5 * float(np.abs(noisy - ideal).sum()))
+    return float(np.mean(gaps))
+
+
 class KnnRecommender(Recommender):
     engine = "v0"
 
@@ -291,6 +319,8 @@ class KnnRecommender(Recommender):
 
     def candidates(self, descriptors: dict, constraints: Constraints, exclude=None) -> tuple[list[dict], dict]:
         rows, notes = self._rows(constraints)
+        if constraints.backend.startswith("fiche:") and any(note.startswith("No benchmark") for note in notes):
+            return self._sheet_candidates(descriptors, constraints, exclude)
         if exclude is not None:
             rows = rows[rows["problem_key"] != exclude]
         if rows.empty:
@@ -356,6 +386,43 @@ class KnnRecommender(Recommender):
                 "Predicted TVD and uncertainty come from the nearest neighbours."
             )
         return items, details
+
+    def _sheet_candidates(self, descriptors: dict, constraints: Constraints, exclude=None) -> tuple[list[dict], dict]:
+        """Machine décrite par une fiche, sans benchmark : erreur idéale prévue + part du bruit de la fiche sur le circuit.
+
+        Les erreurs bruitées des problèmes voisins (mesurées sur d'autres modèles de bruit) ne disent rien de cette
+        machine-ci : on part de la prédiction en simulation idéale et on y ajoute ``SHEET_NOISE_WEIGHT`` fois l'écart
+        que le modèle de bruit de la fiche (portes natives, connectivité, T1/T2, lecture) cause sur le circuit, en
+        moyenne sur des angles aléatoires. Seules les ``SHEET_TOP`` meilleures configurations idéales sont simulées.
+        """
+        machine = constraints.backend.split(":", 1)[1]
+        ideal_items, details = self.candidates(descriptors, Constraints(**{**asdict(constraints), "backend": IDEAL_BACKEND}), exclude)
+        # Les premières dans l'ordre du recommandeur, puis les meilleures erreurs idéales, SHEET_TOP en tout.
+        ranked = sorted(ideal_items, key=lambda c: (c.get("order", 0), c["tvd"]))[: SHEET_TOP // 2]
+        ranked += [c for c in sorted(ideal_items, key=lambda c: c["tvd"]) if c not in ranked][: SHEET_TOP - len(ranked)]
+        n_qubits = int(descriptors["n_qubits"])
+        items = []
+        for item in ranked:
+            cfg = item["config"]
+            if cfg["ansatz"] not in list_ansatz():  # ansatz personnalisé : pas de simulation ici
+                continue
+            noise = sheet_noise(cfg["ansatz"], int(cfg["layers"]), n_qubits, machine)
+            unc = item["uncertainty"]
+            items.append({
+                **item,
+                "config": {**cfg, "backend": constraints.backend},
+                "tvd": item["tvd"] + SHEET_NOISE_WEIGHT * noise,
+                "fidelity": None,
+                "uncertainty": math.sqrt(unc**2 + SHEET_RESIDUAL**2) if math.isfinite(unc) else math.inf,
+                "support": {**item["support"], "sheet_noise_tvd": noise},
+            })
+        notes = [
+            f"No benchmark on \"{constraints.backend}\": predicted error = ideal prediction + {fmt(SHEET_NOISE_WEIGHT, 1)} × the error the "
+            f"sheet's noise model adds to the circuit (random angles, {SHEET_DRAWS} draws). Checked on 80 simulated training runs: "
+            f"{fmt(100 * SHEET_RESIDUAL, 1)} points of spread, to be confirmed on the real machine.",
+            *details.get("notes", []),
+        ]
+        return items, {**details, "notes": notes}
 
     def _insufficient(self, best: dict, details: dict, constraints: Constraints) -> list[str]:
         reasons = super()._insufficient(best, details, constraints)
