@@ -223,7 +223,7 @@ function ProblemDetail({ projectId, problemId, onDeleted }: { projectId: number;
   }
 
   // Échantillons avec une partie de test : la distribution affichée est celle de la partie d'entraînement.
-  const holdout = p.source_params.holdout as { train_rows: number; test_rows: number } | undefined;
+  const holdout = p.source_params?.holdout as { train_rows: number; test_rows: number } | undefined;
   return (
     <section className="card" aria-labelledby="detail-probleme">
       <h2 id="detail-probleme">{p.name}</h2>
