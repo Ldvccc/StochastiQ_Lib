@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ErrorState, Loading } from "../components/common";
 import { useProject } from "../components/ProjectContext";
 import { CsvButton } from "../components/science";
+import { APP_VERSION, downloadFile } from "../lib/csv";
 import { formatDateTime, formatMetric, formatPercent } from "../lib/format";
 import { NOISE_DISCLAIMER, NOISE_TOPOLOGY_LABELS, profileLabel, recommendationSentences, type RecommendationResult } from "../lib/reading";
 import { useRunPolling } from "../lib/runs";
@@ -11,15 +12,7 @@ import { csvRows, RankingTable } from "./RecommendationPage";
 
 /** Téléchargement d'un objet en JSON (rapport exportable). */
 export function downloadJson(filename: string, value: unknown): void {
-  const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  downloadFile(filename, JSON.stringify(value, null, 2), "application/json");
 }
 
 /** Rapport imprimable d'une recommandation (feuille de style d'impression dans theme.css). */
@@ -59,7 +52,7 @@ function RunReport() {
       </div>
       <h1>Recommendation report</h1>
       <p className="muted">
-        Project "{project.name}", run #{run.id}, finished {run.finished_at ? formatDateTime(run.finished_at) : "n/a"}. StochastiQ, university prototype.
+        Project "{project.name}", run #{run.id}, finished {run.finished_at ? formatDateTime(run.finished_at) : "n/a"}. StochastiQ {APP_VERSION}.
       </p>
       <section className="card" aria-labelledby="rapport-cadre">
         <h2 id="rapport-cadre">Setup</h2>

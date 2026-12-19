@@ -86,6 +86,14 @@ Exécution : au plus 2 calculs tournent en même temps. Chaque run s'exécute da
 - **Circuits épinglés** : `GET/POST /projects/{id}/pins` et `DELETE /projects/{id}/pins/{pin_id}`, à partir du rôle `editor`.
 - **Machines** : `GET/POST /projects/{id}/machines` et `DELETE /projects/{id}/machines/{machine_id}`, à partir du rôle `key_manager`. Une entrée ne contient qu'un fournisseur et un libellé. **Aucune clé n'est stockée** : un champ `secret`, `api_key`, `token`, `key` ou `password` est refusé (422). La vraie gestion des clés de machines est hors périmètre de ce prototype.
 
+## Études Go / No-Go
+
+- `POST /projects/{id}/study` (à partir du rôle `viewer`) : recalcule la recommandation, vérifie le run d'entraînement (même problème, même configuration) et rend les deux documents (`summary_html`, `report_html`), le modèle livré et `study.json`. Code dans `stochastiq_api/study/`, partagé avec `scripts/build_study.py`.
+- Si le membre peut lancer des runs (`editor` et plus), l'étude est **gardée** dans la table `studies` (migration 0008) avec ses documents, et la réponse porte son `id` ; sinon `id` vaut `null`. Événement d'activité `study_built`.
+- `GET /projects/{id}/studies?problem_id=` : historique, du plus récent au plus ancien, sans les documents. `GET /projects/{id}/studies/{study_id}` : l'étude avec ses documents, tels qu'ils ont été produits. `DELETE /projects/{id}/studies/{study_id}` : droit « problems ».
+- L'identifiant lisible `SQ-AAAAMMJJ-<problème>` reste unique dans le projet (`-2`, `-3`… pour plusieurs études le même jour). Supprimer le problème garde ses études (`problem_id` à `null`, nom conservé).
+- Application de bureau seulement : `POST /desktop/documents` et `GET /desktop/documents/{token}` servent un document au navigateur du poste.
+
 ## Catalogue
 
 `GET /ansatz`, `GET /ansatz/{name}/structure?n_qubits=&layers=` (circuit en colonnes de portes, pour le dessin) et `GET /topologies`. Ces routes sont publiques.

@@ -1,0 +1,629 @@
+{
+  "generated_at": "2026-12-19T07:57:59+00:00",
+  "grid_rows": 20790,
+  "problems": 55,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "incomplete_problems": 0,
+  "by_qubits": [
+    {
+      "n_qubits": 4,
+      "trainings": 4158,
+      "median_seconds": 1.263047150336206,
+      "total_hours": 2.186911693698106
+    },
+    {
+      "n_qubits": 5,
+      "trainings": 4158,
+      "median_seconds": 2.0505977999418974,
+      "total_hours": 3.1618362025339675
+    },
+    {
+      "n_qubits": 6,
+      "trainings": 4158,
+      "median_seconds": 2.7639165001455694,
+      "total_hours": 118.00552687031242
+    },
+    {
+      "n_qubits": 7,
+      "trainings": 4158,
+      "median_seconds": 3.633189900079742,
+      "total_hours": 36.769600308529206
+    },
+    {
+      "n_qubits": 8,
+      "trainings": 4158,
+      "median_seconds": 5.724283249815926,
+      "total_hours": 15.959221596224621
+    }
+  ],
+  "tests": {
+    "combined_loo|applied|k=3": {
+      "n_problems": 55,
+      "top1": 0.2545,
+      "topk": 0.5818,
+      "regret_tvd": 0.0169,
+      "regret_tvd_topk": 0.0037,
+      "rule_top1": 0.2545,
+      "rule_topk": 0.5818,
+      "rule_regret_tvd": 0.0169,
+      "rule_regret_tvd_topk": 0.0034,
+      "insufficient": 0.1455,
+      "random_top1": 0.0118,
+      "random_regret_tvd": 0.3388
+    },
+    "combined_loo|applied|k=6": {
+      "n_problems": 55,
+      "top1": 0.2545,
+      "topk": 0.9455,
+      "regret_tvd": 0.0169,
+      "regret_tvd_topk": 0.0005,
+      "rule_top1": 0.2545,
+      "rule_topk": 0.8909,
+      "rule_regret_tvd": 0.0169,
+      "rule_regret_tvd_topk": 0.0008,
+      "insufficient": 0.1455,
+      "random_top1": 0.0118,
+      "random_regret_tvd": 0.3388
+    },
+    "combined_loo|december|k=3": {
+      "n_problems": 50,
+      "top1": 0.62,
+      "topk": 0.8,
+      "regret_tvd": 0.0075,
+      "regret_tvd_topk": 0.0016,
+      "rule_top1": 0.62,
+      "rule_topk": 0.68,
+      "rule_regret_tvd": 0.0075,
+      "rule_regret_tvd_topk": 0.0024,
+      "insufficient": 0.08,
+      "random_top1": 0.039,
+      "random_regret_tvd": 0.2923
+    },
+    "combined_loo|december|k=6": {
+      "n_problems": 50,
+      "top1": 0.62,
+      "topk": 0.86,
+      "regret_tvd": 0.0075,
+      "regret_tvd_topk": 0.0008,
+      "rule_top1": 0.62,
+      "rule_topk": 0.78,
+      "rule_regret_tvd": 0.0075,
+      "rule_regret_tvd_topk": 0.001,
+      "insufficient": 0.08,
+      "random_top1": 0.039,
+      "random_regret_tvd": 0.2923
+    },
+    "december_base|applied|k=3": {
+      "n_problems": 55,
+      "top1": 0.2545,
+      "topk": 0.6,
+      "regret_tvd": 0.0169,
+      "regret_tvd_topk": 0.0041,
+      "rule_top1": 0.2545,
+      "rule_topk": 0.6364,
+      "rule_regret_tvd": 0.0169,
+      "rule_regret_tvd_topk": 0.0041,
+      "insufficient": 0.1636,
+      "random_top1": 0.0118,
+      "random_regret_tvd": 0.3388
+    },
+    "december_base|applied|k=6": {
+      "n_problems": 55,
+      "top1": 0.2545,
+      "topk": 0.8364,
+      "regret_tvd": 0.0169,
+      "regret_tvd_topk": 0.0012,
+      "rule_top1": 0.2545,
+      "rule_topk": 0.8364,
+      "rule_regret_tvd": 0.0169,
+      "rule_regret_tvd_topk": 0.0012,
+      "insufficient": 0.1636,
+      "random_top1": 0.0118,
+      "random_regret_tvd": 0.3388
+    },
+    "family_out|applied|k=3": {
+      "n_problems": 55,
+      "top1": 0.2545,
+      "topk": 0.5455,
+      "regret_tvd": 0.0169,
+      "regret_tvd_topk": 0.0048,
+      "rule_top1": 0.2545,
+      "rule_topk": 0.5455,
+      "rule_regret_tvd": 0.0169,
+      "rule_regret_tvd_topk": 0.0047,
+      "insufficient": 0.2,
+      "random_top1": 0.0118,
+      "random_regret_tvd": 0.3388
+    },
+    "family_out|applied|k=6": {
+      "n_problems": 55,
+      "top1": 0.2545,
+      "topk": 0.9455,
+      "regret_tvd": 0.0169,
+      "regret_tvd_topk": 0.0005,
+      "rule_top1": 0.2545,
+      "rule_topk": 0.8727,
+      "rule_regret_tvd": 0.0169,
+      "rule_regret_tvd_topk": 0.0011,
+      "insufficient": 0.2,
+      "random_top1": 0.0118,
+      "random_regret_tvd": 0.3388
+    }
+  },
+  "by_family": {
+    "credit_defaults": {
+      "combined_loo": {
+        "n_problems": 10,
+        "top1": 0.2,
+        "topk": 0.7,
+        "regret_tvd": 0.0298,
+        "regret_tvd_topk": 0.0051,
+        "rule_top1": 0.2,
+        "rule_topk": 0.7,
+        "rule_regret_tvd": 0.0298,
+        "rule_regret_tvd_topk": 0.0041,
+        "insufficient": 0.1,
+        "random_top1": 0.0127,
+        "random_regret_tvd": 0.3765
+      },
+      "december_base": {
+        "n_problems": 10,
+        "top1": 0.2,
+        "topk": 0.5,
+        "regret_tvd": 0.0298,
+        "regret_tvd_topk": 0.0111,
+        "rule_top1": 0.2,
+        "rule_topk": 0.5,
+        "rule_regret_tvd": 0.0298,
+        "rule_regret_tvd_topk": 0.0111,
+        "insufficient": 0.4,
+        "random_top1": 0.0127,
+        "random_regret_tvd": 0.3765
+      },
+      "family_out": {
+        "n_problems": 10,
+        "top1": 0.2,
+        "topk": 0.5,
+        "regret_tvd": 0.0298,
+        "regret_tvd_topk": 0.0111,
+        "rule_top1": 0.2,
+        "rule_topk": 0.5,
+        "rule_regret_tvd": 0.0298,
+        "rule_regret_tvd_topk": 0.0111,
+        "insufficient": 0.4,
+        "random_top1": 0.0127,
+        "random_regret_tvd": 0.3765
+      }
+    },
+    "demand_counts": {
+      "combined_loo": {
+        "n_problems": 5,
+        "top1": 0.2,
+        "topk": 0.2,
+        "regret_tvd": 0.0211,
+        "regret_tvd_topk": 0.0059,
+        "rule_top1": 0.2,
+        "rule_topk": 0.2,
+        "rule_regret_tvd": 0.0211,
+        "rule_regret_tvd_topk": 0.0061,
+        "insufficient": 0.2,
+        "random_top1": 0.0095,
+        "random_regret_tvd": 0.2724
+      },
+      "december_base": {
+        "n_problems": 5,
+        "top1": 0.2,
+        "topk": 0.2,
+        "regret_tvd": 0.0211,
+        "regret_tvd_topk": 0.0059,
+        "rule_top1": 0.2,
+        "rule_topk": 0.4,
+        "rule_regret_tvd": 0.0211,
+        "rule_regret_tvd_topk": 0.0055,
+        "insufficient": 0.0,
+        "random_top1": 0.0095,
+        "random_regret_tvd": 0.2724
+      },
+      "family_out": {
+        "n_problems": 5,
+        "top1": 0.2,
+        "topk": 0.2,
+        "regret_tvd": 0.0211,
+        "regret_tvd_topk": 0.0059,
+        "rule_top1": 0.2,
+        "rule_topk": 0.2,
+        "rule_regret_tvd": 0.0211,
+        "rule_regret_tvd_topk": 0.0061,
+        "insufficient": 0.4,
+        "random_top1": 0.0095,
+        "random_regret_tvd": 0.2724
+      }
+    },
+    "energy_load": {
+      "combined_loo": {
+        "n_problems": 5,
+        "top1": 0.6,
+        "topk": 0.8,
+        "regret_tvd": 0.0024,
+        "regret_tvd_topk": 0.0002,
+        "rule_top1": 0.6,
+        "rule_topk": 0.8,
+        "rule_regret_tvd": 0.0024,
+        "rule_regret_tvd_topk": 0.0002,
+        "insufficient": 0.0,
+        "random_top1": 0.0095,
+        "random_regret_tvd": 0.2928
+      },
+      "december_base": {
+        "n_problems": 5,
+        "top1": 0.6,
+        "topk": 0.8,
+        "regret_tvd": 0.0024,
+        "regret_tvd_topk": 0.0002,
+        "rule_top1": 0.6,
+        "rule_topk": 0.8,
+        "rule_regret_tvd": 0.0024,
+        "rule_regret_tvd_topk": 0.0002,
+        "insufficient": 0.2,
+        "random_top1": 0.0095,
+        "random_regret_tvd": 0.2928
+      },
+      "family_out": {
+        "n_problems": 5,
+        "top1": 0.6,
+        "topk": 0.8,
+        "regret_tvd": 0.0024,
+        "regret_tvd_topk": 0.0002,
+        "rule_top1": 0.6,
+        "rule_topk": 0.8,
+        "rule_regret_tvd": 0.0024,
+        "rule_regret_tvd_topk": 0.0002,
+        "insufficient": 0.0,
+        "random_top1": 0.0095,
+        "random_regret_tvd": 0.2928
+      }
+    },
+    "fat_tailed_returns": {
+      "combined_loo": {
+        "n_problems": 5,
+        "top1": 0.4,
+        "topk": 0.6,
+        "regret_tvd": 0.0115,
+        "regret_tvd_topk": 0.005,
+        "rule_top1": 0.4,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0115,
+        "rule_regret_tvd_topk": 0.0037,
+        "insufficient": 0.0,
+        "random_top1": 0.0159,
+        "random_regret_tvd": 0.3355
+      },
+      "december_base": {
+        "n_problems": 5,
+        "top1": 0.4,
+        "topk": 0.8,
+        "regret_tvd": 0.0115,
+        "regret_tvd_topk": 0.0022,
+        "rule_top1": 0.4,
+        "rule_topk": 0.8,
+        "rule_regret_tvd": 0.0115,
+        "rule_regret_tvd_topk": 0.0022,
+        "insufficient": 0.2,
+        "random_top1": 0.0159,
+        "random_regret_tvd": 0.3355
+      },
+      "family_out": {
+        "n_problems": 5,
+        "top1": 0.4,
+        "topk": 0.6,
+        "regret_tvd": 0.0115,
+        "regret_tvd_topk": 0.005,
+        "rule_top1": 0.4,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0115,
+        "rule_regret_tvd_topk": 0.0037,
+        "insufficient": 0.0,
+        "random_top1": 0.0159,
+        "random_regret_tvd": 0.3355
+      }
+    },
+    "insurance_aggregate_loss": {
+      "combined_loo": {
+        "n_problems": 5,
+        "top1": 0.0,
+        "topk": 0.8,
+        "regret_tvd": 0.008,
+        "regret_tvd_topk": 0.0003,
+        "rule_top1": 0.0,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.008,
+        "rule_regret_tvd_topk": 0.0009,
+        "insufficient": 0.4,
+        "random_top1": 0.0079,
+        "random_regret_tvd": 0.2944
+      },
+      "december_base": {
+        "n_problems": 5,
+        "top1": 0.0,
+        "topk": 0.8,
+        "regret_tvd": 0.008,
+        "regret_tvd_topk": 0.0003,
+        "rule_top1": 0.0,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.008,
+        "rule_regret_tvd_topk": 0.0009,
+        "insufficient": 0.0,
+        "random_top1": 0.0079,
+        "random_regret_tvd": 0.2944
+      },
+      "family_out": {
+        "n_problems": 5,
+        "top1": 0.0,
+        "topk": 0.8,
+        "regret_tvd": 0.008,
+        "regret_tvd_topk": 0.0003,
+        "rule_top1": 0.0,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.008,
+        "rule_regret_tvd_topk": 0.0009,
+        "insufficient": 0.4,
+        "random_top1": 0.0079,
+        "random_regret_tvd": 0.2944
+      }
+    },
+    "market_basket": {
+      "combined_loo": {
+        "n_problems": 5,
+        "top1": 0.4,
+        "topk": 0.6,
+        "regret_tvd": 0.009,
+        "regret_tvd_topk": 0.0012,
+        "rule_top1": 0.4,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.009,
+        "rule_regret_tvd_topk": 0.0022,
+        "insufficient": 0.4,
+        "random_top1": 0.0143,
+        "random_regret_tvd": 0.3049
+      },
+      "december_base": {
+        "n_problems": 5,
+        "top1": 0.4,
+        "topk": 0.6,
+        "regret_tvd": 0.009,
+        "regret_tvd_topk": 0.0012,
+        "rule_top1": 0.4,
+        "rule_topk": 0.8,
+        "rule_regret_tvd": 0.009,
+        "rule_regret_tvd_topk": 0.0008,
+        "insufficient": 0.0,
+        "random_top1": 0.0143,
+        "random_regret_tvd": 0.3049
+      },
+      "family_out": {
+        "n_problems": 5,
+        "top1": 0.4,
+        "topk": 0.6,
+        "regret_tvd": 0.009,
+        "regret_tvd_topk": 0.0012,
+        "rule_top1": 0.4,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.009,
+        "rule_regret_tvd_topk": 0.0022,
+        "insufficient": 0.4,
+        "random_top1": 0.0143,
+        "random_regret_tvd": 0.3049
+      }
+    },
+    "quantum_ising_ground_state": {
+      "combined_loo": {
+        "n_problems": 5,
+        "top1": 0.0,
+        "topk": 0.2,
+        "regret_tvd": 0.0119,
+        "regret_tvd_topk": 0.0051,
+        "rule_top1": 0.0,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0119,
+        "rule_regret_tvd_topk": 0.0011,
+        "insufficient": 0.2,
+        "random_top1": 0.0127,
+        "random_regret_tvd": 0.3322
+      },
+      "december_base": {
+        "n_problems": 5,
+        "top1": 0.0,
+        "topk": 0.2,
+        "regret_tvd": 0.0119,
+        "regret_tvd_topk": 0.0099,
+        "rule_top1": 0.0,
+        "rule_topk": 0.4,
+        "rule_regret_tvd": 0.0119,
+        "rule_regret_tvd_topk": 0.0092,
+        "insufficient": 0.0,
+        "random_top1": 0.0127,
+        "random_regret_tvd": 0.3322
+      },
+      "family_out": {
+        "n_problems": 5,
+        "top1": 0.0,
+        "topk": 0.2,
+        "regret_tvd": 0.0119,
+        "regret_tvd_topk": 0.0051,
+        "rule_top1": 0.0,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0119,
+        "rule_regret_tvd_topk": 0.0011,
+        "insufficient": 0.2,
+        "random_top1": 0.0127,
+        "random_regret_tvd": 0.3322
+      }
+    },
+    "random_quantum_circuit": {
+      "combined_loo": {
+        "n_problems": 5,
+        "top1": 0.2,
+        "topk": 0.8,
+        "regret_tvd": 0.0439,
+        "regret_tvd_topk": 0.0002,
+        "rule_top1": 0.2,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0439,
+        "rule_regret_tvd_topk": 0.0044,
+        "insufficient": 0.2,
+        "random_top1": 0.0127,
+        "random_regret_tvd": 0.3135
+      },
+      "december_base": {
+        "n_problems": 5,
+        "top1": 0.2,
+        "topk": 0.8,
+        "regret_tvd": 0.0439,
+        "regret_tvd_topk": 0.0002,
+        "rule_top1": 0.2,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0439,
+        "rule_regret_tvd_topk": 0.0021,
+        "insufficient": 0.0,
+        "random_top1": 0.0127,
+        "random_regret_tvd": 0.3135
+      },
+      "family_out": {
+        "n_problems": 5,
+        "top1": 0.2,
+        "topk": 0.8,
+        "regret_tvd": 0.0439,
+        "regret_tvd_topk": 0.0002,
+        "rule_top1": 0.2,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0439,
+        "rule_regret_tvd_topk": 0.0044,
+        "insufficient": 0.0,
+        "random_top1": 0.0127,
+        "random_regret_tvd": 0.3135
+      }
+    },
+    "regime_returns": {
+      "combined_loo": {
+        "n_problems": 5,
+        "top1": 0.0,
+        "topk": 0.4,
+        "regret_tvd": 0.0121,
+        "regret_tvd_topk": 0.0063,
+        "rule_top1": 0.0,
+        "rule_topk": 0.4,
+        "rule_regret_tvd": 0.0121,
+        "rule_regret_tvd_topk": 0.0074,
+        "insufficient": 0.0,
+        "random_top1": 0.0111,
+        "random_regret_tvd": 0.388
+      },
+      "december_base": {
+        "n_problems": 5,
+        "top1": 0.0,
+        "topk": 0.4,
+        "regret_tvd": 0.0121,
+        "regret_tvd_topk": 0.003,
+        "rule_top1": 0.0,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0121,
+        "rule_regret_tvd_topk": 0.0023,
+        "insufficient": 0.4,
+        "random_top1": 0.0111,
+        "random_regret_tvd": 0.388
+      },
+      "family_out": {
+        "n_problems": 5,
+        "top1": 0.0,
+        "topk": 0.4,
+        "regret_tvd": 0.0121,
+        "regret_tvd_topk": 0.0063,
+        "rule_top1": 0.0,
+        "rule_topk": 0.4,
+        "rule_regret_tvd": 0.0121,
+        "rule_regret_tvd_topk": 0.0074,
+        "insufficient": 0.0,
+        "random_top1": 0.0111,
+        "random_regret_tvd": 0.388
+      }
+    },
+    "two_asset_returns": {
+      "combined_loo": {
+        "n_problems": 5,
+        "top1": 0.6,
+        "topk": 0.6,
+        "regret_tvd": 0.0062,
+        "regret_tvd_topk": 0.0062,
+        "rule_top1": 0.6,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0062,
+        "rule_regret_tvd_topk": 0.0031,
+        "insufficient": 0.0,
+        "random_top1": 0.0111,
+        "random_regret_tvd": 0.4406
+      },
+      "december_base": {
+        "n_problems": 5,
+        "top1": 0.6,
+        "topk": 1.0,
+        "regret_tvd": 0.0062,
+        "regret_tvd_topk": 0.0,
+        "rule_top1": 0.6,
+        "rule_topk": 1.0,
+        "rule_regret_tvd": 0.0062,
+        "rule_regret_tvd_topk": 0.0,
+        "insufficient": 0.2,
+        "random_top1": 0.0111,
+        "random_regret_tvd": 0.4406
+      },
+      "family_out": {
+        "n_problems": 5,
+        "top1": 0.6,
+        "topk": 0.6,
+        "regret_tvd": 0.0062,
+        "regret_tvd_topk": 0.0062,
+        "rule_top1": 0.6,
+        "rule_topk": 0.6,
+        "rule_regret_tvd": 0.0062,
+        "rule_regret_tvd_topk": 0.0031,
+        "insufficient": 0.0,
+        "random_top1": 0.0111,
+        "random_regret_tvd": 0.4406
+      }
+    }
+  },
+  "classical": {
+    "strong": {
+      "classical": 53,
+      "qcbm": 1,
+      "equivalent": 1
+    },
+    "simple": {
+      "qcbm": 51,
+      "equivalent": 4
+    },
+    "by_qubits": {
+      "4": {
+        "classical": 11
+      },
+      "5": {
+        "classical": 11
+      },
+      "6": {
+        "classical": 11
+      },
+      "7": {
+        "classical": 11
+      },
+      "8": {
+        "classical": 9,
+        "qcbm": 1,
+        "equivalent": 1
+      }
+    }
+  }
+}

@@ -24,7 +24,7 @@ describe("ansatz du client", () => {
     const params = csvParams({ ansatz: { custom: { name: "QASM", content: "OPENQASM 3.0;\nqubit[2] q;" } }, n_qubits: 2 });
     expect(params.ansatz).toBe("QASM (custom)");
     const csv = toCsv([{ a: 1 }], { note: "ligne 1\nligne 2", ...params });
-    expect(csv.split("\n")[0]).toBe("# note=ligne 1 ligne 2; ansatz=QASM (custom); n_qubits=2; version=0.3.0");
+    expect(csv.split("\n")[0]).toBe("# note=ligne 1 ligne 2; ansatz=QASM (custom); n_qubits=2; version=0.4.0");
     expect(csvParams({ ansatz: ["brick_wall", { custom: { name: "B" } }] }).ansatz).toBe("BrickWall + B (custom)");
   });
 
@@ -43,6 +43,6 @@ describe("ansatz du client", () => {
     );
     expect(screen.getByRole("img")).toHaveAccessibleName("QASM: 3 qubits, 1 rotation, 0 CNOT and 2 other gates");
     expect(container.querySelectorAll('[data-gate="CZ"] rect')).toHaveLength(2);
-    expect(container.querySelector('[data-gate="H"] rect')).toHaveAttribute("fill", "#9ca3af");
+    expect(container.querySelector('[data-gate="H"] rect')).toHaveAttribute("fill", "#a5afab");
   });
 });

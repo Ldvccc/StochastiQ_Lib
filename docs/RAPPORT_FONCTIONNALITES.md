@@ -513,7 +513,7 @@ Chaque branche part de la précédente et est fusionnée en `--no-ff` dans `rele
 
 - Chaque run réussi de diagnostic, de bruit ou d'entraînement ajoute des lignes (`diagnostic`, `noise`, `training`, `training_noise`) : empreinte de l'ansatz, qubits, couches, caractéristiques du circuit et du problème, famille du problème, profil de bruit, grandeurs mesurées, version de la bibliothèque. **Jamais de probabilités brutes.**
 - Case « Partager les résultats de ce projet avec l'IA » sur la page du projet : désactivée par défaut, propriétaire seulement. L'IA n'apprend que sur la grille de référence et les projets qui partagent.
-- Grille de référence (`scripts/build_results.py`) : 756 configurations, 3024 lignes, 0,1 h avec 8 processus ; export `data/results_grid.csv`.
+- Grille de référence (`scripts/build_results.py`) : 756 configurations, 3024 lignes, 0,1 h avec 8 processus ; depuis le 19 décembre 2026, plus les 55 problèmes métier de la campagne 2027-01 (`--applied`, 1 540 configurations, 1,3 h avec 4 processus), soit 2 296 configurations et 9 184 lignes ; export `data/results_grid.csv`.
 
 ### 12.8 Prédiction
 
@@ -573,3 +573,6 @@ Voir le rapport final de la mission v0.3 (dans la conversation) et `git log --on
 - **Grille** : entraîner chaque configuration avec plusieurs graines, pour limiter l'effet des minima locaux.
 - **Ansatz déjà entraîné sans bruit** : quand la recommandation demande un profil de bruit, proposer « évaluer sous bruit » avec les paramètres appris, sans réentraîner, au lieu de ne rien proposer. La dégradation passe alors de prédite à mesurée.
 
+## 13. Après la version 0.3.0
+
+Ce rapport décrit l'état au 8 novembre 2026. La suite (mode local, base de benchmarks, étude Go / No-Go, campagne de problèmes métier, application 0.4.0 et son écran *Reports*, installeur Windows, charte émeraude) est résumée dans la section « Où en est le projet » du `README.md` racine et détaillée dans `CHANGELOG.md`, section « Non publié ».

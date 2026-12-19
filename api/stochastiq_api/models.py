@@ -258,3 +258,29 @@ class BenchmarkRun(Base):
     n2q_transpiled: Mapped[int | None] = mapped_column(Integer, nullable=True)
     depth_transpiled: Mapped[int | None] = mapped_column(Integer, nullable=True)
     library_version: Mapped[str] = mapped_column(String(20))
+
+
+class Study(Base):
+    """Étude « Go / No-Go » produite dans l'application, gardée avec ses documents : l'historique d'un problème
+    (une étude par trimestre, typiquement) se relit sans rien recalculer. Le problème peut être supprimé ensuite :
+    l'étude garde son nom et sa taille."""
+
+    __tablename__ = "studies"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    problem_id: Mapped[int | None] = mapped_column(ForeignKey("problems.id", ondelete="SET NULL"), nullable=True, index=True)
+    problem_name: Mapped[str] = mapped_column(String(100))
+    n_qubits: Mapped[int] = mapped_column(Integer)
+    study_id: Mapped[str] = mapped_column(String(40))
+    verdict: Mapped[str] = mapped_column(String(20))  # GO, NOT YET, NO DATA
+    verdict_text: Mapped[str] = mapped_column(String(200))
+    client: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    machines: Mapped[list] = mapped_column(JSON, default=list)
+    base_rows: Mapped[int | None] = mapped_column(Integer, nullable=True)  # taille de la base de benchmarks ce jour-là
+    summary_html: Mapped[str] = mapped_column(Text)
+    report_html: Mapped[str] = mapped_column(Text)
+    model: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    study: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

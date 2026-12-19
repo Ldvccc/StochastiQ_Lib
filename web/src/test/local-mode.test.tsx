@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -59,7 +59,7 @@ describe("mode local", () => {
     });
     expect(await screen.findByRole("heading", { name: "Is quantum worth it for my distribution?" })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
-    for (const label of ["1. Problem", "2. Ansatz", "3. Training", "4. Recommendation", "Advanced tools"]) {
+    for (const label of ["Problem", "Ansatz", "Training", "Recommendation", "Advanced tools", "Documentation"]) {
       expect(within(nav).getByText(label)).toBeInTheDocument();
     }
     expect(within(nav).getByRole("link", { name: /Back to site/ })).toHaveAttribute("href", "http://localhost:5176/");
@@ -92,6 +92,30 @@ describe("mode local", () => {
     });
     expect(await screen.findByRole("heading", { name: "Workflow" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /Guided tour/ })).not.toBeInTheDocument();
+  });
+
+  it("recherche rapide (Ctrl+K) : écrans et documentation ; barre d'état avec le moteur et la base", async () => {
+    renderApp((url) => {
+      if (url.endsWith("/local/session")) return json(200, { access_token: "jeton-local", project_id: 3, user: USER });
+      if (url.endsWith("/projects/3")) return json(200, PROJECT);
+      if (url.endsWith("/health")) return json(200, { status: "ok", version: "9.9.9" });
+      if (url.endsWith("/benchmarks/summary")) return json(200, { total: 9184, by_mode_source: [] });
+      if (url.includes("/runs")) return json(200, { items: [], total: 0 });
+      return json(404, {});
+    });
+    await screen.findByRole("heading", { name: "Is quantum worth it for my distribution?" });
+    const status = screen.getByRole("contentinfo", { name: "Status" });
+    expect(await within(status).findByText("Engine ready")).toBeInTheDocument();
+    expect(await within(status).findByText("9,184 benchmark results")).toBeInTheDocument();
+    expect(within(status).getByText(/StochastiQ 9\.9\.9/)).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const dialog = await screen.findByRole("dialog", { name: "Search" });
+    fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "cost" } });
+    expect(within(dialog).getByRole("option", { name: /Cost model/ })).toBeInTheDocument();
+    expect(within(dialog).queryByRole("option", { name: /Training a circuit/ })).not.toBeInTheDocument();
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Search" })).not.toBeInTheDocument();
   });
 
   it("revient à la connexion quand l'API n'est pas en mode local", async () => {

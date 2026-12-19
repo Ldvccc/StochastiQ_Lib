@@ -12,8 +12,9 @@
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20261214c">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=20261221">
 <style>
 .legendst{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px;color:var(--soft)}
 .legendst span{display:flex;gap:8px;align-items:center}
@@ -23,8 +24,14 @@
 .ucase{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);padding-block:clamp(48px,6vw,80px);border-top:1px solid var(--line)}
 .ucase .side{display:grid;gap:16px;align-content:start}
 .ucase .side .term .plot{height:150px;padding:18px 18px 0}
-.ucase .side .term .cap{font-size:13px;color:var(--soft);padding:10px 18px 16px;border-top:1px solid #44403c;margin-inline:18px;padding-inline:0}
-.ucase dl{display:grid;gap:18px;margin:0}
+.ucase .side .term .cap{font-size:13px;color:var(--soft);padding:10px 18px 16px;border-top:1px solid #36413d;margin-inline:18px;padding-inline:0}
+.ucase dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;align-content:start}
+.ucase dl>div:nth-child(1),.ucase dl>div:nth-child(2),.ucase dl>div:nth-child(5){grid-column:1/-1}
+.ucase dl>div:nth-child(1){margin-bottom:6px}
+.ucase dl>div:nth-child(n+2):nth-child(-n+4){padding:18px 20px;border-radius:14px;background:linear-gradient(180deg,#131816,#0e100f 80%);border:1px solid rgba(255,255,255,.08)}
+.ucase dl>div:nth-child(2){border-color:rgba(44,200,156,.4);background:linear-gradient(180deg,#12221b,#0e100f 80%)}
+.ucase dl>div:nth-child(5){margin-top:4px}
+@media(max-width:700px){.ucase dl{grid-template-columns:minmax(0,1fr)}}
 .ucase dt{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
 .ucase dd{margin:0;color:var(--prosec)}
 .ucase .q{font:600 clamp(19px,1.8vw,23px)/1.35 var(--sans);color:var(--ink);letter-spacing:-.01em}
@@ -34,7 +41,7 @@
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="logo" href="index.html"><img src="images/logo-mark.png" alt="" width="32" height="36">StochastiQ</a>
   <a class="l" href="use-cases.html" aria-current="page">Use cases</a>
   <a class="l" href="docs.html">How it works</a>
   <a class="l" href="validation.html">Proof</a>

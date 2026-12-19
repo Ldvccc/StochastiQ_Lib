@@ -12,8 +12,9 @@
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20261214c">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=20261221">
 <style>
 .docs{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(32px,5vw,72px);padding-block:clamp(40px,6vw,72px)}
 .toc{position:sticky;top:84px;align-self:start;display:grid;gap:2px;font-size:14px;max-height:calc(100svh - 100px);overflow:auto}
@@ -43,11 +44,24 @@
 .callout{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent);border-radius:4px;padding:14px 18px;margin:0 0 16px;color:var(--ink)}
 .callout.warn{background:rgba(239,68,68,.08);box-shadow:inset 3px 0 0 var(--hot)}
 @media(max-width:900px){.docs{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.gloss{grid-template-columns:minmax(0,1fr)}.gloss dd{border-top:0;padding-top:0}}
+.doc{max-width:920px}
+.doc>section>p{max-width:74ch}
+.deck.minute>li:first-child{grid-column:span 2;background:linear-gradient(180deg,#12221b,#0e100f 80%);border-color:rgba(44,200,156,.4)}
+.gloss.g2,.gloss.g3{display:grid;gap:12px;border:0;background:none;border-radius:0;overflow:visible}
+.gloss.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gloss.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gloss.g2>div,.gloss.g3>div{padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#131816,#0e100f 80%);border:1px solid rgba(255,255,255,.08)}
+.gloss.g2 dt,.gloss.g3 dt,.gloss.g2 dd,.gloss.g3 dd{padding:0;border:0;background:none}
+.gloss.g2 dt,.gloss.g3 dt{font-size:16px;margin-bottom:6px}
+.gloss.g2 dd,.gloss.g3 dd{font-size:15px;line-height:1.55}
+.formula.stack{display:grid;gap:8px}
+@media(max-width:900px){.deck.c2,.deck.c3,.gloss.g2,.gloss.g3{grid-template-columns:minmax(0,1fr)}.deck.minute>li:first-child{grid-column:auto}}
+.doc .deck>li{margin:0}
 </style>
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="logo" href="index.html"><img src="images/logo-mark.png" alt="" width="32" height="36">StochastiQ</a>
   <a class="l" href="use-cases.html">Use cases</a>
   <a class="l" href="docs.html" aria-current="page">How it works</a>
   <a class="l" href="validation.html">Proof</a>
@@ -90,13 +104,13 @@
     <section id="minute" aria-labelledby="minute-t">
       <span class="kicker">In one minute</span>
       <h2 id="minute-t">The short version</h2>
-      <div class="callout"><ul style="margin:0;padding-left:18px">
-        <li><strong>The question</strong>: is a quantum model worth it for your problem, on which machine, at what cost?</li>
-        <li><strong>How</strong>: your data is summarised by six numbers and compared with 3,024 benchmark results we have measured. No circuit is run.</li>
-        <li><strong>The answer</strong>: stay classical, simulate, or go to hardware, by a fixed rule with a 10% tolerance; plus the three setups to try first and the cost per machine.</li>
-        <li><strong>How good it is</strong>: on 50 problems it had never seen, the best setup is in its top 3 in 72% of cases.</li>
-        <li><strong>What it cannot do yet</strong>: real machines, problems above 6 qubits. That is what a study and the quarterly watch are for.</li>
-      </ul></div>
+      <ul class="deck c2 minute">
+        <li class="h"><strong>The question</strong> Is a quantum model worth it for your problem, on which machine, at what cost?</li>
+        <li class="h"><strong>How</strong> Your data is summarised by six numbers and compared with 9,184 benchmark results we have measured. No circuit is run.</li>
+        <li class="h"><strong>The answer</strong> Stay classical, simulate, or go to hardware, by a fixed rule with a 10% tolerance; plus the three setups to try first and the cost per machine.</li>
+        <li class="h"><strong>How good it is</strong> On 50 problems it had never seen, the best setup is in its top 3 in 72% of cases.</li>
+        <li class="h"><strong>What it cannot do yet</strong> Real machines, problems above 8 qubits. That is what a study and the quarterly watch are for.</li>
+      </ul>
     </section>
 
     <section id="overview" aria-labelledby="overview-t">
@@ -105,9 +119,9 @@
       <p>StochastiQ answers one question for R&amp;D teams: <strong>is a quantum model worth it for this problem?</strong> It gives one of three verdicts (stay classical, use a simulator, or go to quantum hardware), the setups to try first, and what each machine would cost for a training run.</p>
       <p>It does this <strong>without running a single circuit</strong>. It compares your problem with a database of training runs we have already measured, and reasons from the problems that look most like yours. That is why an answer takes seconds and costs nothing.</p>
       <p>There are two ways to use it (see <a href="license.html">License</a>):</p>
-      <ul>
-        <li><strong>Free</strong>: the open-source library and the demo, with the verdict, the shortlist, the costs and a downloadable report on one sample case.</li>
-        <li><strong>The StochastiQ license</strong>: your team runs the study on <em>your</em> data in the StochastiQ software, installed at your site and activated with a license file, side by side with classical baselines; the verdict is re-run every quarter, with an alert the day it flips. An activation once, then a yearly fee per business question. See <a href="#watch">below</a>.</li>
+      <ul class="deck c2">
+        <li class="h"><strong>Free</strong> The open-source library and the demo, with the verdict, the shortlist, the costs and a downloadable report on one sample case.</li>
+        <li class="h"><strong>The StochastiQ license</strong> Your team runs the study on <em>your</em> data in the StochastiQ software, installed at your site and activated with a license file, side by side with classical baselines; the verdict is re-run every quarter, with an alert the day it flips. An activation once, then a yearly fee per business question. See <a href="#watch">below</a>.</li>
       </ul>
       <ol class="flow" aria-label="The six steps of the advisor">
         <li><b>Describe</b>your data and constraints</li>
@@ -122,38 +136,32 @@
     <section id="concepts" aria-labelledby="concepts-t">
       <span class="kicker">Key ideas</span>
       <h2 id="concepts-t">Five words you need</h2>
-      <dl class="gloss">
-        <dt>Distribution</dt><dd>Your data, seen as “how often each outcome happens”: prices at maturity, sensor states, customer profiles. The advisor works on this shape, not on individual records.</dd>
-        <dt>Qubits</dt><dd>The size of the problem. With <em>n</em> qubits, the distribution has 2<sup><em>n</em></sup> possible outcomes: 6 qubits means 64 price levels, or 6 yes/no attributes.</dd>
-        <dt>Quantum model</dt><dd>A circuit trained so that measuring it produces samples that follow your distribution. In the literature: a <em>quantum circuit Born machine</em> (QCBM).</dd>
-        <dt>Setup</dt><dd>The choices that define the circuit and its training: the circuit shape (<em>ansatz</em>, 7 available), its depth (<em>layers</em>, 1 to 4 in the database), the loss and the optimizer.</dd>
-        <dt>Machine</dt><dd>Where the circuit runs: a noiseless simulator on a laptop, or a quantum computer with its own noise, speed and price.</dd>
-      </dl>
+      <dl class="gloss g2"><div><dt>Distribution</dt><dd>Your data, seen as “how often each outcome happens”: prices at maturity, sensor states, customer profiles. The advisor works on this shape, not on individual records.</dd></div>
+        <div><dt>Qubits</dt><dd>The size of the problem. With <em>n</em> qubits, the distribution has 2<sup><em>n</em></sup> possible outcomes: 6 qubits means 64 price levels, or 6 yes/no attributes.</dd></div>
+        <div><dt>Quantum model</dt><dd>A circuit trained so that measuring it produces samples that follow your distribution. In the literature: a <em>quantum circuit Born machine</em> (QCBM).</dd></div>
+        <div><dt>Setup</dt><dd>The choices that define the circuit and its training: the circuit shape (<em>ansatz</em>, 7 available), its depth (<em>layers</em>, 1 to 4 in the database), the loss and the optimizer.</dd></div>
+        <div><dt>Machine</dt><dd>Where the circuit runs: a noiseless simulator on a laptop, or a quantum computer with its own noise, speed and price.</dd></div></dl>
     </section>
 
     <section id="inputs" aria-labelledby="inputs-t">
       <span class="kicker">Step 1</span>
       <h2 id="inputs-t">What you give it</h2>
-      <dl class="gloss">
-        <dt>Problem</dt><dd>A sample of your data (CSV of probabilities or of raw samples, binned onto 2<sup><em>n</em></sup> levels) or one of the reference shapes: Gaussian, two-regime, log-normal, uniform, bars-and-stripes, Ising-type.</dd>
-        <dt>Machines</dt><dd>The machines you want compared. Today: four profiles simulated from generic spec sheets (IBM Heron-like, IonQ Aria-like, IQM Garnet-like, Rigetti Ankaa-like). The noiseless simulator is always included as a reference.</dd>
-        <dt>Priority</dt><dd>From 0 (quality first) to 1 (cost first). It only changes which point of the trade-off is picked, never the verdict.</dd>
-        <dt>Tolerance</dt><dd>How much better an option must be to be worth switching to. Default 10%: hardware must beat the simulator, and quantum must beat classical, by at least 10%.</dd>
-      </dl>
+      <dl class="gloss g2"><div><dt>Problem</dt><dd>A sample of your data (CSV of probabilities or of raw samples, binned onto 2<sup><em>n</em></sup> levels) or one of the reference shapes: Gaussian, two-regime, log-normal, uniform, bars-and-stripes, Ising-type.</dd></div>
+        <div><dt>Machines</dt><dd>The machines you want compared. Today: four profiles simulated from generic spec sheets (IBM Heron-like, IonQ Aria-like, IQM Garnet-like, Rigetti Ankaa-like). The noiseless simulator is always included as a reference.</dd></div>
+        <div><dt>Priority</dt><dd>From 0 (quality first) to 1 (cost first). It only changes which point of the trade-off is picked, never the verdict.</dd></div>
+        <div><dt>Tolerance</dt><dd>How much better an option must be to be worth switching to. Default 10%: hardware must beat the simulator, and quantum must beat classical, by at least 10%.</dd></div></dl>
     </section>
 
     <section id="fingerprint" aria-labelledby="fp-t">
       <span class="kicker">Step 2</span>
       <h2 id="fp-t">The fingerprint: six numbers</h2>
       <p>To compare problems of different kinds, the advisor summarises each distribution with six descriptors, then puts them on the same scale (standardised over the database):</p>
-      <dl class="gloss">
-        <dt>Size</dt><dd>The number of qubits.</dd>
-        <dt>Entropy</dt><dd>How spread out the distribution is. Uniform data has maximum entropy; a single spike has none.</dd>
-        <dt>Mean dependence</dt><dd>Average mutual information between pairs of qubits: how much knowing one bit tells you about another.</dd>
-        <dt>Max dependence</dt><dd>The strongest such link between two qubits.</dd>
-        <dt>Support</dt><dd>The share of outcomes that actually occur. Sparse data (a few patterns) has a small support.</dd>
-        <dt>Peak</dt><dd>The probability of the most likely outcome.</dd>
-      </dl>
+      <dl class="gloss g3"><div><dt>Size</dt><dd>The number of qubits.</dd></div>
+        <div><dt>Entropy</dt><dd>How spread out the distribution is. Uniform data has maximum entropy; a single spike has none.</dd></div>
+        <div><dt>Mean dependence</dt><dd>Average mutual information between pairs of qubits: how much knowing one bit tells you about another.</dd></div>
+        <div><dt>Max dependence</dt><dd>The strongest such link between two qubits.</dd></div>
+        <div><dt>Support</dt><dd>The share of outcomes that actually occur. Sparse data (a few patterns) has a small support.</dd></div>
+        <div><dt>Peak</dt><dd>The probability of the most likely outcome.</dd></div></dl>
     </section>
 
     <section id="neighbours" aria-labelledby="nb-t">
@@ -169,7 +177,7 @@
       <span class="kicker">Step 4</span>
       <h2 id="rk-t">The shortlist</h2>
       <p>The advisor ranks the setups in an order that our validation showed to work best:</p>
-      <ol>
+      <ol class="deck c2">
         <li>First, the setup with the <strong>best average rank</strong> over every problem in the database: the safest bet.</li>
         <li>Then, alternately, the best setup <strong>on problems of the same size</strong> as yours, and the next one by average rank.</li>
       </ol>
@@ -181,9 +189,9 @@
       <h2 id="vd-t">The verdict</h2>
       <p>The verdict compares three references, always with the same yardstick, the <a href="#glossary">TVD</a>, and the same rule:</p>
       <p class="formula">relative gain = (TVD of reference − TVD of candidate) / max(TVD of reference, 0.001)</p>
-      <ol>
-        <li><strong>Quantum against classical.</strong> The best quantum setup, simulated without noise, against the best classical model with <em>no more parameters than the circuit</em> (exact probability table, autoregressive model, tensor network, restricted Boltzmann machine). If quantum does not win by the tolerance: <strong>stay classical</strong>.</li>
-        <li><strong>Hardware against simulator.</strong> Otherwise, the best machine against the noiseless simulator. If no machine wins by the tolerance: <strong>use a simulator</strong>.</li>
+      <ol class="deck c3">
+        <li class="h"><strong>Quantum against classical.</strong> The best quantum setup, simulated without noise, against the best classical model with <em>no more parameters than the circuit</em> (exact probability table, autoregressive model, tensor network, restricted Boltzmann machine). If quantum does not win by the tolerance: <strong>stay classical</strong>.</li>
+        <li class="h"><strong>Hardware against simulator.</strong> Otherwise, the best machine against the noiseless simulator. If no machine wins by the tolerance: <strong>use a simulator</strong>.</li>
         <li>Otherwise: <strong>go to hardware</strong>, with the setup and machine picked by the trade-off below.</li>
       </ol>
       <div class="callout warn">Quantum only makes sense where it needs far fewer parameters than the classical models that fit the data. When it does not, the advisor says so.</div>
@@ -193,7 +201,7 @@
       <span class="kicker">Step 6</span>
       <h2 id="to-t">Quality against cost</h2>
       <p>For each machine, the advisor takes the 5 best setups and prices a full training run. It then keeps only the options that are not beaten on every count at once:</p>
-      <ul>
+      <ul class="deck c3">
         <li>An option is <strong>dominated</strong> when another one is at least as good on quality <em>and</em> cost (and machine time, shots, evaluations), and better on one of them. It is dropped.</li>
         <li>What remains is the <strong>Pareto front</strong>: along it, you only gain quality by paying more.</li>
         <li>The <strong>chosen point</strong> is the option on the front that best fits your priority <em>p</em>, after scaling quality and cost from 0 to 1 over the front:</li>
@@ -207,9 +215,7 @@
       <span class="kicker">Cost model</span>
       <h2 id="cost-t">How a training run is priced</h2>
       <p>A training run is 200 optimizer iterations. With <em>P</em> circuit parameters, each iteration evaluates the circuit 2<em>P</em>+1 times (gradients by parameter shift), with 1,000 shots each:</p>
-      <p class="formula">evaluations = 200 × (2P + 1)</p>
-      <p class="formula">machine time = evaluations × shots × (circuit duration + per-shot overhead)</p>
-      <p class="formula">cost = €/second × time + €/shot × shots + €/task × evaluations</p>
+      <div class="formula stack"><span>evaluations = 200 × (2P + 1)</span><span>machine time = evaluations × shots × (circuit duration + per-shot overhead)</span><span>cost = €/second × time + €/shot × shots + €/task × evaluations</span></div>
       <div class="table"><table>
         <thead><tr><th>Profile</th><th>Technology</th><th>Pricing model</th></tr></thead>
         <tbody>
@@ -225,46 +231,44 @@
     <section id="glossary" aria-labelledby="gl-t">
       <span class="kicker">Glossary</span>
       <h2 id="gl-t">Every number on the screen</h2>
-      <dl class="gloss">
-        <dt>TVD</dt><dd>Total variation distance between your distribution and what the model produces: half the sum of the absolute differences. 0 is a perfect fit, 1 is completely wrong. Lower is better.</dd>
-        <dt>Fidelity</dt><dd>Another similarity measure between the two distributions (Bhattacharyya). 1 is a perfect fit. Higher is better.</dd>
-        <dt>± uncertainty</dt><dd>How much the neighbouring problems disagree about the predicted TVD (weighted standard deviation). Large means: test before trusting.</dd>
-        <dt>Relative gain</dt><dd>By how much one option beats another, as a share of the reference’s TVD. Compared with your tolerance.</dd>
-        <dt>Evaluations</dt><dd>Circuit executions in one training run: 200 × (2P + 1).</dd>
-        <dt>Machine time</dt><dd>Seconds of quantum processor time for one training run.</dd>
-        <dt>Cost</dt><dd>Euros for one training run with the profile’s pricing model.</dd>
-        <dt>Dominated</dt><dd>Beaten on every count by another option: dropped.</dd>
-        <dt>Pareto front</dt><dd>The options left: more quality always costs more.</dd>
-        <dt>Chosen point</dt><dd>The option on the front that fits your priority best.</dd>
-        <dt>Top-k</dt><dd>In validation: how often the best setup is among the first <em>k</em> suggestions.</dd>
-        <dt>Regret</dt><dd>In validation: how much worse (in TVD) the suggestion is than the true best setup.</dd>
-      </dl>
+      <dl class="gloss g3"><div><dt>TVD</dt><dd>Total variation distance between your distribution and what the model produces: half the sum of the absolute differences. 0 is a perfect fit, 1 is completely wrong. Lower is better.</dd></div>
+        <div><dt>Fidelity</dt><dd>Another similarity measure between the two distributions (Bhattacharyya). 1 is a perfect fit. Higher is better.</dd></div>
+        <div><dt>± uncertainty</dt><dd>How much the neighbouring problems disagree about the predicted TVD (weighted standard deviation). Large means: test before trusting.</dd></div>
+        <div><dt>Relative gain</dt><dd>By how much one option beats another, as a share of the reference’s TVD. Compared with your tolerance.</dd></div>
+        <div><dt>Evaluations</dt><dd>Circuit executions in one training run: 200 × (2P + 1).</dd></div>
+        <div><dt>Machine time</dt><dd>Seconds of quantum processor time for one training run.</dd></div>
+        <div><dt>Cost</dt><dd>Euros for one training run with the profile’s pricing model.</dd></div>
+        <div><dt>Dominated</dt><dd>Beaten on every count by another option: dropped.</dd></div>
+        <div><dt>Pareto front</dt><dd>The options left: more quality always costs more.</dd></div>
+        <div><dt>Chosen point</dt><dd>The option on the front that fits your priority best.</dd></div>
+        <div><dt>Top-k</dt><dd>In validation: how often the best setup is among the first <em>k</em> suggestions.</dd></div>
+        <div><dt>Regret</dt><dd>In validation: how much worse (in TVD) the suggestion is than the true best setup.</dd></div></dl>
     </section>
 
     <section id="database" aria-labelledby="db-t">
       <span class="kicker">The database</span>
       <h2 id="db-t">What the advisor knows</h2>
-      <p>The live database holds <strong>3,024 measured results</strong>: 756 training runs, each scored without noise and at three noise levels.</p>
-      <ul>
-        <li><strong>27 problems</strong> from 2 to 6 qubits: Gaussian, two-regime, log-normal, uniform and Ising-type (5 each), bars-and-stripes (2).</li>
-        <li><strong>28 setups</strong> per problem: 7 circuit shapes × 1 to 4 layers, KL loss and Adam optimizer.</li>
+      <p>The live database holds <strong>9,184 measured results</strong>: 2,296 training runs, each scored without noise and at three noise levels.</p>
+      <ul class="deck c3">
+        <li class="h"><strong>82 problems</strong> From 2 to 8 qubits: Gaussian, two-regime, log-normal, uniform and Ising-type (5 each), bars-and-stripes (2), and 55 business problems from 4 to 8 qubits (credit, insurance, energy, retail, and two families from quantum systems).</li>
+        <li class="h"><strong>28 setups</strong> Per problem: 7 circuit shapes × 1 to 4 layers, KL loss and Adam optimizer.</li>
         <li>Each setup <strong>without noise and at three noise levels</strong> (low, medium, high).</li>
       </ul>
       <p>The quality figure stored with each run is the measured TVD at the end of training. Nobody labels anything by hand: every number is a measurement, reproducible from its seed.</p>
-      <p>Separately, the <a href="validation.html">validation</a> trained all 126 setups on 50 distributions (6,300 runs) to score the advisor on problems it had never seen: the best setup is its first choice in 56% of cases, in its top 3 in 72%, in its top 6 in 88%.</p>
+      <p>Separately, the <a href="validation.html">validation</a> trained all 126 setups on 50 distributions (6,300 runs) to score the advisor on problems it had never seen: the best setup is its first choice in 56% of cases, in its top 3 in 72%, in its top 6 in 88%. A second campaign, on 55 business problems from 4 to 8 qubits, is reported on the same page.</p>
     </section>
 
     <section id="report" aria-labelledby="rp-t">
       <span class="kicker">The report</span>
       <h2 id="rp-t">What you can download</h2>
       <p>In the dashboard, one click turns a recommendation into a benchmark study: the recommended setup is trained, compared with classical models of the same size, and exported as two PDFs ready to forward. The one-page summary gives the verdict (GO or NOT YET) and the numbers behind it. The full report has six sections:</p>
-      <ol>
-        <li><strong>The data</strong>: the problem, its size and its shape.</li>
-        <li><strong>Quantum vs classical, at equal size</strong>: every model's error, checked under five error measures; on imported samples, measured on the rows set aside, over five random splits.</li>
-        <li><strong>Quantum hardware today</strong>: the error expected on each machine, and the machine time.</li>
-        <li><strong>Where quantum is heading</strong>: how the comparison changes with problem size.</li>
-        <li><strong>The delivered model</strong>: the model to use today, as a file your team can load.</li>
-        <li><strong>Method, reliability and limits</strong>: the rules on this page, and what the answer cannot tell you.</li>
+      <ol class="deck c3">
+        <li class="h"><strong>The data</strong> The problem, its size and its shape.</li>
+        <li class="h"><strong>Quantum vs classical, at equal size</strong> Every model's error, checked under five error measures; on imported samples, measured on the rows set aside, over five random splits.</li>
+        <li class="h"><strong>Quantum hardware today</strong> The error expected on each machine, and the machine time.</li>
+        <li class="h"><strong>Where quantum is heading</strong> How the comparison changes with problem size.</li>
+        <li class="h"><strong>The delivered model</strong> The model to use today, as a file your team can load.</li>
+        <li class="h"><strong>Method, reliability and limits</strong> The rules on this page, and what the answer cannot tell you.</li>
       </ol>
       <p><a class="accent" href="files/stochastiq-sample-study-report.pdf">Download a sample study (log-normal, 64 levels, full report, PDF) →</a> · <a class="accent" href="files/stochastiq-sample-study-summary.pdf">one-page summary</a></p>
     </section>
@@ -273,7 +277,7 @@
       <span class="kicker">The quarterly watch</span>
       <h2 id="wt-t">Re-asking the question every quarter</h2>
       <p>A verdict depends on three things that change over time: the benchmark database (every study adds measured runs), the machines (new profiles, less noise) and their prices. Your problem and the decision rule do not change.</p>
-      <ol>
+      <ol class="deck c2">
         <li>Your problem is stored once, as its distribution and fingerprint, with the tolerance and priority you chose.</li>
         <li>Each quarter, the advisor runs again against the updated database, machines and prices, with exactly the rules described on this page.</li>
         <li>You receive a one-page readiness report: the verdict, the gaps to classical and to the simulator, and how they moved since last quarter.</li>
@@ -285,12 +289,12 @@
     <section id="limits" aria-labelledby="lm-t">
       <span class="kicker">Limits</span>
       <h2 id="lm-t">What it cannot tell you yet</h2>
-      <ul>
-        <li><strong>No real quantum machine.</strong> The four machines are simulated from generic spec sheets by one noise model; cross-vendor comparison is indicative only.</li>
-        <li><strong>Per-machine quality is estimated, not measured.</strong> The database has no runs on real machines yet. For each machine, the advisor simulates its noise on the shortlisted circuits and adds half of the error it causes to the noiseless prediction (calibrated on 80 simulated trainings: mean absolute error 1.9 points, correlation 0.95). A run on the real machine is the confirmation.</li>
-        <li><strong>Small problems.</strong> Up to 6 qubits in the database; at 6 qubits the first choice is right only about 1 time in 7, so use the shortlist, not just the first line.</li>
-        <li><strong>One training recipe.</strong> KL loss and Adam only, one initialisation per run.</li>
-        <li><strong>Prices are orders of magnitude</strong>, not quotes.</li>
+      <ul class="deck c2 warn">
+        <li class="h"><strong>No real quantum machine.</strong> The four machines are simulated from generic spec sheets by one noise model; cross-vendor comparison is indicative only.</li>
+        <li class="h"><strong>Per-machine quality is estimated, not measured.</strong> The database has no runs on real machines yet. For each machine, the advisor simulates its noise on the shortlisted circuits and adds half of the error it causes to the noiseless prediction (calibrated on 80 simulated trainings: mean absolute error 1.9 points, correlation 0.95). A run on the real machine is the confirmation.</li>
+        <li class="h"><strong>Small problems.</strong> Up to 8 qubits in the live database; at 6 qubits the first choice is right only about 1 time in 7, so use the shortlist, not just the first line.</li>
+        <li class="h"><strong>One training recipe.</strong> KL loss and Adam only, one initialisation per run.</li>
+        <li class="h"><strong>Prices are orders of magnitude</strong>, not quotes.</li>
       </ul>
       <p>Every new client problem that goes through a study is added to the database. The advisor gets better where people actually use it.</p>
     </section>
@@ -298,14 +302,12 @@
     <section id="faq" aria-labelledby="faq-t">
       <span class="kicker">FAQ</span>
       <h2 id="faq-t">Questions we get</h2>
-      <h3>Is the advisor an AI model?</h3>
-      <p>It is a statistical engine: nearest neighbours over measured results, with explicit rules for ranking and for the verdict. Every answer comes with the neighbours and the numbers it rests on.</p>
-      <h3>Why not just run the circuits?</h3>
-      <p>Because that is what costs money. 126 setups × several machines is thousands of training runs; the advisor narrows it to a shortlist before anyone pays.</p>
-      <h3>Can it tell us to stay classical?</h3>
-      <p>Yes, when that is what the measurements say for your problem. An advisor that never says no is a sales tool.</p>
-      <h3>Do you see my data?</h3>
-      <p>The advisor needs only the distribution (how often each outcome occurs), not individual records. In a study, how your data is handled is set out in the contract.</p>
+      <div class="deck c2 faq">
+        <div class="h"><strong>Is the advisor an AI model?</strong>It is a statistical engine: nearest neighbours over measured results, with explicit rules for ranking and for the verdict. Every answer comes with the neighbours and the numbers it rests on.</div>
+        <div class="h"><strong>Why not just run the circuits?</strong>Because that is what costs money. 126 setups × several machines is thousands of training runs; the advisor narrows it to a shortlist before anyone pays.</div>
+        <div class="h"><strong>Can it tell us to stay classical?</strong>Yes, when that is what the measurements say for your problem. An advisor that never says no is a sales tool.</div>
+        <div class="h"><strong>Do you see my data?</strong>The advisor needs only the distribution (how often each outcome occurs), not individual records. In a study, how your data is handled is set out in the contract.</div>
+      </div>
     </section>
 
     <section id="run" aria-labelledby="run-t">

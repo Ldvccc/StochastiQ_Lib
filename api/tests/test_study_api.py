@@ -3,6 +3,7 @@
 import numpy as np
 
 from test_recommend_api import _fill, _setup
+from conftest import add_member
 from test_runs import launch, wait_run
 
 
@@ -108,3 +109,41 @@ def test_etude_sur_plusieurs_partages(client):
     assert "Tested on unseen data, 3 times." in out["summary_html"] and "over 3 splits" in out["summary_html"]
     assert "Test error, split by split" in out["report_html"] and "3 random splits" in out["report_html"]
     assert "--samples" in out["study"]["meta"]["command"] and out["study"]["engine"]["training"]["params"]["resplits"] == 2
+
+
+def test_etudes_gardees_historique_par_probleme(client):
+    """Chaque étude est gardée avec ses documents ; identifiant unique le même jour ; lecteur : rien n'est gardé."""
+    _fill(client)
+    owner, project_id, problem = _setup(client)
+    first = client.post(f"/projects/{project_id}/study", json={"problem_id": problem["id"], "client": "ACME"}, headers=owner).json()
+    second = client.post(f"/projects/{project_id}/study", json={"problem_id": problem["id"]}, headers=owner).json()
+    assert first["id"] and second["id"] and first["id"] != second["id"]
+    base = first["study"]["meta"]["study_id"]
+    assert second["study"]["meta"]["study_id"] == f"{base}-2"
+
+    listing = client.get(f"/projects/{project_id}/studies", headers=owner).json()
+    assert [s["id"] for s in listing] == [second["id"], first["id"]]
+    item = listing[1]
+    assert item["problem_id"] == problem["id"] and item["problem_name"] == "Gaussienne" and item["n_qubits"] == 4
+    assert item["verdict"] == first["verdict"] and item["client"] == "ACME" and item["base_rows"] > 0
+    assert "summary_html" not in item
+    assert client.get(f"/projects/{project_id}/studies?problem_id=999", headers=owner).json() == []
+
+    full = client.get(f"/projects/{project_id}/studies/{first['id']}", headers=owner).json()
+    assert full["summary_html"] == first["summary_html"] and full["report_html"] == first["report_html"]
+    assert full["study"]["meta"]["study_id"] == base
+    events = client.get(f"/projects/{project_id}/activity", headers=owner).json()["items"]
+    assert any(e["type"] == "study_built" and e["payload"]["study_id"] == base for e in events)
+
+    viewer, _ = add_member(client, owner, project_id, "viewer")
+    out = client.post(f"/projects/{project_id}/study", json={"problem_id": problem["id"]}, headers=viewer).json()
+    assert out["id"] is None and out["summary_html"]
+    assert len(client.get(f"/projects/{project_id}/studies", headers=viewer).json()) == 2
+    assert client.delete(f"/projects/{project_id}/studies/{first['id']}", headers=viewer).status_code == 403
+
+    # Problème supprimé : l'étude reste, avec le nom du problème.
+    assert client.delete(f"/projects/{project_id}/problems/{problem['id']}", headers=owner).status_code == 204
+    kept = client.get(f"/projects/{project_id}/studies", headers=owner).json()
+    assert len(kept) == 2 and kept[0]["problem_id"] is None and kept[0]["problem_name"] == "Gaussienne"
+    assert client.delete(f"/projects/{project_id}/studies/{first['id']}", headers=owner).status_code == 204
+    assert client.get(f"/projects/{project_id}/studies/{first['id']}", headers=owner).status_code == 404

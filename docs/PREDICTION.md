@@ -7,6 +7,8 @@ StochastiQ prédit, pour un ansatz, un problème et un profil de bruit :
 
 Ce document donne les résultats réels de la validation, obtenus sur la grille de référence du 8 novembre 2026. Aucun chiffre n'est arrondi à l'avantage du modèle.
 
+> **Mise à jour du 19 décembre 2026.** La base contient maintenant aussi les 55 problèmes métier de la campagne 2027-01 (4 à 8 qubits) : 2 296 configurations, 9 184 lignes, 82 problèmes de 2 à 8 qubits. Le modèle livré (`api/models/predictor.joblib`) a été réentraîné sur cette base, et la validation « 2 à 5 qubits, test sur 6 » est remplacée par `qubits_extrapolation` : test sur la plus grande taille de la base (8 qubits), entraînement sur toutes les tailles inférieures. Les chiffres détaillés ci-dessous restent ceux de novembre ; ceux du nouveau modèle sont dans `api/models/predictor_report.json` et dans la section « Résultats du 19 décembre 2026 » en fin de document.
+
 ## Données
 
 - Base de résultats (`results`), lignes éligibles : la grille de référence (`scripts/build_results.py`), plus les projets qui ont activé « Partager les résultats ». Au moment de la mesure, seule la grille était présente.
@@ -158,3 +160,20 @@ Depuis la racine du dépôt (PowerShell) :
 Ou, à partir de l'export : `scripts\train_predictor.py --csv data\results_grid.csv`.
 
 Le modèle est écrit dans `MODELS_DIR` (`/data/models` sous Docker) : `predictor.joblib`, plus `predictor_report.json`, qui contient tous les chiffres ci-dessus. Sans modèle, `POST /projects/{id}/predict` répond 409 « Aucun modèle entraîné ».
+
+## Résultats du 19 décembre 2026 (base de 2 296 configurations, 2 à 8 qubits)
+
+Même méthode, même critère. Toutes les validations retiennent le modèle (gain d'au moins 20 % sur la meilleure référence).
+
+| Cible | Validation | MAE modèle | MAE meilleure référence | Gain | Couverture 10-90 % après CQR | Intervalle affiché |
+|---|---|---|---|---|---|---|
+| TVD finale (2 296 lignes) | Ansatz laissé de côté | 0,0927 | 0,1720 (moyenne par ansatz) | 46,1 % | 59,2 % | non |
+| TVD finale | Famille laissée de côté | 0,0717 | 0,1583 | 54,7 % | 64,1 % | non |
+| TVD finale | Plus petites tailles, test sur 8 qubits | 0,1037 | 0,1695 | 38,9 % | 58,8 % | non |
+| TVD finale | Aléatoire, 5 plis | 0,0480 | 0,1548 | 69,0 % | 78,6 % | oui |
+| Dégradation (6 888 lignes) | Ansatz laissé de côté | 0,0210 | 0,0442 (fidélité des portes) | 52,6 % | 64,3 % | non |
+| Dégradation | Famille laissée de côté | 0,0194 | 0,0442 | 56,1 % | 68,8 % | non |
+| Dégradation | Plus petites tailles, test sur 8 qubits | 0,0278 | 0,0610 | 54,3 % | 61,1 % | non |
+| Dégradation | Aléatoire, 5 plis | 0,0125 | 0,0436 | 71,4 % | 80,8 % | oui |
+
+Lecture : avec les problèmes métier, les familles laissées de côté sont mieux prédites qu'en novembre (la base est plus variée), mais l'extrapolation vers la plus grande taille reste la situation la plus difficile, et l'intervalle n'y est toujours pas assez couvrant pour être affiché. Journal : `data/campaign-2027-01/train_predictor.log`.

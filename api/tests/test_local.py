@@ -57,3 +57,12 @@ def test_demo_publique_autorise_le_mode_local_hors_dev(settings):
         assert client.post("/local/session").status_code == 200
     with pytest.raises(RuntimeError, match="SECRET_KEY"):
         create_app(Settings(**{**settings.model_dump(), "local_mode": True, "public_demo": True, "secret_key": "court"}))
+
+
+def test_application_de_bureau_autorise_le_mode_local(settings):
+    # ENV=desktop : application installée (stochastiq_api.desktop), qui n'écoute que sur 127.0.0.1.
+    desktop = Settings(**{**settings.model_dump(), "env": "desktop", "local_mode": True})
+    with TestClient(create_app(desktop)) as client:
+        assert client.post("/local/session").status_code == 200
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        create_app(Settings(**{**settings.model_dump(), "env": "desktop", "local_mode": True, "secret_key": "court"}))

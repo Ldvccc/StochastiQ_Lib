@@ -71,6 +71,7 @@ SQLite, avec un fichier configurable par `DATABASE_URL` et un schéma géré par
 - `users`, `projects`, `memberships`, `invitations` ;
 - `runs`, `comments`, `activity_events`, `pinned_circuits`, `machines` ;
 - `problems` (vecteur de probabilités et caractéristiques ; le texte d'un CSV importé n'est pas conservé), `custom_ansatz` ;
+- `studies` : études Go / No-Go gardées avec leurs documents HTML et `study.json` (écran *Reports*), le nom du problème conservé si le problème est supprimé ;
 - `benchmark_runs` : base de benchmarks (une exécution par ligne, colonnes typées, calibration), voir `docs/BENCHMARKS.md` ;
 - `results` : base de résultats (caractéristiques, profil de bruit, grandeurs mesurées ; jamais de probabilités brutes), alimentée par les runs et par la grille de référence (`scripts/build_results.py`).
 

@@ -23,16 +23,16 @@ import { formatNumber, formatMetric } from "../lib/format";
 import { ansatzLabel, logTickLabel, logTicks, type CompareRow } from "../lib/reading";
 
 // Thème sombre du site : séries validées sur fond #0d1117 (scripts/validate_palette.js du skill dataviz) :
-// ambre, bleu, magenta, violet dans cet ordre ; gris pour ce qui recule ; textes en encres neutres.
+// émeraude, bleu, magenta, violet dans cet ordre ; gris pour ce qui recule ; textes en encres neutres.
 export const COLORS = {
-  violet: "#d28e05", // série principale (accent ambre)
-  violetSoft: "#374151", // points en retrait (dominés, autres)
+  violet: "#1fae86", // série principale (accent émeraude)
+  violetSoft: "#2c3a35", // points en retrait (dominés, autres)
   ink: "#338ced", // deuxième série
   inkMuted: "#9ca3af", // axes et libellés
   coral: "#e24d8b", // référence et point retenu
-  line: "#1f2937", // grille
+  line: "#1f2a26", // grille
   text: "#e5e7eb",
-  surface: "#0b0d10",
+  surface: "#0f1312",
   fourth: "#9887ef",
 };
 

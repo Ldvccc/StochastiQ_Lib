@@ -27,6 +27,14 @@ Tout est déterministe (graines fixées, tirage de l'échantillon de mesure
 avec une graine fixe) : relancer donne les mêmes chiffres.
 """
 
+import os
+
+# Un seul fil de calcul par processus : avec plusieurs processus (--workers), les bibliothèques
+# d'algèbre linéaire lancent chacune leurs propres fils, ce qui fait planter des processus sous
+# Windows (violation d'accès, « BrokenProcessPool » ; constaté le 18/12/2026 à 6 et 10 processus).
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "RAYON_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
+
 import argparse
 import json
 import random
@@ -92,6 +100,8 @@ def build(args) -> int:
     done = pd.read_csv(grid) if grid.exists() else pd.DataFrame(columns=COLUMNS)
     finished = {task_key(r["problem"], r, r["seed"]) for _, r in done.iterrows()}
     problems = validation_problems(args.qubits, args.suite)
+    if args.family:
+        problems = [p for p in problems if p["family"] in args.family]
     space = config_space(layers=args.layers)
     tasks = [(p, c, s) for p in problems for c in space for s in args.seeds if task_key(p["name"], c, s) not in finished]
     print(f"{len(problems)} problèmes × {len(space)} configurations × {len(args.seeds)} graine(s) : {len(tasks)} entraînement(s) restant(s).")
@@ -347,8 +357,9 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     b = sub.add_parser("build", help="grille exhaustive (vérité terrain)")
     b.add_argument("--grid", default=str(OUT / "grid.csv"))
-    b.add_argument("--suite", choices=["gaussian", "diverse", "all"], default="all")
+    b.add_argument("--suite", choices=["gaussian", "diverse", "all", "applied"], default="all")
     b.add_argument("--qubits", type=int, nargs="+", default=[3, 4, 5, 6])
+    b.add_argument("--family", nargs="+", default=None, help="ne garde que ces familles (ex. quantum_ising_ground_state)")
     b.add_argument("--layers", type=int, nargs="+", default=[1, 2, 3])
     b.add_argument("--seeds", type=int, nargs="+", default=[0])
     b.add_argument("--workers", type=int, default=1)
@@ -357,7 +368,7 @@ def main(argv=None) -> int:
     b.add_argument("--yes", action="store_true", help="lancer même au-delà de 2 h (accord de l'auteur)")
     e = sub.add_parser("evaluate", help="leave-one-out, tableau et figures")
     e.add_argument("--grid", default=str(OUT / "grid.csv"))
-    e.add_argument("--suite", choices=["gaussian", "diverse", "all"], default="all")
+    e.add_argument("--suite", choices=["gaussian", "diverse", "all", "applied"], default="all")
     e.add_argument("--out", default=str(OUT))
     e.add_argument("--k", type=int, default=3)
     e.add_argument("--neighbors", type=int, default=5)

@@ -1,0 +1,56 @@
+problem,family,n_qubits,best_qcbm,qcbm_tvd,qcbm_parameters,table_parameters,classical,classical_tvd,classical_parameters,outcome,simple_classical,simple_classical_tvd,outcome_simple
+Ising quantique critique (4 qubits),quantum_ising_ground_state,4,"data_reuploading, 3 layer(s), MMD/adam",1.403942748089687e-05,36,15,exact_table,0.0,15,classical,chow_liu,0.0643866773451626,qcbm
+Ising quantique critique (5 qubits),quantum_ising_ground_state,5,"data_reuploading, 3 layer(s), MMD/adam",0.0072967940424447,45,31,exact_table,0.0,31,classical,chow_liu,0.09356302910681626,qcbm
+Ising quantique critique (6 qubits),quantum_ising_ground_state,6,"hardware_efficient, 3 layer(s), KL/adam",0.020187743303433942,36,63,rbm,0.0008857333631982465,34,classical,chow_liu,0.11875934771472066,qcbm
+Ising quantique critique (7 qubits),quantum_ising_ground_state,7,"hardware_efficient, 3 layer(s), KL/adam",0.039113806253959195,42,127,rbm,0.0025209679364193048,39,classical,chow_liu,0.14458315085714224,qcbm
+Ising quantique critique (8 qubits),quantum_ising_ground_state,8,"hardware_efficient, 2 layer(s), KL/adam",0.049198012550422,32,255,rbm,0.16230768885910274,26,qcbm,chow_liu,0.17086148363518697,qcbm
+charge annuelle de sinistres (4 qubits),insurance_aggregate_loss,4,"all_to_all, 3 layer(s), KL/adam",0.0006223337711330668,36,15,exact_table,0.0,15,classical,chow_liu,0.028595524715496742,qcbm
+charge annuelle de sinistres (5 qubits),insurance_aggregate_loss,5,"strongly_entangling, 3 layer(s), KL/adam",0.006812912475732294,45,31,exact_table,0.0,31,classical,chow_liu,0.030192100478412406,qcbm
+charge annuelle de sinistres (6 qubits),insurance_aggregate_loss,6,"all_to_all, 3 layer(s), KL/adam",0.032584794375986,54,63,rbm,0.001992042100579959,48,classical,chow_liu,0.03963305257583297,qcbm
+charge annuelle de sinistres (7 qubits),insurance_aggregate_loss,7,"hardware_efficient, 3 layer(s), KL/adam",0.058816056372471205,42,127,rbm,0.013749993029410847,39,classical,chow_liu,0.061287881242903006,equivalent
+charge annuelle de sinistres (8 qubits),insurance_aggregate_loss,8,"all_to_all, 3 layer(s), KL/adam",0.07791475924052445,72,255,rbm,0.00955895057783475,71,classical,independent,0.07989041399490457,equivalent
+charge électrique horaire (4 qubits),energy_load,4,"data_reuploading, 3 layer(s), KL/adam",0.0005188087672849381,36,15,exact_table,0.0,15,classical,chow_liu,0.1043740780903511,qcbm
+charge électrique horaire (5 qubits),energy_load,5,"strongly_entangling, 3 layer(s), MMD/adam",0.015963218920361524,45,31,exact_table,0.0,31,classical,chow_liu,0.1043740780903511,qcbm
+charge électrique horaire (6 qubits),energy_load,6,"data_reuploading, 3 layer(s), KL/adam",0.03913822059383939,54,63,rbm,0.006961420926399156,48,classical,chow_liu,0.10580155298557122,qcbm
+charge électrique horaire (7 qubits),energy_load,7,"all_to_all, 3 layer(s), KL/adam",0.05329210505350935,63,127,rbm,0.003561639726146947,63,classical,chow_liu,0.10621403046925601,qcbm
+charge électrique horaire (8 qubits),energy_load,8,"data_reuploading, 3 layer(s), KL/adam",0.05277169309177848,72,255,rbm,0.00435391262202064,71,classical,chow_liu,0.10621403046925601,qcbm
+circuit quantique aléatoire (4 qubits),random_quantum_circuit,4,"data_reuploading, 3 layer(s), KL/adam",1.6413401577302956e-05,36,15,exact_table,0.0,15,classical,chow_liu,0.12830466316123854,qcbm
+circuit quantique aléatoire (5 qubits),random_quantum_circuit,5,"strongly_entangling, 3 layer(s), KL/adam",0.005887974885981338,45,31,exact_table,0.0,31,classical,chow_liu,0.16427257314618812,qcbm
+circuit quantique aléatoire (6 qubits),random_quantum_circuit,6,"all_to_all, 3 layer(s), MMD/adam",0.0509074946714852,54,63,rbm,0.015742652895221046,48,classical,chow_liu,0.13786889636066513,qcbm
+circuit quantique aléatoire (7 qubits),random_quantum_circuit,7,"all_to_all, 3 layer(s), KL/adam",0.16106743665411596,63,127,rbm,0.08949757375246448,63,classical,chow_liu,0.23396017570870287,qcbm
+circuit quantique aléatoire (8 qubits),random_quantum_circuit,8,"all_to_all, 3 layer(s), KL/adam",0.1436820525387605,72,255,rbm,0.09491242883668612,71,classical,chow_liu,0.21153618668590995,qcbm
+demande journalière (4 qubits),demand_counts,4,"data_reuploading, 3 layer(s), KL/adam",0.00024005959258577625,36,15,exact_table,0.0,15,classical,chow_liu,0.052803914270994325,qcbm
+demande journalière (5 qubits),demand_counts,5,"data_reuploading, 3 layer(s), MMD/adam",0.01014137915709295,45,31,exact_table,0.0,31,classical,chow_liu,0.0638512414641899,qcbm
+demande journalière (6 qubits),demand_counts,6,"strongly_entangling, 3 layer(s), MMD/adam",0.041601152185543354,54,63,mps,0.00969614350129935,40,classical,chow_liu,0.07091581410187703,qcbm
+demande journalière (7 qubits),demand_counts,7,"hardware_efficient, 3 layer(s), MMD/adam",0.05366343011387787,42,127,rbm,0.01942871014767688,39,classical,chow_liu,0.07587036060633794,qcbm
+demande journalière (8 qubits),demand_counts,8,"hardware_efficient, 3 layer(s), MMD/adam",0.0650568864389965,48,255,rbm,0.015649614501797554,44,classical,chow_liu,0.07866341793268446,qcbm
+"défauts de crédit, corrélation faible (4 qubits)",credit_defaults,4,"all_to_all, 3 layer(s), KL/adam",0.00233265453340019,36,15,exact_table,0.0,15,classical,chow_liu,0.014134309118986834,qcbm
+"défauts de crédit, corrélation faible (5 qubits)",credit_defaults,5,"all_to_all, 3 layer(s), KL/adam",0.008981321415687152,45,31,exact_table,0.0,31,classical,chow_liu,0.02809833993578388,qcbm
+"défauts de crédit, corrélation faible (6 qubits)",credit_defaults,6,"data_reuploading, 3 layer(s), KL/adam",0.024456319095892284,54,63,rbm,3.575759470008043e-05,48,classical,chow_liu,0.03361975809473137,qcbm
+"défauts de crédit, corrélation faible (7 qubits)",credit_defaults,7,"hardware_efficient, 3 layer(s), MMD/adam",0.03682864469347894,42,127,rbm,4.6243350778894874e-05,39,classical,chow_liu,0.05270695818713381,qcbm
+"défauts de crédit, corrélation faible (8 qubits)",credit_defaults,8,"rotation_only, 1 layer(s), MMD/adam",0.05648135061790501,8,255,chow_liu,0.05870611419715592,15,equivalent,chow_liu,0.05870611419715592,equivalent
+"défauts de crédit, corrélation forte (4 qubits)",credit_defaults,4,"all_to_all, 3 layer(s), KL/adam",0.0018886554478748045,36,15,exact_table,0.0,15,classical,chow_liu,0.05348980785991679,qcbm
+"défauts de crédit, corrélation forte (5 qubits)",credit_defaults,5,"data_reuploading, 3 layer(s), KL/adam",0.02135333365779298,45,31,exact_table,0.0,31,classical,chow_liu,0.07463975453690176,qcbm
+"défauts de crédit, corrélation forte (6 qubits)",credit_defaults,6,"hardware_efficient, 3 layer(s), KL/adam",0.051667544836149215,36,63,rbm,3.477154566875181e-05,34,classical,chow_liu,0.10998752726934127,qcbm
+"défauts de crédit, corrélation forte (7 qubits)",credit_defaults,7,"hardware_efficient, 3 layer(s), KL/adam",0.06353648792919554,42,127,rbm,7.82628022931824e-05,39,classical,chow_liu,0.1461745263114289,qcbm
+"défauts de crédit, corrélation forte (8 qubits)",credit_defaults,8,"hardware_efficient, 3 layer(s), KL/adam",0.09845505617202682,48,255,rbm,4.378307726672622e-05,44,classical,chow_liu,0.18778193047364106,qcbm
+paniers d'achat (4 qubits),market_basket,4,"data_reuploading, 3 layer(s), KL/adam",8.29994076942253e-06,36,15,exact_table,0.0,15,classical,chow_liu,0.057608115848504754,qcbm
+paniers d'achat (5 qubits),market_basket,5,"data_reuploading, 3 layer(s), MMD/adam",0.01605593931765718,45,31,exact_table,0.0,31,classical,chow_liu,0.08572943828756616,qcbm
+paniers d'achat (6 qubits),market_basket,6,"data_reuploading, 3 layer(s), MMD/adam",0.06882429170806074,54,63,rbm,0.0029790645922368785,48,classical,chow_liu,0.1349264053118218,qcbm
+paniers d'achat (7 qubits),market_basket,7,"data_reuploading, 3 layer(s), KL/adam",0.1054860304357384,63,127,rbm,0.0026178935081713007,63,classical,chow_liu,0.10127119868541781,equivalent
+paniers d'achat (8 qubits),market_basket,8,"hardware_efficient, 3 layer(s), KL/adam",0.13022723252507917,48,255,rbm,0.005486624722071047,44,classical,chow_liu,0.17023142049357234,qcbm
+rendements calme / crise (4 qubits),regime_returns,4,"strongly_entangling, 3 layer(s), MMD/adam",0.0018004212123108158,36,15,exact_table,0.0,15,classical,chow_liu,0.010369971520874786,qcbm
+rendements calme / crise (5 qubits),regime_returns,5,"data_reuploading, 3 layer(s), MMD/adam",0.005574996271965987,45,31,exact_table,0.0,31,classical,chow_liu,0.049179415442080945,qcbm
+rendements calme / crise (6 qubits),regime_returns,6,"all_to_all, 3 layer(s), KL/adam",0.0161135415938823,54,63,rbm,0.0011769603657525566,48,classical,chow_liu,0.04965053301596296,qcbm
+rendements calme / crise (7 qubits),regime_returns,7,"all_to_all, 3 layer(s), MMD/adam",0.032176923866072314,63,127,rbm,0.0015142079224324818,63,classical,chow_liu,0.05105141351512586,qcbm
+rendements calme / crise (8 qubits),regime_returns,8,"hardware_efficient, 3 layer(s), MMD/adam",0.030871622186982434,48,255,rbm,0.014031570389379081,44,classical,chow_liu,0.05106303341376382,qcbm
+rendements joints de deux actifs (4 qubits),two_asset_returns,4,"data_reuploading, 3 layer(s), KL/adam",0.0008436319021886714,36,15,exact_table,0.0,15,classical,chow_liu,0.036463892562259584,qcbm
+rendements joints de deux actifs (5 qubits),two_asset_returns,5,"data_reuploading, 3 layer(s), KL/adam",0.003076738384550952,45,31,exact_table,0.0,31,classical,chow_liu,0.09090327130670958,qcbm
+rendements joints de deux actifs (6 qubits),two_asset_returns,6,"hardware_efficient, 3 layer(s), KL/adam",0.03289628216485038,36,63,rbm,0.021498295997188437,34,classical,chow_liu,0.13664088583576162,qcbm
+rendements joints de deux actifs (7 qubits),two_asset_returns,7,"data_reuploading, 3 layer(s), MMD/adam",0.03918128577437575,63,127,rbm,0.00762825875708631,63,classical,chow_liu,0.1604660410222546,qcbm
+rendements joints de deux actifs (8 qubits),two_asset_returns,8,"data_reuploading, 3 layer(s), MMD/adam",0.09201498675729369,72,255,rbm,0.025738627882766596,71,classical,chow_liu,0.1849665724257377,qcbm
+rendements à queues épaisses (4 qubits),fat_tailed_returns,4,"all_to_all, 3 layer(s), KL/adam",0.00010453186602771844,36,15,exact_table,0.0,15,classical,chow_liu,0.02201183338946841,qcbm
+rendements à queues épaisses (5 qubits),fat_tailed_returns,5,"data_reuploading, 3 layer(s), KL/adam",0.012255855233398588,45,31,exact_table,0.0,31,classical,chow_liu,0.04319966784764859,qcbm
+rendements à queues épaisses (6 qubits),fat_tailed_returns,6,"hardware_efficient, 3 layer(s), MMD/adam",0.023259152152765195,36,63,rbm,0.00835239552240032,34,classical,chow_liu,0.04573970849242807,qcbm
+rendements à queues épaisses (7 qubits),fat_tailed_returns,7,"data_reuploading, 3 layer(s), MMD/adam",0.029623200497994277,63,127,rbm,0.0036927972739653403,63,classical,chow_liu,0.04660635615800958,qcbm
+rendements à queues épaisses (8 qubits),fat_tailed_returns,8,"data_reuploading, 3 layer(s), KL/adam",0.04175185939789045,72,255,rbm,0.006121060558813904,71,classical,chow_liu,0.0470052815254194,qcbm

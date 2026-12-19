@@ -14,21 +14,22 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20261214c">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=20261221">
 <style>
 .hero .wrap{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(32px,5vw,80px);align-items:center;padding-block:clamp(56px,7vw,104px)}
 .hero h1{margin-top:20px}
 .hero .lead{margin-top:24px}
 .hero .row{margin-top:32px}
 .bstage{position:relative;padding:18px 10px 24px}
-.bstage::before{content:"";position:absolute;inset:8% -6% -4% 8%;background:radial-gradient(closest-side,rgba(245,158,11,.22),transparent 75%);filter:blur(20px);z-index:0}
-.bstage::after{content:"";position:absolute;left:34px;right:-6px;top:0;bottom:44px;border-radius:18px;background:linear-gradient(180deg,#1c1917,#111);border:1px solid rgba(255,255,255,.06);transform:rotate(3deg);z-index:0;box-shadow:0 20px 50px rgba(0,0,0,.55)}
-.bcard{position:relative;z-index:1;margin:0;border-radius:18px;padding:20px 24px;display:grid;gap:14px;background:linear-gradient(180deg,#1a1714 0%,#0f0f0f 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(245,158,11,.10),0 30px 70px -18px rgba(245,158,11,.38),0 24px 48px rgba(0,0,0,.65);transform:rotate(-1.2deg);transition:transform .3s ease}
+.bstage::before{content:"";position:absolute;inset:8% -6% -4% 8%;background:radial-gradient(closest-side,rgba(44,200,156,.22),transparent 75%);filter:blur(20px);z-index:0}
+.bstage::after{content:"";position:absolute;left:34px;right:-6px;top:0;bottom:44px;border-radius:18px;background:linear-gradient(180deg,#141a18,#111);border:1px solid rgba(255,255,255,.06);transform:rotate(3deg);z-index:0;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.bcard{position:relative;z-index:1;margin:0;border-radius:18px;padding:20px 24px;display:grid;gap:14px;background:linear-gradient(180deg,#131917 0%,#0f0f0f 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(44,200,156,.10),0 30px 70px -18px rgba(44,200,156,.38),0 24px 48px rgba(0,0,0,.65);transform:rotate(-1.2deg);transition:transform .3s ease}
 .bcard:hover{transform:rotate(0) translateY(-4px)}
 .bc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .bc-k{display:flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.1em;color:var(--soft)}
-.bc-k svg{width:16px;height:16px}
+.bc-k img{width:auto;height:16px}
 .bc-pill{display:flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--soft);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
 .bc-pill i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .bcard h3{font-size:clamp(20px,1.8vw,24px);letter-spacing:-.01em}
@@ -39,7 +40,7 @@
 .seg span{text-align:center;font:600 12px var(--mono);letter-spacing:.04em;padding:8px 4px;border-radius:7px;color:var(--soft);animation:seg 9s infinite}
 .seg span:nth-child(2){animation-delay:3s}
 .seg span:nth-child(3){animation-delay:6s}
-@keyframes seg{0%,30%{background:var(--accent);color:#0a0a0a;box-shadow:0 0 14px rgba(245,158,11,.45)}34%,100%{background:transparent;color:var(--soft);box-shadow:none}}
+@keyframes seg{0%,30%{background:var(--accent);color:#0a0a0a;box-shadow:0 0 14px rgba(44,200,156,.45)}34%,100%{background:transparent;color:var(--soft);box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.seg span{animation:none}}
 .bc-h{font-size:clamp(20px,1.8vw,24px)}
 .car{overflow:hidden;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)}
@@ -49,34 +50,34 @@
 .cap b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
 .cap span{font-size:12.5px;color:var(--dim);text-align:right}
 .viz{width:100%;height:170px;display:block;overflow:visible}
-.viz .ax{stroke:#3a3633;stroke-width:1.5}
+.viz .ax{stroke:#333a36;stroke-width:1.5}
 .viz .axl{font:11px var(--mono);fill:var(--dim)}
 .viz .axa{font:600 11px var(--mono);fill:var(--accent2)}
 .viz .pg{fill:#4a4541}
 .viz .pf{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5;opacity:.8}
-.viz .pa{fill:var(--accent);filter:drop-shadow(0 0 6px rgba(245,158,11,.8))}
-.viz .hb{fill:#57534e}
-.viz .fc{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(245,158,11,.6))}
+.viz .pa{fill:var(--accent);filter:drop-shadow(0 0 6px rgba(44,200,156,.8))}
+.viz .hb{fill:#4a5551}
+.viz .fc{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(44,200,156,.6))}
 .viz .g1,.viz .g2,.viz .g3{fill:none;stroke-width:18;stroke-linecap:round}
-.viz .g1{stroke:#57534e}.viz .g2{stroke:#a8a29e}.viz .g3{stroke:var(--accent);filter:drop-shadow(0 0 8px rgba(245,158,11,.6))}
+.viz .g1{stroke:#4a5551}.viz .g2{stroke:#a5afab}.viz .g3{stroke:var(--accent);filter:drop-shadow(0 0 8px rgba(44,200,156,.6))}
 .viz .needle line{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
 .viz .needle circle{fill:var(--ink)}
 .viz .needle{transform-origin:200px 168px;animation:needle 6s ease-in-out infinite}
 @keyframes needle{0%,15%{transform:rotate(-62deg)}35%,50%{transform:rotate(0deg)}70%,100%{transform:rotate(62deg)}}
-.viz .wq{fill:#2a2725;stroke:#4a4541}
-.viz .wq.on{fill:var(--accent);stroke:var(--accent2);filter:drop-shadow(0 0 10px rgba(245,158,11,.8))}
+.viz .wq{fill:#252a27;stroke:#4a4541}
+.viz .wq.on{fill:var(--accent);stroke:var(--accent2);filter:drop-shadow(0 0 10px rgba(44,200,156,.8))}
 .viz .ring{fill:none;stroke:var(--accent);stroke-width:2;transform-origin:360px 100px;animation:ring 1.8s ease-out infinite}
 @keyframes ring{from{transform:scale(.7);opacity:.9}to{transform:scale(1.5);opacity:0}}
 .pager{display:flex;gap:6px}
-.pager button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:#44403c;cursor:pointer;transition:width .3s,background .3s}
+.pager button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:#36413d;cursor:pointer;transition:width .3s,background .3s}
 .pager button[aria-current="true"]{width:22px;background:var(--accent)}
 @media(prefers-reduced-motion:reduce){.car-track{transition:none}.viz .needle,.viz .ring{animation:none}}
 .bc-big{font-size:clamp(30px,3.2vw,42px)!important;line-height:1.02;letter-spacing:-.02em}
-.bc-big em{font-style:normal;color:var(--accent2);text-shadow:0 0 24px rgba(245,158,11,.45)}
+.bc-big em{font-style:normal;color:var(--accent2);text-shadow:0 0 24px rgba(44,200,156,.45)}
 .dots{display:grid;grid-template-columns:repeat(21,1fr);gap:5px;padding:12px 14px;align-self:center;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)}
-.dots i{aspect-ratio:1;border-radius:50%;background:#3a3633;animation:dim 1.6s ease both}
-.dots i.on{background:var(--accent);box-shadow:0 0 10px 1px rgba(245,158,11,.75);animation:pop 1.6s ease both}
-@keyframes dim{0%{background:#a8a29e}100%{background:#3a3633}}
+.dots i{aspect-ratio:1;border-radius:50%;background:#333a36;animation:dim 1.6s ease both}
+.dots i.on{background:var(--accent);box-shadow:0 0 10px 1px rgba(44,200,156,.75);animation:pop 1.6s ease both}
+@keyframes dim{0%{background:#a5afab}100%{background:#333a36}}
 @keyframes pop{0%,40%{transform:scale(1)}70%{transform:scale(1.5)}100%{transform:scale(1.15)}}
 .bars{display:grid;gap:10px}
 .br{display:grid;grid-template-columns:130px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:13px;color:var(--soft)}
@@ -84,8 +85,8 @@
 .br b.amber{color:var(--accent2)}
 .track{height:12px;border-radius:999px;background:rgba(255,255,255,.04);overflow:hidden}
 .track i{display:block;height:100%;border-radius:999px}
-.track .all{width:100%;background:linear-gradient(90deg,#44403c,#a8a29e);animation:grow 1.2s ease both}
-.track .six{width:4.8%;min-width:10px;background:var(--accent);box-shadow:0 0 12px rgba(245,158,11,.8);animation:grow 1.2s .4s ease both}
+.track .all{width:100%;background:linear-gradient(90deg,#36413d,#a5afab);animation:grow 1.2s ease both}
+.track .six{width:4.8%;min-width:10px;background:var(--accent);box-shadow:0 0 12px rgba(44,200,156,.8);animation:grow 1.2s .4s ease both}
 @keyframes grow{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
 .bars-cap{font-size:12.5px;color:var(--dim);margin-top:2px}
 .bars-cap b{color:var(--ink)}
@@ -103,8 +104,8 @@
 .bc-vs span{font-size:13px;color:var(--soft)}
 .bc-vs .bc-bar{grid-column:1/-1;display:flex;gap:3px;height:10px}
 .bc-bar i{display:block;height:100%;border-radius:999px}
-.bc-bar .bc-c{background:linear-gradient(90deg,#57534e,#d6d3d1)}
-.bc-bar .bc-q{background:var(--accent);min-width:8px;flex:none;box-shadow:0 0 10px rgba(245,158,11,.7)}
+.bc-bar .bc-c{background:linear-gradient(90deg,#4a5551,#d3dbd8)}
+.bc-bar .bc-q{background:var(--accent);min-width:8px;flex:none;box-shadow:0 0 10px rgba(44,200,156,.7)}
 .bc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bc-grid div{display:grid;gap:4px;padding:14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
 .bc-grid b{font:600 22px var(--mono);color:var(--ink)}
@@ -115,95 +116,40 @@
 @media(prefers-reduced-motion:reduce){.bcard{transition:none}}
 @media(max-width:960px){.bcard{transform:none}.bstage::after{display:none}}
 .strip{border-block:1px solid var(--line)}
-.strip .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.strip div.c{padding:22px 18px;border-left:1px solid var(--line);display:grid;gap:4px}
+.strip .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.strip div.c{padding:28px 24px;border-left:1px solid var(--line);display:grid;gap:6px}
 .strip div.c:first-child{border-left:0;padding-left:0}
-.strip b{font:800 clamp(24px,2.6vw,34px) var(--sans);letter-spacing:-.03em}
-.strip span{font:12px var(--mono);color:var(--dim)}
-.facts{display:grid;gap:0;border-top:1px solid var(--line)}
-.facts div{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line)}
-.facts b{font:800 clamp(34px,4vw,52px) var(--sans);letter-spacing:-.04em;white-space:nowrap}
-.facts p{color:var(--soft);font-size:17px}
-.pipe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;position:relative;margin:0;padding:0}
-.pipe::before{content:"";position:absolute;left:12px;right:12px;top:12px;height:1px;background:linear-gradient(90deg,var(--accent),#44403c)}
-.pipe li{list-style:none;position:relative;display:grid;gap:10px;padding-top:40px;align-content:start}
-.pipe li::before{content:"";position:absolute;left:0;top:4px;width:17px;height:17px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 2px var(--accent)}
-.pipe .n{font:600 12px var(--mono);letter-spacing:.08em;color:var(--accent)}
-.pipe p{color:var(--soft)}
-.tree{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:0;align-items:center}
-.q{border:1px solid #44403c;border-radius:4px;padding:16px 18px;background:var(--card);display:grid;gap:4px}
-.q .k{font:600 11px var(--mono);letter-spacing:.08em;color:var(--dim)}
-.q b{font-size:17px}
-.leaf{border-radius:4px;padding:16px 18px;display:grid;gap:6px;border:1px solid var(--line);background:var(--card)}
-.leaf h3{display:flex;gap:10px;align-items:center}
-.leaf h3 i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.leaf p{color:var(--soft);font-size:15px}
-.leaf.go{border-color:var(--accent);background:linear-gradient(180deg,rgba(245,158,11,.1),var(--card))}
-.arrow{display:grid;justify-items:center;gap:2px;font:600 11px var(--mono);color:var(--dim);letter-spacing:.06em}
-.arrow::after{content:"";width:100%;height:1px;background:#44403c}
-.down{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr)}
-.down span{justify-self:center;height:36px;width:1px;background:#44403c;position:relative}
-.down span::after{content:"YES";position:absolute;left:10px;top:11px;font:600 11px var(--mono);color:var(--dim);letter-spacing:.06em}
-.proof{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:start}
-.proof .figs{grid-template-columns:minmax(0,1fr)}
-.index{border-top:1px solid var(--line)}
-.index a{display:grid;grid-template-columns:110px minmax(0,220px) minmax(0,1fr) 24px;gap:20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:background .15s,padding .15s}
-.index a:hover{background:#111;padding-inline:12px}
-.index a:hover .go{color:var(--accent2);transform:translateX(4px)}
-.index h3{font-size:19px}
-.index p{color:var(--soft);font-size:15px}
-.index .go{font:600 18px var(--mono);color:var(--dim);transition:transform .15s}
-.offers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;padding-top:10px}
-.oc{position:relative;display:grid;gap:14px;align-content:start;grid-template-rows:auto auto auto 1fr auto;padding:24px;border-radius:18px;text-decoration:none;color:inherit;background:linear-gradient(180deg,#171513 0%,#0f0f0f 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 44px rgba(0,0,0,.5);transition:transform .3s ease,border-color .3s ease}
-.oc:hover{transform:translateY(-4px);border-color:rgba(245,158,11,.4)}
-.oc.hot{background:linear-gradient(180deg,#221b12 0%,#0f0f0f 72%);border-color:rgba(245,158,11,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px -18px rgba(245,158,11,.4),0 20px 44px rgba(0,0,0,.55);transform:translateY(-10px)}
-.oc.hot:hover{transform:translateY(-14px)}
-.ok-k{font:600 11px var(--mono);letter-spacing:.1em;color:var(--soft)}
-.oc.hot .ok-k{color:var(--accent2)}
-.oc h3{font-size:22px}
-.op{display:grid;gap:4px;font:600 32px/1 var(--mono);color:var(--ink);padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
-.op.free{color:var(--ok)}
-.oc.hot .op{color:var(--accent2)}
-.op small{font:12px/1.5 var(--mono);color:var(--soft)}
-.oc ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:start}
-.oc li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;font-size:14.5px;color:var(--prosec)}
-.oc li::before{content:"✓";font:700 13px var(--mono);color:var(--accent)}
-.go{font:600 13px var(--mono);color:var(--accent2)}
-@media(max-width:960px){.offers{grid-template-columns:minmax(0,1fr)}.oc.hot,.oc.hot:hover{transform:none}}
-@media(prefers-reduced-motion:reduce){.oc{transition:none}}
-.cmp{border:1px solid var(--line);border-radius:4px;overflow-x:auto}
-.cmp table{min-width:760px}
-.cmp table{border-collapse:collapse;width:100%;font-size:15px}
-.cmp th,.cmp td{padding:14px 18px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.cmp thead th{background:var(--paper2);font-weight:700;font-size:16px}
-.cmp thead th small{display:block;font:500 12px var(--mono);color:var(--dim);margin-top:4px}
-.cmp td{color:var(--soft)}
-.cmp td:first-child{color:var(--ink);font-weight:600;width:28%}
-.cmp td.y::before{content:"● ";color:var(--accent)}
-.cmp td.n::before{content:"○ ";color:#57534e}
-.cmp th.hot{box-shadow:inset 0 3px 0 var(--accent)}
-.cmp tr:last-child td{border-bottom:0}
-.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.tl div{padding:14px;border-left:1px solid var(--line);display:grid;gap:8px;background:var(--card)}
-.tl div:first-child{border-left:0}
-.tl .qq{font:600 12px var(--mono);color:var(--dim)}
-.tl .v{font:600 11px var(--mono);letter-spacing:.06em;padding:3px 6px;border-radius:2px;justify-self:start}
-.tl .c{background:rgba(239,68,68,.15);color:#fca5a5}
-.tl .s{background:#292524;color:var(--prosec)}
-.tl .h{background:var(--accent);color:#0a0a0a}
-.tl .alert{background:linear-gradient(180deg,rgba(245,158,11,.14),var(--card))}
-.tl .alert .qq{color:var(--accent2)}
-.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:0;padding:0;list-style:none}
-.team li{background:var(--card);padding:20px 16px;display:grid;gap:12px;justify-items:start}
-.team .face{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 20px var(--sans);color:#0a0a0a;object-fit:cover}
-.team b{font-size:15px;line-height:1.3}
-.team span.r{font-size:13px;color:var(--soft)}
-@media(max-width:960px){.tl{grid-template-columns:repeat(3,minmax(0,1fr))}.tl div{border-top:1px solid var(--line)}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap,.proof{grid-template-columns:minmax(0,1fr)}.strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div.c{border-left:0;padding-left:0;border-top:1px solid var(--line)}.pipe{grid-template-columns:minmax(0,1fr)}.pipe::before{left:8px;right:auto;top:12px;bottom:0;width:1px;height:auto}.pipe li{padding:0 0 0 40px}.tree,.down{grid-template-columns:minmax(0,1fr)}.arrow{padding:8px 0}.arrow::after{width:1px;height:20px}.down span{display:none}.facts div,.index a{grid-template-columns:minmax(0,1fr)}.index a{gap:8px}.index .go{display:none}}
+.strip b{font:800 clamp(34px,4vw,56px)/1 var(--sans);letter-spacing:-.04em}
+.strip b.amber{color:var(--accent2);text-shadow:0 0 28px rgba(44,200,156,.35)}
+.strip span{font-size:15px;color:var(--soft)}
+.sec{padding-block:clamp(72px,9vw,128px)}
+.verdicts .tile{text-align:center;justify-items:center}
+.verdicts .dot{width:14px;height:14px;border-radius:50%}
+.ucs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.uc{display:grid;gap:10px;align-content:start;padding:24px;border-radius:18px;text-decoration:none;color:inherit;background:linear-gradient(180deg,#131816 0%,#0e100f 75%);border:1px solid rgba(255,255,255,.08);transition:transform .25s ease,border-color .25s ease}
+.uc:hover{transform:translateY(-4px);border-color:rgba(44,200,156,.45)}
+.uc h3{font-size:19px}
+.uc p{color:var(--soft);font-size:14.5px}
+.uc .go{font:600 13px var(--mono);color:var(--accent2);margin-top:4px}
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:880px;margin-inline:auto}
+.pc{display:grid;gap:10px;align-content:start;padding:28px;border-radius:18px;text-decoration:none;color:inherit;background:linear-gradient(180deg,#131816 0%,#0e100f 75%);border:1px solid rgba(255,255,255,.08);transition:transform .25s ease,border-color .25s ease}
+.pc:hover{transform:translateY(-4px);border-color:rgba(44,200,156,.45)}
+.pc.hot{border-color:rgba(44,200,156,.45);background:linear-gradient(180deg,#12221b 0%,#0e100f 75%);box-shadow:0 30px 60px -24px rgba(44,200,156,.45)}
+.pc .k{font:600 11px var(--mono);letter-spacing:.1em;color:var(--soft)}
+.pc.hot .k{color:var(--accent2)}
+.pc b{font:700 clamp(30px,3vw,40px)/1 var(--mono);color:var(--ink)}
+.pc.hot b{color:var(--accent2)}
+.pc p{color:var(--soft);font-size:15px}
+.pc .go{font:600 13px var(--mono);color:var(--accent2);margin-top:6px}
+.price-note{text-align:center;font-size:13px;color:var(--dim);margin-top:16px}
+@media(prefers-reduced-motion:reduce){.uc,.pc{transition:none}}
+@media(max-width:960px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.tiles,.price{grid-template-columns:minmax(0,1fr)}.ucs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ucs{grid-template-columns:minmax(0,1fr)}.strip .wrap{grid-template-columns:minmax(0,1fr)}.strip div.c{border-left:0;padding-left:0;border-top:1px solid var(--line)}.strip div.c:first-child{border-top:0}}
 </style>
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="logo" href="index.html"><img src="images/logo-mark.png" alt="" width="32" height="36">StochastiQ</a>
   <a class="l" href="use-cases.html">Use cases</a>
   <a class="l" href="docs.html">How it works</a>
   <a class="l" href="validation.html">Proof</a>
@@ -214,17 +160,18 @@
   <a class="btn sm cta" href="contact.html">Get in touch</a>
 </div></nav>
 
+
 <header class="hero gridpaper">
   <div class="wrap">
     <div>
-      <span class="kicker">Quantum advisory · <b>free to ask</b></span>
+      <span class="kicker">Quantum or classical · <b>free to ask</b></span>
       <h1>Is quantum <em>worth it</em> for your data?</h1>
-      <p class="lead">Your team has been asked to “look into quantum”. StochastiQ tests quantum and classical models on your data, before you spend any machine time, and tells you which one to use: the quantum setup, machine and cost if quantum wins, the classical model if it does better. Either way, you get a trained model and the numbers behind the choice.</p>
-      <div class="row"><a class="btn accent" href="demo.html">Try it on a real use case</a><a class="btn line" href="docs.html">How it works</a></div>
+      <p class="lead">We test quantum and classical models on your data and tell you which one to use, before you pay for a single minute of machine time.</p>
+      <div class="row"><a class="btn accent" href="demo.html">Try the demo</a><a class="btn line" href="docs.html">How it works</a></div>
     </div>
     <div class="bstage">
       <figure class="bcard" aria-labelledby="bc-title">
-        <div class="bc-top"><span class="bc-k"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>BENCHMARK CARD</span><span class="bc-pill"><i></i>engine v0.2</span></div>
+        <div class="bc-top"><span class="bc-k"><img src="images/logo-mark.png" alt="" width="14" height="16">BENCHMARK CARD</span><span class="bc-pill"><i></i>engine v0.2</span></div>
         <h3 id="bc-title" class="bc-h">What you get back</h3>
         <div class="car" id="car" aria-roledescription="carousel" aria-label="Examples of result views">
           <div class="car-track">
@@ -242,10 +189,9 @@
 </header>
 
 <div class="strip" aria-label="Key figures"><div class="wrap">
-  <div class="c"><b>3,024</b><span>benchmark results measured</span></div>
-  <div class="c"><b>27</b><span>reference problems</span></div>
-  <div class="c"><b>4</b><span>machine profiles priced</span></div>
-  <div class="c"><b>0</b><span>circuits run to answer you</span></div>
+  <div class="c"><b>52,290</b><span>quantum trainings measured, 3 to 8 qubits</span></div>
+  <div class="c"><b class="amber">88%</b><span>best setup found in our first 6 picks</span></div>
+  <div class="c"><b>75%</b><span>fewer circuits to train</span></div>
 </div></div>
 
 <section class="seen" aria-labelledby="seen-title" style="border-top:0"><div class="wrap">
@@ -257,144 +203,48 @@
   </ul>
 </div></section>
 
-<div class="wrap">
-  <section class="rail" style="border-top:0" aria-labelledby="pb">
-    <div class="lab"><span class="num">01</span><span class="name">The problem</span><p>Why teams need an answer before they buy.</p></div>
-    <div class="body">
-      <header><h2 id="pb">Quantum budgets are spent on guesses</h2><p class="lead">Nobody knows in advance which circuit to train, on which machine, or whether quantum helps at all. Today, teams find out by paying for machine time.</p></header>
-      <div class="facts">
-        <div><b>126</b><p>possible circuit setups for a single problem. Most of them train badly, and you cannot tell which in advance.</p></div>
-        <div><b>€300–23k</b><p>for one training run on hardware, depending on the setup and the machine. Generic prices, but the spread is real.</p></div>
-        <div><b class="amber">75%</b><p>of circuit runs avoided: train the 6 setups we shortlist instead of all 126, and still find the best one 88% of the time.</p></div>
-      </div>
-    </div>
-  </section>
+<section class="sec" aria-labelledby="how"><div class="wrap">
+  <header class="sec-h"><span class="kicker">How it works</span><h2 id="how">Ask in minutes. <em>Know</em> before you spend.</h2></header>
+  <ol class="tiles">
+    <li class="tile"><span class="n">1</span><h3>Describe</h3><p>Upload a sample of your data, or just its shape.</p></li>
+    <li class="tile"><span class="n">2</span><h3>Compare</h3><p>We match it against thousands of measured runs.</p></li>
+    <li class="tile"><span class="n">3</span><h3>Decide</h3><p>Get a verdict, a shortlist and a price per machine.</p></li>
+  </ol>
+  <p class="more"><a href="docs.html">How it works, step by step →</a></p>
+</div></section>
 
-  <section class="rail" aria-labelledby="how">
-    <div class="lab"><span class="num">02</span><span class="name">The method</span><p>No circuit is run. The advisor reasons from what is already measured.</p></div>
-    <div class="body">
-      <header><h2 id="how">Ask in minutes. Know before you spend.</h2></header>
-      <ol class="pipe">
-        <li><span class="n">DESCRIBE</span><h3>Your problem, in your terms</h3><p>A sample of your data or its shape, the machines you can access, and your priority: quality or budget.</p></li>
-        <li><span class="n">COMPARE</span><h3>Against 3,024 measured results</h3><p>Six numbers summarise your distribution. The advisor finds the five closest problems already benchmarked, and how every setup did on them.</p></li>
-        <li><span class="n">DECIDE</span><h3>A verdict, a setup, a price</h3><p>Classical, simulator or hardware; the three setups to try first; and for each machine, its quality and its cost per training run.</p></li>
-      </ol>
-      <p class="small"><a class="amber" href="docs.html">Every step and every metric, in the documentation →</a></p>
-    </div>
-  </section>
+<section class="sec" aria-labelledby="no"><div class="wrap">
+  <header class="sec-h"><span class="kicker">Three possible answers</span><h2 id="no">An advisor that can say <em>no</em></h2><p>We don't sell machine time, so you get the answer your data supports.</p></header>
+  <div class="tiles verdicts">
+    <div class="tile"><span class="dot" style="background:var(--hot)"></span><h3>Stay classical</h3><p>Keep your budget and a trained classical model.</p></div>
+    <div class="tile"><span class="dot" style="background:var(--soft)"></span><h3>Simulate</h3><p>Quantum helps, and a laptop is enough.</p></div>
+    <div class="tile go"><span class="dot" style="background:var(--accent);box-shadow:0 0 12px var(--accent)"></span><h3>Go to hardware</h3><p>With the setup, machine and cost that fit.</p></div>
+  </div>
+  <p class="more"><a href="validation.html">See how we score ourselves →</a></p>
+</div></section>
 
-  <section class="rail" aria-labelledby="no">
-    <div class="lab"><span class="num">03</span><span class="name">The decision</span><p>Two questions, three possible answers. The same rule every time.</p></div>
-    <div class="body">
-      <header><h2 id="no">An advisor that can say <em>no</em></h2><p class="lead">Vendors sell machine time. We earn nothing from it, so the verdict is the one your data supports, including “not yet”.</p></header>
-      <div>
-        <div class="tree">
-          <div class="q"><span class="k">QUESTION 1</span><b>Does a quantum circuit beat a classical model of the same size?</b></div>
-          <div class="arrow">NO</div>
-          <div class="leaf"><h3><i style="background:var(--hot)"></i>Stay classical</h3><p>You save the quantum budget and keep the best classical model, trained on your data. The report says why.</p></div>
-        </div>
-        <div class="down" aria-hidden="true"><span></span></div>
-        <div class="tree">
-          <div class="q"><span class="k">QUESTION 2</span><b>Does a real machine beat a noiseless simulator?</b></div>
-          <div class="arrow">NO</div>
-          <div class="leaf"><h3><i style="background:var(--soft)"></i>Simulate</h3><p>Quantum helps, but a laptop simulation does as well as any machine today.</p></div>
-        </div>
-        <div class="down" aria-hidden="true"><span></span></div>
-        <div class="tree">
-          <div class="leaf go"><h3><i style="background:var(--accent)"></i>Go to hardware</h3><p>With the setup, the machine and the cost that fit your priority.</p></div>
-          <div></div><div></div>
-        </div>
-      </div>
-      <p class="small soft">“Beat” means by at least your tolerance, 10% by default, measured as a distance to your data (TVD).</p>
-    </div>
-  </section>
+<section class="sec" aria-labelledby="uc"><div class="wrap">
+  <header class="sec-h"><span class="kicker">Use cases</span><h2 id="uc">Where teams ask the question</h2></header>
+  <nav class="ucs" aria-label="Use cases">
+    <a class="uc" href="use-cases.html#monte-carlo"><h3>Monte Carlo &amp; risk</h3><p>Pricing and risk engines.</p><span class="go">→</span></a>
+    <a class="uc" href="use-cases.html#scenarios"><h3>Scenario generation</h3><p>Loads, sensors, weather.</p><span class="go">→</span></a>
+    <a class="uc" href="use-cases.html#synthetic"><h3>Synthetic data</h3><p>Realistic records, no real ones shared.</p><span class="go">→</span></a>
+    <a class="uc" href="use-cases.html#hardware"><h3>Hardware evaluation</h3><p>Which machine fits, before you sign.</p><span class="go">→</span></a>
+  </nav>
+</div></section>
 
-  <section class="rail" id="validation" aria-labelledby="valid">
-    <div class="lab"><span class="num">04</span><span class="name">The proof</span><p>Scored on problems it had never seen. Published as it is.</p></div>
-    <div class="body">
-      <header><h2 id="valid">An advisor that publishes its own score</h2><p class="lead">We trained all 126 setups on 50 distributions, then asked the advisor to guess the best one for each, without letting it see the answer.</p></header>
-      <div class="proof">
-        <div class="figs">
-          <div><span class="big">6,300</span><p class="soft small">validation training runs, on 50 problems kept apart</p></div>
-          <div><span class="big amber">88%</span><p class="soft small">best setup among its first 6 suggestions</p></div>
-          <div><span class="big">75%</span><p class="soft small">of circuits you no longer need to train</p></div>
-        </div>
-        <figure class="term" style="margin:0">
-          <div class="bar"><span>VALIDATION</span><span>Leave-one-out, 50 problems</span><span>top-k</span></div>
-          <div style="padding:20px;display:grid;gap:16px">
-            <div class="bars" id="topk"></div>
-            <p class="note small">Our first engine did worse than a simple fixed rule (48% vs 56%). We published it, tested a dozen alternatives, and kept the data-driven default. Its value is the shortlist: 6 trials instead of 126.</p>
-            <p class="small"><a class="amber" href="validation.html">Methodology, results by size and raw data →</a></p>
-          </div>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="rail" aria-labelledby="uc">
-    <div class="lab"><span class="num">05</span><span class="name">Use cases</span><p>Anything that comes down to sampling from a probability distribution.</p></div>
-    <div class="body">
-      <header><h2 id="uc">Where teams ask the question</h2></header>
-      <nav class="index" id="uc-index" aria-label="Use cases"></nav>
-    </div>
-  </section>
-
-  <section class="rail" aria-labelledby="watch-t">
-    <div class="lab"><span class="num">06</span><span class="name">The watch</span><p>Machines and prices move. We tell you when your answer changes.</p></div>
-    <div class="body">
-      <header><h2 id="watch-t">“Not yet” is not “never”</h2><p class="lead">Machines get less noisy, prices fall, the database grows with every study. Put your problem on the quarterly watch: we re-run your verdict with the same rule each quarter, and alert you the day it flips.</p></header>
-      <div>
-        <div class="tl" role="img" aria-label="Illustrative timeline: classical for three quarters, then simulator, then hardware with an alert">
-          <div><span class="qq">Q1</span><span class="v c">CLASSICAL</span></div>
-          <div><span class="qq">Q2</span><span class="v c">CLASSICAL</span></div>
-          <div><span class="qq">Q3</span><span class="v c">CLASSICAL</span></div>
-          <div><span class="qq">Q4</span><span class="v s">SIMULATOR</span></div>
-          <div><span class="qq">Q5</span><span class="v s">SIMULATOR</span></div>
-          <div class="alert"><span class="qq">Q6 · alert</span><span class="v h">HARDWARE</span></div>
-        </div>
-        <p class="small dim" style="margin-top:10px">Illustrative, not a forecast.</p>
-      </div>
-      <p class="small"><a class="amber" href="docs.html#watch">How the quarterly watch works →</a></p>
-    </div>
-  </section>
-
-  <section class="rail" aria-labelledby="offer-t">
-    <div class="lab"><span class="num">07</span><span class="name">The offer</span><p>Free to try. One license, installed at your site: an activation, then a yearly fee per business question.</p></div>
-    <div class="body">
-      <header><h2 id="offer-t">Free code. <em>One license.</em></h2></header>
-      <div class="offers">
-        <a class="oc" href="demo.html">
-          <span class="ok-k">FREE</span>
-          <h3>Open source</h3>
-          <span class="op free">€0<small>forever<br>for research and business</small></span>
-          <ul><li>The Python library, MIT license</li><li>The demo on one real case</li><li>The method, published</li></ul>
-          <span class="go">Try the demo →</span>
-        </a>
-        <a class="oc hot" href="contact.html?offer=study">
-          <span class="ok-k">STOCHASTIQ LICENSE</span>
-          <h3>One license</h3>
-          <span class="op">€15,000<small>activation, once<br>+ €5,000 per business question, per year<br>at most €50,000 a year</small></span>
-          <ul><li>Installed at your site, your data never leaves</li><li>A Go / No-Go study on your data, for each question</li><li>Re-run every quarter, alert when it flips</li><li>Every team and site, training day and support included</li></ul>
-          <span class="go">Start with one question →</span>
-        </a>
-      </div>
-      <p class="small dim">Indicative prices, excluding VAT. <a class="amber" href="license.html">All license details →</a></p>
-    </div>
-  </section>
-
-  <section class="rail" aria-labelledby="team-t">
-    <div class="lab"><span class="num">08</span><span class="name">The team</span><p>Born from a university research project on quantum generative models.</p></div>
-    <div class="body">
-      <header><h2 id="team-t">Five people who would rather measure than promise</h2></header>
-      <ul class="team" id="team"></ul>
-      <p class="small"><a class="amber" href="equipe.html">Meet the team and our principles →</a></p>
-    </div>
-  </section>
-</div>
+<section class="sec" aria-labelledby="offer-t"><div class="wrap">
+  <header class="sec-h"><span class="kicker">Pricing</span><h2 id="offer-t">Free to try. <em>One license</em> when you're ready.</h2></header>
+  <div class="price">
+    <a class="pc" href="demo.html"><span class="k">OPEN SOURCE</span><b>€0</b><p>The Python library and the demo.</p><span class="go">Try the demo →</span></a>
+    <a class="pc hot" href="license.html"><span class="k">STOCHASTIQ LICENSE</span><b>€15,000</b><p>Activation, then €5,000 per business question per year. Installed at your site.</p><span class="go">License details →</span></a>
+  </div>
+  <p class="price-note">Indicative prices, excluding VAT.</p>
+</div></section>
 
 <section class="ctaband" aria-labelledby="cta"><div class="wrap">
-  <div><span class="kicker">Two minutes · no sign-up</span><h2 id="cta" style="margin-top:12px">See the advisor answer a real question</h2><p>A bank wants to know whether quantum can speed up its option pricing. Pick the resolution, set the priority, read the verdict.</p></div>
-  <div class="row"><a class="btn" href="demo.html">Try the demo</a><a class="btn line" href="case-study.html">Case study</a></div>
+  <div><span class="kicker">Two minutes · no sign-up</span><h2 id="cta" style="margin-top:12px">See it answer a real question</h2></div>
+  <div class="row"><a class="btn" href="demo.html">Try the demo</a><a class="btn line" href="contact.html">Get in touch</a></div>
 </div></section>
 
 <footer><div class="wrap">
@@ -419,21 +269,6 @@
     car.addEventListener("pointerup", (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 30) { show(i + (e.clientX < x0 ? 1 : -1)); play(); } x0 = null; });
     show(0); play();
   }
-
-  const topk = [["Top-1", 56, ""], ["Top-3", 72, ""], ["Top-6", 88, "hi"], ["Top-10", 94, ""], ["Fixed rule", 56, "mute"]];
-  document.getElementById("topk").innerHTML = topk.map(([l, v, c]) => `<div class="bar ${c}"><span>${l}</span><span class="t"><i style="width:${v}%"></i></span><b>${v}%</b></div>`).join("");
-
-  const ucs = [
-    ["Available", "ok", "Monte Carlo & risk", "Is a quantum loader worth it for your pricing or risk engine, at your resolution?", "use-cases.html#monte-carlo"],
-    ["Partial", "", "Hardware evaluation", "Before signing for machine time: the same protocol on every machine, to see which one fits your workload.", "use-cases.html#hardware"],
-    ["Available", "ok", "Scenario generation", "Correlated loads, sensors or weather: would a quantum generative model produce better scenarios?", "use-cases.html#scenarios"],
-    ["Available", "ok", "Synthetic data", "Sparse, structured yes/no records: can quantum generate realistic synthetic data?", "use-cases.html#synthetic"],
-  ];
-  // Équipe : mêmes noms que equipe.html (rôles et photos à y renseigner, puis à recopier ici).
-  const TEAM = [["Ivann Vasic", ""], ["Alissa Chahine", ""], ["Ludovic Blondeau", ""], ["Lucas Vigny", ""], ["Rayssa Ghostine-Abi-Nassif", ""]];
-  const tones = ["#fbbf24", "#e7e5e4", "#f59e0b", "#a8a29e", "#fcd34d"];
-  document.getElementById("team").innerHTML = TEAM.map(([n, r], i) => `<li><span class="face" style="background:${tones[i]}" aria-hidden="true">${n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}</span><b>${n}</b>${r ? `<span class="r">${r}</span>` : ""}</li>`).join("");
-  document.getElementById("uc-index").innerHTML = ucs.map(([st, cls, t, d, href]) => `<a href="${href}"><span class="tag ${cls}">${st}</span><h3>${t}</h3><p>${d}</p><span class="go" aria-hidden="true">→</span></a>`).join("");
 }
 </script>
 </body>

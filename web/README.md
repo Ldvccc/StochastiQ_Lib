@@ -1,6 +1,15 @@
 # Application web StochastiQ
 
-Front React (Vite, TypeScript, React Router, Recharts) du prototype universitaire StochastiQ. Il ne fait qu'appeler l'API (`api/`). Les nombres reçus de l'API sont formatés à l'affichage en notation française (virgule décimale).
+Front React (Vite, TypeScript, React Router, Recharts) de StochastiQ, version 0.4.0. Il ne fait qu'appeler l'API (`api/`). L'interface est en anglais ; les nombres sont affichés avec le point décimal.
+
+## Organisation de l'interface (0.4.0)
+
+- **Cadre** (`src/components/Layout.tsx`) : barre du haut (logo, fil d'Ariane, recherche, documentation, compte en mode équipe), navigation à gauche, barre d'état en bas (moteur joignable, nombre de résultats de la base, version, « Offline » dans l'application de bureau).
+- **Navigation en mode local** : *Workspace* (Home, Reports), *Workflow* (Problem, Ansatz, Training, Recommendation, numérotés), *Tools* (outils avancés repliés, Run history), puis Documentation.
+- **Reports** (`src/pages/ReportsPage.tsx`) : l'archive des études Go / No-Go, une carte par problème, études de la plus récente à la plus ancienne avec trimestre, verdict et mention « changed ». Les documents se rouvrent par `src/lib/documents.ts`, commun avec l'encart d'étude (`StudyPanel.tsx`) : nouvel onglet dans le navigateur, navigateur du poste dans l'application de bureau.
+- **Recherche rapide** `Ctrl+K` (`src/components/CommandPalette.tsx`) : écrans et articles, sans tenir compte des accents.
+- **Documentation intégrée** (`src/lib/docs.tsx`, `src/pages/DocsPage.tsx`) : 15 articles en 4 groupes. À tenir à jour quand un écran change.
+- **Icônes** : `src/components/icons.tsx`, tracés SVG maison, sans dépendance.
 
 ## Lancement (PowerShell)
 
@@ -29,4 +38,4 @@ La matrice des droits vient de l'API (`GET /roles`). Une action interdite par le
 
 ## Charte
 
-Les couleurs, polices, rayons, ombres et l'anneau de focus de la charte StochastiQ sont définis en variables CSS dans `src/styles/theme.css`, sans framework CSS. Les contrastes texte/fond respectent 4,5:1. Pour cette raison, le texte corail n'est jamais posé sur le fond violet clair (4,19:1).
+Charte émeraude du site (voir `docs/brand/README.md`) : couleurs, polices, rayons, ombres et anneau de focus en variables CSS dans `src/styles/theme.css`, sans framework CSS. Les noms de variables `--violet*` sont historiques : elles contiennent l'émeraude (`#2cc89c`). Graphiques (`src/components/charts.tsx`) : série principale `#1fae86`, puis `#338ced`, `#e24d8b`, `#9887ef`, palette vérifiée pour le contraste et les daltonismes sur le fond sombre. Les contrastes texte/fond respectent 4,5:1. Le verdict « GO » est la seule pastille verte ; les autres restent neutres.

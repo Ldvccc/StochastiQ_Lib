@@ -8,6 +8,31 @@ Depuis la version 0.3, un client apporte sa distribution de probabilités (le «
 
 **Prototype universitaire, pas une application de production** : il n'y a pas d'audit de sécurité, pas de réinitialisation de mot de passe, pas d'envoi d'e-mails, une base SQLite et pas de file de jobs externe. Voir « Limites du prototype ».
 
+## Où en est le projet (mise à jour du 19 décembre 2026)
+
+Le détail, version par version, est dans [`CHANGELOG.md`](CHANGELOG.md). Cette section dit en une page ce qui existe et ce qui manque.
+
+**Ce qui fonctionne**
+
+| Domaine | État |
+|---|---|
+| Bibliothèque `src/stochastiq/` (0.2.0) | Diagnostics d'ansatz, entraînement QCBM exact ou bruité, références classiques (autorégressif, réseau de tenseurs, RBM, histogramme), partage entraînement / test des échantillons |
+| Application 0.4.0 (`api/` + `web/`) | Mode local par défaut (sans compte), parcours en 4 étapes, outils avancés repliés ; mode équipe conservé (`LOCAL_MODE=false`). Interface de logiciel : barre du haut, recherche `Ctrl+K`, documentation intégrée (15 articles), barre d'état, charte émeraude |
+| Étude Go / No-Go | Synthèse d'une page et rapport complet (PDF), modèle livré, `study.json`. Par script (`scripts/build_study.py`) ou dans l'application. **Nouveau** : chaque étude est gardée dans l'écran *Reports*, rangée par problème, avec le trimestre, le verdict et sa variation ; les anciens rapports se rouvrent et se téléchargent tels qu'ils ont été remis |
+| Base du moteur | 9 184 résultats, 2 296 entraînements, 82 problèmes de 2 à 8 qubits (dont les 55 problèmes métier de la campagne 2027-01) ; modèle de prédiction V1 réentraîné (voir [`docs/PREDICTION.md`](docs/PREDICTION.md)) |
+| Résultat scientifique | Le QCBM bat les modèles classiques sur Ising à 8 qubits, à budget de paramètres serré ; à 9 et 10 qubits l'avantage tient au même budget et disparaît avec 50 % de paramètres en plus. C'est un avantage de budget, pas un avantage général ([`docs/CAMPAGNE_2027-01.md`](docs/CAMPAGNE_2027-01.md)) |
+| Application de bureau Windows | Installeur `StochastiQ-Setup-0.4.0.exe`, hors ligne, sans droits administrateur ; sa fabrication est gardée hors du dépôt public |
+| Site | `site/`, publié sur GitHub Pages ; étude d'exemple téléchargeable ([`site/README.md`](site/README.md)) |
+| Charte | Logo et couleurs uniques pour le site, l'application, l'installeur, les rapports d'étude et les documents clients ([`docs/brand/README.md`](docs/brand/README.md)) |
+
+**Ce qui n'existe pas encore**
+
+- Le fichier de licence signé, l'activation et les mises à jour signées : décrits dans [`docs/LICENCE_INSTALLATION.md`](docs/LICENCE_INSTALLATION.md), pas construits. L'installeur n'est pas signé (avertissement SmartScreen).
+- Aucun calcul sur une vraie machine depuis l'application : les machines sont simulées d'après des fiches génériques. `scripts/run_on_ibm_qpu.py` reste un script séparé.
+- Pas de relance automatique des études chaque trimestre : on reconstruit l'étude à la main, l'écran *Reports* garde l'historique.
+- Les deux présentations PowerPoint (pitch investisseurs, présentation produit) gardent l'ancienne palette violette.
+- Problèmes au-delà de 10 qubits : pas testés.
+
 ## Contenu du dépôt
 
 | Partie | Dossier | Description |
@@ -15,6 +40,9 @@ Depuis la version 0.3, un client apporte sa distribution de probabilités (le «
 | Bibliothèque | `src/stochastiq/` | calculs (Qiskit), sans aucune dépendance web ; version 0.2.0 |
 | API | `api/` | FastAPI, SQLAlchemy, SQLite, Alembic ; base de résultats et IA de prédiction dans `api/stochastiq_api/ml/` ; voir [`api/README.md`](api/README.md) |
 | Application web | `web/` | React, Vite, TypeScript ; voir [`web/README.md`](web/README.md) |
+| Site | `site/` | site vitrine statique ; voir [`site/README.md`](site/README.md) |
+| Études | `studies/` | études Go / No-Go d'exemple (HTML, PDF, `study.json`) |
+| Article | `paper/` | article scientifique et ses figures ; voir [`paper/README.md`](paper/README.md) |
 | Dashboard Streamlit | `dashboard/` | **outil local, hors application web** ; voir [`dashboard/README.md`](dashboard/README.md) |
 | Scripts | `scripts/` | `seed_demo.py` (comptes, projet et runs fictifs), `build_results.py` (grille de référence), `train_predictor.py` (IA), `build_study.py` (rapport d'étude Go / No-Go) |
 | Données | `data/results_grid.csv` | export de la grille de référence, qui sert à entraîner l'IA |
@@ -100,7 +128,7 @@ Sorties : `summary.pdf` (synthèse d'une page : verdict, erreur de chaque modèl
 
 **Sur une vraie machine IBM** : `scripts/run_on_ibm_qpu.py` (clé API à coller en tête du fichier, `pip install qiskit-ibm-runtime`) demande au moteur la configuration conseillée pour une machine IBM et l'erreur qu'il prédit, l'entraîne en simulation, l'exécute sur la machine la moins chargée et compare la mesure à la prédiction ; `--fake` fait une répétition sans clé. Résultats dans `data/qpu_runs/`.
 
-L'application produit les mêmes documents : dans l'écran Recommandation, « Printable report and PDF study » puis « Build the study » entraîne la configuration conseillée (moins d'une minute à 6 qubits ; deux à trois minutes avec les 5 partages d'un problème d'échantillons) et appelle `POST /projects/{id}/study`, qui ouvre la synthèse et le rapport complet dans un onglet prêt à imprimer en PDF ; le modèle livré et `study.json` se téléchargent à côté. Chiffres et rendu sont dans `api/stochastiq_api/study/`, partagés avec le script ; les données de contexte (validation, régimes) sont lues dans `STUDY_DATA_DIR` (`../data` par défaut, copiées dans l'image Docker).
+L'application produit les mêmes documents : dans l'écran Recommandation, « Printable report and PDF study » puis « Build the study » entraîne la configuration conseillée (moins d'une minute à 6 qubits ; deux à trois minutes avec les 5 partages d'un problème d'échantillons) et appelle `POST /projects/{id}/study`, qui ouvre la synthèse et le rapport complet dans un onglet prêt à imprimer en PDF (dans le navigateur du poste pour l'application de bureau) ; le modèle livré et `study.json` se téléchargent à côté. L'étude est gardée (table `studies`) et apparaît dans l'écran **Reports** : une carte par problème, ses études de la plus récente à la plus ancienne (trimestre, verdict, « changed » quand il diffère du précédent, client, machines, taille de la base), chacune rouvrable et téléchargeable sans rien recalculer. Chiffres et rendu sont dans `api/stochastiq_api/study/`, partagés avec le script ; les données de contexte (validation, régimes) sont lues dans `STUDY_DATA_DIR` (`../data` par défaut, copiées dans l'image Docker).
 
 ## Démonstration en mode local
 
@@ -189,9 +217,10 @@ Définis d'après le rapport QCBM Lab, section 2.4 (détails dans la docstring d
   - la transpilation est heuristique et dépend de la graine ;
   - aucun lien n'est démontré entre ces métriques et la qualité d'apprentissage.
 - **Entraînement** : une seule initialisation par entraînement, en simulation (au plus 8 qubits).
-- **IA de prédiction** : entraînée sur une grille de 756 configurations ; les intervalles ne sont affichés que pour les cas où leur couverture a été vérifiée, ce qui exclut aujourd'hui les problèmes importés en CSV (famille jamais vue). Voir [`docs/PREDICTION.md`](docs/PREDICTION.md).
+- **IA de prédiction** : entraînée sur une grille de 2 296 configurations (82 problèmes, 2 à 8 qubits) ; les intervalles ne sont affichés que pour les cas où leur couverture a été vérifiée, ce qui exclut aujourd'hui les problèmes importés en CSV (famille jamais vue). Voir [`docs/PREDICTION.md`](docs/PREDICTION.md).
 - **Quantique contre classique (v0.4)** : face à des modèles classiques d'au plus autant de paramètres (modèle autorégressif, réseau de tenseurs, machine de Boltzmann restreinte, table exacte), la meilleure configuration QCBM perd sur 49 des 50 problèmes de validation (3 à 6 qubits, distribution exacte). Sur 33 d'entre eux, elle a autant de paramètres que la table complète des probabilités. Voir [`docs/VALIDATION.md`](docs/VALIDATION.md), « Quantique contre classique ».
 - **Recommandeur (v0.4)** : en validation leave-one-out sur 50 distributions de 7 familles, aucun moteur testé (plus proches voisins, une douzaine de variantes, modèle de prédiction V1) ne bat une règle fixe en premier choix. V0 propose donc d'abord la configuration de meilleur rang moyen sur la base : optimale dans 56 % des cas, comme la règle. Son classement trouve l'optimum parmi ses 6 premières propositions dans 88 % des cas, autant que celui de la règle. Machines simulées d'après des fiches génériques, coûts en ordres de grandeur. Voir [`docs/VALIDATION.md`](docs/VALIDATION.md).
+- **Historique des études** : une étude n'est gardée que si elle est construite par un membre qui peut lancer des runs ; supprimer une étude est définitif.
 - **Dashboard Streamlit** : il n'est pas étendu en v0.3 ; les phrases de lecture des nouvelles fonctions n'existent que dans l'application web.
 - **Ansatz** : les 7 ansatz sont reconstruits d'après le rapport du projet. Ils sont vérifiés contre PennyLane si l'option `verify` est installée, mais pas contre le code d'origine de QCBM Lab.
 
