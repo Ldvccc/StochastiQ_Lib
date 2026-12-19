@@ -14,8 +14,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20261214c">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=20261221">
 <style>
 .people{display:grid;gap:clamp(14px,2vw,24px);grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 .person{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
@@ -29,7 +30,7 @@
 .hero-team h1{font-size:clamp(40px,5.6vw,76px)}
 .story{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .story li{background:var(--card);padding:22px;display:grid;gap:10px;align-content:start}
-.story li.now{background:linear-gradient(180deg,rgba(245,158,11,.1),var(--card) 60%);box-shadow:inset 0 3px 0 var(--accent)}
+.story li.now{background:linear-gradient(180deg,rgba(44,200,156,.1),var(--card) 60%);box-shadow:inset 0 3px 0 var(--accent)}
 .story li.next{background:repeating-linear-gradient(135deg,var(--card) 0 10px,#131211 10px 11px)}
 .story .when{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .story .now .when{color:var(--accent2)}
@@ -43,7 +44,7 @@
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="logo" href="index.html"><img src="images/logo-mark.png" alt="" width="32" height="36">StochastiQ</a>
   <a class="l" href="use-cases.html">Use cases</a>
   <a class="l" href="docs.html">How it works</a>
   <a class="l" href="validation.html">Proof</a>
@@ -62,10 +63,10 @@
   </div>
   <figure style="margin:0;display:grid;gap:16px">
     <svg viewBox="0 0 420 330" role="img" aria-label="Four overlapping skills around a single question" style="width:100%;height:auto">
-      <circle cx="160" cy="130" r="92" fill="#44403c" opacity=".9"/>
-      <circle cx="262" cy="130" r="92" fill="#f59e0b" opacity=".75" style="mix-blend-mode:screen"/>
-      <circle cx="160" cy="208" r="92" fill="#78716c" opacity=".7" style="mix-blend-mode:screen"/>
-      <circle cx="262" cy="208" r="92" fill="#b45309" opacity=".8" style="mix-blend-mode:screen"/>
+      <circle cx="160" cy="130" r="92" fill="#36413d" opacity=".9"/>
+      <circle cx="262" cy="130" r="92" fill="#2cc89c" opacity=".75" style="mix-blend-mode:screen"/>
+      <circle cx="160" cy="208" r="92" fill="#76807c" opacity=".7" style="mix-blend-mode:screen"/>
+      <circle cx="262" cy="208" r="92" fill="#0f7a5c" opacity=".8" style="mix-blend-mode:screen"/>
       <circle cx="211" cy="169" r="16" fill="#f5f5f4"/>
       <text x="211" y="174" text-anchor="middle" style="font:800 15px var(--sans);fill:#0a0a0a;stroke:none">?</text>
       <text x="40" y="18" style="stroke:none">Quantum research</text>
@@ -133,7 +134,7 @@
     { name: "Lucas Vigny", role: "", bio: "", linkedin: "", photo: "" },
     { name: "Rayssa Ghostine-Abi-Nassif", role: "", bio: "", linkedin: "", photo: "" },
   ];
-  const tones = ["#fbbf24", "#e7e5e4", "#f59e0b", "#a8a29e", "#fcd34d"];
+  const tones = ["#5eddb6", "#e4ebe8", "#2cc89c", "#a5afab", "#8eebcb"];
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const initials = (name) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   document.getElementById("team").innerHTML = TEAM.map((p, i) => `
@@ -151,7 +152,7 @@
     ["Publish our own validation", "Every version of the recommender is compared with an exhaustive search, including when a simple rule does just as well."],
     ["Compare machines under the same protocol", "Same shots, same seeds, native compilation, repeated runs over time, and a warning when the comparison has limits."],
   ];
-  const icon = (i) => `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="12" fill="var(--ice)"/><path d="M13 ${30 - i * 3}L20 ${22 + (i % 2) * 3}L26 ${25 - i}L32 14" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="3.6" fill="#f59e0b"/></svg>`;
+  const icon = (i) => `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="12" fill="var(--ice)"/><path d="M13 ${30 - i * 3}L20 ${22 + (i % 2) * 3}L26 ${25 - i}L32 14" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="3.6" fill="#2cc89c"/></svg>`;
   document.getElementById("principles").innerHTML = principles.map(([t, d], i) => `<div class="principle">${icon(i)}<div><h3>${t}</h3><p class="soft" style="margin-top:6px">${d}</p></div></div>`).join("");
 }
 </script>

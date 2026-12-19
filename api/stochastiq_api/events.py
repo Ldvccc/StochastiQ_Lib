@@ -14,6 +14,7 @@ EVENT_TYPES = (
     "role_changed",
     "machine_added",
     "problem_added",
+    "study_built",
 )
 
 

@@ -27,9 +27,18 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+import os
+
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Expérience de recherche au-delà de 8 qubits (Ising 9-10, décembre 2026) : la variable relève la limite
+# de la bibliothèque dans ce script et ses processus de calcul seulement, jamais dans le produit.
+if os.environ.get("STOCHASTIQ_RESEARCH_MAX_QUBITS"):
+    import stochastiq.distributions as _distributions
+
+    _distributions.MAX_QUBITS = int(os.environ["STOCHASTIQ_RESEARCH_MAX_QUBITS"])
 RELATIVE = 0.1
 
 
@@ -58,13 +67,15 @@ def main(argv=None) -> int:
     parser.add_argument("--grid", default=str(ROOT / "data/validation/grid.csv"))
     parser.add_argument("--out", default=str(ROOT / "data/validation/classical"))
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--suite", choices=["all", "applied"], default="all", help="jeu de problèmes (applied : campagne de janvier 2027)")
+    parser.add_argument("--qubits", type=int, nargs="+", default=None, help="tailles à charger (par défaut : 4 à 8 pour applied, 3 à 6 sinon)")
     args = parser.parse_args(argv)
 
     from stochastiq_api.ml.validation import validation_problems
     from stochastiq_api.runner import make_circuit
 
     grid = pd.read_csv(args.grid)
-    problems = {p["name"]: p for p in validation_problems(suite="all")}
+    problems = {p["name"]: p for p in validation_problems(qubits=args.qubits or ((4, 5, 6, 7, 8) if args.suite == "applied" else (3, 4, 5, 6)), suite=args.suite)}
     grid = grid[grid["problem"].isin(problems)].copy()
     grid = grid.groupby(["problem", "problem_family", "n_qubits", "ansatz", "layers", "loss", "optimizer"], as_index=False)["tvd"].mean()
     sizes = {}

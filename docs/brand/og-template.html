@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:#090b0a;color:#f5f5f4;font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;position:relative;
+  background-image:linear-gradient(rgba(44,200,156,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(44,200,156,.05) 1px,transparent 1px);background-size:32px 32px}
+.glow{position:absolute;right:-120px;top:-160px;width:620px;height:620px;border-radius:50%;background:radial-gradient(closest-side,rgba(44,200,156,.18),transparent)}
+.left{position:absolute;left:72px;top:112px;width:600px}
+.k{font:700 16px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#2cc89c}
+h1{margin:22px 0 0;font-size:76px;line-height:1.02;font-weight:800;letter-spacing:-.035em}
+h1 em{font-style:normal;background:linear-gradient(transparent 72%,rgba(44,200,156,.85) 72%,rgba(44,200,156,.85) 92%,transparent 92%)}
+.sub{margin-top:20px;font-size:24px;color:#a5afab}
+.brand{position:absolute;left:72px;bottom:62px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:28px;letter-spacing:-.02em}
+.brand img{height:54px}
+.card{position:absolute;right:72px;top:158px;width:428px;border:1px solid #1f2a26;border-radius:6px;background:#0d1110;box-shadow:0 30px 70px -20px rgba(44,200,156,.35)}
+.ch{padding:14px 16px;border-bottom:1px solid #1f2a26;font:14px ui-monospace,Consolas,monospace;color:#76807c}
+.plot{height:190px;margin:20px 16px 0;border-left:1px solid #36413d;border-bottom:1px solid #36413d;display:flex;align-items:flex-end;gap:2px;padding-left:4px}
+.plot i{flex:1;background:#2cc89c;display:block}
+.v{display:flex;justify-content:space-between;align-items:center;padding:18px 16px}
+.v span{font-size:19px;color:#a5afab}
+.v b{font:700 15px ui-monospace,Consolas,monospace;letter-spacing:.08em;background:#ef4444;color:#fff;padding:5px 10px;border-radius:3px}
+</style></head><body>
+<div class="glow"></div>
+<div class="left">
+  <div class="k">QUANTUM ADVISORY · FREE TO ASK</div>
+  <h1>Is quantum <em>worth it</em> for your problem?</h1>
+  <div class="sub">Know before you spend machine time.</div>
+</div>
+<div class="brand"><img src="LOGO_PATH" alt="">StochastiQ</div>
+<div class="card">
+  <div class="ch">READOUT · option pricing · 64 levels</div>
+  <div class="plot" id="p"></div>
+  <div class="v"><span>Verdict</span><b>STAY CLASSICAL</b></div>
+</div>
+<script>
+// Log-normale discrétisée sur 64 niveaux, comme l'ancienne image.
+const n = 64, p = document.getElementById("p"), vals = [];
+for (let i = 0; i < n; i++) { const x = (i + .5) / n * 6; vals.push(Math.exp(-Math.pow(Math.log(x) - .25, 2) / (2 * .45 * .45)) / x); }
+const m = Math.max(...vals);
+for (const v of vals) { const b = document.createElement("i"); b.style.height = (v / m * 100).toFixed(1) + "%"; p.appendChild(b); }
+</script>
+</body></html>

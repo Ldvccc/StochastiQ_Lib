@@ -23,6 +23,8 @@ const BarrenPage = lazy(() => import("./pages/BarrenPage").then((m) => ({ defaul
 const HardwarePage = lazy(() => import("./pages/HardwarePage").then((m) => ({ default: m.HardwarePage })));
 const JobsPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m.JobsPage })));
 const RunDetailPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m.RunDetailPage })));
+const ReportsPage = lazy(() => import("./pages/ReportsPage").then((m) => ({ default: m.ReportsPage })));
+const DocsPage = lazy(() => import("./pages/DocsPage").then((m) => ({ default: m.DocsPage })));
 
 function Screen({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Loading label="Loading screen" />}>{children}</Suspense>;
@@ -70,10 +72,13 @@ export function AppRoutes() {
           <Route path="entrainement" element={<Screen><TrainingPage /></Screen>} />
           <Route path="recommandation" element={<Screen><RecommendationPage /></Screen>} />
           <Route path="rapport" element={<Screen><ReportPage /></Screen>} />
+          <Route path="rapports" element={<Screen><ReportsPage /></Screen>} />
           <Route path="materiels" element={<Screen><HardwarePage /></Screen>} />
           <Route path="plateau-sterile" element={<Screen><BarrenPage /></Screen>} />
           <Route path="jobs" element={<Screen><JobsPage /></Screen>} />
           <Route path="jobs/:runId" element={<Screen><RunDetailPage /></Screen>} />
+          <Route path="docs" element={<Screen><DocsPage /></Screen>} />
+          <Route path="docs/:slug" element={<Screen><DocsPage /></Screen>} />
         </Route>
         <Route path="*" element={<Navigate to="/projects" replace />} />
       </Routes>

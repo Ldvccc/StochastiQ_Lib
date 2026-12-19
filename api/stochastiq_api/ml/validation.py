@@ -57,7 +57,7 @@ TRAINING = {"max_iter": 200, "learning_rate": 0.1, "shots": None}
 TIE = 1e-3
 
 
-SUITES = ("gaussian", "diverse", "all")
+SUITES = ("gaussian", "diverse", "all", "applied")
 
 
 def independent_bits(n_qubits: int, seed: int) -> np.ndarray:
@@ -94,10 +94,16 @@ def validation_problems(qubits: Iterable[int] = VALIDATION_QUBITS, suite: str = 
 
     ``suite`` : « gaussian » (24 gaussiennes et mélanges), « diverse » (26
     distributions d'autres formes : log-normales, Ising, bits indépendants,
-    creuses aléatoires, Bars-and-Stripes) ou « all » (les 50).
+    creuses aléatoires, Bars-and-Stripes), « all » (les 50) ou « applied »
+    (problèmes métier de la campagne de janvier 2027, ``applied.py``, de 4 à
+    8 qubits).
     """
     if suite not in SUITES:
         raise ValueError(f"Unknown suite: {suite!r} ({', '.join(SUITES)}).")
+    if suite == "applied":
+        from .applied import applied_problems
+
+        return applied_problems(qubits)
     problems = []
     for n in qubits:
         size = 2**n
@@ -203,11 +209,13 @@ def leave_one_out(
     circuits_of: Callable[[tuple, int], int] | None = None,
     tie: float = TIE,
     ranking: str = "hybrid",
+    only: set[str] | None = None,
 ) -> pd.DataFrame:
     """Une ligne par problème : recommandation V0 sans ce problème, comparée à sa vérité terrain.
 
     ``ranking`` : ordre des propositions de V0 (« hybrid » ou « knn », voir ``recommender``). La règle
     fixe est aussi évaluée en top-k, en suivant son classement complet par rang moyen.
+    ``only`` : si donné, seuls ces problèmes sont testés (les autres servent quand même de base).
     """
     if top_k < 1:
         raise ValueError("top_k must be at least 1.")
@@ -218,6 +226,8 @@ def leave_one_out(
     constraints = Constraints(k=neighbors, uncertainty_threshold=uncertainty_threshold, max_distance=max_distance)
     records = []
     for problem, rows in truth.groupby("problem", sort=False):
+        if only is not None and problem not in only:
+            continue
         first = frame[frame["problem"] == problem].iloc[0]
         descriptors = {col: float(first[col]) for col in DESCRIPTORS}
         items, details = recommender.candidates(descriptors, constraints, exclude=first["problem_key"])

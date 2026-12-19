@@ -30,16 +30,19 @@ def test_marge_conforme():
 
 
 def test_lignes_par_cible():
+    # Chaque configuration a une ligne sans bruit (erreur finale) et trois profils de bruit (dégradation).
+    # Pas de nombre en dur : l'export publié peut être plus petit que la base locale.
     frame = pd.read_csv(GRID)
-    assert len(target_rows(frame, "final_tvd")) == 756
-    assert len(target_rows(frame, "degradation")) == 2268
+    final = len(target_rows(frame, "final_tvd"))
+    assert final > 0 and final * 4 == len(frame)
+    assert len(target_rows(frame, "degradation")) == 3 * final
 
 
 def test_rapport_de_validation(bundle):
     report = report_of(bundle)
     for target in ("final_tvd", "degradation"):
         validations = report["targets"][target]["validations"]
-        assert set(validations) == {"ansatz_laisse_de_cote", "famille_laissee_de_cote", "qubits_2_5_vers_6", "aleatoire"}
+        assert set(validations) == {"ansatz_laisse_de_cote", "famille_laissee_de_cote", "qubits_extrapolation", "aleatoire"}
         for v in validations.values():
             assert 0 <= v["coverage_raw"] <= 1 and 0 <= v["coverage"] <= 1
             assert v["point_model"] == (v["gain"] >= 0.2)
@@ -55,9 +58,9 @@ def test_validation_du_cas(bundle):
     assert matching_validation(spec, known) == ("aleatoire", [])
     assert matching_validation(spec, {**known, "ansatz_fingerprint": "custom:0123"})[0] == "ansatz_laisse_de_cote"
     assert matching_validation(spec, {**known, "problem_family": "csv"})[0] == "famille_laissee_de_cote"
-    assert matching_validation(spec, {**known, "n_qubits": 8})[0] == "qubits_2_5_vers_6"
-    worst, situations = matching_validation(spec, {**known, "problem_family": "csv", "n_qubits": 8})
-    assert situations == ["famille_laissee_de_cote", "qubits_2_5_vers_6"] and worst in situations
+    assert matching_validation(spec, {**known, "n_qubits": 9})[0] == "qubits_extrapolation"
+    worst, situations = matching_validation(spec, {**known, "problem_family": "csv", "n_qubits": 9})
+    assert situations == ["famille_laissee_de_cote", "qubits_extrapolation"] and worst in situations
 
 
 def test_prediction_et_intervalle(bundle):

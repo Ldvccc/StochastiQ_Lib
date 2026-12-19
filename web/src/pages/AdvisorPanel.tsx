@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { api, ApiError } from "../api/client";
 import type { ProblemSummary } from "../api/types";
 import { TradeoffScatter } from "../components/charts";
 import { ErrorState, Loading } from "../components/common";
 import { useProject } from "../components/ProjectContext";
+import { APP_VERSION } from "../lib/csv";
 import { formatNumber, formatMetric } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import type { HardwareProfileInfo } from "./HardwarePage";
@@ -418,7 +419,9 @@ export function AdvisorPanel() {
   const problems = useAsync(() => api.get<ProblemSummary[]>(`/projects/${project.id}/problems`), [project.id]);
   const validation = useAsync(() => loadValidation(project.id), [project.id]);
   const profiles = useAsync(() => api.get<HardwareProfileInfo[]>("/hardware-profiles"), []);
-  const [problem, setProblem] = useState<number | null>(null);
+  // Lien « New study » de l'écran Reports : ?problem=<id> présélectionne le problème.
+  const [params] = useSearchParams();
+  const [problem, setProblem] = useState<number | null>(params.get("problem") ? Number(params.get("problem")) : null);
   const [engine, setEngine] = useState<"v0" | "v1">("v0");
   const [machines, setMachines] = useState<string[]>([]);
   const [preference, setPreference] = useState(0);
@@ -603,7 +606,7 @@ export function AdvisorReport({ request }: { request: AdvisorRequest }) {
       <StudyCard request={request} />
       <h1>Is quantum worth it?</h1>
       <p className="muted">
-        Project "{project.name}", problem "{result.problem.name}" ({result.problem.n_qubits} qubits). StochastiQ, university prototype.
+        Project "{project.name}", problem "{result.problem.name}" ({result.problem.n_qubits} qubits). StochastiQ {APP_VERSION}.
       </p>
       <section className="card" aria-labelledby="conseil-cadre">
         <h2 id="conseil-cadre">Setup</h2>

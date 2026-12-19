@@ -42,9 +42,11 @@ class Settings(BaseSettings):
             )
         if self.env != "dev" and len(self.secret_key) < 32:
             raise RuntimeError("SECRET_KEY must be at least 32 characters long outside development.")
-        if self.env != "dev" and self.local_mode and not self.public_demo:
+        # ENV=desktop : application installée sur un poste (stochastiq_api.desktop), qui n'écoute que sur
+        # 127.0.0.1 ; le mode local y est permis, avec une clé secrète propre au poste.
+        if self.env not in ("dev", "desktop") and self.local_mode and not self.public_demo:
             raise RuntimeError(
-                "LOCAL_MODE is only allowed with ENV=dev (password-free access); set LOCAL_MODE=false, "
+                "LOCAL_MODE is only allowed with ENV=dev or ENV=desktop (password-free access); set LOCAL_MODE=false, "
                 "or PUBLIC_DEMO=true for a deliberately public, shared demo workspace."
             )
 

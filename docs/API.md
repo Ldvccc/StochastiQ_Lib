@@ -76,6 +76,15 @@ Un ansatz s'écrit soit par son nom du catalogue, soit `{"custom_id": n}` pour u
 
 Méthode, validations et limites : [`PREDICTION.md`](PREDICTION.md). Le modèle est lu dans `MODELS_DIR` ; l'API l'entraîne au premier démarrage du conteneur s'il est absent.
 
+## Études Go / No-Go
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| POST | `/projects/{id}/study` | viewer | synthèse et rapport complet (HTML), modèle livré, `study.json` ; gardée dans l'historique (avec son `id`) à partir du rôle editor |
+| GET | `/projects/{id}/studies?problem_id=` | viewer | historique des études, du plus récent au plus ancien, sans les documents |
+| GET | `/projects/{id}/studies/{study_id}` | viewer | une étude avec ses documents, tels qu'ils ont été produits |
+| DELETE | `/projects/{id}/studies/{study_id}` | editor (droit « problems ») | suppression définitive |
+
 ## Circuits épinglés et machines
 
 | Méthode | Route | Rôle |

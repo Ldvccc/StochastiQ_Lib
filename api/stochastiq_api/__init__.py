@@ -4,4 +4,4 @@ Elle importe la bibliothèque ``stochastiq`` pour les calculs ; la
 bibliothèque n'a aucune dépendance vers l'API.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"

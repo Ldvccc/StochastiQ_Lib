@@ -6,9 +6,10 @@ les HTML pour l'impression) ; les chiffres viennent de ``analysis.analyse``. Tou
 anglais (livrable client). Les graphiques sont des SVG écrits ici, sans
 dépendance : le HTML reste autonome.
 
-Couleurs (validées pour les daltonismes courants) : ambre pour le modèle
-quantique, bleu pour le modèle classique livré, sarcelle pour les machines
-quantiques ; les autres modèles classiques sont en gris.
+Couleurs (validées pour les daltonismes courants, sur fond blanc) : émeraude
+de la charte pour le modèle quantique, bleu pour le modèle classique livré,
+orange foncé pour les machines quantiques ; les autres modèles classiques sont
+en gris. Le verdict « NOT YET » est neutre, « GO » est vert.
 """
 
 import html
@@ -18,6 +19,8 @@ import numpy as np
 
 from stochastiq import __version__ as LIB_VERSION
 from stochastiq.training import mmd_kernel
+
+from .brand import LOGO_PNG_BASE64
 
 MARGIN = 0.10  # règle des 10 % : en deçà, les deux modèles sont équivalents
 
@@ -49,9 +52,9 @@ METRICS = [
     ("pair_tvd", "Pairwise correlations", "error on the joint behaviour of every pair of variables"),
 ]
 
-Q, Q_SOFT, Q_DARK = "#D97706", "#FEF3C7", "#92400E"
-CL, CL_SOFT = "#2563EB", "#DBEAFE"
-HW, HW_SOFT = "#0D9488", "#CCFBF1"
+Q, Q_SOFT, Q_DARK = "#10A37B", "#D1FAE5", "#065F46"
+CL, CL_SOFT = "#1D4ED8", "#DBEAFE"
+HW, HW_SOFT = "#C2410C", "#FFEDD5"
 OTHER, TARGET = "#A8A29E", "#D6D3D1"
 INK, INK2, MUTED, RULE = "#1C1917", "#44403C", "#78716C", "#E7E5E4"
 DARK, GO = "#0C0A09", "#16A34A"
@@ -171,10 +174,8 @@ def _nice_step(span: float, count: int = 4) -> float:
 
 
 def logo(dark: bool = False) -> str:
-    fg = "#F5F5F4" if dark else INK
-    return (f'<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="{fg}"/>'
-            f'<rect x="10" y="7" width="5" height="21" rx="1" fill="{Q}"/><rect x="17" y="12" width="5" height="16" rx="1" fill="{fg}"/>'
-            f'<rect x="24" y="21" width="5" height="7" rx="1" fill="{fg}"/></svg>')
+    """Logo de la charte (image embarquée) ; le même sur fond clair et sombre."""
+    return f'<img class="logo" src="data:image/png;base64,{LOGO_PNG_BASE64}" alt="" width="18" height="20">'
 
 
 def svg_distribution(target: np.ndarray, series: list[tuple[str, np.ndarray, str, str]], h: int = 220) -> str:
@@ -449,7 +450,7 @@ code { font: 8.8pt var(--mono); background: #F5F5F4; padding: 0 3px; border-radi
 .mono { font-family: var(--mono); }
 .muted { color: var(--muted); }
 .small { font-size: 8.6pt; }
-svg.logo { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 7px; }
+img.logo { display: inline-block; width: 16px; height: 18px; vertical-align: -3px; margin-right: 7px; }
 svg { display: block; width: 100%%; height: auto; font-family: var(--sans); }
 svg .ax { font-size: 9.5px; fill: var(--muted); }
 svg .lb { font-size: 11.5px; fill: var(--ink); }
@@ -464,14 +465,14 @@ svg .grid { stroke: #EEECEA; stroke-width: 1; }
 /* bandeau verdict */
 .hero { display: grid; grid-template-columns: 175px 1fr; gap: 20px; align-items: center; background: var(--dark); color: #F5F5F4; border-radius: 12px; padding: 16px 20px; }
 .hero .tag { font: 800 25pt/1 var(--sans); letter-spacing: .02em; color: #fff; border-right: 1px solid rgba(255,255,255,.22); padding-right: 16px; }
-.hero .tag small { display: block; margin-top: 8px; font: 600 9pt/1.3 var(--sans); letter-spacing: 0; color: var(--q); }
+.hero .tag small { display: block; margin-top: 8px; font: 600 9pt/1.3 var(--sans); letter-spacing: 0; color: #D6D3D1; }
 .hero.go .tag small { color: #4ADE80; }
 .hero .big { font: 600 12.5pt/1.38 var(--sans); color: #fff; margin: 0 0 4px; }
-.hero .big em { font-style: normal; color: #FCD34D; }
+.hero .big em { font-style: normal; color: #6EE7B7; }
 .hero p { color: #D6D3D1; font-size: 9.6pt; }
 .scale { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
 .scale span { font: 600 7.8pt var(--mono); letter-spacing: .04em; text-transform: uppercase; text-align: center; padding: 5px 4px; border-radius: 4px; background: rgba(255,255,255,.07); color: #78716C; }
-.scale span.on { background: var(--q); color: var(--dark); }
+.scale span.on { background: #E7E5E4; color: var(--dark); }
 .hero.go .scale span.on { background: #4ADE80; }
 
 /* cartes et chiffres clés */
@@ -515,7 +516,7 @@ svg .grid { stroke: #EEECEA; stroke-width: 1; }
 .band { display: flex; justify-content: space-between; align-items: center; background: var(--dark); color: #F5F5F4; border-radius: 10px; padding: 9px 14px; font-size: 8.4pt; }
 .band b { font: 700 10.5pt var(--sans); letter-spacing: .01em; }
 .band .mono { color: #A8A29E; font-size: 7.8pt; letter-spacing: .05em; }
-.sample { background: #FFFBEB; border: 1px solid #FDE68A; color: #78350F; border-radius: 8px; padding: 5px 11px; font-size: 8.4pt; }
+.sample { background: #ECFDF5; border: 1px solid #A7F3D0; color: #064E3B; border-radius: 8px; padding: 5px 11px; font-size: 8.4pt; }
 .titleblock h1 { font-size: 21pt; line-height: 1.12; margin: 3px 0 3px; }
 .titleblock p { margin: 0; color: var(--ink2); font-size: 9.6pt; }
 .one .foot { margin-top: auto; display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--rule); padding-top: 7px; font-size: 7.9pt; color: var(--muted); }
@@ -536,14 +537,14 @@ svg .grid { stroke: #EEECEA; stroke-width: 1; }
 section.pg { break-before: page; }
 .cover { page: cover; height: 297mm; background: var(--dark); color: #F5F5F4; padding: 18mm 18mm 16mm; display: flex; flex-direction: column; position: relative; overflow: hidden; }
 .cover .brand { display: flex; align-items: center; font: 700 12pt var(--sans); }
-.cover .brand svg.logo { width: 24px; height: 24px; }
+.cover .brand img.logo { width: 22px; height: 25px; }
 .cover .art { position: absolute; left: 0; right: 0; bottom: 42mm; height: 96mm; opacity: .9; }
 .cover .art svg { height: 100%%; }
 .cover .titles { margin-top: 38mm; }
 .cover .kicker { color: var(--q); font-size: 9pt; }
 .cover h1 { color: #fff; font-size: 34pt; line-height: 1.08; margin: 10px 0 10px; max-width: 165mm; }
 .cover .sub { font: 400 15pt var(--serif); color: #D6D3D1; margin: 0; }
-.cover .chip { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; background: var(--q); color: var(--dark); border-radius: 99px; padding: 7px 16px; font: 800 12pt var(--sans); letter-spacing: .03em; }
+.cover .chip { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; background: #E7E5E4; color: var(--dark); border-radius: 99px; padding: 7px 16px; font: 800 12pt var(--sans); letter-spacing: .03em; }
 .cover .chip.go { background: #4ADE80; }
 .cover .chip small { font: 600 9pt var(--sans); letter-spacing: 0; }
 .cover .meta { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; border-top: 1px solid rgba(255,255,255,.16); padding-top: 12px; position: relative; }
@@ -553,7 +554,7 @@ section.pg { break-before: page; }
 .sechead { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; }
 .sechead .n { font: 700 9pt var(--mono); color: #fff; background: var(--dark); border-radius: 6px; padding: 3px 8px; }
 .sechead h2 { font-size: 19pt; margin: 0; }
-.inshort { background: var(--q-soft); border-radius: 8px; padding: 8px 12px; font-size: 9.6pt; margin: 8px 0 12px; color: #451A03; }
+.inshort { background: var(--q-soft); border-radius: 8px; padding: 8px 12px; font-size: 9.6pt; margin: 8px 0 12px; color: #064E3B; }
 .inshort b { font: 700 7.8pt var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; color: var(--q-dark); }
 .report h3 { font-size: 12pt; margin: 14px 0 4px; }
 .report figure { margin: 8px 0 4px; break-inside: avoid; }
@@ -562,7 +563,7 @@ section.pg { break-before: page; }
 .report table.data th { text-align: left; font: 600 7.4pt var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 4px 6px; }
 .report table.data td { border-bottom: 1px solid #EEECEA; padding: 5px 6px; vertical-align: top; }
 .report table.data td.r, .report table.data th.r { text-align: right; white-space: nowrap; }
-.report table.data tr.q td { background: #FFFBEB; }
+.report table.data tr.q td { background: #ECFDF5; }
 .report table.data tr.c td { background: #EFF6FF; font-weight: 600; }
 .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 .cfg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin: 6px 0; }
@@ -1015,7 +1016,7 @@ def render_report(a: dict, args, meta: dict) -> str:
             H.append(f'<figure>{svg_training(hist, cfg["loss"])}<figcaption>Training curve: {shape}</figcaption></figure>')
         H.append("</div>")
         H.append('<h3>The fair comparison</h3>')
-        H.append(f'<figure>{svg_bars(_model_rows(a), floor=held["floor"] if held else None)}<figcaption>Error of each model{" on the test samples" if held else ""}, at most {qcbm["n_parameters"]} parameters each (shorter bar = better). Amber: quantum; blue: the delivered classical model.'
+        H.append(f'<figure>{svg_bars(_model_rows(a), floor=held["floor"] if held else None)}<figcaption>Error of each model{" on the test samples" if held else ""}, at most {qcbm["n_parameters"]} parameters each (shorter bar = better). Green: quantum; blue: the delivered classical model.'
                  + (" Dashed line: the error sampling noise alone gives." if held else "") + "</figcaption></figure>")
         if held:
             H.append(_generalisation_note(a, held))

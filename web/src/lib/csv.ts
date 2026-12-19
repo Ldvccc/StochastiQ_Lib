@@ -4,7 +4,7 @@
 import { refLabel } from "./reading";
 
 export const CSV_LABEL = "Download as CSV";
-export const APP_VERSION = "0.3.0";
+export const APP_VERSION = "0.4.0";
 
 function cell(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -31,14 +31,21 @@ export function toCsv(rows: Record<string, unknown>[], params: Record<string, un
   return lines.join("\n") + "\n";
 }
 
-export function downloadCsv(filename: string, content: string): void {
-  const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
+/**
+ * Téléchargement d'un fichier produit dans la page. L'adresse « blob: » est libérée après une minute, pas tout de suite :
+ * dans l'application de bureau, l'enregistrement attend la boîte « Enregistrer sous ».
+ */
+export function downloadFile(filename: string, content: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export function downloadCsv(filename: string, content: string): void {
+  downloadFile(filename, content, "text/csv;charset=utf-8");
 }

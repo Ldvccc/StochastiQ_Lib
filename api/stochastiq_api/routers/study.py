@@ -7,6 +7,11 @@ seconde), vérifie que le run d'entraînement porte sur ce problème et cette
 configuration, et renvoie la synthèse d'une page et le rapport complet en HTML
 (prêts pour l'impression A4 en PDF), le modèle classique livré et les sorties
 brutes (``study.json``, que ``build_study.py --from-json`` sait relire).
+
+Chaque étude construite par un membre qui peut lancer des runs est gardée
+(table ``studies``) avec ses documents : l'écran « Reports » liste l'historique
+par problème (une étude par trimestre, typiquement) et rouvre les anciens
+rapports tels qu'ils ont été remis, sans rien recalculer.
 """
 
 import time
@@ -16,6 +21,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field, field_validator
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from stochastiq import __version__ as LIB_VERSION
@@ -24,8 +30,9 @@ from stochastiq.backends import list_profiles
 from ..db import get_db
 from ..deps import ProjectAccess, require_role
 from ..ml.benchmarks import IDEAL_BACKEND
-from ..models import Problem, Run
-from ..roles import MIN_ROLE
+from ..events import record
+from ..models import Problem, Run, Study
+from ..roles import MIN_ROLE, has_role
 from ..runner import to_json
 from ..schemas import Input
 from ..study import render_study, to_jsonable
@@ -119,7 +126,7 @@ def build_study(
             training_s = (run.finished_at - run.created_at).total_seconds()
     now = datetime.now(timezone.utc).astimezone()
     meta = {
-        "study_id": f"SQ-{now:%Y%m%d}-{problem.id}",
+        "study_id": _study_id(db, access.project.id, f"SQ-{now:%Y%m%d}-{problem.id}"),
         "date": f"{now:%d %B %Y}",
         "timestamp": now.isoformat(timespec="seconds"),
         # Durée de l'étude : l'entraînement (file d'attente comprise) puis les recommandations.
@@ -139,11 +146,103 @@ def build_study(
     }
     data_dir = Path(request.app.state.settings.study_data_dir)
     docs = render_study(engine, settings, meta, data_dir)
-    study = {"meta": meta, "library_version": LIB_VERSION, "settings": settings, "verdict": docs["verdict"], "engine": engine}
+    study = to_jsonable({"meta": meta, "library_version": LIB_VERSION, "settings": settings, "verdict": docs["verdict"], "engine": engine})
+    saved = None
+    if has_role(access.membership.role, MIN_ROLE["run"]):
+        saved = Study(
+            project_id=access.project.id,
+            problem_id=problem.id,
+            problem_name=problem.name,
+            n_qubits=problem.n_qubits,
+            study_id=meta["study_id"],
+            verdict=docs["verdict"][0][:20],
+            verdict_text=docs["verdict"][1][:200],
+            client=data.client or None,
+            machines=data.machines,
+            base_rows=engine["ideal"].get("base_rows"),
+            summary_html=docs["summary_html"],
+            report_html=docs["report_html"],
+            model=to_jsonable(docs["model"]) if docs["model"] is not None else None,
+            study=study,
+            created_by=access.user.id,
+        )
+        db.add(saved)
+        db.flush()
+        record(db, access.project.id, access.user.id, "study_built",
+               {"study_id": meta["study_id"], "problem_name": problem.name, "verdict": docs["verdict"][0]})
+        db.commit()
     return {
+        "id": saved.id if saved else None,
         "verdict": docs["verdict"],
         "summary_html": docs["summary_html"],
         "report_html": docs["report_html"],
         "model": docs["model"],
-        "study": to_jsonable(study),
+        "study": study,
     }
+
+
+def _study_id(db: Session, project_id: int, base: str) -> str:
+    """Identifiant lisible et unique dans le projet : SQ-AAAAMMJJ-<problème>, puis -2, -3… le même jour."""
+    taken = set(db.scalars(select(Study.study_id).where(Study.project_id == project_id, Study.study_id.startswith(base))))
+    if base not in taken:
+        return base
+    n = 2
+    while f"{base}-{n}" in taken:
+        n += 1
+    return f"{base}-{n}"
+
+
+def _listing(row: Study) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "study_id": row.study_id,
+        "problem_id": row.problem_id,
+        "problem_name": row.problem_name,
+        "n_qubits": row.n_qubits,
+        "verdict": [row.verdict, row.verdict_text],
+        "client": row.client,
+        "machines": row.machines,
+        "base_rows": row.base_rows,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+    }
+
+
+def _owned(db: Session, project_id: int, study_id: int) -> Study:
+    row = db.get(Study, study_id)
+    if row is None or row.project_id != project_id:
+        raise HTTPException(404, "Study not found.")
+    return row
+
+
+@router.get("/projects/{project_id}/studies")
+def list_studies(
+    problem_id: int | None = None,
+    access: ProjectAccess = Depends(require_role(MIN_ROLE["read"])),
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    """Études gardées du projet, les plus récentes d'abord (sans les documents)."""
+    query = select(Study).where(Study.project_id == access.project.id)
+    if problem_id is not None:
+        query = query.where(Study.problem_id == problem_id)
+    return [_listing(row) for row in db.scalars(query.order_by(Study.created_at.desc(), Study.id.desc()))]
+
+
+@router.get("/projects/{project_id}/studies/{study_id}")
+def get_study(
+    study_id: int,
+    access: ProjectAccess = Depends(require_role(MIN_ROLE["read"])),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Une étude gardée avec ses documents, tels qu'ils ont été produits."""
+    row = _owned(db, access.project.id, study_id)
+    return {**_listing(row), "summary_html": row.summary_html, "report_html": row.report_html, "model": row.model, "study": row.study}
+
+
+@router.delete("/projects/{project_id}/studies/{study_id}", status_code=204)
+def delete_study(
+    study_id: int,
+    access: ProjectAccess = Depends(require_role(MIN_ROLE["problems"])),
+    db: Session = Depends(get_db),
+) -> None:
+    db.delete(_owned(db, access.project.id, study_id))
+    db.commit()

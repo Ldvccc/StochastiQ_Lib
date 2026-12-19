@@ -21,8 +21,8 @@ function count(n: number, word: string): string {
   return `${n} ${word}${n >= 2 ? "s" : ""}`;
 }
 
-const INK = "#9ca3af"; // fils et portes fixes (thème sombre du site)
-const VIOLET = "#f59e0b"; // rotations paramétrées : accent ambre
+const INK = "#a5afab"; // fils et portes fixes (thème sombre du site)
+const VIOLET = "#2cc89c"; // rotations paramétrées : accent émeraude
 const WIRE_GAP = 48;
 const COLUMN = 56;
 const LEFT = 44;

@@ -12,19 +12,20 @@
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20261214c">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=20261221">
 <style>
 .tiers3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:22px;align-items:stretch;padding-top:14px}
-.t{position:relative;border-radius:18px;padding:clamp(24px,2.6vw,34px);display:grid;gap:18px;grid-template-rows:auto auto auto auto 1fr auto;align-content:start;background:linear-gradient(180deg,#171513 0%,#0f0f0f 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px rgba(0,0,0,.55);transition:transform .3s ease,box-shadow .3s ease}
+.t{position:relative;border-radius:18px;padding:clamp(24px,2.6vw,34px);display:grid;gap:18px;grid-template-rows:auto auto auto auto 1fr auto;align-content:start;background:linear-gradient(180deg,#131715 0%,#0f0f0f 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px rgba(0,0,0,.55);transition:transform .3s ease,box-shadow .3s ease}
 .t:hover{transform:translateY(-4px)}
-.t.hot{background:linear-gradient(180deg,#221b12 0%,#0f0f0f 72%);border-color:rgba(245,158,11,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(245,158,11,.12),0 30px 70px -18px rgba(245,158,11,.42),0 24px 48px rgba(0,0,0,.6);transform:translateY(-12px)}
+.t.hot{background:linear-gradient(180deg,#12221b 0%,#0f0f0f 72%);border-color:rgba(44,200,156,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(44,200,156,.12),0 30px 70px -18px rgba(44,200,156,.42),0 24px 48px rgba(0,0,0,.6);transform:translateY(-12px)}
 .t.hot:hover{transform:translateY(-16px)}
 .t .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .t .k{font:600 11px var(--mono);letter-spacing:.1em;color:var(--soft)}
 .pill{display:flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--soft);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);white-space:nowrap}
 .pill i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
-.t.hot .pill{color:var(--accent2);border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.08)}
+.t.hot .pill{color:var(--accent2);border-color:rgba(44,200,156,.35);background:rgba(44,200,156,.08)}
 .t.hot .pill i{background:var(--accent);box-shadow:0 0 8px var(--accent)}
 .t h2{font-size:clamp(24px,2.4vw,30px)}
 .t .for{color:var(--soft);margin-top:-8px;min-height:3.3em;font-size:15px}
@@ -41,7 +42,7 @@
 .t li.gift::before{content:"+";color:var(--accent2)}
 .t li.gift b{color:var(--ink)}
 .t .btn{justify-self:stretch;text-align:center;border-radius:10px}
-.incl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:16px 32px;align-items:start;margin-top:26px;padding:20px 24px;border-radius:16px;border:1px solid rgba(245,158,11,.35);background:linear-gradient(90deg,rgba(245,158,11,.1),rgba(245,158,11,.03));box-shadow:0 20px 50px -24px rgba(245,158,11,.4)}
+.incl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:16px 32px;align-items:start;margin-top:26px;padding:20px 24px;border-radius:16px;border:1px solid rgba(44,200,156,.35);background:linear-gradient(90deg,rgba(44,200,156,.1),rgba(44,200,156,.03));box-shadow:0 20px 50px -24px rgba(44,200,156,.4)}
 .incl .k{font:600 11px var(--mono);letter-spacing:.08em;color:var(--accent2);padding-top:3px}
 .incl div{display:grid;gap:4px}
 .incl b{color:var(--ink)}
@@ -50,7 +51,7 @@
 .calc b{font-family:var(--mono);color:var(--ink);font-weight:600}
 .calc .dim{color:var(--dim)}
 .qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.qa div{padding:22px;display:grid;gap:8px;align-content:start;border-radius:14px;background:linear-gradient(180deg,#141210,#0f0f0f);border:1px solid rgba(255,255,255,.07);box-shadow:0 16px 36px rgba(0,0,0,.45)}
+.qa div{padding:22px;display:grid;gap:8px;align-content:start;border-radius:14px;background:linear-gradient(180deg,#101412,#0f0f0f);border:1px solid rgba(255,255,255,.07);box-shadow:0 16px 36px rgba(0,0,0,.45)}
 .qa h3{font-size:16px}
 .qa p{color:var(--soft);font-size:15px}
 @media(prefers-reduced-motion:reduce){.t{transition:none}}
@@ -66,7 +67,7 @@
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="logo" href="index.html"><img src="images/logo-mark.png" alt="" width="32" height="36">StochastiQ</a>
   <a class="l" href="use-cases.html">Use cases</a>
   <a class="l" href="docs.html">How it works</a>
   <a class="l" href="validation.html">Proof</a>

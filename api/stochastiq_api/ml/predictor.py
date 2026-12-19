@@ -29,7 +29,8 @@ plus petit score ; l'intervalle est [q10 - q̂, q90 + q̂]. Méthode fixée par
 l'auteur, sans autre ajustement.
 
 Validations : un ansatz laissé de côté, une famille de distributions laissée
-de côté, entraînement sur 2 à 5 qubits et test sur 6, et un découpage
+de côté, test sur la plus grande taille (entraînement sur les tailles
+inférieures), et un découpage
 aléatoire en 5 plis. Critères, séparés (dérogation au critère initial,
 validée par l'auteur) :
 
@@ -64,7 +65,7 @@ MODEL_FILE = "predictor.joblib"
 VALIDATIONS = {
     "ansatz_laisse_de_cote": "Ansatz left out",
     "famille_laissee_de_cote": "Family left out",
-    "qubits_2_5_vers_6": "Training on 2 to 5 qubits, test on 6",
+    "qubits_extrapolation": "Training on fewer qubits, test on the largest size",
     "aleatoire": "Random 5-fold split",
 }
 
@@ -194,7 +195,8 @@ def splits(rows: pd.DataFrame) -> dict[str, list[np.ndarray]]:
     return {
         "ansatz_laisse_de_cote": [(rows["ansatz_fingerprint"] == key).to_numpy() for key in sorted(rows["ansatz_fingerprint"].unique())],
         "famille_laissee_de_cote": [(rows["problem_family"] == key).to_numpy() for key in sorted(rows["problem_family"].dropna().unique())],
-        "qubits_2_5_vers_6": [(rows["n_qubits"] == 6).to_numpy()],
+        # Extrapolation en taille : test sur la plus grande taille de la base, entraînement sur toutes les autres (plus petites).
+        "qubits_extrapolation": [(rows["n_qubits"] == rows["n_qubits"].max()).to_numpy()],
         "aleatoire": random_folds,
     }
 
@@ -317,7 +319,7 @@ def matching_validation(spec: dict, features: dict) -> tuple[str, list[str]]:
     if features.get("problem_family") not in known["families"]:
         situations.append("famille_laissee_de_cote")
     if not known["qubits"][0] <= features["n_qubits"] <= known["qubits"][1]:
-        situations.append("qubits_2_5_vers_6")
+        situations.append("qubits_extrapolation")
     if not situations:
         return "aleatoire", situations
     validations = spec["validations"]

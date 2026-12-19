@@ -21,10 +21,15 @@ La base est celle de DATABASE_URL (ou de ``--database-url``).
 """
 
 import argparse
+import os
 import random
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from functools import lru_cache
+
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "RAYON_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")  # un fil par processus (incident du 18/12/2026)
 
 import stochastiq
 from sqlalchemy import select
@@ -59,17 +64,36 @@ def grid() -> list[tuple[str, str, int, int]]:
     return configs
 
 
+@lru_cache(maxsize=1)
+def applied_targets() -> dict[str, tuple[str, list[float]]]:
+    """Problèmes métier de la campagne de décembre 2026 (``applied.py``) : nom → (famille, distribution)."""
+    from stochastiq_api.ml.applied import applied_problems
+
+    return {p["name"]: (p["family"], p["target"]) for p in applied_problems()}
+
+
+def applied_grid() -> list[tuple[str, str, int, int]]:
+    """Configurations (ansatz, problème métier, qubits, couches) : 55 problèmes de 4 à 8 qubits."""
+    from stochastiq_api.ml.applied import applied_problems
+
+    return [(a, p["name"], p["n_qubits"], layers) for p in applied_problems() for a in list_ansatz() for layers in LAYERS]
+
+
 def config_key(config, row_type: str, profile: str | None = None) -> str:
     ansatz, distribution, n_qubits, layers = config
-    return f"grid|{ansatz}|{distribution}|{n_qubits}|{layers}|{row_type}|{profile or '-'}"
+    prefix = "applied" if distribution in applied_targets() else "grid"
+    return f"{prefix}|{ansatz}|{distribution}|{n_qubits}|{layers}|{row_type}|{profile or '-'}"
 
 
 def compute(config) -> tuple[tuple, list[dict], float]:
     """Entraînement puis évaluations sous bruit d'une configuration (exécuté dans un processus séparé)."""
     start = time.perf_counter()
     ansatz, distribution, n_qubits, layers = config
-    target = reference_distribution(distribution, n_qubits, seed=0).tolist()
-    params = {"ansatz": ansatz, "n_qubits": n_qubits, "layers": layers, "problem_family": distribution, "target": target, **TRAINING}
+    if distribution in applied_targets():
+        family, target = applied_targets()[distribution]
+    else:
+        family, target = distribution, reference_distribution(distribution, n_qubits, seed=0).tolist()
+    params = {"ansatz": ansatz, "n_qubits": n_qubits, "layers": layers, "problem_family": family, "target": target, **TRAINING}
     result = _training(params)
     circuit = make_circuit(ansatz, n_qubits, layers)
     evaluations = [
@@ -107,6 +131,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=None, help="Nombre maximal de configurations à calculer.")
     parser.add_argument("--workers", type=int, default=1, help="Processus de calcul en parallèle.")
     parser.add_argument("--measure", action="store_true", help="Calcule 10 configurations tirées au hasard et estime la durée totale.")
+    parser.add_argument("--applied", action="store_true", help="Problèmes métier de la campagne de décembre 2026 (4 à 8 qubits) au lieu des distributions de référence.")
     parser.add_argument("--export", default=None, help="Exporte les lignes éligibles à l'IA (.csv ou .parquet) et s'arrête.")
     args = parser.parse_args()
 
@@ -119,7 +144,7 @@ def main() -> int:
             print(f"{export_results(db, args.export)} lignes exportées dans {args.export}.")
         return 0
 
-    configs = grid()
+    configs = applied_grid() if args.applied else grid()
     todo = missing(sessions, configs)
     print(f"Grille : {len(configs)} configurations ({4 * len(configs)} lignes) ; {len(todo)} restent à calculer.")
 

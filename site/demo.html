@@ -12,8 +12,9 @@
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20261214c">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=20261221">
 <style>
 .story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:end}
 .brief{display:grid;gap:10px;font-size:15px;color:var(--soft)}
@@ -24,12 +25,12 @@
 .panel .step:first-of-type{border-top:0}
 .panel .lbl{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .panel .lbl span{color:var(--dim)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #57534e;border-radius:4px;overflow:hidden}
-.seg button{font:600 14px var(--sans);background:transparent;color:var(--ink);border:0;border-left:1px solid #57534e;padding:10px 6px;cursor:pointer;min-height:44px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #4a5551;border-radius:4px;overflow:hidden}
+.seg button{font:600 14px var(--sans);background:transparent;color:var(--ink);border:0;border-left:1px solid #4a5551;padding:10px 6px;cursor:pointer;min-height:44px}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed=true]{background:var(--accent);color:#0a0a0a}
 .seg button:hover:not([aria-pressed=true]){background:var(--accent-soft)}
-.target{height:110px;border-bottom:1px solid #44403c}
+.target{height:110px;border-bottom:1px solid #36413d}
 .machines{display:flex;flex-wrap:wrap;gap:6px}
 .machines span{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--paper)}
 .machines i{width:10px;height:10px;border-radius:50%}
@@ -80,9 +81,9 @@
 details.tbl summary{cursor:pointer;font-size:14px;color:var(--accent);font-weight:600}
 .nextstep{border-radius:4px;background:var(--accent);color:#0a0a0a;padding:clamp(24px,3vw,36px);display:grid;gap:14px}
 .nextstep h2{color:#0a0a0a;font-size:clamp(26px,3vw,38px)}
-.nextstep p{color:#292524}
+.nextstep p{color:#1f2a26}
 .nextstep .btn{background:#0a0a0a;color:var(--ink)}
-.nextstep .btn:hover{background:#292524;color:var(--ink)}
+.nextstep .btn:hover{background:#1f2a26;color:var(--ink)}
 .nextstep .btn.line{background:transparent;color:#0a0a0a;box-shadow:inset 0 0 0 1.5px #0a0a0a}
 .fine{font-size:13px;color:var(--dim)}
 [hidden]{display:none!important}
@@ -93,7 +94,7 @@ details.tbl summary{cursor:pointer;font-size:14px;color:var(--accent);font-weigh
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="logo" href="index.html"><img src="images/logo-mark.png" alt="" width="32" height="36">StochastiQ</a>
   <a class="l" href="use-cases.html">Use cases</a>
   <a class="l" href="docs.html">How it works</a>
   <a class="l" href="validation.html">Proof</a>
@@ -154,7 +155,7 @@ details.tbl summary{cursor:pointer;font-size:14px;color:var(--accent);font-weigh
         <li>If you still want to try: which circuit setups, in which order?</li>
         <li>On which machine, for how much per training run?</li>
       </ol>
-      <p class="fine">No circuit is run: the answer comes from 3,024 benchmark results we have already measured.</p>
+      <p class="fine">No circuit is run: the answer comes from 9,184 benchmark results we have already measured.</p>
     </div>
     <div class="log" id="log" hidden></div>
     <div id="result" hidden></div>
@@ -170,7 +171,7 @@ details.tbl summary{cursor:pointer;font-size:14px;color:var(--accent);font-weigh
 <script>
 {
   const D = window.DEMO_DATA;
-  const MACHINES = [["IBM Heron-like", "#338ced"], ["IonQ Aria-like", "#00a888"], ["IQM Garnet-like", "#d28e05"], ["Rigetti Ankaa-like", "#e24d8b"]];
+  const MACHINES = [["IBM Heron-like", "#338ced"], ["IonQ Aria-like", "#00a888"], ["IQM Garnet-like", "#9887ef"], ["Rigetti Ankaa-like", "#e24d8b"]];
   const COLOR = Object.fromEntries(MACHINES);
   const CHOICES = { classical: "Stay classical", simulator: "Use a simulator", quantum_hardware: "Go to quantum hardware" };
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

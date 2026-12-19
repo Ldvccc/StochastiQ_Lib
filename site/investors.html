@@ -14,8 +14,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20261214c">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=20261221">
 <style>
 .inv{display:grid;gap:clamp(18px,2.4vw,28px);grid-template-columns:repeat(12,minmax(0,1fr))}
 .inv>section{grid-column:span 6;border:1px solid var(--line);border-radius:4px;background:var(--card);padding:clamp(20px,2.6vw,32px);display:grid;gap:12px;align-content:start}
@@ -54,7 +55,7 @@
   .inv p,.inv ul{color:#111}
   .inv ul{gap:2px}
   .nums b{font-size:20px;color:#000}
-  .amber,.inv .k{color:#92400e!important}
+  .amber,.inv .k{color:#0b5844!important}
   .names{color:#000}
   a{text-decoration:none;color:#000}
 }
@@ -62,7 +63,7 @@
 </head>
 <body>
 <nav class="top" aria-label="Main navigation"><div class="wrap">
-  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="5" height="9" rx="1" fill="#f5f5f4"/><rect x="10" y="7" width="5" height="21" rx="1" fill="#f59e0b"/><rect x="17" y="12" width="5" height="16" rx="1" fill="#f5f5f4"/><rect x="24" y="21" width="5" height="7" rx="1" fill="#f5f5f4"/></svg>StochastiQ</a>
+  <a class="logo" href="index.html"><img src="images/logo-mark.png" alt="" width="32" height="36">StochastiQ</a>
   <a class="l" href="use-cases.html">Use cases</a>
   <a class="l" href="docs.html">How it works</a>
   <a class="l" href="validation.html">Proof</a>
@@ -114,6 +115,7 @@
     <div><b>56% = 56%</b><span>first pick, equal to a fixed rule: our first engine did worse (48%), we published it and fixed it</span></div>
   </div>
 
+  <p class="small"><strong>New, December 2026:</strong> 55 business problems (credit, insurance, energy, retail) up to 8 qubits, 20,790 more trainings. A classical model of the same size wins on 53; the first quantum win appears at 8 qubits, on data from a quantum system. It holds at 9 and 10 qubits only under a tight parameter budget: give classical models 50% more parameters and they win again.</p>
   <p class="small">Leave-one-out against an exhaustive search; full method, results by size and raw data on <a class="amber" href="validation.html">our validation page</a>. Weak spots, also published: no engine beats a fixed rule yet, and at 5 and 6 qubits the first pick is rarely optimal.</p>
 </section>
 

@@ -251,7 +251,7 @@ function MachinesSection({ projectId }: { projectId: number }) {
   return (
     <section className="card" aria-labelledby="machines">
       <h2 id="machines">Machines</h2>
-      <div className="info">No key is stored in this prototype: an entry only holds a provider and a label, and no computation is sent to a real machine.</div>
+      <div className="info">No key is stored: an entry only holds a provider and a label, and no computation is sent to a real machine.</div>
       <ul className="activity">
         <li>
           <span>Local simulator (state vector, noiseless)</span>
