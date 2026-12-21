@@ -85,6 +85,8 @@ def run_engine(args) -> dict:
         models_dir=str(ROOT / "api" / "models"),
         benchmarks_seed_csv=str(GRID_CSV),
         validation_summary=str(VALIDATION),
+        # Outil interne : les études d'exemple ne passent pas par la licence d'un client.
+        licence_required=False,
     )
     out: dict = {"machines": args.machines, "tolerance": args.tolerance, "preference": args.preference, "seed": args.seed}
     with TestClient(create_app(settings)) as client:

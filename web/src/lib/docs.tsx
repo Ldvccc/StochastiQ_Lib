@@ -67,7 +67,7 @@ export const DOC_ARTICLES: DocArticle[] = [
   {
     slug: "first-study",
     group: "Get started",
-    title: "Your first study in five steps",
+    title: "Your first study in six steps",
     summary: "From a CSV file to a PDF you can forward, in a few minutes.",
     body: ({ base, desktop }) => (
       <>
@@ -77,21 +77,27 @@ export const DOC_ARTICLES: DocArticle[] = [
           Open <Link to={`${base}/problemes`}>Problems</Link> and choose <em>New problem</em>. Import a CSV of probabilities or of raw samples (see{" "}
           <Link to={`${base}/docs/problems`}>Problems and data import</Link>), or pick a reference shape.
         </p>
-        <h2>2. Ask for a recommendation</h2>
+        <h2>2. Read the pre-diagnostic, then activate the question</h2>
+        <p>
+          Select the problem: the <em>Pre-diagnostic</em> says, for free, how close your data is to the cases already measured and whether its size and
+          number of samples suit the question. If it is worth answering, click <em>Activate this question</em>: it uses one business question of your
+          licence (see <Link to={`${base}/docs/licence`}>Licence and business questions</Link>) and opens everything below, without limit.
+        </p>
+        <h2>3. Ask for a recommendation</h2>
         <p>
           Open <Link to={`${base}/recommandation`}>Recommendation</Link>, choose the problem, tick the machines you want compared, then set the priority
           (quality first or cost first) and the tolerance. The answer appears in seconds.
         </p>
-        <h2>3. Read the verdict</h2>
+        <h2>4. Read the verdict</h2>
         <p>
           The verdict card says <em>stay classical</em>, <em>use a simulator</em> or <em>go to hardware</em>, with the gains it is based on. Below it: the
           quality / cost trade-off per machine and the shortlist of setups to try.
         </p>
-        <h2>4. Check with a real training (optional)</h2>
+        <h2>5. Check with a real training (optional)</h2>
         <p>
           Open <Link to={`${base}/entrainement`}>Training</Link> to train the recommended setup on your problem and compare it with classical baselines.
         </p>
-        <h2>5. Build the benchmark study</h2>
+        <h2>6. Build the benchmark study</h2>
         <p>
           At the bottom of the recommendation, <em>Build the study</em> trains the recommended setup, then writes a one-page summary and a full report.{" "}
           {desktop
@@ -306,23 +312,34 @@ export const DOC_ARTICLES: DocArticle[] = [
     slug: "reports",
     group: "Guides",
     title: "Reports: the study archive",
-    summary: "Every study kept, problem by problem, to follow the verdict quarter after quarter.",
+    summary: "Every study kept, by business question, and the quarterly re-study.",
     body: () => (
       <>
         <p className="lead">
           Each benchmark study you build is kept in <em>Reports</em>, with its two documents and its raw outputs, exactly as they were delivered.
         </p>
-        <h2>One study per quarter</h2>
+        <h2>By business question</h2>
         <p>
-          Machines improve and the database grows, so the answer for a given problem can change. Build a new study for the same problem each quarter: Reports
-          lists the studies of each problem, most recent first, with the quarter, the verdict, who it was prepared for, the machines compared and the size of the
-          database at the time. A verdict that differs from the previous study is marked “changed”.
+          Studies are grouped by business question: one data set, all sizes in qubits included. For each study: the quarter, the problem and its size, the
+          verdict, the engine edition, who it was prepared for and the machines compared. A verdict that differs from the previous study of the same problem
+          is marked “changed”.
         </p>
+        <h2>Every quarter: the re-study</h2>
+        <ol className="steps">
+          <li>StochastiQ sends the quarterly edition: the engine retrained on a larger database, new machines and prices. Install it over the current one.</li>
+          <li>
+            Open <em>Reports</em>. A banner lists the questions last studied with an older edition.
+          </li>
+          <li>
+            Click <em>Re-study all</em>, or <em>Re-study with edition …</em> on one question. Each size is studied again with the same settings, machines and
+            client name as last time. The questions are already activated: nothing more is counted.
+          </li>
+          <li>Compare the new verdict with the previous one, then send the new PDFs.</li>
+        </ol>
         <h2>Reopening an old study</h2>
         <p>
-          <em>Summary</em> and <em>Full report</em> reopen the documents as they were written: nothing is recomputed, so an old report keeps its old numbers. The
-          raw outputs (<code>study.json</code>) and the delivered model can be downloaded again. <em>New study</em> opens the recommendation with the problem
-          already selected.
+          <em>Summary</em> and <em>Full report</em> reopen the documents as they were written: nothing is recomputed, so an old report keeps its old numbers.
+          The raw outputs (<code>study.json</code>) and the delivered model can be downloaded again.
         </p>
         <h2>What is kept, and who can delete</h2>
         <ul>
@@ -330,6 +347,56 @@ export const DOC_ARTICLES: DocArticle[] = [
           <li>Deleting a problem keeps its studies, under the problem's name.</li>
           <li>Deleting a study needs the right to manage problems, and cannot be undone: save the PDFs you deliver.</li>
         </ul>
+      </>
+    ),
+  },
+  {
+    slug: "licence",
+    group: "Reference",
+    title: "Licence and business questions",
+    summary: "What the licence counts, what happens when it ends, and how to install it.",
+    body: () => (
+      <>
+        <p className="lead">
+          StochastiQ is licensed per business question and per year. The licence is a small signed file, checked on this computer without Internet.
+        </p>
+        <h2>What counts</h2>
+        <ul>
+          <li>
+            A <strong>business question</strong> is one data set and what you want to model from it, all sizes in qubits included. When you import the same
+            data at another size, or refreshed data, attach the new problem to the existing question (field “Business question” of the CSV import). If you
+            import the very same file under another name, StochastiQ notices and offers to attach it.
+          </li>
+          <li>
+            <strong>Before activation</strong>, free and unlimited: import data, look at its profile and its <em>pre-diagnostic</em> (closest known cases,
+            coverage of the database, size, samples per level). No verdict, no configuration.
+          </li>
+          <li>
+            <strong>Activation</strong>: the button <em>Activate this question</em> on the problem. It uses one question of the licence until it is renewed;
+            deleting the question does not free it.
+          </li>
+          <li>
+            <strong>After activation</strong>, unlimited: recommendations and verdicts with any machines, tolerance and priority, trainings, the delivered model,
+            studies, every size of the data, refreshed data, and the quarterly re-study.
+          </li>
+          <li>The example distributions and the advanced tools on circuits are always open.</li>
+        </ul>
+        <h2>When the licence ends</h2>
+        <p>
+          Calculations stop: no recommendation, training or study. Your problems and every report stay available, and the documents can still be opened and
+          downloaded. A quarterly edition released after the end of the licence does not run either: renew first.
+        </p>
+        <h2>Installing or renewing</h2>
+        <ol className="steps">
+          <li>
+            Open <em>Licence</em> in the sidebar.
+          </li>
+          <li>
+            Under <em>Install a licence file</em>, choose the <code>.sqlic</code> file StochastiQ sent you.
+          </li>
+          <li>The new licence applies at once. A renewal starts a new count of questions.</li>
+        </ol>
+        <p>The status bar shows the licence holder, the questions used and the end date; a banner warns 30 days before the end.</p>
       </>
     ),
   },

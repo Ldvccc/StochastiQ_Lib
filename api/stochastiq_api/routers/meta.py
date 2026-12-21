@@ -1,15 +1,17 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from .. import __version__
+from ..licensing import load_edition
 from ..roles import PERMISSIONS, ROLE_LABELS, ROLES
 
 router = APIRouter(tags=["meta"])
 
 
 @router.get("/health")
-def health() -> dict:
-    """Vérification de disponibilité (utilisée par le healthcheck Docker)."""
-    return {"status": "ok", "version": __version__}
+def health(request: Request) -> dict:
+    """Vérification de disponibilité (utilisée par le healthcheck Docker), version et édition trimestrielle du moteur."""
+    edition = load_edition(request.app.state.settings)
+    return {"status": "ok", "version": __version__, "edition": edition["edition"] if edition else None}
 
 
 @router.get("/roles")

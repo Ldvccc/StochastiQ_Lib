@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     validation_summary: str = "../data/validation/summary.json"
     # Données de contexte du rapport d'étude (validation, régimes de 6 à 12 qubits) ; absentes : passages omis.
     study_data_dir: str = "../data"
+    # Licence (fichier signé Ed25519, vérifié hors ligne) : obligatoire pour lancer des calculs.
+    # None : obligatoire pour l'application installée (ENV=desktop) et en production (ENV=prod ou production),
+    # sauf démo publique ; facultative en développement et dans les tests.
+    licence_required: bool | None = None
+    # Clé publique de vérification (Ed25519 brute, base64) ; vide : la clé de StochastiQ (licensing.py).
+    licence_public_key: str = ""
 
     def check(self) -> None:
         """Lève ``RuntimeError`` si la configuration n'est pas sûre hors développement."""
@@ -49,6 +55,12 @@ class Settings(BaseSettings):
                 "LOCAL_MODE is only allowed with ENV=dev or ENV=desktop (password-free access); set LOCAL_MODE=false, "
                 "or PUBLIC_DEMO=true for a deliberately public, shared demo workspace."
             )
+
+    @property
+    def licence_enforced(self) -> bool:
+        if self.licence_required is not None:
+            return self.licence_required
+        return self.env in ("desktop", "prod", "production") and not self.public_demo
 
     @property
     def cors_origins(self) -> list[str]:

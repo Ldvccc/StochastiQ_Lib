@@ -869,6 +869,55 @@ tbody tr:hover {
   background: var(--coral-strong);
 }
 
+/* Bandeau de licence (en tête de chaque écran) : calculs désactivés, ou fin proche. */
+.licence-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--running);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.licence-banner.bad {
+  border-left-color: var(--coral-strong);
+}
+
+/* Liste de faits (écran Licence) : libellé à gauche, valeur à droite. */
+dl.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 20px;
+  margin: 0;
+}
+
+dl.facts dt {
+  color: var(--ink-muted);
+}
+
+dl.facts dd {
+  margin: 0;
+}
+
+/* Compteur de questions (écran Licence) */
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--violet);
+}
+
 /* Verdict d'étude (écran Reports) : GO en émeraude, les autres neutres, toujours avec le libellé. */
 .pill.verdict.go {
   color: var(--violet);
@@ -1312,4 +1361,27 @@ tbody tr:hover {
   * {
     transition: none !important;
   }
+}
+
+/* Activation d'une question métier (fiche d'un problème) : encadré neutre avant, liseré émeraude après. */
+.activation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--running);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.activation p {
+  margin: 0;
+}
+
+.activation.on {
+  display: block;
+  border-left-color: var(--violet);
 }

@@ -8,7 +8,8 @@ from ..deps import ProjectAccess, require_role
 from ..events import record
 from ..ml.predictor import load_bundle
 from ..ml.service import NO_MODEL
-from ..models import Comment, Run
+from ..licensing import require_active, require_compute
+from ..models import Comment, Problem, Run
 from ..roles import MIN_ROLE
 from ..run_schemas import (
     CommentIn,
@@ -50,6 +51,14 @@ def launch_run(
     db: Session = Depends(get_db),
 ) -> RunOut:
     """Enregistre un run et le place en file d'attente (202) ; suivre son statut avec GET."""
+    settings = request.app.state.settings
+    require_compute(db, settings)
+    # Entraînement, recommandation, comparaison des machines : sur les données d'un problème, question activée.
+    problem_id = data.params.model_dump().get("problem_id")
+    if problem_id is not None:
+        problem = db.get(Problem, problem_id)
+        if problem is not None and problem.project_id == access.project.id:
+            require_active(db, settings, problem)
     active = db.scalar(
         select(func.count()).where(
             Run.created_by == access.user.id, Run.status.in_(("pending", "running"))

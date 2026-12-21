@@ -29,6 +29,8 @@ dependencies = [
     # IA de prédiction (stochastiq_api.ml), propre à l'API : la bibliothèque n'en dépend pas.
     "scikit-learn>=1.4",
     "joblib>=1.3",
+    # Vérification hors ligne de la licence (signature Ed25519, stochastiq_api.licensing).
+    "cryptography>=42",
 ]
 
 [project.optional-dependencies]

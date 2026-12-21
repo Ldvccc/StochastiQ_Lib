@@ -21,6 +21,7 @@ from ..ml.predictor import load_bundle
 from ..ml.recommender import Constraints, describe, make_recommender
 from ..ml.tradeoff import tradeoff
 from ..ml.service import NO_MODEL
+from ..licensing import require_active
 from ..models import Problem
 from ..roles import MIN_ROLE
 from ..runner import to_json
@@ -99,6 +100,7 @@ def recommend(
     problem = db.get(Problem, data.problem_id)
     if problem is None or problem.project_id != access.project.id:
         raise HTTPException(422, f"Problem #{data.problem_id} not found in this project.")
+    require_active(db, request.app.state.settings, problem)
     recommender, n_rows = build_recommender(data.engine, request, db)
     constraints = Constraints(
         backend=data.backend,
