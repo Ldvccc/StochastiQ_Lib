@@ -2,6 +2,12 @@
 
 ## Non publié
 
+### Écran Analysis : recommandation et étude en un seul parcours (21 décembre 2026)
+- **Parcours en 3 étapes** : Problem, **Analysis**, Reports. *Analysis* réunit le conseil (« Is quantum worth it? ») et l'étude : 1. *Predicted verdict*, en quelques secondes, depuis la base de benchmarks, marqué comme prédiction ; 2. *Verify on my data and write the report* : la configuration conseillée est entraînée sur les données du client et comparée aux modèles classiques, le verdict devient mesuré (« Measured verdict on your data ») et les documents sont écrits. L'étude ne passe plus par le rapport imprimable.
+- Moteur (V0 / V1) et seuil d'incertitude rangés dans *Advanced settings* ; la carte « Next configurations to run » (apprentissage actif, utile pour la base) ne reste que dans le rapport imprimable de la prédiction.
+- Question non activée : l'écran le dit, renvoie vers la fiche du problème et ne lance pas la prédiction.
+- Training, My ansätze et l'ancien écran Recommendation, renommé *Ansatz ranking* (classement de 2 à 7 ansatz), passent dans les outils avancés. Accueil, guide « Your first study in five steps », articles et liens de *Reports* (`analyse?problem=…`) mis à jour.
+
 ### Licence, questions métier et veille trimestrielle (19 décembre 2026)
 - **Licence signée** : fichier `stochastiq-licence/1` signé Ed25519, vérifié hors ligne (`api/stochastiq_api/licensing.py`, clé publique seulement ; la clé privée et l'outil d'émission restent hors du dépôt). Routes `GET /licence` et `POST /licence` (propriétaire d'un projet en mode équipe). Obligatoire pour l'application installée et en production (`LICENCE_REQUIRED` pour forcer), facultative en développement. Sans licence valide, ou avec une édition sortie après la fin de la licence : plus de calcul (runs, recommandation, étude, réponse 403 explicite), tout le reste consultable.
 - **Questions métier** (table `questions`, migration 0009) : un jeu de données, toutes tailles comprises. Un problème importé crée sa question ou se rattache à une question existante (`question_id` à l'import, ou `PATCH` du problème) ; `GET /projects/{id}/questions`, renommage. Chaque problème existant devient sa propre question à la migration. Une question est comptée quand le client l'**active** (voir plus bas), pour toute la durée de la licence (table `question_uses`, place non libérée par une suppression) ; les distributions d'exemple ne comptent jamais.

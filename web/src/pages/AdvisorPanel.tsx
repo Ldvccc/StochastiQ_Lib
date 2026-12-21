@@ -364,11 +364,17 @@ export function TradeoffSection({ result, chartWidth }: { result: AdvisorResult;
   );
 }
 
-export function VerdictCard({ result }: { result: AdvisorResult }) {
+/** Verdict de la recommandation. « predicted » : l'écran Analysis le marque comme une prédiction, que l'étude vérifie ensuite. */
+export function VerdictCard({ result, predicted = false }: { result: AdvisorResult; predicted?: boolean }) {
   const { recommendation, tradeoff } = result;
   const decision = tradeoff.decision;
   return (
     <section className="card" aria-labelledby="verdict-conseil">
+      {predicted && (
+        <p className="muted" style={{ margin: "0 0 8px" }}>
+          <span className="pill">Predicted verdict</span> From the benchmark database, not yet verified on your data.
+        </p>
+      )}
       <h2 id="verdict-conseil">{decision ? CHOICE_LABELS[decision.choice] : "No verdict"}</h2>
       {decision && <p style={{ fontSize: "1.1rem" }}>{decision.explanation}</p>}
       {recommendation.status === "insufficient_data" ? (
@@ -413,7 +419,10 @@ export function ProposalsTable({ result }: { result: AdvisorResult }) {
   );
 }
 
-/** Panneau « Le quantique vaut-il le coup ? » : moteur de recommandation v0.4, compromis et tolérance. */
+/**
+ * Écran Analysis : 1. verdict prédit par la base de benchmarks (instantané, rejouable à volonté) ;
+ * 2. vérification sur les données du client et rapport (l'étude Go / No-Go, quelques minutes).
+ */
 export function AdvisorPanel() {
   const { project } = useProject();
   const problems = useAsync(() => api.get<ProblemSummary[]>(`/projects/${project.id}/problems`), [project.id]);
@@ -479,16 +488,24 @@ export function AdvisorPanel() {
     void run();
   }
 
+  const selected = problems.data?.find((p) => p.id === problem) ?? null;
+  const notActivated = selected?.active === false;
   const toleranceInvalid = !(tolerancePercent >= 0 && tolerancePercent <= 100);
   const thresholdInvalid = !(threshold > 0 && threshold <= 1);
 
   return (
     <>
-      <form className="card" onSubmit={submit} aria-label="Is quantum worth it?">
-        <h2>Is quantum worth it?</h2>
+      <form className="card" onSubmit={submit} aria-label="Predicted verdict">
+        <h2>
+          <span className="step" aria-hidden="true">
+            1
+          </span>{" "}
+          Predicted verdict
+        </h2>
         <p className="muted">
-          Instant answer from the benchmark database: recommended configuration, hardware, performance / cost trade-off and comparison with the best
-          classical method.
+          Instant, from the benchmark database: nothing is computed on your data yet. You get the likely verdict (classical, simulator or hardware), the
+          recommended configuration and the performance / cost trade-off per machine. Change the machines, the preference or the tolerance as often as you
+          like.
         </p>
         {(problems.loading || profiles.loading) && <Loading />}
         {problems.error && <ErrorState message={problems.error} onRetry={problems.reload} />}
@@ -504,14 +521,15 @@ export function AdvisorPanel() {
               ))}
             </select>
           </label>
-          <label>
-            Engine
-            <select value={engine} onChange={(e) => setEngine(e.target.value as "v0" | "v1")}>
-              <option value="v0">V0: benchmark database (best average rank, then same size)</option>
-              <option value="v1">V1: prediction model</option>
-            </select>
-          </label>
         </div>
+        {notActivated && selected && (
+          <p className="activation" role="note">
+            <span>
+              The business question “{selected.question_name ?? selected.name}” is not activated yet.{" "}
+              <Link to={`/projects/${project.id}/problemes?problem=${selected.id}`}>Open the problem</Link> to see its free pre-diagnostic and activate it.
+            </span>
+          </p>
+        )}
         <fieldset style={{ marginTop: 12, border: 0, padding: 0 }}>
           <legend className="muted">Target machines (none: simulator only)</legend>
           <div className="row">
@@ -550,36 +568,60 @@ export function AdvisorPanel() {
             <input type="number" min={0} max={100} step={1} value={tolerancePercent} onChange={(e) => setTolerancePercent(Number(e.target.value))} aria-invalid={toleranceInvalid} />
             {toleranceInvalid && <span className="field-error">Tolerance: from 0 to 100%.</span>}
           </label>
-          <label style={{ minWidth: 140 }}>
-            Uncertainty threshold (TVD)
-            <input type="number" min={0.001} max={1} step="any" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} aria-invalid={thresholdInvalid} />
-            {thresholdInvalid && <span className="field-error">Threshold: from 0 (excluded) to 1.</span>}
-          </label>
         </div>
         <p className="muted">
           Tolerance: minimum relative gain required from quantum over the best classical method, then from a machine over the simulator; below it, the recommendation
           is classical or the simulator.
         </p>
+        <details style={{ marginTop: 8 }}>
+          <summary>Advanced settings</summary>
+          <div className="row" style={{ marginTop: 8, alignItems: "flex-end" }}>
+            <label>
+              Engine
+              <select value={engine} onChange={(e) => setEngine(e.target.value as "v0" | "v1")}>
+                <option value="v0">V0: benchmark database (best average rank, then same size)</option>
+                <option value="v1">V1: prediction model</option>
+              </select>
+            </label>
+            <label style={{ minWidth: 140 }}>
+              Uncertainty threshold (TVD)
+              <input type="number" min={0.001} max={1} step="any" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} aria-invalid={thresholdInvalid} />
+              {thresholdInvalid && <span className="field-error">Threshold: from 0 (excluded) to 1.</span>}
+            </label>
+          </div>
+        </details>
         <div className="row" style={{ marginTop: 8 }}>
-          <button type="submit" disabled={problem === null || busy || toleranceInvalid || thresholdInvalid}>
-            {busy ? "Computing…" : "Recommend"}
+          <button type="submit" disabled={problem === null || busy || toleranceInvalid || thresholdInvalid || notActivated}>
+            {busy ? "Computing…" : "Predict"}
           </button>
           {result && lastRequest && (
-            <Link to={`/projects/${project.id}/rapport?conseil=${encodeRequest(lastRequest)}`}>Printable report and PDF study</Link>
+            <Link to={`/projects/${project.id}/rapport?conseil=${encodeRequest(lastRequest)}`}>Printable prediction</Link>
           )}
         </div>
         {error && <ErrorState message={error} />}
       </form>
       {result && (
         <>
-          <VerdictCard result={result} />
+          <VerdictCard result={result} predicted />
           {result.recommendation.engine === "v0" && validation.data && <p className="muted">{validationSentence(validation.data)}</p>}
           <section className="card" aria-labelledby="compromis">
             <h2 id="compromis">Performance / cost trade-off</h2>
             <TradeoffSection result={result} />
           </section>
-          <ProposalsTable result={result} />
         </>
+      )}
+      {result && lastRequest ? (
+        <StudyCard key={lastRequest.problem_id} request={lastRequest} />
+      ) : (
+        <section className="card" aria-labelledby="etude">
+          <h2 id="etude">
+            <span className="step" aria-hidden="true">
+              2
+            </span>{" "}
+            Verify on my data and write the report
+          </h2>
+          <p className="muted">Available once the predicted verdict is shown: it trains the recommended configuration on your data and writes the report.</p>
+        </section>
       )}
     </>
   );
@@ -598,12 +640,11 @@ export function AdvisorReport({ request }: { request: AdvisorRequest }) {
   return (
     <article className="report">
       <div className="no-print row" style={{ marginBottom: 16 }}>
-        <Link to={`/projects/${project.id}/recommandation`}>Back to the recommendation</Link>
+        <Link to={`/projects/${project.id}/analyse?problem=${request.problem_id}`}>Back to the analysis</Link>
         <button type="button" onClick={() => window.print()}>
           Print
         </button>
       </div>
-      <StudyCard request={request} />
       <h1>Is quantum worth it?</h1>
       <p className="muted">
         Project "{project.name}", problem "{result.problem.name}" ({result.problem.n_qubits} qubits). StochastiQ {APP_VERSION}.
@@ -620,7 +661,7 @@ export function AdvisorReport({ request }: { request: AdvisorRequest }) {
           </li>
         </ul>
       </section>
-      <VerdictCard result={result} />
+      <VerdictCard result={result} predicted />
       <section className="card" aria-labelledby="conseil-compromis">
         <h2 id="conseil-compromis">Performance / cost trade-off</h2>
         <TradeoffSection result={result} chartWidth={680} />

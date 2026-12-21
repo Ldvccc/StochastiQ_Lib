@@ -31,7 +31,6 @@ import {
 } from "../lib/reading";
 import { boundErrors, launchRun, useRunPolling } from "../lib/runs";
 import { useAsync } from "../lib/useAsync";
-import { AdvisorPanel } from "./AdvisorPanel";
 
 export interface RecommendationForm {
   problem: number | null;
@@ -195,12 +194,11 @@ export function RecommendationPage() {
 
   return (
     <>
-      <h1>Recommendation</h1>
-      <AdvisorPanel />
-      <h2 style={{ marginTop: 32 }}>Rank ansätze on my problem</h2>
+      <h1>Ansatz ranking</h1>
       <p className="muted">
-        Ranks 2 to 7 ansätze on a problem: diagnostic, TVD predicted by the AI (or measured if a training run already exists in the project), and comparison with the
-        classical baselines.
+        Advanced tool. Ranks 2 to 7 ansätze of your choice on a problem: diagnostic, TVD predicted by the AI (or measured if a training run already exists in
+        the project), and comparison with the classical baselines. For the verdict and the report, use{" "}
+        <Link to={`/projects/${project.id}/analyse`}>Analysis</Link>.
       </p>
       <form className="card" onSubmit={submit} aria-label="Recommendation parameters">
         {problems.loading || options.loading ? <Loading /> : null}
@@ -249,7 +247,7 @@ export function RecommendationPage() {
         </div>
         <div style={{ marginTop: 16 }}>
           <GuardedButton type="submit" allowed={can("run")} reason={reason("run")} disabled={invalid}>
-            Recommend
+            Rank
           </GuardedButton>
         </div>
         {error && <ErrorState message={error} />}

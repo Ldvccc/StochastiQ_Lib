@@ -57,13 +57,13 @@ test("problème, ansatz personnalisé, entraînement, recommandation et rapport"
   await training.getByRole("button", { name: "Start training" }).click();
   await expect(page.getByRole("heading", { name: "Quantum vs classical" })).toBeVisible({ timeout: 120_000 });
 
-  // 5. Recommandation : deux ansatz du catalogue et l'ansatz personnalisé, déjà entraîné.
-  await page.getByRole("link", { name: "Recommendation", exact: true }).click();
+  // 5. Classement des ansatz (outil avancé) : deux ansatz du catalogue et l'ansatz personnalisé, déjà entraîné.
+  await page.getByRole("link", { name: "Ansatz ranking", exact: true }).click();
   const form = page.getByRole("form", { name: "Recommendation parameters" });
   await form.getByRole("combobox", { name: /^Problem/ }).selectOption({ label: "Gauss 3 (3 qubits)" });
   await form.getByLabel(/^Layers/).fill("1");
   await form.getByRole("checkbox", { name: "My ansatz (custom)" }).check();
-  await form.getByRole("button", { name: "Recommend" }).click();
+  await form.getByRole("button", { name: "Rank" }).click();
   await expect(page.getByRole("heading", { name: "Verdict" })).toBeVisible({ timeout: 180_000 });
   await expect(page.getByText(/Quantum is justified|Quantum is not justified|Undetermined/).first()).toBeVisible();
   await expect(page.getByText(/Measured training \(run #\d+\)/)).toBeVisible();
@@ -72,7 +72,7 @@ test("problème, ansatz personnalisé, entraînement, recommandation et rapport"
 
   // 6. Rapport imprimable : navigation masquée à l'impression.
   await page.getByRole("link", { name: "Open the printable report" }).click();
-  await expect(page.getByRole("heading", { name: "Recommendation report" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ansatz ranking report" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Export as JSON" })).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();
@@ -84,7 +84,7 @@ test("problème, ansatz personnalisé, entraînement, recommandation et rapport"
   await page.setViewportSize({ width: 390, height: 844 });
   await noHorizontalScroll(page);
   await shot(page, "12-rapport-390");
-  await page.getByRole("link", { name: "Back to the recommendation" }).click();
+  await page.getByRole("link", { name: "Back to the ansatz ranking" }).click();
   await expect(page.getByRole("heading", { name: "Verdict" })).toBeVisible();
   await noHorizontalScroll(page);
   await shot(page, "13-recommandation-390");

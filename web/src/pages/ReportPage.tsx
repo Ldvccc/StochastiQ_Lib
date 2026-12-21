@@ -28,7 +28,7 @@ function RunReport() {
   const [params] = useSearchParams();
   const runId = params.get("run") ? Number(params.get("run")) : null;
   const { run, error } = useRunPolling<RecommendationResult>(project.id, runId);
-  if (runId === null) return <ErrorState message="No recommendation selected: open the report from the Recommendation screen." />;
+  if (runId === null) return <ErrorState message="No ranking selected: open the report from the Ansatz ranking screen." />;
   if (error) return <ErrorState message={error} />;
   if (!run) return <Loading label="Loading report" />;
   if (run.kind !== "recommendation") return <ErrorState message={`Run #${run.id} is not a recommendation.`} />;
@@ -41,7 +41,7 @@ function RunReport() {
   return (
     <article className="report">
       <div className="no-print row" style={{ marginBottom: 16 }}>
-        <Link to={`/projects/${project.id}/recommandation?run=${run.id}`}>Back to the recommendation</Link>
+        <Link to={`/projects/${project.id}/recommandation?run=${run.id}`}>Back to the ansatz ranking</Link>
         <button type="button" onClick={() => window.print()}>
           Print
         </button>
@@ -50,7 +50,7 @@ function RunReport() {
           Export as JSON
         </button>
       </div>
-      <h1>Recommendation report</h1>
+      <h1>Ansatz ranking report</h1>
       <p className="muted">
         Project "{project.name}", run #{run.id}, finished {run.finished_at ? formatDateTime(run.finished_at) : "n/a"}. StochastiQ {APP_VERSION}.
       </p>
