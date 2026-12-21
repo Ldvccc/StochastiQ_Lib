@@ -19,8 +19,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from stochastiq import problem_features, reference_distribution
+
 from ..db import get_db
-from ..models import Membership, Project, User
+from ..events import record
+from ..models import ActivityEvent, Membership, Problem, Project, Question, User
 from ..schemas import LocalSessionOut
 from ..security import create_token, hash_password
 
@@ -56,6 +59,45 @@ def ensure_local_workspace(sessions: sessionmaker[Session]) -> tuple[int, int]:
             db.add(Membership(project_id=project.id, user_id=user.id, role="owner"))
         db.commit()
         return user.id, project.id
+
+
+# Exemples livrés avec l'application de bureau : toujours ouverts, jamais comptés par la licence. Le premier porte
+# le préfixe « Case study: » que l'accueil reconnaît pour proposer la visite guidée.
+EXAMPLES = (
+    ("Case study: asset returns, log-normal (6 variables)", "lognormal", 6),
+    ("Example: two populations, bimodal (4 variables)", "bimodal", 4),
+)
+
+
+def ensure_examples(sessions: sessionmaker[Session], user_id: int, project_id: int) -> None:
+    """Installe les exemples livrés une seule fois (un événement le note : supprimés, ils ne reviennent pas)."""
+    with sessions() as db:
+        done = db.scalar(
+            select(ActivityEvent.id).where(ActivityEvent.project_id == project_id, ActivityEvent.type == "examples_installed").limit(1)
+        )
+        if done is not None:
+            return
+        for name, distribution, n_qubits in EXAMPLES:
+            question = Question(project_id=project_id, name=name)
+            db.add(question)
+            db.flush()
+            probs = [float(p) for p in reference_distribution(distribution, n_qubits)]
+            db.add(
+                Problem(
+                    project_id=project_id,
+                    name=name,
+                    n_qubits=n_qubits,
+                    origin="reference",
+                    example=True,
+                    probabilities=probs,
+                    source_params={"distribution": distribution, "n_qubits": n_qubits, "seed": None},
+                    features=problem_features(probs),
+                    question_id=question.id,
+                    created_by=user_id,
+                )
+            )
+        record(db, project_id, user_id, "examples_installed", {"examples": [e[0] for e in EXAMPLES]})
+        db.commit()
 
 
 @router.post("/local/session", response_model=LocalSessionOut)

@@ -142,7 +142,7 @@ class Problem(Base):
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(100))
     n_qubits: Mapped[int] = mapped_column(Integer)
-    origin: Mapped[str] = mapped_column(String(20))  # "reference" ou "csv"
+    origin: Mapped[str] = mapped_column(String(20))  # "reference", "csv" ou "formula"
     probabilities: Mapped[list] = mapped_column(JSON)
     # Échantillons avec une partie de test : ``probabilities`` est la partie d'entraînement, celle-ci la partie
     # mise de côté (jamais montrée aux modèles, elle mesure leur généralisation). None sinon.
@@ -154,6 +154,9 @@ class Problem(Base):
     # Empreinte (SHA-256) du fichier importé, normalisé : reconnaît les mêmes données importées sous un autre nom
     # ou à une autre taille. None pour les distributions de référence. Le contenu lui-même n'est pas gardé.
     data_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    # Exemple livré avec l'application (installé au premier lancement) : toujours ouvert, jamais compté par la
+    # licence. Toute distribution créée par le client (CSV, forme de référence, formule) est une question métier.
+    example: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 

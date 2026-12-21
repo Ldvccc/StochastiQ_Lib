@@ -114,17 +114,16 @@ export const DOC_ARTICLES: DocArticle[] = [
     slug: "problems",
     group: "Guides",
     title: "Problems and data import",
-    summary: "Reference shapes, CSV of probabilities, CSV of raw samples.",
+    summary: "CSV of probabilities or raw samples, formulas, reference shapes.",
     body: ({ base }) => (
       <>
         <p className="lead">
           A problem is the probability distribution you want a model to learn, on 2 to 8 qubits. With n qubits, the distribution has 2<sup>n</sup> possible
           outcomes: 6 qubits means 64 levels, or 6 yes/no attributes.
         </p>
-        <h2>Reference shapes</h2>
         <p>
-          Ready-made distributions from the catalogue (for example Gaussian, two-regime, log-normal, uniform, bars-and-stripes, Ising-type), generated at the
-          size you choose.
+          Every problem you create, whatever its source (file, formula or reference shape), belongs to a business question of your licence: see{" "}
+          <Link to={`${base}/docs/licence`}>Licence and business questions</Link>. Only the examples delivered with StochastiQ are outside the licence.
         </p>
         <h2>CSV of probabilities</h2>
         <p>
@@ -144,9 +143,37 @@ export const DOC_ARTICLES: DocArticle[] = [
           You can hold out 10 to 50% of the samples for testing. They are drawn at random, always the same for the same file, and never used for training: the
           benchmark study measures every model on them.
         </p>
+        <h2>Formula</h2>
+        <p>
+          When your data is described by a model rather than by a file, write the law itself. Two types:
+        </p>
+        <ul>
+          <li>
+            <strong>Continuous density</strong> f(x), f(x, y) or f(x, y, z), with an interval per variable. Each variable gets n/d qubits, as for raw samples;
+            each class receives the integral of f over it.
+          </li>
+          <li>
+            <strong>Discrete law</strong> p(k), where k is the rank of the level, from 0 to 2<sup>n</sup> − 1.
+          </li>
+        </ul>
+        <p>
+          Named parameters (<code>mu=0; sigma=0.5</code>) keep the formula readable. f must be positive or zero everywhere; StochastiQ normalises it.
+          Operations <code>+ − * / ^ %</code>, comparisons inside <code>where(condition, a, b)</code>, constants <code>pi</code> and <code>e</code>, and the
+          functions exp, log, sqrt, abs, sin, cos, tan, arctan, sinh, cosh, tanh, erf, erfc, gamma, lgamma, beta, comb, factorial, floor, ceil, min, max.
+          Templates are offered: log-normal returns, mixture of two Gaussians, correlated pair, number of defaults (binomial).
+        </p>
+        <pre>
+          <code>{"Density, x in 0.01:4, mu=0; sigma=0.5\nexp(-(log(x) - mu)^2 / (2*sigma^2)) / x"}</code>
+        </pre>
+        <p>The same formula typed again, even at another size, is recognised: attach it to its business question rather than opening a new one.</p>
+        <h2>Reference shapes</h2>
+        <p>
+          Ready-made distributions from the catalogue (for example Gaussian, two-regime, log-normal, uniform, bars-and-stripes, Ising-type), generated at the
+          size you choose. Created by you, they count like your files and formulas.
+        </p>
         <h2>Limits</h2>
         <ul>
-          <li>At most 1 MB and 100,000 rows per file.</li>
+          <li>At most 1 MB and 100,000 rows per file; at most 500 characters and 10 parameters per formula.</li>
           <li>2 to 8 qubits.</li>
         </ul>
         <p>
@@ -381,7 +408,10 @@ export const DOC_ARTICLES: DocArticle[] = [
             <strong>After activation</strong>, unlimited: recommendations and verdicts with any machines, tolerance and priority, trainings, the delivered model,
             studies, every size of the data, refreshed data, and the quarterly re-study.
           </li>
-          <li>The example distributions and the advanced tools on circuits are always open.</li>
+          <li>
+            Every problem you create counts the same way, whatever its source: a CSV file, a formula, or a reference shape with your own settings. Only the
+            examples delivered with StochastiQ, marked <em>Example</em>, are always open and never counted; so are the advanced tools on circuits.
+          </li>
         </ul>
         <h2>When the licence ends</h2>
         <p>

@@ -13,6 +13,8 @@ import { useAsync } from "../lib/useAsync";
 
 export const MAX_CSV_BYTES = 1_000_000;
 
+const ORIGIN_LABELS: Record<ProblemSummary["origin"], string> = { csv: "CSV file", formula: "Formula", reference: "Reference shape" };
+
 /**
  * Lit des intervalles « min:max » séparés par « ; » (une variable par intervalle).
  * Retourne une erreur en français si la saisie est invalide.
@@ -33,10 +35,11 @@ export function parseRanges(text: string): { ranges: [number, number][] } | { er
   return { ranges };
 }
 
-function ReferenceForm({ projectId, onCreated }: { projectId: number; onCreated: (id: number) => void }) {
+function ReferenceForm({ projectId, questions, onCreated }: { projectId: number; questions: BusinessQuestion[]; onCreated: (id: number, created: Problem) => void }) {
   const { can, reason } = useProject();
   const catalog = useAsync(() => api.get<DistributionInfo[]>("/distributions"), []);
   const [name, setName] = useState("");
+  const [questionId, setQuestionId] = useState<number | null>(null);
   const [distribution, setDistribution] = useState("gaussian");
   const [nQubits, setNQubits] = useState(4);
   const [seed, setSeed] = useState(0);
@@ -53,9 +56,14 @@ function ReferenceForm({ projectId, onCreated }: { projectId: number; onCreated:
         n_qubits: nQubits,
         ...(info?.random ? { seed } : {}),
       };
-      const created = await api.post<Problem>(`/projects/${projectId}/problems`, { name, reference });
+      const created = await api.post<Problem>(`/projects/${projectId}/problems`, {
+        name,
+        reference,
+        ...(questionId !== null ? { question_id: questionId } : {}),
+      });
       setName("");
-      onCreated(created.id);
+      setQuestionId(null);
+      onCreated(created.id, created);
     } catch (err) {
       setError((err as Error).message);
     }
@@ -68,6 +76,7 @@ function ReferenceForm({ projectId, onCreated }: { projectId: number; onCreated:
         Name
         <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
+      <QuestionField questions={questions} value={questionId} onChange={setQuestionId} />
       <label>
         Distribution
         <select value={distribution} onChange={(e) => setDistribution(e.target.value)}>
@@ -90,6 +99,9 @@ function ReferenceForm({ projectId, onCreated }: { projectId: number; onCreated:
       <GuardedButton type="submit" allowed={can("problems")} reason={reason("problems")} disabled={!name.trim() || !qubitsOk}>
         Create the problem
       </GuardedButton>
+      <p className="muted" style={{ flexBasis: "100%", margin: 0 }}>
+        A ready-made shape with your own settings. Like your files and formulas, it is a business question of your licence: activate it to get the verdict.
+      </p>
       {error && <ErrorState message={error} />}
     </form>
   );
@@ -114,6 +126,167 @@ function QuestionField({ questions, value, onChange }: { questions: BusinessQues
         ))}
       </select>
     </label>
+  );
+}
+
+/** Lit des paramètres « nom=valeur » séparés par « ; » ou des retours à la ligne. */
+export function parseParameters(text: string): { parameters: Record<string, number> } | { error: string } {
+  const parameters: Record<string, number> = {};
+  const parts = text
+    .split(/[;\n]/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  for (const part of parts) {
+    const match = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/.exec(part);
+    const value = match ? Number(match[2].trim().replace(",", ".")) : NaN;
+    if (!match || !Number.isFinite(value)) return { error: `Invalid parameter: "${part}" (expected name=value).` };
+    parameters[match[1]] = value;
+  }
+  if (Object.keys(parameters).length > 10) return { error: "At most 10 parameters." };
+  return { parameters };
+}
+
+/** Modèles de départ du formulaire « Formula » (le client les modifie à sa guise). */
+export const FORMULA_TEMPLATES: { label: string; kind: "density" | "discrete"; expression: string; ranges: string; parameters: string; qubits: number }[] = [
+  { label: "Log-normal returns", kind: "density", expression: "exp(-(log(x) - mu)^2 / (2*sigma^2)) / x", ranges: "0.01:4", parameters: "mu=0; sigma=0.5", qubits: 6 },
+  { label: "Mixture of two Gaussians", kind: "density", expression: "w*exp(-(x-a)^2/2) + (1-w)*exp(-(x-b)^2/2)", ranges: "-4:6", parameters: "w=0.6; a=0; b=3", qubits: 5 },
+  { label: "Correlated pair (x, y)", kind: "density", expression: "exp(-(x^2 - 2*r*x*y + y^2) / (2*(1-r^2)))", ranges: "-3:3; -3:3", parameters: "r=0.7", qubits: 6 },
+  { label: "Number of defaults (binomial)", kind: "discrete", expression: "comb(N, k) * q^k * (1-q)^(N-k)", ranges: "", parameters: "N=15; q=0.1", qubits: 4 },
+];
+
+function FormulaForm({ projectId, questions, onCreated }: { projectId: number; questions: BusinessQuestion[]; onCreated: (id: number, created: Problem) => void }) {
+  const { can, reason } = useProject();
+  const [name, setName] = useState("");
+  const [questionId, setQuestionId] = useState<number | null>(null);
+  const [kind, setKind] = useState<"density" | "discrete">("density");
+  const [expression, setExpression] = useState("");
+  const [nQubits, setNQubits] = useState(4);
+  const [rangesText, setRangesText] = useState("-3:3");
+  const [parametersText, setParametersText] = useState("");
+  const [encoding, setEncoding] = useState<"binary" | "gray">("binary");
+  const [error, setError] = useState<string | null>(null);
+  const ranges = parseRanges(rangesText);
+  const parameters = parseParameters(parametersText);
+  const rangesError = kind === "density" ? ("error" in ranges ? ranges.error : ranges.ranges.length > 3 ? "At most 3 variables (x, y, z)." : null) : null;
+  const variables = kind === "density" && "ranges" in ranges ? ["x", "y", "z"].slice(0, ranges.ranges.length) : ["k"];
+  const splitError = kind === "density" && "ranges" in ranges && nQubits % ranges.ranges.length !== 0 ? `${nQubits} qubits cannot be split between ${ranges.ranges.length} variables.` : null;
+
+  function applyTemplate(label: string) {
+    const t = FORMULA_TEMPLATES.find((x) => x.label === label);
+    if (!t) return;
+    setKind(t.kind);
+    setExpression(t.expression);
+    setRangesText(t.ranges || "-3:3");
+    setParametersText(t.parameters);
+    setNQubits(t.qubits);
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (rangesError || splitError || "error" in parameters) return;
+    setError(null);
+    try {
+      const body = {
+        name,
+        kind,
+        expression,
+        n_qubits: nQubits,
+        parameters: parameters.parameters,
+        ...(kind === "density" && "ranges" in ranges ? { ranges: ranges.ranges, encoding } : {}),
+        ...(questionId !== null ? { question_id: questionId } : {}),
+      };
+      const created = await api.post<Problem>(`/projects/${projectId}/problems/formula`, body);
+      setName("");
+      setQuestionId(null);
+      onCreated(created.id, created);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} aria-label="Problem from a formula">
+      <div className="row">
+        <label style={{ flex: "1 1 200px" }}>
+          Name
+          <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <QuestionField questions={questions} value={questionId} onChange={setQuestionId} />
+        <label>
+          Start from
+          <select value="" onChange={(e) => applyTemplate(e.target.value)}>
+            <option value="">A template…</option>
+            {FORMULA_TEMPLATES.map((t) => (
+              <option key={t.label} value={t.label}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="row" style={{ marginTop: 12 }}>
+        <label>
+          Type
+          <select value={kind} onChange={(e) => setKind(e.target.value as "density" | "discrete")}>
+            <option value="density">Continuous density f(x, y, z)</option>
+            <option value="discrete">Discrete law p(k), k = 0 … 2^n − 1</option>
+          </select>
+        </label>
+        <label style={{ flex: "3 1 360px" }}>
+          Formula, in {variables.join(", ")}
+          <input
+            required
+            maxLength={500}
+            value={expression}
+            onChange={(e) => setExpression(e.target.value)}
+            placeholder={kind === "density" ? "exp(-(x - mu)^2 / (2*sigma^2))" : "comb(N, k) * q^k * (1-q)^(N-k)"}
+            spellCheck={false}
+            style={{ fontFamily: "var(--font-number)" }}
+          />
+        </label>
+      </div>
+      <div className="row" style={{ marginTop: 12 }}>
+        <NumberField label="Qubits" value={nQubits} min={2} max={8} onChange={setNQubits} error={splitError ?? undefined} />
+        {kind === "density" && (
+          <>
+            <label style={{ flex: "1 1 200px" }}>
+              Interval of each variable (min:max, separated by ";")
+              <input value={rangesText} onChange={(e) => setRangesText(e.target.value)} aria-invalid={Boolean(rangesError)} />
+              {rangesError && <span className="field-error">{rangesError}</span>}
+            </label>
+            <label>
+              Encoding
+              <select value={encoding} onChange={(e) => setEncoding(e.target.value as "binary" | "gray")}>
+                <option value="binary">Binary</option>
+                <option value="gray">Gray code</option>
+              </select>
+            </label>
+          </>
+        )}
+        <label style={{ flex: "1 1 200px" }}>
+          Parameters (name=value, separated by ";")
+          <input value={parametersText} onChange={(e) => setParametersText(e.target.value)} placeholder="mu=0; sigma=1" aria-invalid={"error" in parameters} />
+          {"error" in parameters && <span className="field-error">{parameters.error}</span>}
+        </label>
+      </div>
+      <p className="muted">
+        {kind === "density"
+          ? "Each variable gets n/d qubits; its interval is cut into equal classes, and each class gets the integral of f over it. "
+          : "k is the rank of the level, from 0 to 2^n − 1. "}
+        f must be positive or zero everywhere, and is normalised for you. Operations: + − * / ^ and %; comparisons inside where(condition, a, b);
+        constants pi and e; functions exp, log, sqrt, abs, sin, cos, tan, arctan, sinh, cosh, tanh, erf, erfc, gamma, lgamma, beta, comb, factorial, floor,
+        ceil, min, max.
+      </p>
+      <GuardedButton
+        type="submit"
+        allowed={can("problems")}
+        reason={reason("problems")}
+        disabled={!name.trim() || !expression.trim() || Boolean(rangesError) || Boolean(splitError) || "error" in parameters}
+      >
+        Create from the formula
+      </GuardedButton>
+      {error && <ErrorState message={error} />}
+    </form>
   );
 }
 
@@ -302,8 +475,8 @@ function ProblemDetail({
               <tr>
                 <th scope="row">Business question</th>
                 <td>
-                  {p.origin === "reference" ? (
-                    "Example distribution (always open, never counted by the licence)"
+                  {p.example ? (
+                    "Example delivered with StochastiQ (always open, never counted by the licence)"
                   ) : (
                     <select
                       aria-label="Business question of this problem"
@@ -369,7 +542,7 @@ function ProblemDetail({
         </div>
         {error && <ErrorState message={error} />}
       </section>
-      {p.origin !== "reference" && <PrecheckCard problemId={p.id} />}
+      {!p.example && <PrecheckCard problemId={p.id} />}
     </>
   );
 }
@@ -379,7 +552,7 @@ export function ProblemsPage() {
   const problems = useAsync(() => api.get<ProblemSummary[]>(`/projects/${project.id}/problems`), [project.id]);
   const questions = useAsync(() => api.get<BusinessQuestion[]>(`/projects/${project.id}/questions`), [project.id]);
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState<"reference" | "csv">("reference");
+  const [tab, setTab] = useState<"csv" | "formula" | "reference">("csv");
   const selected = params.get("problem") ? Number(params.get("problem")) : null;
 
   // Mêmes données qu'un problème rangé sous une autre question : proposer de le rattacher à cette question.
@@ -427,22 +600,28 @@ export function ProblemsPage() {
     <>
       <h1>Problems</h1>
       <p className="muted">
-        A problem is the probability distribution the client wants to learn, on 2 to 8 qubits. Problems made from the same data set (at different sizes) belong
-        to one business question: the licence counts questions, not problems.
+        A problem is the probability distribution the client wants to learn, on 2 to 8 qubits: from a file, a formula or a ready-made shape. Problems made
+        from the same data (at different sizes, or refreshed) belong to one business question: the licence counts questions, not problems. Only the
+        examples delivered with StochastiQ are outside the licence.
       </p>
       <section className="card" aria-labelledby="nouveau-probleme">
         <h2 id="nouveau-probleme">New problem</h2>
         <div className="tabs" role="tablist" aria-label="Problem origin">
-          <button type="button" role="tab" aria-selected={tab === "reference"} onClick={() => setTab("reference")}>
-            Reference distribution
-          </button>
           <button type="button" role="tab" aria-selected={tab === "csv"} onClick={() => setTab("csv")}>
             CSV file
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "formula"} onClick={() => setTab("formula")}>
+            Formula
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "reference"} onClick={() => setTab("reference")}>
+            Reference shape
           </button>
         </div>
         <div role="tabpanel">
           {tab === "reference" ? (
-            <ReferenceForm projectId={project.id} onCreated={created} />
+            <ReferenceForm projectId={project.id} questions={questions.data ?? []} onCreated={created} />
+          ) : tab === "formula" ? (
+            <FormulaForm projectId={project.id} questions={questions.data ?? []} onCreated={created} />
           ) : (
             <CsvForm projectId={project.id} questions={questions.data ?? []} onCreated={created} />
           )}
@@ -451,8 +630,8 @@ export function ProblemsPage() {
       {twin && (
         <div className="licence-banner" role="status">
           <span>
-            “{twin.problem.name}” comes from the same file as the business question “{twin.question_name}”. Attach it to that question: it then shares its
-            activation, and does not use a new licence question.
+            “{twin.problem.name}” has the same data as the business question “{twin.question_name}” (same file or same formula). Attach it to that
+            question: it then shares its activation, and does not use a new licence question.
           </span>
           <span className="row" style={{ gap: 8 }}>
             <button type="button" onClick={() => void attachTwin()}>
@@ -472,7 +651,7 @@ export function ProblemsPage() {
         ) : problems.error ? (
           <ErrorState message={problems.error} onRetry={problems.reload} />
         ) : problems.data!.length === 0 ? (
-          <Empty>No problems. Create one from a reference distribution or a CSV file.</Empty>
+          <Empty>No problems. Import a CSV file, write a formula, or pick a reference shape.</Empty>
         ) : (
           <div className="table-wrap">
             <table>
@@ -495,10 +674,10 @@ export function ProblemsPage() {
                         {p.name}
                       </button>
                     </td>
-                    <td>{p.origin === "reference" ? <span className="muted">Example</span> : (p.question_name ?? "—")}</td>
-                    <td>{p.origin === "reference" ? <span className="muted">Always open</span> : p.active === false ? "Not activated" : "Open"}</td>
+                    <td>{p.example ? <span className="muted">Example</span> : (p.question_name ?? "—")}</td>
+                    <td>{p.example ? <span className="muted">Always open</span> : p.active === false ? "Not activated" : "Open"}</td>
                     <td className="num">{p.n_qubits}</td>
-                    <td>{p.origin === "csv" ? "CSV file" : "Reference"}</td>
+                    <td>{ORIGIN_LABELS[p.origin]}</td>
                     <td className="num">{formatNumber(p.features.entropy, 4)}</td>
                     <td className="num">{formatDateTime(p.created_at)}</td>
                   </tr>

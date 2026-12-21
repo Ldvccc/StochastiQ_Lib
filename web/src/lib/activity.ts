@@ -38,7 +38,9 @@ export function describeEvent(event: ActivityEvent): string {
     case "role_changed":
       return `${who} changed the role of ${p.name}: ${role(p.old_role).toLowerCase()} to ${role(p.new_role).toLowerCase()}.`;
     case "problem_added":
-      return `${who} added the problem "${p.name}" (${p.n_qubits} qubits, ${p.origin === "csv" ? "CSV file" : "reference"}).`;
+      return `${who} added the problem "${p.name}" (${p.n_qubits} qubits, ${p.origin === "csv" ? "CSV file" : p.origin === "formula" ? "formula" : "reference"}).`;
+    case "examples_installed":
+      return "The example distributions delivered with StochastiQ were added (always open, never counted by the licence).";
     case "study_built":
       return `${who} built the study ${p.study_id} for "${p.problem_name}" (verdict ${p.verdict}).`;
     case "machine_added":

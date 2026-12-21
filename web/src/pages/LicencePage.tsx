@@ -50,6 +50,9 @@ function LicenceCard({ licence }: { licence: LicenceStatus }) {
             : "No licence file is installed yet. Load the file StochastiQ sent you below."}
         </p>
       )}
+      {l && !licence.enforced && (
+        <p className="muted">Developer mode: the licence is installed but not enforced here, so no question is counted and nothing needs activating.</p>
+      )}
       {!licence.can_compute && <p role="alert">{LICENCE_MESSAGES[licence.state]}</p>}
     </section>
   );
@@ -65,10 +68,10 @@ function QuestionsCard({ licence }: { licence: LicenceStatus }) {
     <section className="card" aria-labelledby="licence-questions">
       <h2 id="licence-questions">Business questions</h2>
       <p className="muted">
-        A business question is one data set and what you want to model from it, all sizes in qubits included. Import and pre-diagnose as much data as you
-        like; when a question is worth answering, activate it on the Problems screen. An activated question opens the recommendation, trainings and
-        studies on its data without limit, at every size and with refreshed data, until the licence is renewed. The example distributions are always
-        open.
+        A business question is one data set and what you want to model from it, all sizes in qubits included, whatever its source: a CSV file, a formula
+        or a reference shape. Import and pre-diagnose as much as you like; when a question is worth answering, activate it on the Problems screen. An
+        activated question opens the recommendation, trainings and studies on its data without limit, at every size and with refreshed data, until the
+        licence is renewed. Only the examples delivered with StochastiQ are always open.
       </p>
       {licence.licence && (
         <>
@@ -104,6 +107,12 @@ function QuestionsCard({ licence }: { licence: LicenceStatus }) {
         </div>
       )}
       {questions.error && <ErrorState message={questions.error} onRetry={questions.reload} />}
+      {licence.licence && used === 0 && notCounted.length === 0 && (
+        <p className="muted">
+          No question activated yet. The examples delivered with StochastiQ never count; create your own problem on the Problems screen (file, formula or
+          reference shape), then activate its question when the pre-diagnostic says it is worth answering.
+        </p>
+      )}
       {notCounted.length > 0 && (
         <p className="muted">
           Not activated in this project: {notCounted.map((q) => q.name).join(", ")}. Each can be pre-diagnosed for free, and activated from its problem. To

@@ -23,6 +23,7 @@ import {
   type AdvisorResult,
 } from "../pages/AdvisorPanel";
 import { ReportPage } from "../pages/ReportPage";
+import { formatCost, TradeoffTooltip } from "../components/charts";
 import { StudyCard } from "../pages/StudyPanel";
 
 function point(label: string, backend: string, tvd: number, money: number, onFront: boolean): AdvisorPoint {
@@ -302,5 +303,16 @@ describe("conseil : le quantique vaut-il le coup ?", () => {
     expect(screen.getByText(/not yet verified on your data/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Verify and write the report" })).toBeEnabled();
     expect(screen.getByRole("link", { name: "Printable prediction" })).toBeInTheDocument();
+  });
+
+  it("bulle du compromis : configuration, machine, TVD et coût lisibles", () => {
+    const point = { label: "HEA 2c", backend: "IBM Heron-like", tvd: 0.03, cost: 29000, onFront: true, chosen: false };
+    render(<TradeoffTooltip active payload={[{ payload: point }]} costLabel="Circuit evaluations per training run" />);
+    expect(screen.getByText("HEA 2c")).toBeInTheDocument();
+    expect(screen.getByText("IBM Heron-like · on the Pareto front")).toBeInTheDocument();
+    expect(screen.getByText("0.0300")).toBeInTheDocument();
+    expect(screen.getByText("29,000")).toBeInTheDocument();
+    expect(formatCost(3957.2, "Estimated cost of a training run (€)")).toBe("3,957.20 €");
+    expect(formatCost(2473.3, "Machine time of a training run (s)")).toBe("2,473 s");
   });
 });

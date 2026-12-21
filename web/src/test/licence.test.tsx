@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -220,10 +220,67 @@ describe("licence", () => {
     Object.defineProperty(file, "text", { value: () => Promise.resolve(content) });
     await userEvent.upload(screen.getByLabelText(/CSV file \(at most/), file);
     await userEvent.click(screen.getByRole("button", { name: "Import the CSV" }));
-    expect(await screen.findByText(/“Energy copy” comes from the same file as the business question “Energy load”/)).toBeInTheDocument();
+    expect(await screen.findByText(/“Energy copy” has the same data as the business question “Energy load”/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Attach to “Energy load”" }));
     const [, init] = fetchMock.mock.calls.find(([u, i]) => u.endsWith("/problems/9") && i?.method === "PATCH") as unknown as [string, RequestInit];
     expect(JSON.parse(String(init.body))).toEqual({ question_id: 11 });
-    await vi.waitFor(() => expect(screen.queryByText(/comes from the same file/)).not.toBeInTheDocument());
+    await vi.waitFor(() => expect(screen.queryByText(/has the same data as/)).not.toBeInTheDocument());
+  });
+
+  it("exemple livré : toujours ouvert, jamais compté, et l'écran le dit", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify(ACTIVE), { status: 200 }))));
+    renderWith(<ActivationPanel problem={{ ...ENERGY, origin: "reference", example: true, active: true }} onActivated={() => {}} />);
+    expect(await screen.findByRole("status")).toHaveTextContent("Example delivered with StochastiQ: always open, and never counted by the licence.");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("forme de référence créée par le client : une question comme les autres, à activer", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify(ACTIVE), { status: 200 }))));
+    renderWith(<ActivationPanel problem={{ ...ENERGY, origin: "reference", example: false, active: false }} onActivated={() => {}} />);
+    expect(await screen.findByRole("button", { name: "Activate this question (2 of 3 left)" })).toBeEnabled();
+  });
+
+  it("import par formule : modèle de départ, paramètres, domaine, envoi", async () => {
+    const created = { ...ENERGY, id: 9, name: "Returns", origin: "formula", same_data_as: [] };
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith("/problems/9") && init?.method !== "PATCH") return new Promise<Response>(() => {});
+      const body = init?.method === "POST" ? created : url.endsWith("/questions") ? QUESTIONS : url.endsWith("/licence") ? ACTIVE : [];
+      return Promise.resolve(new Response(JSON.stringify(body), { status: init?.method === "POST" ? 201 : 200 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    renderWith(<ProblemsPage />);
+    await userEvent.click(screen.getByRole("tab", { name: "Formula" }));
+    const form = screen.getByRole("form", { name: "Problem from a formula" });
+    await userEvent.type(within(form).getByLabelText("Name"), "Returns");
+    await userEvent.selectOptions(within(form).getByLabelText("Start from"), "Correlated pair (x, y)");
+    expect(within(form).getByLabelText("Formula, in x, y")).toHaveValue("exp(-(x^2 - 2*r*x*y + y^2) / (2*(1-r^2)))");
+    // 5 qubits ne se partagent pas entre 2 variables.
+    const qubits = within(form).getByLabelText(/^Qubits/);
+    await userEvent.clear(qubits);
+    await userEvent.type(qubits, "5");
+    expect(within(form).getByText("5 qubits cannot be split between 2 variables.")).toBeInTheDocument();
+    expect(within(form).getByRole("button", { name: "Create from the formula" })).toBeDisabled();
+    await userEvent.clear(qubits);
+    await userEvent.type(qubits, "6");
+    const params = within(form).getByLabelText(/^Parameters/);
+    await userEvent.clear(params);
+    await userEvent.type(params, "r=oops");
+    expect(within(form).getByText('Invalid parameter: "r=oops" (expected name=value).')).toBeInTheDocument();
+    await userEvent.clear(params);
+    await userEvent.type(params, "r=0,5");
+    await userEvent.click(within(form).getByRole("button", { name: "Create from the formula" }));
+    const [, init] = fetchMock.mock.calls.find(([u, i]) => u.endsWith("/problems/formula") && i?.method === "POST") as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({
+      name: "Returns",
+      kind: "density",
+      expression: "exp(-(x^2 - 2*r*x*y + y^2) / (2*(1-r^2)))",
+      n_qubits: 6,
+      parameters: { r: 0.5 },
+      ranges: [
+        [-3, 3],
+        [-3, 3],
+      ],
+      encoding: "binary",
+    });
   });
 });

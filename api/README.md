@@ -101,7 +101,9 @@ Exécution : au plus 2 calculs tournent en même temps. Chaque run s'exécute da
 - `GET /projects/{id}/questions` : questions métier avec leurs problèmes, `counted` et `active` ; `PATCH /projects/{id}/questions/{qid}` : renommage. Import d'un problème : `question_id` facultatif (sinon nouvelle question à son nom).
 - `POST /projects/{id}/questions/{qid}/activate` (rôle `run`) : active la question et consomme une place de la licence ; 409 sans licence, 403 licence pleine, 422 pour une question qui n'a que des distributions d'exemple. Les distributions de référence sont toujours ouvertes.
 - `GET /projects/{id}/problems/{pid}/precheck` : pré-diagnostic gratuit (cas proches, couverture `close`/`partial`/`far`, tailles de la base, échantillons par niveau), sans verdict.
-- Import : empreinte `data_hash` des données ; `same_data_as` liste les problèmes du même fichier rangés sous une autre question.
+- Import : empreinte `data_hash` des données ; `same_data_as` liste les problèmes du même fichier (ou de la même formule) rangés sous une autre question.
+- `POST /projects/{id}/problems/formula` : distribution définie par une formule, `kind` `density` (f(x, y, z), `ranges`, `encoding`) ou `discrete` (p(k)), `parameters` nommés ; évaluateur restreint `formula.py`, 422 avec un message clair sinon.
+- Seuls les exemples livrés (`example`, installés au premier lancement de l'application de bureau) sont hors licence ; toute distribution créée par le client (CSV, formule, forme de référence) est une question métier.
 - Édition du moteur : `edition.json` du dossier `STUDY_DATA_DIR`, renvoyée par `/health` et notée dans chaque étude.
 
 ## Catalogue

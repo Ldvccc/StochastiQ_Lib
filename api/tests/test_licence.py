@@ -15,6 +15,7 @@ from stochastiq_api.config import Settings
 from stochastiq_api.db import alembic_config, make_engine
 from stochastiq_api.licensing import FORMAT, LicenceError, canonical, verify
 from stochastiq_api.main import create_app
+from stochastiq_api.routers.local import EXAMPLES, ensure_examples
 
 from conftest import create_project, register
 from test_recommend_api import _fill
@@ -128,9 +129,16 @@ def test_questions_activees_puis_illimitees(enforced):
     variant = _csv_problem(enforced, owner, project_id, "Défauts de crédit, 8 qubits", question_id=first["question_id"])
     body = {"name": "Charge électrique", "format": "probabilities", "content": CSV_OTHER}
     other = enforced.post(f"/projects/{project_id}/problems/csv", json=body, headers=owner).json()
-    example = enforced.post(f"/projects/{project_id}/problems", json={"name": "Exemple", "reference": {"distribution": "gaussian", "n_qubits": 3}}, headers=owner).json()
+    # Une forme de référence créée par le client compte comme ses données : sinon, décrire ses données par une
+    # forme toute faite donnerait verdict et rapport sans licence. Seuls les exemples livrés sont ouverts.
+    shape = enforced.post(f"/projects/{project_id}/problems", json={"name": "Forme", "reference": {"distribution": "gaussian", "n_qubits": 3}}, headers=owner).json()
+    ensure_examples(enforced.app.state.sessionmaker, None, project_id)
+    ensure_examples(enforced.app.state.sessionmaker, None, project_id)  # une seule fois
+    shipped = [p for p in enforced.get(f"/projects/{project_id}/problems", headers=owner).json() if p["example"]]
+    assert sorted(p["name"] for p in shipped) == sorted(name for name, _, _ in EXAMPLES)
+    example = shipped[0]
     assert variant["question_id"] == first["question_id"] and variant["question_name"] == "Défauts de crédit"
-    assert not first["active"] and example["active"]
+    assert not first["active"] and not shape["active"] and not shape["example"] and example["active"]
 
     # Avant activation : pré-diagnostic ouvert, aucun calcul sur les données ; les exemples restent ouverts.
     pre = enforced.get(f"/projects/{project_id}/problems/{first['id']}/precheck", headers=owner)
@@ -143,6 +151,7 @@ def test_questions_activees_puis_illimitees(enforced):
     assert enforced.post(f"/projects/{project_id}/runs", json={"kind": "training", "params": params}, headers=owner).status_code == 403
     assert _study(enforced, owner, project_id, first["id"]).status_code == 403
     assert enforced.post(f"/projects/{project_id}/recommend", json={"problem_id": example["id"]}, headers=owner).status_code == 200
+    assert enforced.post(f"/projects/{project_id}/recommend", json={"problem_id": shape["id"]}, headers=owner).status_code == 403
     assert _activate(enforced, owner, project_id, example["question_id"]).status_code == 422
 
     # Activation : comptée une fois, puis tout est illimité, toutes tailles comprises.
@@ -160,9 +169,16 @@ def test_questions_activees_puis_illimitees(enforced):
     assert [q["name"] for q in state["questions_used"]] == ["Défauts de crédit"] and state["questions_used"][0]["activated_at"]
     questions = {q["name"]: q for q in enforced.get(f"/projects/{project_id}/questions", headers=owner).json()}
     assert questions["Défauts de crédit"]["counted"] and len(questions["Défauts de crédit"]["problems"]) == 2
-    assert not questions["Charge électrique"]["active"] and questions["Exemple"]["examples_only"]
+    assert not questions["Charge électrique"]["active"] and questions[example["name"]]["examples_only"]
+    assert not questions["Forme"]["examples_only"] and not questions["Forme"]["active"]
     listed = {p["name"]: p["active"] for p in enforced.get(f"/projects/{project_id}/problems", headers=owner).json()}
-    assert listed == {"Défauts de crédit": True, "Défauts de crédit, 8 qubits": True, "Charge électrique": False, "Exemple": True}
+    assert listed == {
+        "Défauts de crédit": True,
+        "Défauts de crédit, 8 qubits": True,
+        "Charge électrique": False,
+        "Forme": False,
+        **{name: True for name, _, _ in EXAMPLES},
+    }
     studies = enforced.get(f"/projects/{project_id}/studies", headers=owner).json()
     assert studies[0]["edition"] == "2027-Q1" and studies[-1]["question_name"] == "Défauts de crédit"
 
@@ -184,8 +200,8 @@ def test_questions_activees_puis_illimitees(enforced):
     # Renommer une question ; rattacher un problème à une autre question.
     renamed = enforced.patch(f"/projects/{project_id}/questions/{other['question_id']}", json={"name": "Charge horaire"}, headers=owner)
     assert renamed.json()["name"] == "Charge horaire"
-    moved = enforced.patch(f"/projects/{project_id}/problems/{example['id']}", json={"question_id": other["question_id"]}, headers=owner)
-    assert moved.json()["question_name"] == "Charge horaire"
+    moved = enforced.patch(f"/projects/{project_id}/problems/{shape['id']}", json={"question_id": other["question_id"]}, headers=owner)
+    assert moved.json()["question_name"] == "Charge horaire" and moved.json()["active"]
 
 
 def test_activation_sans_objet_en_developpement(client):
@@ -236,3 +252,70 @@ def test_reprise_une_question_par_probleme_existant(tmp_path):
     assert [tuple(r) for r in rows] == [("Crédit", "Crédit"), ("Énergie", "Énergie")]
     # La reconstruction de la table problems ne doit pas couper le lien des études gardées.
     assert tuple(study) == (2, "Énergie")
+
+
+def test_formule_densite_et_loi_discrete(enforced):
+    owner = register(enforced)
+    project_id = create_project(enforced, owner)
+    url = f"/projects/{project_id}/problems/formula"
+    body = {"name": "Rendements", "kind": "density", "expression": "exp(-(x-mu)^2/(2*s^2))", "n_qubits": 4, "ranges": [[-3, 3]], "parameters": {"mu": 0, "s": 1}}
+    created = enforced.post(url, json=body, headers=owner)
+    assert created.status_code == 201, created.text
+    density = created.json()
+    probs = density["probabilities"]
+    assert density["origin"] == "formula" and len(probs) == 16 and abs(sum(probs) - 1) < 1e-9
+    assert probs[7] == max(probs) and abs(probs[7] - probs[8]) < 1e-12  # symétrique, centrée
+    assert density["source_params"]["expression"] == "exp(-(x-mu)^2/(2*s^2))" and not density["example"]
+    # Comptée comme toute donnée du client : à activer avant le verdict.
+    assert not density["active"]
+    assert enforced.post("/licence", json={"content": licence(questions=1)}, headers=owner).status_code == 200
+    assert enforced.post(f"/projects/{project_id}/recommend", json={"problem_id": density["id"]}, headers=owner).status_code == 403
+
+    # La même loi à une autre taille, tapée avec d'autres espaces : reconnue.
+    again = enforced.post(url, json={**body, "name": "Rendements 6 qubits", "n_qubits": 6, "expression": "exp( -(x-mu)^2 / (2*s^2) )"}, headers=owner).json()
+    assert [d["problem_id"] for d in again["same_data_as"]] == [density["id"]]
+
+    # Deux variables, encodage de Gray ; loi discrète binomiale.
+    two = enforced.post(url, json={"name": "Couple", "kind": "density", "expression": "exp(-(x^2+y^2)/2)", "n_qubits": 4, "ranges": [[-2, 2], [-2, 2]], "encoding": "gray"}, headers=owner)
+    assert two.status_code == 201 and len(two.json()["probabilities"]) == 16
+    law = enforced.post(url, json={"name": "Défauts", "kind": "discrete", "expression": "comb(15, k) * q^k * (1-q)^(15-k)", "n_qubits": 4, "parameters": {"q": 0.3}}, headers=owner)
+    assert law.status_code == 201 and abs(sum(law.json()["probabilities"]) - 1) < 1e-9
+
+    # Refus explicites : code, fonction inconnue, valeurs négatives ou infinies, domaine absent.
+    for expression, message in (
+        ('__import__("os")', "Unknown function"),
+        ("x.real", "something other than"),
+        ("-x", "negative values"),
+        ("1/(x - x)", "infinite or undefined"),
+        ("9**9**9", "infinite or undefined"),
+        ("foo + x", "Unknown name"),
+    ):
+        refused = enforced.post(url, json={**body, "expression": expression, "ranges": [[-1, 1]], "parameters": {}}, headers=owner)
+        assert refused.status_code == 422 and message in refused.json()["detail"], (expression, refused.text)
+    assert enforced.post(url, json={**body, "ranges": None}, headers=owner).status_code == 422
+    assert enforced.post(url, json={**body, "parameters": {"exp": 1}}, headers=owner).status_code == 422
+    assert enforced.post(url, json={**body, "ranges": [[-1, 1], [0, 1]], "n_qubits": 5}, headers=owner).status_code == 422
+
+
+def test_reprise_exemples_livres(tmp_path):
+    url = f"sqlite:///{tmp_path / 'exemples.db'}"
+    command.upgrade(alembic_config(url), "0010")
+    engine = make_engine(url)
+    with engine.begin() as db:
+        db.execute(sa.text("INSERT INTO users (id, email, name, password_hash, created_at) VALUES (1, 'a@b.c', 'A', 'x', '2026-12-01')"))
+        db.execute(sa.text("INSERT INTO projects (id, name, slug, description, created_by, created_at) VALUES (1, 'P', 'p', '', 1, '2026-12-01')"))
+        for pid, name in ((1, "Case study: asset returns, log-normal (6 variables)"), (2, "test")):
+            db.execute(sa.text("INSERT INTO problems (id, project_id, name, n_qubits, origin, probabilities, source_params, features, created_at) "
+                               "VALUES (:id, 1, :n, 2, 'reference', '[0.25,0.25,0.25,0.25]', '{}', '{}', '2026-12-01')"), {"id": pid, "n": name})
+        db.execute(sa.text("INSERT INTO studies (project_id, problem_id, problem_name, n_qubits, study_id, verdict, verdict_text, machines, "
+                           "summary_html, report_html, study, created_at) VALUES (1, 2, 'test', 2, 'SQ-1', 'NOT YET', 't', '[]', 's', 'r', '{}', '2026-12-02')"))
+    engine.dispose()
+    command.upgrade(alembic_config(url), "head")
+    engine = make_engine(url)
+    with engine.connect() as db:
+        flags = db.execute(sa.text("SELECT name, example FROM problems ORDER BY id")).fetchall()
+        study = db.execute(sa.text("SELECT problem_id FROM studies")).scalar_one()
+    engine.dispose()
+    # L'étude de cas de la démonstration reste un exemple ; une forme de référence créée par le client compte.
+    assert [(n, bool(e)) for n, e in flags] == [("Case study: asset returns, log-normal (6 variables)", True), ("test", False)]
+    assert study == 2

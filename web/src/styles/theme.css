@@ -1213,11 +1213,38 @@ dl.facts dd {
   color: var(--ink-body) !important;
 }
 
-.recharts-default-tooltip {
-  background: #0d1117 !important;
-  border: 1px solid var(--line) !important;
+/* Bulles des graphiques : surface du thème et encres lisibles. Recharts colore chaque ligne en ligne
+   (en noir pour les nuages de points) : on impose l'encre du texte. */
+.recharts-default-tooltip,
+.chart-tooltip {
+  background: var(--surface-hover) !important;
+  border: 1px solid var(--line-strong) !important;
   border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color: var(--ink) !important;
+  padding: 8px 12px !important;
+  font-size: 0.85rem;
+}
+
+.recharts-default-tooltip .recharts-tooltip-item {
+  color: var(--ink-body) !important;
+}
+
+.chart-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 320px;
+}
+
+.chart-tooltip strong,
+.chart-tooltip b {
   color: var(--ink);
+}
+
+.chart-tooltip b {
+  font-weight: 600;
+  margin-left: 4px;
 }
 
 .recharts-tooltip-label {
