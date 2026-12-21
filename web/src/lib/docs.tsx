@@ -38,8 +38,10 @@ export const DOC_ARTICLES: DocArticle[] = [
           the verdict come the setups to try first and what each machine would cost for a training run.
         </p>
         <p>
-          The advisor does this <strong>without running a single circuit</strong>. It compares your problem with a database of training runs that were
-          already measured, and reasons from the problems that look most like yours. That is why an answer takes seconds and costs nothing.
+          It answers in two steps. The <strong>predicted verdict</strong> comes first, <strong>without running a single circuit</strong>: the advisor
+          compares your problem with a database of training runs that were already measured, and reasons from the problems that look most like yours. That
+          is why it takes seconds. The <strong>measured verdict</strong> follows, in a few minutes: the recommended setup is trained on your data and
+          compared with strong classical models, and the result is written up as a report.
         </p>
         <h2>The workflow</h2>
         <ol className="steps">
@@ -47,15 +49,16 @@ export const DOC_ARTICLES: DocArticle[] = [
             <Link to={`${base}/problemes`}>Problem</Link>: pick a reference distribution or import your own data as CSV.
           </li>
           <li>
-            <Link to={`${base}/mes-ansatz`}>Ansatz</Link>: optional, add your own circuits. The 7 catalogue circuits are always available.
+            <Link to={`${base}/analyse`}>Analysis</Link>: first the <strong>predicted verdict</strong>, in seconds, from the benchmark database; then, in a few
+            minutes, the <strong>measured verdict</strong>: the recommended setup trained on your data against strong classical models, and the report (PDF).
           </li>
           <li>
-            <Link to={`${base}/entrainement`}>Training</Link>: train a circuit on the problem, with or without noise, and compare it with classical baselines.
-          </li>
-          <li>
-            <Link to={`${base}/recommandation`}>Recommendation</Link>: get the verdict, the shortlist, the cost per machine and the benchmark study (PDF).
+            <Link to={`${base}/rapports`}>Reports</Link>: every study delivered, by business question, and the quarterly re-study.
           </li>
         </ol>
+        <p>
+          Training a circuit by hand, adding your own ansätze and ranking ansätze side by side are advanced tools, in the menu.
+        </p>
         <h2>When it says “insufficient data”</h2>
         <p>
           If no stored problem is close enough to yours, or if the closest ones disagree too much, the advisor says so instead of guessing. At that point a
@@ -67,7 +70,7 @@ export const DOC_ARTICLES: DocArticle[] = [
   {
     slug: "first-study",
     group: "Get started",
-    title: "Your first study in six steps",
+    title: "Your first study in five steps",
     summary: "From a CSV file to a PDF you can forward, in a few minutes.",
     body: ({ base, desktop }) => (
       <>
@@ -83,27 +86,26 @@ export const DOC_ARTICLES: DocArticle[] = [
           number of samples suit the question. If it is worth answering, click <em>Activate this question</em>: it uses one business question of your
           licence (see <Link to={`${base}/docs/licence`}>Licence and business questions</Link>) and opens everything below, without limit.
         </p>
-        <h2>3. Ask for a recommendation</h2>
+        <h2>3. Read the predicted verdict</h2>
         <p>
-          Open <Link to={`${base}/recommandation`}>Recommendation</Link>, choose the problem, tick the machines you want compared, then set the priority
-          (quality first or cost first) and the tolerance. The answer appears in seconds.
+          Open <Link to={`${base}/analyse`}>Analysis</Link>, choose the problem, tick the machines you want compared, set the preference (performance or
+          cost) and the tolerance, then click <em>Predict</em>. In seconds, the card says <em>stay classical</em>, <em>use a simulator</em> or{" "}
+          <em>go to hardware</em>, with the recommended configuration and the performance / cost trade-off per machine. It is a prediction from the cases
+          already measured: nothing has run on your data yet. Try other machines or settings as often as you like.
         </p>
-        <h2>4. Read the verdict</h2>
+        <h2>4. Verify on your data and write the report</h2>
         <p>
-          The verdict card says <em>stay classical</em>, <em>use a simulator</em> or <em>go to hardware</em>, with the gains it is based on. Below it: the
-          quality / cost trade-off per machine and the shortlist of setups to try.
-        </p>
-        <h2>5. Check with a real training (optional)</h2>
-        <p>
-          Open <Link to={`${base}/entrainement`}>Training</Link> to train the recommended setup on your problem and compare it with classical baselines.
-        </p>
-        <h2>6. Build the benchmark study</h2>
-        <p>
-          At the bottom of the recommendation, <em>Build the study</em> trains the recommended setup, then writes a one-page summary and a full report.{" "}
+          Below the prediction, <em>Verify and write the report</em> trains the recommended setup on your data, compares it with strong classical models
+          trained on the same data, and gives the <strong>measured verdict</strong> (GO or NOT YET). It then writes a one-page summary and a full report.{" "}
           {desktop
             ? "Each document opens in your web browser with the print dialog: choose “Save as PDF”."
             : "Each document opens in a new tab with the print dialog: choose “Save as PDF”."}{" "}
           Details in <Link to={`${base}/docs/study`}>Benchmark study</Link>.
+        </p>
+        <h2>5. Find it again in Reports</h2>
+        <p>
+          Every study is kept in <Link to={`${base}/rapports`}>Reports</Link>, by business question. Each quarter, the questions studied with an older edition
+          of the engine are flagged and can be studied again in one click.
         </p>
       </>
     ),
@@ -279,8 +281,8 @@ export const DOC_ARTICLES: DocArticle[] = [
     body: ({ desktop }) => (
       <>
         <p className="lead">
-          One click turns a recommendation into a benchmark study: the recommended setup is trained (exact simulation), compared with classical models of the
-          same size, and written up as two documents ready to forward.
+          Step 2 of the Analysis screen. The predicted verdict is checked on your data: the recommended setup is trained (exact simulation), compared with
+          classical models of the same size, and the measured verdict is written up as two documents ready to forward.
         </p>
         <h2>The two documents</h2>
         <dl>

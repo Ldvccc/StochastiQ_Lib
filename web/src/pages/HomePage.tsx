@@ -12,9 +12,9 @@ const EXAMPLE_PREFIX = "Case study:";
 
 const QUICK_ACTIONS: { to: string; icon: IconName; title: string; text: string }[] = [
   { to: "problemes", icon: "problem", title: "New problem", text: "Import a CSV or pick a reference distribution." },
-  { to: "recommandation", icon: "recommendation", title: "Get a verdict", text: "Classical, simulator or hardware, in seconds." },
-  { to: "entrainement", icon: "training", title: "Train a circuit", text: "Fit a circuit and compare it with classical baselines." },
-  { to: "docs/first-study", icon: "docs", title: "Read the guide", text: "Your first study in six steps." },
+  { to: "analyse", icon: "recommendation", title: "Analyse my data", text: "Predicted verdict in seconds, then verified on your data." },
+  { to: "rapports", icon: "study", title: "Open the reports", text: "Every study delivered, by business question." },
+  { to: "docs/first-study", icon: "docs", title: "Read the guide", text: "Your first study in five steps." },
 ];
 
 /** Accueil du mode local : la question posée, les actions rapides, la visite guidée de l'exemple, le parcours et les derniers calculs. */
@@ -33,9 +33,9 @@ export function HomePage() {
           or says when quantum is not justified. Machines are simulated from generic spec sheets.
         </p>
         <div className="row">
-          <Link className="button" to={`${base}/recommandation`}>
+          <Link className="button" to={`${base}/analyse`}>
             <Icon name="recommendation" />
-            New recommendation
+            New analysis
           </Link>
           <Link className="button secondary" to={`${base}/problemes`}>
             Import data
@@ -64,12 +64,12 @@ export function HomePage() {
               <Link to={`${base}/problemes?problem=${example.id}`}>See the problem</Link>: the target distribution and its features.
             </li>
             <li>
-              <Link to={`${base}/recommandation`}>Ask for a recommendation</Link>: pick the example, add machines if you like, and read the verdict:
+              <Link to={`${base}/analyse?problem=${example.id}`}>Read the predicted verdict</Link>: add machines if you like, and see whether it says
               classical, simulator or hardware.
             </li>
             <li>
-              <Link to={`${base}/entrainement`}>Check with a real training</Link>: the recommended configuration, trained on the problem and compared with
-              classical methods.
+              <Link to={`${base}/analyse?problem=${example.id}`}>Verify it on the data</Link>: the recommended configuration, trained and compared with
+              classical models, then the report.
             </li>
           </ol>
         </section>
@@ -83,17 +83,14 @@ export function HomePage() {
               <Link to={`${base}/problemes`}>Problem</Link>: pick a reference distribution or import your own as CSV.
             </li>
             <li>
-              <Link to={`${base}/mes-ansatz`}>Ansatz</Link>: optional, add your own circuits (the 7 catalogue ansätze are always available).
+              <Link to={`${base}/analyse`}>Analysis</Link>: the predicted verdict in seconds, then verified on your data, with the report to share.
             </li>
             <li>
-              <Link to={`${base}/entrainement`}>Training</Link>: train an ansatz on the problem, with or without noise, and compare it with classical methods.
-            </li>
-            <li>
-              <Link to={`${base}/recommandation`}>Recommendation</Link>: get the recommended ansatz, the quantum or classical verdict and a printable report.
+              <Link to={`${base}/rapports`}>Reports</Link>: every study delivered, by business question, and the quarterly re-study.
             </li>
           </ol>
           <p className="muted">
-            The advanced tools (expressibility diagnostic, barren plateau, transpilation cost) are in the menu. Press <kbd>Ctrl</kbd> <kbd>K</kbd> to jump to any
+            The advanced tools (training, your own ansätze, ansatz ranking, expressibility diagnostic, barren plateau, transpilation cost) are in the menu. Press <kbd>Ctrl</kbd> <kbd>K</kbd> to jump to any
             screen.
           </p>
         </section>

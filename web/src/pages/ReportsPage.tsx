@@ -183,7 +183,7 @@ function QuestionCard({
             </button>
           )}
           {!outdated && latest.problem_id !== null && (
-            <Link className="button secondary" to={`/projects/${project.id}/recommandation?problem=${latest.problem_id}`}>
+            <Link className="button secondary" to={`/projects/${project.id}/analyse?problem=${latest.problem_id}`}>
               New study
             </Link>
           )}
@@ -299,8 +299,8 @@ export function ReportsPage() {
           <p className="eyebrow">Study archive</p>
           <h1 style={{ margin: 0 }}>Reports</h1>
         </div>
-        <Link className="button" to={`/projects/${project.id}/recommandation`}>
-          Build a study
+        <Link className="button" to={`/projects/${project.id}/analyse`}>
+          New analysis
         </Link>
       </div>
       <p className="muted">
@@ -331,7 +331,7 @@ export function ReportsPage() {
         <ErrorState message={studies.error} onRetry={studies.reload} />
       ) : groups.length === 0 ? (
         <Empty>
-          No study yet. Open <Link to={`/projects/${project.id}/recommandation`}>Recommendation</Link>, pick a problem and click "Build the study": the documents
+          No study yet. Open <Link to={`/projects/${project.id}/analyse`}>Analysis</Link>, pick a problem, then click "Verify and write the report": the documents
           will be kept here.
         </Empty>
       ) : (

@@ -7,6 +7,7 @@ import type { Project } from "../api/types";
 import { ProjectContextProvider } from "../components/ProjectContext";
 import { can, DEFAULT_PERMISSIONS, deniedReason } from "../lib/roles";
 import {
+  AdvisorPanel,
   backendLabel,
   decodeRequest,
   encodeRequest,
@@ -22,6 +23,7 @@ import {
   type AdvisorResult,
 } from "../pages/AdvisorPanel";
 import { ReportPage } from "../pages/ReportPage";
+import { StudyCard } from "../pages/StudyPanel";
 
 function point(label: string, backend: string, tvd: number, money: number, onFront: boolean): AdvisorPoint {
   return {
@@ -156,6 +158,10 @@ describe("conseil : le quantique vaut-il le coup ?", () => {
     expect(await screen.findByRole("heading", { name: "Is quantum worth it?" })).toBeInTheDocument();
     expect(screen.getByText(/Test explanation/)).toBeInTheDocument();
     expect(screen.getByText(/Preference 0.25 \(balanced\)/)).toBeInTheDocument();
+    // Le rapport imprimable est celui de la prédiction : l'étude se lance depuis l'écran Analysis.
+    expect(screen.getByText("Predicted verdict")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Verify and write the report" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to the analysis" })).toHaveAttribute("href", "/projects/1/analyse?problem=3");
     expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls.find(([u]) => u.endsWith("/recommend")) as unknown as [string, RequestInit];
     expect(url).toContain("/projects/1/recommend");
@@ -183,15 +189,16 @@ describe("conseil : le quantique vaut-il le coup ?", () => {
     vi.stubGlobal("fetch", fetchMock);
     const project: Project = { id: 1, name: "Démo", slug: "demo", description: "", share_results: false, created_by: 1, created_at: "", role: "viewer" };
     render(
-      <MemoryRouter initialEntries={[`/projects/1/rapport?conseil=${encodeRequest(REQUEST)}`]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ProjectContextProvider value={{ project, permissions: DEFAULT_PERMISSIONS, can: (a) => can("viewer", a), reason: (a) => deniedReason(a), reload: () => {} }}>
-          <ReportPage />
+          <StudyCard request={REQUEST} />
         </ProjectContextProvider>
       </MemoryRouter>,
     );
     await userEvent.type(await screen.findByLabelText("Prepared for (optional)"), "ACME");
-    await userEvent.click(screen.getByRole("button", { name: "Build the study" }));
+    await userEvent.click(screen.getByRole("button", { name: "Verify and write the report" }));
     expect(await screen.findByText("NOT YET")).toBeInTheDocument();
+    expect(screen.getByText(/Measured verdict on your data/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Summary (1 page)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Full report" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delivered model (JSON)" })).toBeInTheDocument();
@@ -226,13 +233,13 @@ describe("conseil : le quantique vaut-il le coup ?", () => {
     vi.stubGlobal("fetch", fetchMock);
     const project: Project = { id: 1, name: "Démo", slug: "demo", description: "", share_results: false, created_by: 1, created_at: "", role: "viewer" };
     render(
-      <MemoryRouter initialEntries={[`/projects/1/rapport?conseil=${encodeRequest(REQUEST)}`]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ProjectContextProvider value={{ project, permissions: DEFAULT_PERMISSIONS, can: (a) => can("viewer", a), reason: (a) => deniedReason(a), reload: () => {} }}>
-          <ReportPage />
+          <StudyCard request={REQUEST} />
         </ProjectContextProvider>
       </MemoryRouter>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: "Build the study" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Verify and write the report" }));
     expect(await screen.findByText("NOT YET")).toBeInTheDocument();
     const [, runInit] = fetchMock.mock.calls.find(([u, i]) => u.endsWith("/runs") && i?.method === "POST") as unknown as [string, RequestInit];
     expect(JSON.parse(String(runInit.body)).params.resplits).toBe(4);
@@ -250,5 +257,50 @@ describe("conseil : le quantique vaut-il le coup ?", () => {
     unmount();
     render(<ValidationSection summary={null} />);
     expect(screen.getByText(/Validation not computed/)).toBeInTheDocument();
+  });
+
+  it("écran Analysis : verdict prédit, puis étape 2 pour le vérifier sur les données", async () => {
+    const PROBLEMS = [
+      { id: 3, name: "Gauss", n_qubits: 4, origin: "csv", active: true, question_id: 1, question_name: "Gauss" },
+      { id: 4, name: "Energy", n_qubits: 6, origin: "csv", active: false, question_id: 2, question_name: "Energy" },
+    ];
+    const fetchMock = vi.fn((url: string) => {
+      const body = url.endsWith("/problems") ? PROBLEMS : url.endsWith("/validation") ? VALIDATION : url.endsWith("/hardware-profiles") ? [] : advice();
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    // Le graphique du compromis suit la largeur de sa carte (absent de jsdom).
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const project: Project = { id: 1, name: "Démo", slug: "demo", description: "", share_results: false, created_by: 1, created_at: "", role: "owner" };
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <ProjectContextProvider value={{ project, permissions: DEFAULT_PERMISSIONS, can: (a) => can("owner", a), reason: (a) => deniedReason(a), reload: () => {} }}>
+          <AdvisorPanel />
+        </ProjectContextProvider>
+      </MemoryRouter>,
+    );
+    const select = screen.getByRole("combobox", { name: "Problem" });
+    await screen.findByRole("option", { name: "Energy (6 qubits) · not activated" });
+    // Question non activée : renvoi vers le problème, pas de prédiction.
+    await userEvent.selectOptions(select, "4");
+    expect(screen.getByRole("note")).toHaveTextContent("The business question “Energy” is not activated yet.");
+    expect(screen.getByRole("link", { name: "Open the problem" })).toHaveAttribute("href", "/projects/1/problemes?problem=4");
+    expect(screen.getByRole("button", { name: "Predict" })).toBeDisabled();
+    // Étape 2 annoncée, mais pas encore possible.
+    expect(screen.getByText(/Available once the predicted verdict is shown/)).toBeInTheDocument();
+
+    await userEvent.selectOptions(select, "3");
+    await userEvent.click(screen.getByRole("button", { name: "Predict" }));
+    expect(await screen.findByText("Predicted verdict", { selector: ".pill" })).toBeInTheDocument();
+    expect(screen.getByText(/not yet verified on your data/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Verify and write the report" })).toBeEnabled();
+    expect(screen.getByRole("link", { name: "Printable prediction" })).toBeInTheDocument();
   });
 });

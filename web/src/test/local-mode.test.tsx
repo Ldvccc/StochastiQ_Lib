@@ -59,7 +59,7 @@ describe("mode local", () => {
     });
     expect(await screen.findByRole("heading", { name: "Is quantum worth it for my distribution?" })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
-    for (const label of ["Problem", "Ansatz", "Training", "Recommendation", "Advanced tools", "Documentation"]) {
+    for (const label of ["Problem", "Analysis", "Reports", "Licence", "Advanced tools", "Documentation"]) {
       expect(within(nav).getByText(label)).toBeInTheDocument();
     }
     expect(within(nav).getByRole("link", { name: /Back to site/ })).toHaveAttribute("href", "http://localhost:5176/");

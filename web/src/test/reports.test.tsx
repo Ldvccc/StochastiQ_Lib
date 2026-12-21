@@ -103,7 +103,7 @@ describe("archive des études (Reports)", () => {
     expect(within(portfolio).getAllByText("changed (was NOT YET)")).toHaveLength(1);
     expect(within(portfolio).getByText("ACME")).toBeInTheDocument();
     expect(within(portfolio).getByText("IBM Heron")).toBeInTheDocument();
-    expect(within(portfolio).getByRole("link", { name: "New study" })).toHaveAttribute("href", "/projects/1/recommandation?problem=1");
+    expect(within(portfolio).getByRole("link", { name: "New study" })).toHaveAttribute("href", "/projects/1/analyse?problem=1");
     const rows = within(portfolio).getAllByRole("row");
     await userEvent.click(within(rows[3]).getByRole("button", { name: "Summary" }));
     expect(fetchMock.mock.calls.some(([u]) => u.endsWith("/studies/1"))).toBe(true);

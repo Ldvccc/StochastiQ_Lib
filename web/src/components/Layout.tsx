@@ -21,15 +21,17 @@ interface NavItem {
   end?: boolean;
 }
 
-// Mode local : parcours guidé en 4 étapes, puis outils avancés repliés.
+// Mode local : parcours en 3 étapes (les données, l'analyse prédite puis vérifiée, les rapports), puis outils avancés repliés.
 export const LOCAL_STEPS: NavItem[] = [
   { to: "problemes", label: "Problem", icon: "problem" },
-  { to: "mes-ansatz", label: "Ansatz", icon: "ansatz" },
-  { to: "entrainement", label: "Training", icon: "training" },
-  { to: "recommandation", label: "Recommendation", icon: "recommendation" },
+  { to: "analyse", label: "Analysis", icon: "recommendation" },
+  { to: "rapports", label: "Reports", icon: "study" },
 ];
 
 export const LOCAL_ADVANCED: NavItem[] = [
+  { to: "entrainement", label: "Training", icon: "training" },
+  { to: "mes-ansatz", label: "My ansätze", icon: "ansatz" },
+  { to: "recommandation", label: "Ansatz ranking", icon: "recommendation" },
   { to: "diagnostic", label: "Diagnostic", icon: "tools" },
   { to: "materiels", label: "Hardware comparison", icon: "hardware" },
   { to: "comparateur", label: "Comparator", icon: "tools" },
@@ -37,17 +39,16 @@ export const LOCAL_ADVANCED: NavItem[] = [
   { to: "plateau-sterile", label: "Barren plateau", icon: "tools" },
 ];
 
-/** Archive des études Go / No-Go, une par trimestre et par problème. */
-const REPORTS_ITEM: NavItem = { to: "rapports", label: "Reports", icon: "study" };
 /** Licence de l'installation : questions métier comptées, date de fin, édition trimestrielle. */
 const LICENCE_ITEM: NavItem = { to: "licence", label: "Licence", icon: "licence" };
 
 const PROJECT_NAV: NavItem[] = [
   { to: "", label: "Overview", icon: "home", end: true },
   { to: "problemes", label: "Problems", icon: "problem" },
-  { to: "recommandation", label: "Recommendation", icon: "recommendation" },
+  { to: "analyse", label: "Analysis", icon: "recommendation" },
   { to: "rapports", label: "Reports", icon: "study" },
   { to: "entrainement", label: "Training", icon: "training" },
+  { to: "recommandation", label: "Ansatz ranking", icon: "recommendation" },
   { to: "diagnostic", label: "Diagnostic", icon: "tools" },
   { to: "comparateur", label: "Comparator", icon: "tools" },
   { to: "ansatz", label: "Ansatz", icon: "ansatz" },
@@ -65,7 +66,8 @@ const SCREEN_TITLES: Record<string, string> = {
   problemes: "Problems",
   "mes-ansatz": "My ansätze",
   entrainement: "Training",
-  recommandation: "Recommendation",
+  analyse: "Analysis",
+  recommandation: "Ansatz ranking",
   rapport: "Report",
   rapports: "Reports",
   licence: "Licence",
@@ -105,7 +107,6 @@ function LocalLinks({ projectId }: { projectId: number }) {
     <>
       <div className="group-label">Workspace</div>
       <NavItemLink item={{ to: "", label: "Home", icon: "home", end: true }} base={base} />
-      <NavItemLink item={REPORTS_ITEM} base={base} />
       <NavItemLink item={LICENCE_ITEM} base={base} />
       <div className="group-label">Workflow</div>
       {LOCAL_STEPS.map((item, i) => (
@@ -289,7 +290,7 @@ function StatusBar() {
 function paletteScreens(base: string | null, local: boolean): PaletteItem[] {
   if (!base) return [{ label: "All projects", to: "/projects", kind: "Screen" }];
   const items = local
-    ? [{ to: "", label: "Home", icon: "home" as IconName }, REPORTS_ITEM, LICENCE_ITEM, ...LOCAL_STEPS, ...LOCAL_ADVANCED, { to: "jobs", label: "Run history", icon: "history" as IconName }]
+    ? [{ to: "", label: "Home", icon: "home" as IconName }, LICENCE_ITEM, ...LOCAL_STEPS, ...LOCAL_ADVANCED, { to: "jobs", label: "Run history", icon: "history" as IconName }]
     : PROJECT_NAV;
   return items.map((item) => ({ label: item.label, to: item.to ? `${base}/${item.to}` : base, kind: "Screen" }));
 }

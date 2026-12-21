@@ -21,7 +21,7 @@ export const KIND_LABELS: Record<string, string> = {
   hardware: "Hardware cost",
   training: "Training",
   noise: "Noise",
-  recommendation: "Recommendation",
+  recommendation: "Ansatz ranking",
   hardware_compare: "Hardware comparison",
 };
 

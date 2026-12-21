@@ -195,7 +195,7 @@ describe("écran et rapport de recommandation", () => {
         </ProjectContextProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByRole("heading", { name: "Recommendation report" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Ansatz ranking report" })).toBeInTheDocument();
     expect(screen.getByText(/Quantum is justified on this problem/)).toBeInTheDocument();
     expect(screen.getByText(/Problem "Gauss": 4 qubits/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();

@@ -1385,3 +1385,17 @@ dl.facts dd {
   display: block;
   border-left-color: var(--violet);
 }
+
+/* Écran Analysis : numéro d'étape devant le titre de chaque carte (1. prédiction, 2. vérification). */
+h2 > .step {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: var(--on-violet);
+  font: 600 13px var(--font-number);
+  vertical-align: 2px;
+}
