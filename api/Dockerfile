@@ -17,6 +17,8 @@ COPY data/results_grid.csv ./data/results_grid.csv
 COPY data/validation/summary.json ./data/validation/summary.json
 COPY data/validation/classical/summary.json ./data/validation/classical/summary.json
 COPY data/exploration/regimes/scaling.csv ./data/exploration/regimes/scaling.csv
+# Édition trimestrielle du moteur (affichée dans l'application, notée dans chaque étude).
+COPY data/edition.json ./data/edition.json
 RUN pip install ./ ./api \
     && useradd --create-home --uid 1000 stochastiq \
     && mkdir -p /data && chown stochastiq /data

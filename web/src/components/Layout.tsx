@@ -8,6 +8,7 @@ import { findArticle } from "../lib/docs";
 import { CommandPalette, type PaletteItem } from "./CommandPalette";
 import { BackToSite, Logo } from "./common";
 import { Icon, type IconName } from "./icons";
+import { LicenceBanner, LicenceProvider, questionsLabel, useLicence } from "./LicenceContext";
 import { ProjectProvider, useProject } from "./ProjectContext";
 
 /** Application de bureau (VITE_DESKTOP) : tout tourne sur le poste, sans Internet. */
@@ -38,6 +39,8 @@ export const LOCAL_ADVANCED: NavItem[] = [
 
 /** Archive des études Go / No-Go, une par trimestre et par problème. */
 const REPORTS_ITEM: NavItem = { to: "rapports", label: "Reports", icon: "study" };
+/** Licence de l'installation : questions métier comptées, date de fin, édition trimestrielle. */
+const LICENCE_ITEM: NavItem = { to: "licence", label: "Licence", icon: "licence" };
 
 const PROJECT_NAV: NavItem[] = [
   { to: "", label: "Overview", icon: "home", end: true },
@@ -53,6 +56,7 @@ const PROJECT_NAV: NavItem[] = [
   { to: "plateau-sterile", label: "Barren plateau", icon: "tools" },
   { to: "jobs", label: "Jobs and hardware", icon: "history" },
   { to: "equipe", label: "Team", icon: "team" },
+  { to: "licence", label: "Licence", icon: "licence" },
 ];
 
 /** Titre de l'écran courant, pour le fil d'Ariane de la barre du haut. */
@@ -64,6 +68,7 @@ const SCREEN_TITLES: Record<string, string> = {
   recommandation: "Recommendation",
   rapport: "Report",
   rapports: "Reports",
+  licence: "Licence",
   diagnostic: "Diagnostic",
   materiels: "Hardware comparison",
   comparateur: "Comparator",
@@ -101,6 +106,7 @@ function LocalLinks({ projectId }: { projectId: number }) {
       <div className="group-label">Workspace</div>
       <NavItemLink item={{ to: "", label: "Home", icon: "home", end: true }} base={base} />
       <NavItemLink item={REPORTS_ITEM} base={base} />
+      <NavItemLink item={LICENCE_ITEM} base={base} />
       <div className="group-label">Workflow</div>
       {LOCAL_STEPS.map((item, i) => (
         <NavItemLink key={item.to} item={item} base={base} step={i + 1} />
@@ -220,7 +226,8 @@ function TopBar({ onSearch }: { onSearch: () => void }) {
 /** Barre d'état : moteur joignable, version, taille de la base de benchmarks. */
 function StatusBar() {
   const { projectId } = useParams();
-  const [engine, setEngine] = useState<{ ok: boolean; version?: string } | null>(null);
+  const [engine, setEngine] = useState<{ ok: boolean; version?: string; edition?: string | null } | null>(null);
+  const { licence } = useLicence();
   const [rows, setRows] = useState<number | null>(null);
 
   useEffect(() => {
@@ -228,8 +235,8 @@ function StatusBar() {
     async function check() {
       try {
         const response = await fetch(`${API_URL}/health`);
-        const body = (await response.json()) as { status?: string; version?: string };
-        if (alive) setEngine({ ok: response.ok && body.status === "ok", version: body.version });
+        const body = (await response.json()) as { status?: string; version?: string; edition?: string | null };
+        if (alive) setEngine({ ok: response.ok && body.status === "ok", version: body.version, edition: body.edition });
       } catch {
         if (alive) setEngine({ ok: false });
       }
@@ -260,7 +267,15 @@ function StatusBar() {
         <span className={`dot ${engine === null ? "" : engine.ok ? "ok" : "bad"}`} aria-hidden="true" />
         {engine === null ? "Connecting to the engine…" : engine.ok ? "Engine ready" : "Engine not responding"}
       </span>
+      {engine?.edition && <span className="item">Edition {engine.edition}</span>}
       {rows !== null && <span className="item num">{rows.toLocaleString("en-US")} benchmark results</span>}
+      {licence?.enforced && (
+        <span className="item">
+          {licence.licence && licence.can_compute
+            ? `${licence.licence.customer} · ${questionsLabel(licence)} · until ${licence.licence.expires}`
+            : "No valid licence · read only"}
+        </span>
+      )}
       {DESKTOP && <span className="item">Offline · your data stays on this computer</span>}
       <span className="item right num">
         StochastiQ {engine?.version ?? APP_VERSION}
@@ -274,7 +289,7 @@ function StatusBar() {
 function paletteScreens(base: string | null, local: boolean): PaletteItem[] {
   if (!base) return [{ label: "All projects", to: "/projects", kind: "Screen" }];
   const items = local
-    ? [{ to: "", label: "Home", icon: "home" as IconName }, REPORTS_ITEM, ...LOCAL_STEPS, ...LOCAL_ADVANCED, { to: "jobs", label: "Run history", icon: "history" as IconName }]
+    ? [{ to: "", label: "Home", icon: "home" as IconName }, REPORTS_ITEM, LICENCE_ITEM, ...LOCAL_STEPS, ...LOCAL_ADVANCED, { to: "jobs", label: "Run history", icon: "history" as IconName }]
     : PROJECT_NAV;
   return items.map((item) => ({ label: item.label, to: item.to ? `${base}/${item.to}` : base, kind: "Screen" }));
 }
@@ -297,17 +312,20 @@ function Shell({ projectNav }: { projectNav: boolean }) {
   }, []);
 
   return (
-    <div className="app">
-      <TopBar onSearch={() => setSearching(true)} />
-      <Sidebar projectNav={projectNav} />
-      <main className="content">
-        <div className="page">
-          <Outlet />
-        </div>
-      </main>
-      <StatusBar />
-      {searching && <CommandPalette screens={paletteScreens(base, localProjectId !== null)} docsBase={base} onClose={() => setSearching(false)} />}
-    </div>
+    <LicenceProvider>
+      <div className="app">
+        <TopBar onSearch={() => setSearching(true)} />
+        <Sidebar projectNav={projectNav} />
+        <main className="content">
+          <div className="page">
+            <LicenceBanner base={base} />
+            <Outlet />
+          </div>
+        </main>
+        <StatusBar />
+        {searching && <CommandPalette screens={paletteScreens(base, localProjectId !== null)} docsBase={base} onClose={() => setSearching(false)} />}
+      </div>
+    </LicenceProvider>
   );
 }
 

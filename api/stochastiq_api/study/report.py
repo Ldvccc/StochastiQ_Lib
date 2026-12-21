@@ -173,6 +173,14 @@ def _nice_step(span: float, count: int = 4) -> float:
     return next(m * magnitude for m in (1, 2, 2.5, 5, 10) if m * magnitude >= step)
 
 
+def edition_suffix(meta: dict, long: bool = False) -> str:
+    """Édition trimestrielle du moteur, si l'étude la connaît (études faites dans l'application)."""
+    edition = meta.get("edition")
+    if not edition:
+        return ""
+    return f", {'quarterly edition ' if long else 'edition '}{e(edition)}"
+
+
 def logo(dark: bool = False) -> str:
     """Logo de la charte (image embarquée) ; le même sur fond clair et sombre."""
     return f'<img class="logo" src="data:image/png;base64,{LOGO_PNG_BASE64}" alt="" width="18" height="20">'
@@ -908,7 +916,7 @@ def render_report(a: dict, args, meta: dict) -> str:
     H.append(f'<div class="art">{svg_cover_art(a["target"])}</div>')
     H.append(f'<div class="titles"><div class="kicker">Quantum benchmark study · full report</div><h1>{e(t["heading"])}</h1><p class="sub">Should we go quantum?</p>'
              f'<span class="chip {t["cls"]}">{e(t["tag"])} <small>· {e(t["sub"])}</small></span></div>')
-    H.append(f'<div class="meta"><div><span>Client</span>{e(client)}</div><div><span>Study</span>{e(meta["study_id"])}</div><div><span>Date</span>{e(meta["date"])}</div><div><span>Engine</span>StochastiQ {e(LIB_VERSION)}</div></div>')
+    H.append(f'<div class="meta"><div><span>Client</span>{e(client)}</div><div><span>Study</span>{e(meta["study_id"])}</div><div><span>Date</span>{e(meta["date"])}</div><div><span>Engine</span>StochastiQ {e(LIB_VERSION)}{edition_suffix(meta)}</div></div>')
     if not args.csv:
         H.append('<p class="disclaimer">Sample study on a public reference distribution, not client data. Every number comes from a real run of the StochastiQ engine.</p>')
     elif getattr(args, "example_data", False):
@@ -1169,7 +1177,7 @@ def render_report(a: dict, args, meta: dict) -> str:
     H.append("<dt>Parameter</dt><dd>a number adjusted during training; the count measures a model's size.</dd>")
     H.append("<dt>Error</dt><dd>" + ("total variation distance: the share of probability on the wrong outcomes (on the test samples, unless stated)." if held
                                      else "total variation distance: the share of probability placed on the wrong outcomes.") + "</dd>")
-    H.append(f"<dt>Engine</dt><dd>StochastiQ library {e(LIB_VERSION)}, recommender V0 (hybrid ranking), {a['base_rows']:,} benchmark runs.</dd>")
+    H.append(f"<dt>Engine</dt><dd>StochastiQ library {e(LIB_VERSION)}{edition_suffix(meta, long=True)}, recommender V0 (hybrid ranking), {a['base_rows']:,} benchmark runs.</dd>")
     split = (f", {held['fraction'] * 100:.0f}% held out" + (f", {held['splits']} random splits" if held["splits"] > 1 else "")) if held else ""
     H.append(f"<dt>Settings</dt><dd>tolerance {args.tolerance * 100:.0f}%, priority {args.preference:.1f} (0 quality, 1 cost), seed {args.seed}, {args.max_iter} training steps{split}.</dd>")
     H.append(f"<dt>Produced</dt><dd>{e(meta['timestamp'])} in {meta['elapsed_s']:.0f} s · <code>summary.pdf</code>, <code>report.pdf</code>, <code>model.json</code>, <code>study.json</code>.</dd></dl>")

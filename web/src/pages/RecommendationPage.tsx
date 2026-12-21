@@ -213,7 +213,7 @@ export function RecommendationPage() {
               <option value="">Choose…</option>
               {(problems.data ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.n_qubits} qubits)
+                  {p.name} ({p.n_qubits} qubits){p.active === false ? " · not activated" : ""}
                 </option>
               ))}
             </select>

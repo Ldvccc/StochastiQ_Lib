@@ -17,6 +17,7 @@ const PATHS = {
   logout: "M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10",
   hardware: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
   study: "M6 3h9l4 4v14H6zM9 12l2 2 4-4M9 17h7",
+  licence: "M14.5 3.5a4.5 4.5 0 1 1-3.9 6.7L4 16.8V20h3.2v-2h2v-2h2l1.4-1.4M15.5 6.5h.01",
 } as const;
 
 export type IconName = keyof typeof PATHS;

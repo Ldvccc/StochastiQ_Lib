@@ -1,0 +1,9 @@
+{
+  "edition": "2026-Q4",
+  "released": "2026-12-19",
+  "notes": [
+    "Benchmark database: 9,184 results, 2,296 training runs, 82 problems from 2 to 8 qubits, including 55 business problems.",
+    "Prediction model V1 retrained on the larger database.",
+    "Machine sheets: generic profiles (IBM, IonQ, IQM, Rigetti), simulated noise."
+  ]
+}

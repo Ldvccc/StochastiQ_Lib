@@ -2,7 +2,7 @@
 
 Décision du 16 décembre 2026 : StochastiQ ne sera pas une application web hébergée. Toute licence payante est un **logiciel installé chez le client et activé par une licence**, à la manière des logiciels de supervision industrielle (SCADA).
 
-> **État actuel.** Ce que nous avons est un **prototype fonctionnel** : bibliothèque, API, application web locale, image Docker, étude Go / No-Go. Rien de ce qui suit (installeur, licence, mises à jour signées) n'existe encore. Le produit sera refait proprement plus tard ; ce document fixe l'idée, pas l'implémentation.
+> **État actuel (19 décembre 2026).** Prototype fonctionnel. **Existe** : l'installeur Windows (non signé), la licence signée vérifiée hors ligne, le comptage des questions métier, l'édition trimestrielle du moteur et la veille (réétude des questions dans l'écran *Reports*). **N'existe pas encore** : le paquet de mise à jour signé (une nouvelle édition arrive aujourd'hui par un nouvel installeur), la signature de code de l'installeur, la clé d'essai en libre téléchargement. Voir « Ce qui est construit » plus bas.
 
 ## Pourquoi pas une application web
 
@@ -35,11 +35,37 @@ Une seule licence payante, plus la bibliothèque gratuite :
 
 **Activation une fois, puis un prix annuel.** Comme pour les logiciels SCADA, on paie la mise en place une fois. Mais la valeur est dans les mises à jour : sans elles, le logiciel vieillit en un trimestre. Le prix par question est donc annuel, et sans renouvellement le logiciel ne lance plus d'études.
 
+## Ce qui est construit (19 décembre 2026)
+
+| Règle | Dans l'application |
+|---|---|
+| Fichier de licence signé | JSON `stochastiq-licence/1` signé Ed25519 ; la clé publique est dans `api/stochastiq_api/licensing.py`, la clé privée et l'outil d'émission dans `licensing/`, **hors du dépôt** (`.git/info/exclude`). Écran *Licence* : chargement du fichier `.sqlic`, vérification hors ligne. Une licence modifiée ou signée par une autre clé est refusée |
+| Licence obligatoire | Dans l'application installée (`ENV=desktop`) et en production (`ENV=prod` ou `production`), sauf démo publique. Facultative en développement et dans les tests (`LICENCE_REQUIRED` pour forcer) |
+| Question métier | Un jeu de données, toutes tailles comprises (table `questions`). Un problème importé crée sa question, ou se rattache à une question existante (variante d'une autre taille) |
+| Avant activation | Gratuit et illimité : import, profil des données, **pré-diagnostic** (cas les plus proches de la base, couverture, taille, échantillons par niveau). Ni verdict ni configuration : la valeur vendue reste fermée |
+| Activation | Bouton « Activate this question » dans la fiche du problème, avec confirmation. La question compte pour toute la durée de la licence (table `question_uses`, `activated_at`) ; la supprimer ne libère pas la place. Licence pleine : refus qui le dit |
+| Après activation | Illimité sur ces données : recommandation avec n'importe quelles machines, priorité et tolérance, entraînements, études, toutes les tailles, données rafraîchies, réétude trimestrielle. Ferme la faille de la recommandation illimitée, sans obliger le client à attendre |
+| Doublons | Empreinte des données (`problems.data_hash`) : le même fichier réimporté sous un autre nom est repéré, et l'écran propose de le rattacher à sa question. Contournable en modifiant les données ; c'est un garde-fou, pas une protection |
+| Exemples | Les distributions d'exemple sont toujours ouvertes et ne comptent jamais |
+| Renouvellement | Un nouveau fichier (nouveau numéro) : le compteur repart de zéro |
+| Fin de licence | Lecture seule : plus de calcul (runs, recommandation, étude), mais problèmes et rapports consultables et téléchargeables. Bandeau 30 jours avant la fin |
+| Édition trimestrielle | `data/edition.json` (par exemple `2026-Q4`), livré avec l'application ; affiché dans la barre d'état, noté dans chaque étude et dans le rapport. Une édition sortie après la fin de la licence ne lance pas de calcul |
+| Veille | Écran *Reports* : les questions étudiées avec une édition plus ancienne sont signalées ; « Re-study » refait l'étude de chaque taille avec les mêmes réglages, machines et client |
+
+Émettre une licence (interne) :
+
+```powershell
+.venv\Scripts\python licensing\issue_licence.py --customer "ACME Bank" --questions 3 --months 12
+.venv\Scripts\python licensing\issue_licence.py --customer "ACME Bank" --trial      # 1 question, 30 jours
+```
+
+**La clé privée** (`licensing/keys/`) doit être sauvegardée hors de ce PC. La perdre oblige à publier une nouvelle version avec une nouvelle clé publique et à réémettre toutes les licences.
+
 ## Ce qu'il faudra construire (version propre, plus tard)
 
 - **Installeur Windows** : Python embarqué, moteur, API et interface compilée, un seul programme d'installation. Image Docker pour les serveurs (une existe déjà pour le prototype).
-- **Licence** : un petit format signé (par exemple avec une signature Ed25519), une vérification hors ligne dans l'API, un écran d'activation dans l'application, la limite du nombre de questions métier.
-- **Mises à jour trimestrielles** : un fichier signé qui contient le modèle entraîné et les fiches des machines, **jamais la base de benchmarks brute** (elle n'est ni vendue ni partagée).
+- **Licence** : fait (voir plus haut). Reste : lier la licence à une machine si on le veut, et une procédure de récupération si un client perd son fichier.
+- **Mises à jour trimestrielles** : un fichier signé qui contient le modèle entraîné, les fiches des machines et `edition.json`, **jamais la base de benchmarks brute** (elle n'est ni vendue ni partagée). Aujourd'hui, une nouvelle édition arrive par un nouvel installeur ; l'édition et la veille sont déjà en place.
 - **De notre côté** : un petit outil pour générer et signer les licences, et un registre des clients et des dates de fin.
 
 ## Points d'attention

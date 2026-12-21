@@ -94,6 +94,16 @@ Exécution : au plus 2 calculs tournent en même temps. Chaque run s'exécute da
 - L'identifiant lisible `SQ-AAAAMMJJ-<problème>` reste unique dans le projet (`-2`, `-3`… pour plusieurs études le même jour). Supprimer le problème garde ses études (`problem_id` à `null`, nom conservé).
 - Application de bureau seulement : `POST /desktop/documents` et `GET /desktop/documents/{token}` servent un document au navigateur du poste.
 
+## Licence et questions métier
+
+- `GET /licence` : état (`active`, `none`, `expired`, `edition_too_new`, `not_required`), titulaire, dates, questions activées (`activated_at`), édition installée. `POST /licence {content}` : installe un fichier signé (en mode équipe, propriétaire d'un projet) ; 422 si la signature ou la forme est invalide.
+- Obligatoire si `LICENCE_REQUIRED=true`, ou par défaut avec `ENV=desktop`, `prod` ou `production` (hors `PUBLIC_DEMO`). Sans licence valide : 403 sur `POST /runs`, `/recommend` et `/study`. Avec une licence valide, ces calculs exigent en plus que la question métier du problème soit activée (403 sinon).
+- `GET /projects/{id}/questions` : questions métier avec leurs problèmes, `counted` et `active` ; `PATCH /projects/{id}/questions/{qid}` : renommage. Import d'un problème : `question_id` facultatif (sinon nouvelle question à son nom).
+- `POST /projects/{id}/questions/{qid}/activate` (rôle `run`) : active la question et consomme une place de la licence ; 409 sans licence, 403 licence pleine, 422 pour une question qui n'a que des distributions d'exemple. Les distributions de référence sont toujours ouvertes.
+- `GET /projects/{id}/problems/{pid}/precheck` : pré-diagnostic gratuit (cas proches, couverture `close`/`partial`/`far`, tailles de la base, échantillons par niveau), sans verdict.
+- Import : empreinte `data_hash` des données ; `same_data_as` liste les problèmes du même fichier rangés sous une autre question.
+- Édition du moteur : `edition.json` du dossier `STUDY_DATA_DIR`, renvoyée par `/health` et notée dans chaque étude.
+
 ## Catalogue
 
 `GET /ansatz`, `GET /ansatz/{name}/structure?n_qubits=&layers=` (circuit en colonnes de portes, pour le dessin) et `GET /topologies`. Ces routes sont publiques.

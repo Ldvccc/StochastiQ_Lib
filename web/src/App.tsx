@@ -23,6 +23,7 @@ const BarrenPage = lazy(() => import("./pages/BarrenPage").then((m) => ({ defaul
 const HardwarePage = lazy(() => import("./pages/HardwarePage").then((m) => ({ default: m.HardwarePage })));
 const JobsPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m.JobsPage })));
 const RunDetailPage = lazy(() => import("./pages/JobsPage").then((m) => ({ default: m.RunDetailPage })));
+const LicencePage = lazy(() => import("./pages/LicencePage").then((m) => ({ default: m.LicencePage })));
 const ReportsPage = lazy(() => import("./pages/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 const DocsPage = lazy(() => import("./pages/DocsPage").then((m) => ({ default: m.DocsPage })));
 
@@ -73,6 +74,7 @@ export function AppRoutes() {
           <Route path="recommandation" element={<Screen><RecommendationPage /></Screen>} />
           <Route path="rapport" element={<Screen><ReportPage /></Screen>} />
           <Route path="rapports" element={<Screen><ReportsPage /></Screen>} />
+          <Route path="licence" element={<Screen><LicencePage /></Screen>} />
           <Route path="materiels" element={<Screen><HardwarePage /></Screen>} />
           <Route path="plateau-sterile" element={<Screen><BarrenPage /></Screen>} />
           <Route path="jobs" element={<Screen><JobsPage /></Screen>} />

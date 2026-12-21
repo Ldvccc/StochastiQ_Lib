@@ -17,8 +17,9 @@ Le détail, version par version, est dans [`CHANGELOG.md`](CHANGELOG.md). Cette 
 | Domaine | État |
 |---|---|
 | Bibliothèque `src/stochastiq/` (0.2.0) | Diagnostics d'ansatz, entraînement QCBM exact ou bruité, références classiques (autorégressif, réseau de tenseurs, RBM, histogramme), partage entraînement / test des échantillons |
-| Application 0.4.0 (`api/` + `web/`) | Mode local par défaut (sans compte), parcours en 4 étapes, outils avancés repliés ; mode équipe conservé (`LOCAL_MODE=false`). Interface de logiciel : barre du haut, recherche `Ctrl+K`, documentation intégrée (15 articles), barre d'état, charte émeraude |
-| Étude Go / No-Go | Synthèse d'une page et rapport complet (PDF), modèle livré, `study.json`. Par script (`scripts/build_study.py`) ou dans l'application. **Nouveau** : chaque étude est gardée dans l'écran *Reports*, rangée par problème, avec le trimestre, le verdict et sa variation ; les anciens rapports se rouvrent et se téléchargent tels qu'ils ont été remis |
+| Application 0.4.0 (`api/` + `web/`) | Mode local par défaut (sans compte), parcours en 4 étapes, outils avancés repliés ; mode équipe conservé (`LOCAL_MODE=false`). Interface de logiciel : barre du haut, recherche `Ctrl+K`, documentation intégrée (16 articles), barre d'état, charte émeraude |
+| Étude Go / No-Go | Synthèse d'une page et rapport complet (PDF), modèle livré, `study.json`. Par script (`scripts/build_study.py`) ou dans l'application. Chaque étude est gardée dans l'écran *Reports*, rangée par question métier, avec le trimestre, l'édition du moteur, le verdict et sa variation ; les anciens rapports se rouvrent tels qu'ils ont été remis |
+| Licence et veille trimestrielle | Licence signée (Ed25519) vérifiée hors ligne, écran *Licence*. Une **question métier** (un jeu de données, toutes tailles) s'**active** d'un clic et compte alors pour l'année ; avant, import et **pré-diagnostic** gratuits et illimités, après, recommandation, entraînements et études illimités sur ces données ; sans licence valide, lecture seule. **Édition trimestrielle** du moteur (`data/edition.json`) notée dans chaque étude ; *Reports* signale les questions à réétudier avec la nouvelle édition et les refait d'un clic ([`docs/LICENCE_INSTALLATION.md`](docs/LICENCE_INSTALLATION.md)) |
 | Base du moteur | 9 184 résultats, 2 296 entraînements, 82 problèmes de 2 à 8 qubits (dont les 55 problèmes métier de la campagne 2027-01) ; modèle de prédiction V1 réentraîné (voir [`docs/PREDICTION.md`](docs/PREDICTION.md)) |
 | Résultat scientifique | Le QCBM bat les modèles classiques sur Ising à 8 qubits, à budget de paramètres serré ; à 9 et 10 qubits l'avantage tient au même budget et disparaît avec 50 % de paramètres en plus. C'est un avantage de budget, pas un avantage général ([`docs/CAMPAGNE_2027-01.md`](docs/CAMPAGNE_2027-01.md)) |
 | Application de bureau Windows | Installeur `StochastiQ-Setup-0.4.0.exe`, hors ligne, sans droits administrateur ; sa fabrication est gardée hors du dépôt public |
@@ -27,9 +28,9 @@ Le détail, version par version, est dans [`CHANGELOG.md`](CHANGELOG.md). Cette 
 
 **Ce qui n'existe pas encore**
 
-- Le fichier de licence signé, l'activation et les mises à jour signées : décrits dans [`docs/LICENCE_INSTALLATION.md`](docs/LICENCE_INSTALLATION.md), pas construits. L'installeur n'est pas signé (avertissement SmartScreen).
+- Le paquet de mise à jour trimestrielle signé : une nouvelle édition arrive aujourd'hui par un nouvel installeur. L'installeur n'est pas signé (avertissement SmartScreen). La clé d'essai n'est pas en libre téléchargement : on l'émet à la main.
 - Aucun calcul sur une vraie machine depuis l'application : les machines sont simulées d'après des fiches génériques. `scripts/run_on_ibm_qpu.py` reste un script séparé.
-- Pas de relance automatique des études chaque trimestre : on reconstruit l'étude à la main, l'écran *Reports* garde l'historique.
+- La réétude trimestrielle se lance d'un clic dans *Reports*, mais pas toute seule.
 - Les deux présentations PowerPoint (pitch investisseurs, présentation produit) gardent l'ancienne palette violette.
 - Problèmes au-delà de 10 qubits : pas testés.
 

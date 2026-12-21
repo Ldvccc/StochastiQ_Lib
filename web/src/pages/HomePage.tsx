@@ -14,7 +14,7 @@ const QUICK_ACTIONS: { to: string; icon: IconName; title: string; text: string }
   { to: "problemes", icon: "problem", title: "New problem", text: "Import a CSV or pick a reference distribution." },
   { to: "recommandation", icon: "recommendation", title: "Get a verdict", text: "Classical, simulator or hardware, in seconds." },
   { to: "entrainement", icon: "training", title: "Train a circuit", text: "Fit a circuit and compare it with classical baselines." },
-  { to: "docs/first-study", icon: "docs", title: "Read the guide", text: "Your first study in five steps." },
+  { to: "docs/first-study", icon: "docs", title: "Read the guide", text: "Your first study in six steps." },
 ];
 
 /** Accueil du mode local : la question posée, les actions rapides, la visite guidée de l'exemple, le parcours et les derniers calculs. */

@@ -162,14 +162,73 @@ export interface ProblemSummary {
   origin: "reference" | "csv";
   source_params: Record<string, unknown>;
   features: ProblemFeatures;
+  /** Question métier (jeu de données) dont le problème est une variante ; c'est l'unité de la licence. */
+  question_id?: number | null;
+  question_name?: string | null;
+  /** Calculs ouverts sur ses données : question activée, exemple livré, ou licence non exigée. */
+  active?: boolean;
   created_by: number | null;
   created_at: string;
+}
+
+/** Question métier : un jeu de données du client, toutes tailles en qubits comprises (GET /projects/{id}/questions). */
+export interface BusinessQuestion {
+  id: number;
+  name: string;
+  created_at: string;
+  /** Activée (comptée) sous la licence en cours. */
+  counted: boolean;
+  /** Calculs ouverts sur ses données (activée, ou licence non exigée). */
+  active: boolean;
+  /** Seulement des distributions d'exemple : jamais comptée. */
+  examples_only: boolean;
+  problems: { id: number; name: string; n_qubits: number; origin: "reference" | "csv" }[];
+}
+
+/** Édition trimestrielle du moteur (data/edition.json). */
+export interface EngineEdition {
+  edition: string;
+  released: string;
+  notes: string[];
+}
+
+/** GET /licence : état de la licence de l'installation. */
+export interface LicenceStatus {
+  state: "active" | "none" | "expired" | "edition_too_new" | "not_required";
+  enforced: boolean;
+  can_compute: boolean;
+  licence: {
+    licence_id: string;
+    customer: string;
+    kind: "licence" | "trial";
+    /** null : illimité. */
+    questions: number | null;
+    issued: string;
+    expires: string;
+    days_left: number;
+  } | null;
+  questions_used: { question_id: number | null; name: string; project_id: number | null; activated_at: string }[];
+  edition: EngineEdition | null;
 }
 
 export interface Problem extends ProblemSummary {
   probabilities: number[];
   /** Échantillons avec une partie de test : distribution de la partie mise de côté (sinon absente ou null). */
   holdout_probabilities?: number[] | null;
+  /** À l'import : problèmes tirés du même fichier, rangés sous une autre question métier. */
+  same_data_as?: { problem_id: number; name: string; question_id: number | null; question_name: string | null }[];
+}
+
+/** GET /projects/{id}/problems/{pid}/precheck : la question vaut-elle d'être posée ? (sans verdict). */
+export interface Precheck {
+  n_qubits: number;
+  levels: number;
+  neighbours: { family: string; n_qubits: number; distance: number }[];
+  coverage: "close" | "partial" | "far" | "none";
+  families?: { family: string; count: number }[];
+  database?: { problems: number; min_qubits: number; max_qubits: number };
+  within_database_sizes?: boolean;
+  samples?: { training_rows: number; per_level: number };
 }
 
 export interface DistributionInfo {

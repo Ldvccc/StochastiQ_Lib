@@ -18,6 +18,7 @@ from .routers import (
     collaboration,
     custom_ansatz,
     invitations,
+    licence,
     local,
     meta,
     predict,
@@ -80,6 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         benchmarks.router,
         recommend.router,
         study.router,
+        licence.router,
     ):
         app.include_router(router)
 

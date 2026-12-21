@@ -22,7 +22,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field, field_validator
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from stochastiq import __version__ as LIB_VERSION
 from stochastiq.backends import list_profiles
@@ -31,7 +31,8 @@ from ..db import get_db
 from ..deps import ProjectAccess, require_role
 from ..ml.benchmarks import IDEAL_BACKEND
 from ..events import record
-from ..models import Problem, Run, Study
+from ..licensing import load_edition, require_active
+from ..models import Problem, Question, Run, Study
 from ..roles import MIN_ROLE, has_role
 from ..runner import to_json
 from ..schemas import Input
@@ -107,6 +108,11 @@ def build_study(
     problem = db.get(Problem, data.problem_id)
     if problem is None or problem.project_id != access.project.id:
         raise HTTPException(422, f"Problem #{data.problem_id} not found in this project.")
+    app_settings = request.app.state.settings
+    # Licence : l'étude porte sur les données du client, sa question métier doit être activée (403 sinon).
+    require_active(db, app_settings, problem)
+    question = db.get(Question, problem.question_id) if problem.question_id is not None else None
+    edition = load_edition(app_settings)
     common = {"problem_id": problem.id, "engine": "v0", "preference": data.preference, "tolerance": data.tolerance,
               "uncertainty_threshold": data.uncertainty_threshold, "n_proposals": 3}
     engine: dict[str, Any] = {"machines": data.machines, "tolerance": data.tolerance, "preference": data.preference, "seed": 0}
@@ -132,6 +138,8 @@ def build_study(
         # Durée de l'étude : l'entraînement (file d'attente comprise) puis les recommandations.
         "elapsed_s": max(training_s + time.perf_counter() - start, 1.0),
         "command": _command(problem, data),
+        "edition": edition["edition"] if edition else None,
+        "question": question.name if question else None,
     }
     settings = {
         "client": data.client or None,
@@ -144,7 +152,7 @@ def build_study(
         "max_iter": max_iter,
         "seed": seed,
     }
-    data_dir = Path(request.app.state.settings.study_data_dir)
+    data_dir = Path(app_settings.study_data_dir)
     docs = render_study(engine, settings, meta, data_dir)
     study = to_jsonable({"meta": meta, "library_version": LIB_VERSION, "settings": settings, "verdict": docs["verdict"], "engine": engine})
     saved = None
@@ -160,6 +168,9 @@ def build_study(
             client=data.client or None,
             machines=data.machines,
             base_rows=engine["ideal"].get("base_rows"),
+            edition=meta["edition"],
+            question_id=question.id if question else None,
+            question_name=question.name if question else None,
             summary_html=docs["summary_html"],
             report_html=docs["report_html"],
             model=to_jsonable(docs["model"]) if docs["model"] is not None else None,
@@ -203,6 +214,11 @@ def _listing(row: Study) -> dict[str, Any]:
         "client": row.client,
         "machines": row.machines,
         "base_rows": row.base_rows,
+        "edition": row.edition,
+        "question_id": row.question_id,
+        "question_name": row.question_name,
+        # Réglages, pour refaire l'étude à l'identique avec une nouvelle édition (veille trimestrielle).
+        "settings": {k: (row.study.get("settings") or {}).get(k) for k in ("preference", "tolerance")},
         "created_at": row.created_at.isoformat() if row.created_at else None,
     }
 
@@ -221,7 +237,8 @@ def list_studies(
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
     """Études gardées du projet, les plus récentes d'abord (sans les documents)."""
-    query = select(Study).where(Study.project_id == access.project.id)
+    # Les documents (plusieurs centaines de Ko par étude) ne sont pas lus pour la liste.
+    query = select(Study).options(defer(Study.summary_html), defer(Study.report_html), defer(Study.model)).where(Study.project_id == access.project.id)
     if problem_id is not None:
         query = query.where(Study.problem_id == problem_id)
     return [_listing(row) for row in db.scalars(query.order_by(Study.created_at.desc(), Study.id.desc()))]

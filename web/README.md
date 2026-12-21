@@ -5,10 +5,11 @@ Front React (Vite, TypeScript, React Router, Recharts) de StochastiQ, version 0.
 ## Organisation de l'interface (0.4.0)
 
 - **Cadre** (`src/components/Layout.tsx`) : barre du haut (logo, fil d'Ariane, recherche, documentation, compte en mode équipe), navigation à gauche, barre d'état en bas (moteur joignable, nombre de résultats de la base, version, « Offline » dans l'application de bureau).
-- **Navigation en mode local** : *Workspace* (Home, Reports), *Workflow* (Problem, Ansatz, Training, Recommendation, numérotés), *Tools* (outils avancés repliés, Run history), puis Documentation.
+- **Navigation en mode local** : *Workspace* (Home, Reports, Licence), *Workflow* (Problem, Ansatz, Training, Recommendation, numérotés), *Tools* (outils avancés repliés, Run history), puis Documentation.
 - **Reports** (`src/pages/ReportsPage.tsx`) : l'archive des études Go / No-Go, une carte par problème, études de la plus récente à la plus ancienne avec trimestre, verdict et mention « changed ». Les documents se rouvrent par `src/lib/documents.ts`, commun avec l'encart d'étude (`StudyPanel.tsx`) : nouvel onglet dans le navigateur, navigateur du poste dans l'application de bureau.
+- **Licence** (`src/pages/LicencePage.tsx`, `src/components/LicenceContext.tsx`) : état lu une fois par le cadre et partagé ; bandeau en tête des écrans quand les calculs sont désactivés ; titulaire, questions et édition dans la barre d'état. Activation des questions et pré-diagnostic (`src/components/QuestionActivation.tsx`) dans la fiche d'un problème ; avis de doublon à l'import. Le déroulé d'une étude (`src/lib/study.ts`) sert à l'encart d'étude et à la réétude trimestrielle de *Reports*.
 - **Recherche rapide** `Ctrl+K` (`src/components/CommandPalette.tsx`) : écrans et articles, sans tenir compte des accents.
-- **Documentation intégrée** (`src/lib/docs.tsx`, `src/pages/DocsPage.tsx`) : 15 articles en 4 groupes. À tenir à jour quand un écran change.
+- **Documentation intégrée** (`src/lib/docs.tsx`, `src/pages/DocsPage.tsx`) : 16 articles en 4 groupes. À tenir à jour quand un écran change.
 - **Icônes** : `src/components/icons.tsx`, tracés SVG maison, sans dépendance.
 
 ## Lancement (PowerShell)

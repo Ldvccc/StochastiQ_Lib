@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, false
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base, utcnow
@@ -149,8 +149,60 @@ class Problem(Base):
     holdout_probabilities: Mapped[list | None] = mapped_column(JSON, nullable=True)
     source_params: Mapped[dict] = mapped_column(JSON, default=dict)
     features: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Question métier (jeu de données) dont ce problème est une variante (taille en qubits, encodage…).
+    question_id: Mapped[int | None] = mapped_column(ForeignKey("questions.id", ondelete="SET NULL"), nullable=True, index=True)
+    # Empreinte (SHA-256) du fichier importé, normalisé : reconnaît les mêmes données importées sous un autre nom
+    # ou à une autre taille. None pour les distributions de référence. Le contenu lui-même n'est pas gardé.
+    data_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    question: Mapped["Question | None"] = relationship(lazy="joined")
+
+
+class Question(Base):
+    """Question métier : un jeu de données du client et ce qu'il veut en modéliser, toutes tailles en qubits
+    comprises. C'est l'unité de la licence (5 000 € par question et par an)."""
+
+    __tablename__ = "questions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class Licence(Base):
+    """Fichier de licence installé (signé par StochastiQ, vérifié hors ligne). Le plus récent fait foi."""
+
+    __tablename__ = "licences"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    licence_id: Mapped[str] = mapped_column(String(64), unique=True)
+    customer: Mapped[str] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(20))  # "licence" ou "trial"
+    questions: Mapped[int | None] = mapped_column(Integer, nullable=True)  # None : illimité
+    issued: Mapped[date] = mapped_column(Date)
+    expires: Mapped[date] = mapped_column(Date)
+    raw: Mapped[str] = mapped_column(Text)
+    installed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    installed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class QuestionUse(Base):
+    """Question activée par le client sous une licence : comptée pour toute la durée de la licence.
+    Activée, elle ouvre la recommandation, l'entraînement et l'étude sur ses données, sans limite.
+    Supprimer la question ou ses problèmes ne libère pas la place (nom gardé)."""
+
+    __tablename__ = "question_uses"
+    __table_args__ = (UniqueConstraint("licence_id", "question_id", name="uq_question_use"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    licence_id: Mapped[str] = mapped_column(String(64), index=True)
+    project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id", ondelete="SET NULL"), nullable=True)
+    question_id: Mapped[int | None] = mapped_column(ForeignKey("questions.id", ondelete="SET NULL"), nullable=True)
+    question_name: Mapped[str] = mapped_column(String(100))
+    activated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class CustomAnsatz(Base):
@@ -278,6 +330,10 @@ class Study(Base):
     client: Mapped[str | None] = mapped_column(String(80), nullable=True)
     machines: Mapped[list] = mapped_column(JSON, default=list)
     base_rows: Mapped[int | None] = mapped_column(Integer, nullable=True)  # taille de la base de benchmarks ce jour-là
+    # Édition trimestrielle du moteur (data/edition.json) avec laquelle l'étude a été faite, ex. « 2026-Q4 ».
+    edition: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    question_id: Mapped[int | None] = mapped_column(ForeignKey("questions.id", ondelete="SET NULL"), nullable=True, index=True)
+    question_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
     summary_html: Mapped[str] = mapped_column(Text)
     report_html: Mapped[str] = mapped_column(Text)
     model: Mapped[dict | None] = mapped_column(JSON, nullable=True)
