@@ -32,6 +32,7 @@ test("problème, ansatz personnalisé, entraînement, recommandation et rapport"
 
   // 2. Problème depuis une distribution de référence (gaussienne, 3 qubits).
   await page.getByRole("link", { name: "Problems", exact: true }).click();
+  await page.getByRole("tab", { name: "Reference shape" }).click();
   const reference = page.getByRole("form", { name: "Problem from a reference" });
   await expect(reference.getByRole("option", { name: /auss/i }).first()).toBeAttached();
   await reference.getByLabel("Name", { exact: true }).fill("Gauss 3");

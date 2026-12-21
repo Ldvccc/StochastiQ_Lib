@@ -1,4 +1,4 @@
-"""Problèmes du client : distributions cibles créées depuis une référence ou un CSV."""
+"""Problèmes du client : distributions cibles créées depuis une référence, un CSV ou une formule."""
 
 import hashlib
 from collections import Counter
@@ -14,6 +14,7 @@ from stochastiq import from_probabilities, from_samples, list_distributions, pro
 
 from ..db import get_db
 from ..deps import ProjectAccess, require_role
+from .. import formula as formulas
 from ..events import record
 from ..licensing import active_question_ids, counts_against_licence
 from ..ml.benchmarks import benchmarks_frame
@@ -72,6 +73,28 @@ class ProblemCsvIn(Input):
         return self
 
 
+class ProblemFormulaIn(Input):
+    """Distribution définie par une formule (voir ``formula.py``) : densité f(x, y, z) ou loi discrète p(k)."""
+
+    name: Name
+    question_id: QuestionRef = None
+    kind: Literal["density", "discrete"]
+    expression: Annotated[str, Field(min_length=1, max_length=formulas.MAX_LENGTH)]
+    n_qubits: Qubits
+    # Densité seulement : un intervalle [min, max] par variable (x, puis y, puis z).
+    ranges: Annotated[list[tuple[float, float]], Field(min_length=1, max_length=3)] | None = None
+    parameters: Annotated[dict[str, float], Field(max_length=formulas.MAX_PARAMETERS)] = {}
+    encoding: Literal["binary", "gray"] = "binary"
+
+    @model_validator(mode="after")
+    def _domain(self) -> "ProblemFormulaIn":
+        if self.kind == "density" and self.ranges is None:
+            raise ValueError("A density needs one interval per variable (ranges).")
+        if self.kind == "discrete" and self.ranges is not None:
+            raise ValueError("A discrete law is defined on k = 0 … 2^n − 1: no interval.")
+        return self
+
+
 class ProblemPatch(Input):
     name: Name | None = None
     # Rattacher le problème à une autre question métier du projet.
@@ -82,7 +105,9 @@ class ProblemSummary(BaseModel):
     id: int
     name: str
     n_qubits: int
-    origin: Literal["reference", "csv"]
+    origin: Literal["reference", "csv", "formula"]
+    # Exemple livré avec l'application : toujours ouvert, jamais compté par la licence.
+    example: bool = False
     source_params: dict[str, Any]
     features: dict[str, Any]
     question_id: int | None = None
@@ -123,6 +148,7 @@ def _summary(problem: Problem, active: set[int] | None = None) -> dict:
         "name": problem.name,
         "n_qubits": problem.n_qubits,
         "origin": problem.origin,
+        "example": problem.example,
         "source_params": problem.source_params,
         "features": problem.features,
         "question_id": problem.question_id,
@@ -276,6 +302,38 @@ def create_from_csv(
     active = active_question_ids(db, request.app.state.settings)
     return _create(db, access, data.name, "csv", probs, params, holdout, question_id=data.question_id,
                    fingerprint=data_hash(data.content), active=active)
+
+
+@router.post("/projects/{project_id}/problems/formula", response_model=ProblemOut, status_code=status.HTTP_201_CREATED)
+def create_from_formula(
+    data: ProblemFormulaIn,
+    request: Request,
+    access: ProjectAccess = Depends(require_role(MIN_ROLE["problems"])),
+    db: Session = Depends(get_db),
+) -> ProblemOut:
+    """Crée un problème à partir d'une formule mathématique (évaluateur restreint, jamais ``eval``)."""
+    try:
+        if data.kind == "density":
+            probs = formulas.density(data.expression, data.n_qubits, [tuple(r) for r in data.ranges], data.parameters, data.encoding)
+        else:
+            probs = formulas.discrete(data.expression, data.n_qubits, data.parameters)
+    except ValueError as error:
+        raise _invalid(error) from error
+    params = {
+        "format": "formula",
+        "kind": data.kind,
+        "expression": data.expression.strip(),
+        "n_qubits": data.n_qubits,
+        "parameters": data.parameters,
+    }
+    if data.kind == "density":
+        params["ranges"] = [list(r) for r in data.ranges]
+        params["encoding"] = data.encoding
+    # Sans la taille : la même loi à un autre nombre de qubits est reconnue, comme un même fichier CSV.
+    definition = {k: v for k, v in params.items() if k not in ("format", "n_qubits")}
+    active = active_question_ids(db, request.app.state.settings)
+    return _create(db, access, data.name, "formula", probs, params, question_id=data.question_id,
+                   fingerprint=formulas.fingerprint(definition), active=active)
 
 
 def _get(db: Session, project_id: int, problem_id: int) -> Problem:

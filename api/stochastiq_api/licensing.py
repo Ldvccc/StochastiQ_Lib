@@ -188,8 +188,8 @@ def require_compute(db: Session, settings: Settings) -> dict[str, Any]:
 
 
 def counts_against_licence(problem: Problem) -> bool:
-    """Les distributions de référence (exemples livrés) ne consomment jamais de question."""
-    return problem.origin != "reference"
+    """Seuls les exemples livrés avec l'application échappent à la licence ; tout ce que le client crée est compté."""
+    return not problem.example
 
 
 def active_question_ids(db: Session, settings: Settings) -> set[int] | None:

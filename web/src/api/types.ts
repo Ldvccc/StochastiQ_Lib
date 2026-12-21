@@ -159,7 +159,9 @@ export interface ProblemSummary {
   id: number;
   name: string;
   n_qubits: number;
-  origin: "reference" | "csv";
+  origin: "reference" | "csv" | "formula";
+  /** Exemple livré avec l'application : toujours ouvert, jamais compté par la licence. */
+  example?: boolean;
   source_params: Record<string, unknown>;
   features: ProblemFeatures;
   /** Question métier (jeu de données) dont le problème est une variante ; c'est l'unité de la licence. */
@@ -182,7 +184,7 @@ export interface BusinessQuestion {
   active: boolean;
   /** Seulement des distributions d'exemple : jamais comptée. */
   examples_only: boolean;
-  problems: { id: number; name: string; n_qubits: number; origin: "reference" | "csv" }[];
+  problems: { id: number; name: string; n_qubits: number; origin: "reference" | "csv" | "formula"; example?: boolean }[];
 }
 
 /** Édition trimestrielle du moteur (data/edition.json). */

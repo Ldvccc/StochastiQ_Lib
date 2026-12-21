@@ -295,6 +295,36 @@ export interface TradeoffPoint {
   chosen: boolean;
 }
 
+/** Coût lisible : euros à 2 décimales, secondes, sinon entier avec séparateur de milliers (jamais « 29000.0000 »). */
+export function formatCost(value: number, costLabel: string): string {
+  if (!Number.isFinite(value)) return "n/a";
+  const grouped = (decimals: number) => value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  if (costLabel.includes("€")) return `${grouped(2)} €`;
+  if (costLabel.includes("(s)")) return `${grouped(value < 10 ? 2 : 0)} s`;
+  return grouped(0);
+}
+
+/** Bulle d'un point du compromis : configuration, machine, TVD et coût, dans les encres du thème. */
+export function TradeoffTooltip({ active, payload, costLabel }: { active?: boolean; payload?: { payload: TradeoffPoint }[]; costLabel: string }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0].payload;
+  return (
+    <div className="chart-tooltip">
+      <strong>{point.label}</strong>
+      <span className="muted">
+        {point.backend}
+        {point.chosen ? " · chosen point" : point.onFront ? " · on the Pareto front" : " · dominated"}
+      </span>
+      <span>
+        Predicted TVD <b className="num">{formatMetric(point.tvd)}</b>
+      </span>
+      <span>
+        {costLabel.replace(/ \((€|s)\)$/, "")} <b className="num">{formatCost(point.cost, costLabel)}</b>
+      </span>
+    </div>
+  );
+}
+
 export function TradeoffScatter({ points, costLabel, width }: { points: TradeoffPoint[]; costLabel: string; width?: number }) {
   const series = [
     { name: "Chosen point", data: points.filter((p) => p.chosen), fill: COLORS.coral, stroke: COLORS.coral },
@@ -321,7 +351,7 @@ export function TradeoffScatter({ points, costLabel, width }: { points: Tradeoff
           tick={AXIS}
           label={{ value: "Predicted TVD (lower = better)", angle: -90, position: "insideLeft", fill: COLORS.inkMuted }}
         />
-        <Tooltip formatter={(value: number) => formatMetric(value)} />
+        <Tooltip content={<TradeoffTooltip costLabel={costLabel} />} cursor={{ stroke: COLORS.inkMuted, strokeDasharray: "3 3" }} />
         <Legend verticalAlign="top" />
         {series.map((s) => (
           <Scatter key={s.name} name={s.name} data={s.data} fill={s.fill} stroke={s.stroke} isAnimationActive={false} />

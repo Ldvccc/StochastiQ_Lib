@@ -42,6 +42,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         mark_orphans_failed(app.state.sessionmaker)
         if settings.local_mode:
             app.state.local_workspace = local.ensure_local_workspace(app.state.sessionmaker)
+            if settings.env == "desktop":
+                local.ensure_examples(app.state.sessionmaker, *app.state.local_workspace)
         if settings.benchmarks_seed_csv:
             seed_benchmarks(app.state.sessionmaker, settings.benchmarks_seed_csv)
         app.state.runs = RunManager(app.state.sessionmaker, settings.run_timeout_seconds, settings.models_dir)

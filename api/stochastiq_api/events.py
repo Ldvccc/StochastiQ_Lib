@@ -15,6 +15,7 @@ EVENT_TYPES = (
     "machine_added",
     "problem_added",
     "study_built",
+    "examples_installed",
 )
 
 

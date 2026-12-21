@@ -23,7 +23,16 @@ export function ActivationPanel({ problem, onActivated }: { problem: Problem; on
   const { licence, reload } = useLicence();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (!licence || !licence.enforced || problem.origin === "reference" || problem.question_id == null) return null;
+  if (!licence || !licence.enforced) return null;
+  // Distribution d'exemple : toujours ouverte, jamais comptée ; le dire, sinon le compteur à 0 surprend.
+  if (problem.example)
+    return (
+      <p className="activation on" role="status">
+        <span className="pill">Example</span> Example delivered with StochastiQ: always open, and never counted by the licence. Everything you create
+        yourself (file, formula or reference shape) is a business question, counted once you activate it.
+      </p>
+    );
+  if (problem.question_id == null) return null;
   const name = problem.question_name ?? problem.name;
   const expires = licence.licence?.expires;
   const until = expires ? ` until ${expires}` : "";

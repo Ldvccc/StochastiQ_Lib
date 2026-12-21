@@ -72,8 +72,8 @@ def _question_out(db: Session, question: Question, licence_id: str | None, activ
         "counted": counted,
         # Calculs ouverts sur ses données : activée, ou licence non exigée (développement).
         "active": active is None or question.id in active,
-        "examples_only": bool(problems) and all(p.origin == "reference" for p in problems),
-        "problems": [{"id": p.id, "name": p.name, "n_qubits": p.n_qubits, "origin": p.origin} for p in problems],
+        "examples_only": bool(problems) and all(p.example for p in problems),
+        "problems": [{"id": p.id, "name": p.name, "n_qubits": p.n_qubits, "origin": p.origin, "example": p.example} for p in problems],
     }
 
 
@@ -122,7 +122,7 @@ def activate(
     """Active une question métier : comptée par la licence jusqu'au renouvellement, calculs illimités sur ses données."""
     question = _owned_question(db, access.project.id, question_id)
     problems = db.scalars(select(Problem).where(Problem.question_id == question.id)).all()
-    if problems and all(p.origin == "reference" for p in problems):
-        raise HTTPException(422, "Example distributions are always open: there is nothing to activate.")
+    if problems and all(p.example for p in problems):
+        raise HTTPException(422, "The examples delivered with StochastiQ are always open: there is nothing to activate.")
     activate_question(db, request.app.state.settings, question)
     return _out(db, request, question)
